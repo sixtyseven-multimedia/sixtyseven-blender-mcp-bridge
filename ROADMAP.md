@@ -1,0 +1,52 @@
+# Development roadmap
+
+Status: planning baseline, 2026-11-25. Dates and delivery formats are not commitments.
+
+## Current baseline
+
+Commit d8336d1 establishes the Sixtyseven development baseline on top of upstream d21a6a4. Phase 03.2 material inspection and Phase 03.3a material-write hardening have local and live Blender evidence from the development session. Reported baseline: 36 MCP tools, 35 Python and 22 TypeScript unit tests, 20 targeted mutations across the recorded suites. The first GitHub CI run is not part of this evidence until verified. See PROVENANCE.md.
+
+## Sequence
+
+| ID | Workstream | Status |
+| --- | --- | --- |
+| BMB-01 | Geometry and material inspection/write baseline | Implemented and locally verified; CI verification pending |
+| BMB-02 | Generic shader capability architecture | Next: design and review |
+| BMB-03 | Generic shader editing and material assignment | Planned |
+| BMB-04 | Textures, reusable materials and material test scene | Planned |
+| BMB-05 | Jukebox showcase: geometry, materials, lighting, rendering | Planned |
+| BMB-06 | Broader Blender capabilities: modifiers, animation and further native features | Planned; prioritize after gap review |
+| BMB-07 | Product installation, diagnostics and lifecycle | Planned |
+| BMB-08 | Security, compatibility, licensing and release readiness | Planned |
+| BMB-09 | Public release and maintenance | Owner approval required |
+
+## Next: BMB-02 / Phase 03.3b redesign
+
+The previous proposal to add nine fixed Principled BSDF fields is deferred, not implemented. First define a bounded capability catalog for node types, sockets and editable properties; distinguish read-only discovery from write permissions; specify typed values, stable identifiers, graph revision scope and conflict handling. Decide which capabilities are dynamically discoverable and which require explicit allowlisting. No unrestricted RNA traversal or arbitrary Python execution.
+
+Validate the design against renamed shaders, linked sockets, multiple nodes, groups, version differences, incompatible links, missing properties and failure paths. Define a bounded transactional edit contract, independent readback and failure semantics before implementation. Do not claim revision coverage for uninspected state.
+
+## BMB-03 to BMB-05
+
+Implement approved graph operations in small reviewable increments. Preserve existing tool contracts or document intentional breaking changes. Address shared mesh data and material slots (former M07 / Phase 03.3c). Add procedural texture and reusable material capabilities. Demonstrate the results with a material test scene and then a jukebox showcase. Record any manual steps honestly.
+
+## BMB-06 to BMB-07
+
+Assess gaps against real workflows before expanding scope. Investigate a standalone installer or portable manager, optional verified Blender downloads, token setup, process lifecycle, reconnect handling, health diagnostics, clean uninstall and updates. Evaluate executable packaging and headless containers separately. Avoid assuming that interactive GPU workflows work in containers. No cross-application framework work in this repository.
+
+## BMB-08 to BMB-09
+
+Review security boundaries, authentication, local/remote exposure, filesystem confinement, resource limits, supply chain and dependency licenses, upstream attribution, supported Blender versions and clean-machine installation. Verify CI and add reproducible runtime and mutation coverage where feasible. Prepare English documentation, examples, release artifacts, issue reporting and maintenance policy.
+
+A public release is gated by owner approval; WATCHDOG APPROVED is separately gated by an approved quality standard and evidence. Keep private ecosystem strategy out of the public release unless reviewed and approved.
+
+## Definition of done for each implementation increment
+
+- Explicit contract and scope; known limitations recorded.
+- Positive and negative tests, with targeted counterprobes against false positives and false negatives.
+- Mutation checks must detect the intended defect, not merely an import failure or unrelated crash.
+- Real Blender runtime evidence where applicable; live MCP verification for changed integration paths.
+- Reviewable commit and reproducible instructions; independent review and explicit release approval as applicable.
+- No silent production changes, no automatic public release.
+
+The roadmap order is provisional beyond the next shader architecture review. Packaging and broader capability work can be reprioritized based on evidence without pulling unrelated implementation into the current phase.
