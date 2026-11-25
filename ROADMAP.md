@@ -40,6 +40,10 @@ Review security boundaries, authentication, local/remote exposure, filesystem co
 
 A public release is gated by owner approval; WATCHDOG APPROVED is separately gated by an approved quality standard and evidence. Keep private ecosystem strategy out of the public release unless reviewed and approved.
 
+## BMB-09 — voluntary project funding
+
+Evaluate voluntary sponsorship for ongoing open-source maintenance (for example GitHub Sponsors or another suitable platform). Once an owner-approved funding destination exists, add the npm `funding` metadata and optionally `.github/FUNDING.yml` and a transparent README section. Contributions must remain optional; no paywalls, artificial feature restrictions or automatic charges. Verify provider eligibility and applicable financial and legal obligations before activation. Funding setup is a release/maintenance task, not a dependency of current shader development.
+
 ## Definition of done for each implementation increment
 
 - Explicit contract and scope; known limitations recorded.
