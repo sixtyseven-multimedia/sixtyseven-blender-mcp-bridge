@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { listMaterials, getMaterial, getMaterialGraph } from '../../src/bridge/material-inspection-schemas.js';
+import { TOOL_DEFINITIONS } from '../../src/tools/register-tools.js';
+describe('material inspection', () => {
+  it('validates exact inputs and defaults', () => {
+    expect(listMaterials.parse({})).toEqual({offset:0,limit:8});
+    expect(getMaterialGraph.parse({material_name:'A'})).toEqual({material_name:'A',offset:0,limit:8,domain:'nodes'});
+    for(const bad of [{limit:0},{limit:17},{offset:-1},{offset:true},{limit:null},{extra:1}]) expect(listMaterials.safeParse(bad).success).toBe(false);
+    expect(getMaterial.safeParse({}).success).toBe(false);
+    expect(getMaterialGraph.safeParse({material_name:'A',domain:'bad'}).success).toBe(false);
+  });
+  it('registers exactly three distinct read-only tools',()=>{
+    const names=['blender_list_materials','blender_get_material','blender_get_material_graph'];
+    const selected=TOOL_DEFINITIONS.filter(t=>names.includes(t.name));
+    expect(selected.map(t=>t.name).sort()).toEqual(names.sort());
+    expect(selected.every(t=>t.readOnly && t.annotations.readOnlyHint && !t.annotations.destructiveHint)).toBe(true);
+    expect(new Set(TOOL_DEFINITIONS.map(t=>t.name)).size).toBe(36);
+  });
+});
+
+it('preserves the exact baseline catalog',()=>{
+ expect(TOOL_DEFINITIONS.map(t=>t.name).sort()).toEqual(['blender_add_modifier', 'blender_analyze_geometry', 'blender_assign_material', 'blender_boolean', 'blender_convert_to_mesh', 'blender_create_curve', 'blender_create_light', 'blender_create_mesh', 'blender_create_or_update_camera', 'blender_create_or_update_material', 'blender_create_primitive', 'blender_delete_objects', 'blender_duplicate_object', 'blender_edit_curve', 'blender_edit_mesh', 'blender_evaluate_mesh', 'blender_get_curve', 'blender_get_material', 'blender_get_material_graph', 'blender_get_mesh', 'blender_get_object', 'blender_get_scene_summary', 'blender_get_status', 'blender_list_materials', 'blender_loft_profiles', 'blender_remove_modifier', 'blender_rename_object', 'blender_render_preview', 'blender_save_copy', 'blender_set_shading', 'blender_set_transform', 'blender_set_visibility', 'blender_set_world', 'blender_sweep_custom_profile', 'blender_sweep_profile', 'blender_update_light'].sort());
+});
+it('validates material output shapes',()=>{
+ const summary={name:'A',users:0,fake_user:false,use_nodes:true,node_count:0,shader_types:[]};
+ const page={total:1,offset:0,next_offset:null,items:[summary]};
+ const schema=TOOL_DEFINITIONS.find(t=>t.name==='blender_list_materials')!.outputSchema;
+ expect(schema.safeParse({ok:true,result:page}).success).toBe(true);
+ expect(schema.safeParse({ok:true,result:{...page,items:[{...summary,users:'0'}]}}).success).toBe(false);
+ for(const name of ['blender_get_material','blender_get_material_graph']) {
+ const s=TOOL_DEFINITIONS.find(t=>t.name===name)!.outputSchema;
+ const base=name==='blender_get_material'?{material:summary,settings:{use_nodes:true,diffuse_color:[1,0,0,1],surface_render_method:null,blend_method:null},principled:{...page,total:0,items:[]}}:{...page,total:0,items:[],material_name:'A',domain:'nodes'};
+ expect(s.safeParse({ok:true,result:{...base,revision:'a'.repeat(64)}}).success).toBe(true);
+ expect(s.safeParse({ok:true,result:{...base,revision:'bad'}}).success).toBe(false);
+ }
+});

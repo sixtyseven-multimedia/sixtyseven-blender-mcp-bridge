@@ -36,17 +36,23 @@ def main() -> int:
             "Blender executable not found. Set BLENDER_BIN or run manually: "
             "blender --background --factory-startup --python blender_tests/smoke_test.py"
         )
-        return 0
-    return subprocess.call(
+        return 1
+    for test in ("blender_tests/smoke_test.py", "blender_tests/mesh_form_test.py", "scripts/test_curve_runtime.py", "scripts/test_form_runtime.py"):
+        result = subprocess.call(
         [
             blender,
             "--background",
+            "--gpu-backend", "opengl",
             "--factory-startup",
+            "--python-exit-code", "1",
             "--python",
-            str(ROOT / "blender_tests" / "smoke_test.py"),
+            str(ROOT / test),
         ],
         cwd=ROOT,
-    )
+        )
+        if result:
+            return result
+    return 0
 
 
 if __name__ == "__main__":

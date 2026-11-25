@@ -9,6 +9,20 @@ from .protocol import PROTOCOL_VERSION, BridgeError
 
 MAX_NAME_LENGTH = 128
 OPERATION_NAMES = {
+    "sweep_custom_profile",
+    "evaluate_mesh",
+    "analyze_geometry",
+    "boolean",
+    "create_curve",
+    "get_curve",
+    "edit_curve",
+    "sweep_profile",
+    "loft_profiles",
+    "convert_to_mesh",
+    "get_mesh",
+    "create_mesh",
+    "edit_mesh",
+    "set_shading",
     "get_status",
     "get_scene_summary",
     "get_object",
@@ -17,6 +31,9 @@ OPERATION_NAMES = {
     "rename_object",
     "set_transform",
     "set_visibility",
+    "list_materials",
+    "get_material",
+    "get_material_graph",
     "create_or_update_material",
     "assign_material",
     "create_light",
@@ -89,6 +106,18 @@ def reject_bad_scalars(value: Any) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    from .material_validation import OPS as MATERIAL_OPS, validate_material_args
+    if operation in MATERIAL_OPS:
+        return validate_material_args(operation, args)
+    from .form_validation import OPS as FORM_OPS, validate_form_args
+    if operation in FORM_OPS:
+        return validate_form_args(operation, args)
+    from .curve_validation import OPS, validate_curve_args
+    if operation in OPS:
+        return validate_curve_args(operation, args)
+    if operation in {"get_mesh", "create_mesh", "edit_mesh", "set_shading"}:
+        from .mesh_validation import validate_mesh_args
+        return validate_mesh_args(operation, args)
     validators = {
         "get_status": _empty,
         "get_scene_summary": _scene_summary,

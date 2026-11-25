@@ -349,6 +349,7 @@ export const saveCopySchema = z
 
 export const commonOutputSchema = z.object({
   ok: z.boolean(),
+  request_id: z.string().optional(),
   result: z.unknown().optional(),
   warnings: z.array(z.string()).optional(),
   error: z

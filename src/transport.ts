@@ -1,4 +1,5 @@
 import http from "node:http";
+
 import type { AddressInfo } from "node:net";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -86,6 +87,7 @@ export const createExpressApp = (config: AppConfig, client: BlenderBridgeClient,
   });
 
   app.post(config.mcpPath, async (req, res) => {
+
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined
     } as unknown as StreamableHTTPServerTransportOptions);

@@ -101,7 +101,12 @@ export const makeToolHandler =
           : undefined;
       const imageBase64 = renderRecord?.image_base64;
       const mimeType = renderRecord?.mime_type;
-      const result = definition.operation === "render_preview" ? stripPreviewImage(bridge.result) : bridge.result;
+      // Temporary PoC: duplicate only small previews into structuredContent.
+      const exposePreview = typeof imageBase64 === "string" &&
+        imageBase64.length <= 65536 && typeof mimeType === "string";
+      const result = definition.operation === "render_preview" && !exposePreview
+        ? stripPreviewImage(bridge.result)
+        : bridge.result;
       const content: CallToolResult["content"] = [{ type: "text", text: definition.text(result) }];
       if (typeof imageBase64 === "string" && typeof mimeType === "string") {
         content.push({ type: "image", data: imageBase64, mimeType });

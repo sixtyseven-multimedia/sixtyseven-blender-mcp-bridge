@@ -5,7 +5,7 @@ from typing import Any, Callable
 
 from .protocol import BridgeError
 from .validation import validate_operation_args
-from .operations import camera, files, lights, materials, objects, render, scene, status
+from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection
 
 
 @dataclass
@@ -19,6 +19,20 @@ class BridgeContext:
 OperationHandler = Callable[[dict[str, Any], BridgeContext], Any]
 
 OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
+    "sweep_custom_profile": (forms.sweep_custom_profile, True),
+    "evaluate_mesh": (forms.evaluate_mesh, False),
+    "analyze_geometry": (forms.analyze_geometry, False),
+    "boolean": (forms.boolean, True),
+    "create_curve": (curves.create_curve, True),
+    "get_curve": (curves.get_curve, False),
+    "edit_curve": (curves.edit_curve, True),
+    "sweep_profile": (curves.sweep_profile, True),
+    "loft_profiles": (curves.loft_profiles, True),
+    "convert_to_mesh": (curves.convert_to_mesh, True),
+    "get_mesh": (mesh.get_mesh, False),
+    "create_mesh": (mesh.create_mesh, True),
+    "edit_mesh": (mesh.edit_mesh, True),
+    "set_shading": (mesh.set_shading, True),
     "get_status": (status.get_status, False),
     "get_scene_summary": (status.get_scene_summary, False),
     "get_object": (objects.get_object, False),
@@ -27,6 +41,9 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "rename_object": (objects.rename_object, True),
     "set_transform": (objects.set_transform, True),
     "set_visibility": (objects.set_visibility, True),
+    "list_materials": (material_inspection.list_materials, False),
+    "get_material": (material_inspection.get_material, False),
+    "get_material_graph": (material_inspection.get_material_graph, False),
     "create_or_update_material": (materials.create_or_update_material, True),
     "assign_material": (materials.assign_material, True),
     "create_light": (lights.create_light, True),

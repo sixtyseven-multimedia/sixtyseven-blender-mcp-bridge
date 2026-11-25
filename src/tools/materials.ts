@@ -1,7 +1,12 @@
 import { assignMaterialSchema, commonOutputSchema, materialSchema } from "../bridge/schemas.js";
-import { writeAnnotations, type ToolDefinition } from "./common.js";
+import { listMaterials, getMaterial, getMaterialGraph, listMaterialsOutput, getMaterialOutput, getMaterialGraphOutput } from "../bridge/material-inspection-schemas.js";
+import { readOnlyAnnotations, writeAnnotations, type ToolDefinition } from "./common.js";
 
 export const materialTools: ToolDefinition[] = [
+  { name: "blender_list_materials", operation: "list_materials", title: "List materials", description: "Page exact material datablocks sorted by name.", inputSchema: listMaterials, outputSchema: listMaterialsOutput, annotations: readOnlyAnnotations, readOnly: true, text: () => "List materials." },
+  { name: "blender_get_material", operation: "get_material", title: "Inspect material", description: "Read viewport settings and paged Principled nodes by type. Linked defaults are not effective shader values. Revision covers inspected top-level fields only.", inputSchema: getMaterial, outputSchema: getMaterialOutput, annotations: readOnlyAnnotations, readOnly: true, text: () => "Inspect material." },
+  { name: "blender_get_material_graph", operation: "get_material_graph", title: "Inspect material graph", description: "Page top-level nodes or links; no recursive group inspection. Revision covers inspected fields only.", inputSchema: getMaterialGraph, outputSchema: getMaterialGraphOutput, annotations: readOnlyAnnotations, readOnly: true, text: () => "Inspect material graph." },
+
   {
     name: "blender_create_or_update_material",
     title: "Create Or Update Blender Material",

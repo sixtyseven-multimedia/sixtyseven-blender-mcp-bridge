@@ -5,6 +5,9 @@ import { cameraTools } from "./camera.js";
 import { fileTools } from "./files.js";
 import { lightTools } from "./lights.js";
 import { materialTools } from "./materials.js";
+import { formTools } from "./forms.js";
+import { curveTools } from "./curves.js";
+import { meshTools } from "./mesh.js";
 import { objectTools } from "./objects.js";
 import { renderTools } from "./render.js";
 import { sceneTools } from "./scene.js";
@@ -14,6 +17,9 @@ import { statusTools } from "./status.js";
 export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...statusTools,
   ...objectTools,
+  ...meshTools,
+  ...curveTools,
+  ...formTools,
   ...materialTools,
   ...lightTools,
   ...cameraTools,

@@ -18,3 +18,12 @@ preview-*
 .DS_Store
 .vscode/
 .idea/
+
+# Local credentials, backups and build artifacts
+*.pem
+*.key
+*.pfx
+*.p12
+*.zip
+*.blend
+*.blend[0-9]*

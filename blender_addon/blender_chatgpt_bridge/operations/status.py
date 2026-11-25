@@ -32,7 +32,9 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
     active_object = bpy.context.view_layer.objects.active
     active_camera = scene.camera
     filepath = bpy.data.filepath
+    from ..dispatcher import OPERATIONS
     return {
+        "loaded_operations": sorted(OPERATIONS),
         "bridge_version": BRIDGE_VERSION,
         "protocol_version": PROTOCOL_VERSION,
         "blender_version": bpy.app.version_string,
