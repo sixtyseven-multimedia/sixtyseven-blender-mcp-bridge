@@ -4,13 +4,14 @@ Status: planning baseline, 2026-11-25. Dates and delivery formats are not commit
 
 ## Current baseline
 
-Commit d8336d1 establishes the Sixtyseven development baseline on top of upstream d21a6a4. Phase 03.2 material inspection and Phase 03.3a material-write hardening have local and live Blender evidence from the development session. Reported baseline: 36 MCP tools, 35 Python and 22 TypeScript unit tests, 20 targeted mutations across the recorded suites. The first GitHub CI run is not part of this evidence until verified. See PROVENANCE.md.
+Commit d8336d1 establishes the Sixtyseven development baseline on top of upstream d21a6a4. Phase 03.2 material inspection and Phase 03.3a material-write hardening have local and live Blender evidence from the development session. Reported baseline: 36 MCP tools, 35 Python and 22 TypeScript unit tests, 20 targeted mutations across the recorded suites. GitHub CI was verified on Node 20 and 22 after the BMB-00 repairs. See PROVENANCE.md.
 
 ## Sequence
 
 | ID | Workstream | Status |
 | --- | --- | --- |
-| BMB-01 | Geometry and material inspection/write baseline | Implemented and locally verified; CI verification pending |
+| BMB-00 | Repository, version control and CI foundation | Implemented and verified |
+| BMB-01 | Geometry and material inspection/write baseline | Implemented; local, live Blender and CI evidence available |
 | BMB-02 | Generic shader capability architecture | Next: design and review |
 | BMB-03 | Generic shader editing and material assignment | Planned |
 | BMB-04 | Textures, reusable materials and material test scene | Planned |
@@ -19,6 +20,20 @@ Commit d8336d1 establishes the Sixtyseven development baseline on top of upstrea
 | BMB-07 | Product installation, diagnostics and lifecycle | Planned |
 | BMB-08 | Security, compatibility, licensing and release readiness | Planned |
 | BMB-09 | Public release and maintenance | Owner approval required |
+
+## BMB-00 - Repository and CI foundation
+
+Completed on 2026-11-25.
+
+- Independent private GitHub repository with preserved upstream history and licensing.
+- Branch-based development and reviewed pull requests.
+- Lockfile repair and strict TypeScript checks restored without weakening validation.
+- CI verified on Node 20 and 22: 62 tests per environment.
+- Successful build, Blender add-on packaging and artifact upload.
+- Git replaces routine source-code ZIP snapshots.
+
+Evidence: PR #7, merge commit ccd719b, CI run 45668572321.
+Remaining development-environment improvements belong to BMB-07.
 
 ## Next: BMB-02 / Phase 03.3b redesign
 
