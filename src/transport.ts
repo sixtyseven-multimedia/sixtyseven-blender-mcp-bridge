@@ -4,7 +4,6 @@ import type { AddressInfo } from "node:net";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { StreamableHTTPServerTransportOptions } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { BlenderBridgeClient } from "./bridge/client.js";
 import type { AppConfig } from "./config.js";
 import { isLoopbackHost } from "./config.js";
@@ -93,7 +92,7 @@ export const createExpressApp = (config: AppConfig, client: BlenderBridgeClient,
     } as unknown as StreamableHTTPServerTransportOptions);
     const server = createMcpServer(client, config);
     try {
-      await server.connect(transport as unknown as Transport);
+      await server.connect(transport);
       await transport.handleRequest(req, res, req.body);
       res.on("close", () => {
         void transport.close().catch((error: unknown) => {

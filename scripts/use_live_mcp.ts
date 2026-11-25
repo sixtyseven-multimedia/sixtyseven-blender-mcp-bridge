@@ -3,7 +3,6 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { CallToolResultSchema, ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
 
 const serverUrl = process.env.MCP_URL ?? "http://127.0.0.1:3000/mcp";
@@ -47,7 +46,7 @@ const sceneObjectNames = (result: ToolResult): string[] => {
 
 const main = async (): Promise<void> => {
   const transport = new StreamableHTTPClientTransport(new URL(serverUrl));
-  await client.connect(transport as unknown as Transport);
+  await client.connect(transport);
 
   const tools = await client.request({ method: "tools/list", params: {} }, ListToolsResultSchema);
   console.log(`connected: ${tools.tools.length} tools available`);
