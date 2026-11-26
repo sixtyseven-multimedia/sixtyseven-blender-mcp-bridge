@@ -12,7 +12,7 @@ Commit d8336d1 establishes the Sixtyseven development baseline on top of upstrea
 | --- | --- | --- |
 | BMB-00 | Repository, version control and CI foundation | Implemented and verified |
 | BMB-01 | Geometry and material inspection/write baseline | Implemented; local, live Blender and CI evidence available |
-| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented; Watchdog Green after iterative review and remediation; owner acceptance and merge approval pending |
+| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented; Watchdog Green after iterative review and remediation; owner accepted and merged on 2026-11-26 |
 | BMB-03 | Generic shader editing and material assignment | Planned |
 | BMB-04 | Textures, reusable materials and material test scene | Planned |
 | BMB-SK | Blender skill evaluation and integration | Planned; parallel evaluation, pre-showcase gate |
@@ -53,7 +53,7 @@ Implemented and technically verified on 2026-11-26. The owner confirmed that mul
 - GitHub CI run 45759947060 succeeded for implementation commit `effb2c327de4938e9375d7c6c51fffbfdc2c6469`.
 - Creative end-to-end feasibility demonstrated through MCP-driven jukebox modeling, materials, lighting, camera setup and iterative rendering. On 2026-11-26, the saved `jukebox_radio.blend` scene was read back (22 objects), and a 512 × 512 preview rendered successfully. This supplements but does not replace shader-specific tests or showcase acceptance.
 - Generic shader writes remain outside this increment.
-- Owner acceptance and explicit merge authorization remain separate and pending. PR #8 remains draft; BMB-03 contract planning may proceed without merging or modifying the reviewed revision.
+- Owner acceptance and explicit merge authorization were granted on 2026-11-26. PR #8 was merged into main at `a5bf580d43110dfac07b72133d78a6ff93c8995d`. BMB-03 contract planning is next; this approval does not authorize public release.
 
 See [BMB-02.2 Engineering Evidence](docs/BMB-02.2-EVIDENCE.md)
 for implementation evidence, limitations and the originally recorded review gates. The roadmap records the subsequent owner clarification of the completed technical review cycles.
