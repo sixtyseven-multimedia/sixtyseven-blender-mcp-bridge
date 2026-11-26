@@ -79,6 +79,8 @@ export const operationNames = [
   "list_materials",
   "get_material",
   "get_material_graph",
+  "list_shader_capabilities",
+  "get_shader_capabilities",
   "create_or_update_material",
   "assign_material",
   "create_light",

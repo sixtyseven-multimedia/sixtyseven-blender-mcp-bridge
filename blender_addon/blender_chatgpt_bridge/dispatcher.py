@@ -5,7 +5,7 @@ from typing import Any, Callable
 
 from .protocol import BridgeError
 from .validation import validate_operation_args
-from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection
+from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection, shader_inspection
 
 
 @dataclass
@@ -44,6 +44,8 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "list_materials": (material_inspection.list_materials, False),
     "get_material": (material_inspection.get_material, False),
     "get_material_graph": (material_inspection.get_material_graph, False),
+    "list_shader_capabilities": (shader_inspection.list_shader_capabilities, False),
+    "get_shader_capabilities": (shader_inspection.get_shader_capabilities, False),
     "create_or_update_material": (materials.create_or_update_material, True),
     "assign_material": (materials.assign_material, True),
     "create_light": (lights.create_light, True),

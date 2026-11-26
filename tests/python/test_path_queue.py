@@ -36,6 +36,89 @@ class PathQueueTests(unittest.TestCase):
             queue.submit("req-2", "get_status", {}, False)
         self.assertEqual(ctx.exception.code, "QUEUE_FULL")
 
+    def test_queue_recovers_from_unexpected_operation_error(self) -> None:
+        queue = CommandQueue(max_size=3)
+
+        before = queue.submit(
+            "req-before", "get_status", {}, False
+        )
+        failing = queue.submit(
+            "req-failing", "get_shader_capabilities", {}, False
+        )
+        after = queue.submit(
+            "req-after", "get_status", {}, False
+        )
+
+        calls = []
+        secret = "SIMULATED_PRIVATE_RNA_DIAGNOSTIC"
+
+        def dispatcher(operation, args):
+            calls.append(operation)
+
+            if operation == "get_shader_capabilities":
+                raise ReferenceError(secret)
+
+            return {"available": True}
+
+        self.assertEqual(queue.depth, 3)
+
+        executed = queue.execute_pending(dispatcher)
+
+        self.assertEqual(executed, 3)
+        self.assertEqual(queue.depth, 0)
+
+        self.assertEqual(calls, [
+            "get_status",
+            "get_shader_capabilities",
+            "get_status",
+        ])
+
+        for job in (before, failing, after):
+            self.assertTrue(job.started)
+            self.assertTrue(job.event.is_set())
+            self.assertIsNotNone(job.response)
+            self.assertEqual(
+                job.response["request_id"], job.request_id
+            )
+
+        for job in (before, after):
+            self.assertTrue(job.response["ok"])
+            self.assertEqual(
+                job.response["result"], {"available": True}
+            )
+
+        self.assertFalse(failing.response["ok"])
+        self.assertNotIn("result", failing.response)
+
+        self.assertEqual(failing.response["error"], {
+            "code": "INTERNAL_ERROR",
+            "message": "Unexpected Blender operation failure.",
+            "details": {"type": "ReferenceError"},
+        })
+
+        self.assertNotIn(secret, repr(failing.response))
+
+        replay = queue.submit(
+            "req-failing", "get_shader_capabilities", {}, False
+        )
+
+        self.assertIsNot(replay, failing)
+        self.assertTrue(replay.event.is_set())
+        self.assertEqual(replay.response, failing.response)
+        self.assertEqual(queue.depth, 0)
+        self.assertEqual(queue.execute_pending(dispatcher), 0)
+        self.assertEqual(len(calls), 3)
+
+        fresh = queue.submit(
+            "req-fresh", "get_status", {}, False
+        )
+
+        self.assertEqual(queue.execute_pending(dispatcher), 1)
+        self.assertTrue(fresh.event.is_set())
+        self.assertTrue(fresh.response["ok"])
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(queue.depth, 0)
+
     def test_queue_timeout_cancellation_prevents_execution(self) -> None:
         queue = CommandQueue(max_size=1)
         job = queue.submit("req-1", "create_primitive", {}, True)

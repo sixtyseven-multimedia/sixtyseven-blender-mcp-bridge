@@ -11,10 +11,29 @@ def _bpy():
 
 
 def _material(name):
-    m = _bpy().data.materials.get(name)
-    if m is None:
-        raise BridgeError('MATERIAL_NOT_FOUND', f'Material not found: {name}', status=409)
-    return m
+    selected = None
+
+    for material in _bpy().data.materials:
+        if material.name != name:
+            continue
+
+        if selected is not None:
+            raise BridgeError(
+                'VALIDATION_ERROR',
+                f'Ambiguous material name: {name}',
+                status=409,
+            )
+
+        selected = material
+
+    if selected is None:
+        raise BridgeError(
+            'MATERIAL_NOT_FOUND',
+            f'Material not found: {name}',
+            status=409,
+        )
+
+    return selected
 
 
 def _page(items, args):

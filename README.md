@@ -270,6 +270,8 @@ The MCP server exposes fixed, typed Blender tools for:
 - Creating primitives like cubes, planes, spheres, cylinders, cones, and torus meshes
 - Duplicating, renaming, transforming, hiding, and deleting exact object names
 - Creating and assigning materials
+- Inspecting registered shader node capabilities
+- Inspecting typed socket defaults, constraints and write eligibility
 - Creating and updating lights
 - Creating or updating cameras
 - Setting world background

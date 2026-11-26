@@ -20,10 +20,47 @@ assert(!getMeshSchema.safeParse({name:'Cube',limit:513}).success);
 assert(!setShadingSchema.safeParse({...base,mode:'auto'}).success);
 console.log('PASS: schema positives and 19 negative counterprobes');
 const original = ['get_status','get_scene_summary','get_object','create_primitive','duplicate_object','rename_object','set_transform','set_visibility','create_or_update_material','assign_material','create_light','update_light','create_or_update_camera','set_world','add_modifier','remove_modifier','delete_objects','render_preview','save_copy'];
-const expected = [...original,'get_mesh','create_mesh','edit_mesh','set_shading','create_curve','get_curve','edit_curve','sweep_profile','loft_profiles','convert_to_mesh','sweep_custom_profile','evaluate_mesh','analyze_geometry','boolean'].map(v=>'blender_'+v).sort();
+const expected = [...original,'get_mesh','create_mesh','edit_mesh','set_shading','create_curve','get_curve','edit_curve','sweep_profile','loft_profiles','convert_to_mesh','sweep_custom_profile','evaluate_mesh','analyze_geometry','boolean','list_materials','get_material','get_material_graph','list_shader_capabilities','get_shader_capabilities'].map(v=>'blender_'+v).sort();
 assert.deepEqual(TOOL_DEFINITIONS.map(t=>t.name).sort(),expected);
+const shaderSocket = {
+  identifier: 'Roughness',
+  name: 'Roughness',
+  direction: 'INPUT',
+  socket_type: 'VALUE',
+  socket_class: 'NodeSocketFloatFactor',
+  rna_type: 'FLOAT',
+  value_type: 'FLOAT',
+  value: 0.5,
+  readable: true,
+  constraints: {
+    hard_min: 0, hard_max: 1,
+    soft_min: 0, soft_max: 1,
+    array_length: 0
+  },
+  enabled: true,
+  unavailable: false,
+  linked: false,
+  rna_readonly: false,
+  write_supported: true,
+  write_eligible: true,
+  blocked_reason: null
+};
+
+const shaderResult = {
+  material_name: 'Material',
+  node_name: 'Shader',
+  node_type: 'ShaderNodeBsdfPrincipled',
+  material_editable: true,
+  tree_editable: true,
+  total: 1,
+  offset: 0,
+  next_offset: null,
+  items: [shaderSocket]
+};
+
+let shaderResponse = shaderResult;
 const calls=[];
-const mock = {call:async (op,args,opts)=>{calls.push({op,args,opts});return {requestId:'test',warnings:[],result:op==='render_preview'?{image_base64:'YWJj',mime_type:'image/jpeg'}:{operation:op}};}};
+const mock = {call:async (op,args,opts)=>{calls.push({op,args,opts});return {requestId:'test',warnings:[],result:op==='get_shader_capabilities'?shaderResponse:op==='render_preview'?{image_base64:'YWJj',mime_type:'image/jpeg'}:{operation:op}};}};
 const server = createMcpServer(mock,loadConfig({BLENDER_BRIDGE_TOKEN:'test-token'}));
 const client = new Client({name:'mesh-contract-test',version:'0.1.0'});
 const [ct,st] = InMemoryTransport.createLinkedPair();
@@ -34,11 +71,74 @@ try {
     const r=await client.callTool({name:'blender_'+name,arguments:args});
     assert.equal(r.structuredContent?.ok,true,JSON.stringify(r)); assert.equal(calls.at(-1).op,name); assert.equal(calls.at(-1).opts.readOnly,readonly);
   }
+  const shaderArgs = {
+    name: 'blender_get_shader_capabilities',
+    arguments: {
+      material_name: 'Material',
+      node_name: 'Shader'
+    }
+  };
+
+  const positive = await client.callTool(shaderArgs);
+
+  assert.equal(positive.isError, undefined);
+  assert.equal(positive.structuredContent?.ok, true);
+  assert.deepEqual(
+    positive.structuredContent?.result,
+    shaderResult
+  );
+  assert.equal(calls.at(-1).op, 'get_shader_capabilities');
+  assert.equal(calls.at(-1).opts.readOnly, true);
+
+  console.log('PASS: valid shader output through actual MCP SDK');
+
+  for (const [label, response] of [
+    [
+      'structural contradiction',
+      {
+        ...shaderResult,
+        items: [{ ...shaderSocket, direction: 'SIDEWAYS' }]
+      }
+    ],
+    [
+      'semantic socket contradiction',
+      {
+        ...shaderResult,
+        items: [{ ...shaderSocket, write_supported: false }]
+      }
+    ],
+    [
+      'semantic material contradiction',
+      {
+        ...shaderResult,
+        material_editable: false
+      }
+    ]
+  ]) {
+    shaderResponse = response;
+    const before = calls.length;
+    const rejected = await client.callTool(shaderArgs);
+
+    assert.equal(calls.length, before + 1);
+    assert.equal(rejected.isError, true, label);
+    assert.notEqual(rejected.structuredContent?.ok, true, label);
+
+    console.log('PASS: MCP rejects ' + label);
+  }
+
+  shaderResponse = shaderResult;
+
+  const restored = await client.callTool(shaderArgs);
+  assert.equal(restored.structuredContent?.ok, true);
+  assert.deepEqual(restored.structuredContent?.result, shaderResult);
+
+  console.log('PASS: valid shader output restored');
+
   const count=calls.length;
   const fail=await client.callTool({name:'blender_edit_mesh',arguments:{...edit,offset:0}});
   assert.equal(fail.isError,true); assert.equal(calls.length,count,'invalid request reached bridge');
   const preview=await client.callTool({name:'blender_render_preview',arguments:{width:128,height:128}});
   assert.equal(preview.structuredContent?.result?.image_base64,'YWJj','existing experimental image path lost');
   assert.equal(preview.content.find(c=>c.type==='image')?.data,'YWJj','standard image block lost');
-  console.log('PASS: actual SDK lists 33 tools, routes 4 new tools, rejects invalid request before bridge, preserves both preview channels (mock data only)');
+  console.log('PASS: actual SDK lists 38 tools, routes 4 new tools, rejects invalid request before bridge, preserves both preview channels (mock data only)');
 } finally { await client.close(); await server.close(); }

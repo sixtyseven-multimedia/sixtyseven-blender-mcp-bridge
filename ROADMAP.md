@@ -12,7 +12,7 @@ Commit d8336d1 establishes the Sixtyseven development baseline on top of upstrea
 | --- | --- | --- |
 | BMB-00 | Repository, version control and CI foundation | Implemented and verified |
 | BMB-01 | Geometry and material inspection/write baseline | Implemented; local, live Blender and CI evidence available |
-| BMB-02 | Generic shader capability architecture | Next: design and review |
+| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented and technically verified; independent review pending |
 | BMB-03 | Generic shader editing and material assignment | Planned |
 | BMB-04 | Textures, reusable materials and material test scene | Planned |
 | BMB-05 | Jukebox showcase: geometry, materials, lighting, rendering | Planned |
@@ -41,6 +41,19 @@ The previous proposal to add nine fixed Principled BSDF fields is deferred, not 
 
 Validate the design against renamed shaders, linked sockets, multiple nodes, groups, version differences, incompatible links, missing properties and failure paths. Define a bounded transactional edit contract, independent readback and failure semantics before implementation. Do not claim revision coverage for uninspected state.
 
+### BMB-02.2 - Generic Shader Capability Discovery
+
+Implemented and technically verified on 2026-11-26.
+
+- 38 MCP tools.
+- Seven Blender runtime suites passed.
+- 56 targeted mutation checks passed.
+- Live shader registry and socket discovery verified.
+- Generic shader writes remain outside this increment.
+
+See [BMB-02.2 Engineering Evidence](docs/BMB-02.2-EVIDENCE.md)
+for implementation evidence, limitations and pending review gates.
+
 ## BMB-03 to BMB-05
 
 Implement approved graph operations in small reviewable increments. Preserve existing tool contracts or document intentional breaking changes. Address shared mesh data and material slots (former M07 / Phase 03.3c). Add procedural texture and reusable material capabilities. Demonstrate the results with a material test scene and then a jukebox showcase. Record any manual steps honestly.
@@ -48,6 +61,32 @@ Implement approved graph operations in small reviewable increments. Preserve exi
 ## BMB-06 to BMB-07
 
 Assess gaps against real workflows before expanding scope. Investigate a standalone installer or portable manager, optional verified Blender downloads, token setup, process lifecycle, reconnect handling, health diagnostics, clean uninstall and updates. Evaluate executable packaging and headless containers separately. Avoid assuming that interactive GPU workflows work in containers. No cross-application framework work in this repository.
+
+### BMB-07 - Bridge Launcher and Lifecycle Management
+
+Status: Planned. Implementation deferred until the current capability milestones are complete.
+
+- Provide a standalone launcher or portable manager for coordinated startup, shutdown and restart.
+- Support portable Windows installations without requiring administrator privileges.
+- Detect existing Blender, bridge server and tunnel processes.
+- Establish secure token exchange without manual clipboard operations.
+- Handle token rotation, authentication failures and controlled reconnection.
+- Verify add-on, Node server and protocol compatibility.
+- Validate MCP capability discovery against the expected tool catalog.
+- Provide consolidated readiness indicators and actionable diagnostics.
+- Prevent duplicate processes and uncontrolled restart loops.
+- Support clean updates, shutdown and recovery.
+- Preserve authentication boundaries and avoid persistent plaintext secrets.
+- Evaluate executable packaging independently of the launcher design.
+
+Acceptance criteria:
+
+- Repeatable startup, restart and shutdown without manual token copying.
+- Existing processes and authentication failures are handled safely.
+- Component readiness and compatibility are independently verified.
+- Portable operation is demonstrated in the supported Windows environments.
+- Positive tests, negative counterprobes and recovery tests provide evidence for independent review.
+- WATCHDOG APPROVED and release approval remain separate decisions.
 
 ## BMB-08 to BMB-09
 
