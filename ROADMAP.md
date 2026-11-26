@@ -1,6 +1,6 @@
 # Development roadmap
 
-Status: planning baseline, 2026-11-25. Dates and delivery formats are not commitments.
+Status: planning baseline, updated 2026-11-26. Dates and delivery formats are not commitments.
 
 ## Current baseline
 
@@ -12,7 +12,7 @@ Commit d8336d1 establishes the Sixtyseven development baseline on top of upstrea
 | --- | --- | --- |
 | BMB-00 | Repository, version control and CI foundation | Implemented and verified |
 | BMB-01 | Geometry and material inspection/write baseline | Implemented; local, live Blender and CI evidence available |
-| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented and technically verified; independent review pending |
+| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented; Watchdog Green after iterative review and remediation; owner acceptance and merge approval pending |
 | BMB-03 | Generic shader editing and material assignment | Planned |
 | BMB-04 | Textures, reusable materials and material test scene | Planned |
 | BMB-SK | Blender skill evaluation and integration | Planned; parallel evaluation, pre-showcase gate |
@@ -36,7 +36,7 @@ Completed on 2026-11-25.
 Evidence: PR #7, merge commit ccd719b, CI run 45668572321.
 Remaining development-environment improvements belong to BMB-07.
 
-## Next: BMB-02 / Phase 03.3b redesign
+## BMB-02 / Phase 03.3b redesign
 
 The previous proposal to add nine fixed Principled BSDF fields is deferred, not implemented. First define a bounded capability catalog for node types, sockets and editable properties; distinguish read-only discovery from write permissions; specify typed values, stable identifiers, graph revision scope and conflict handling. Decide which capabilities are dynamically discoverable and which require explicit allowlisting. No unrestricted RNA traversal or arbitrary Python execution.
 
@@ -44,18 +44,21 @@ Validate the design against renamed shaders, linked sockets, multiple nodes, gro
 
 ### BMB-02.2 - Generic Shader Capability Discovery
 
-Implemented and technically verified on 2026-11-26.
+Implemented and technically verified on 2026-11-26. The owner confirmed that multiple pre-commit Watchdog review and remediation cycles were completed and that the final technical result was Green. No redundant code-review cycle is planned solely because the draft PR has no submitted GitHub review. Independent reviewer identity and revision linkage beyond the existing engineering evidence have not been separately established; this is not a claim of formal WATCHDOG APPROVED certification.
 
 - 38 MCP tools.
 - Seven Blender runtime suites passed.
 - 56 targeted mutation checks passed.
 - Live shader registry and socket discovery verified.
+- GitHub CI run 45759947060 succeeded for implementation commit `effb2c327de4938e9375d7c6c51fffbfdc2c6469`.
+- Creative end-to-end feasibility demonstrated through MCP-driven jukebox modeling, materials, lighting, camera setup and iterative rendering. On 2026-11-26, the saved `jukebox_radio.blend` scene was read back (22 objects), and a 512 × 512 preview rendered successfully. This supplements but does not replace shader-specific tests or showcase acceptance.
 - Generic shader writes remain outside this increment.
+- Owner acceptance and explicit merge authorization remain separate and pending. PR #8 remains draft; BMB-03 contract planning may proceed without merging or modifying the reviewed revision.
 
 See [BMB-02.2 Engineering Evidence](docs/BMB-02.2-EVIDENCE.md)
-for implementation evidence, limitations and pending review gates.
+for implementation evidence, limitations and the originally recorded review gates. The roadmap records the subsequent owner clarification of the completed technical review cycles.
 
-## BMB-03 to BMB-05
+## Next: BMB-03 to BMB-05
 
 Implement approved graph operations in small reviewable increments. Preserve existing tool contracts or document intentional breaking changes. Address shared mesh data and material slots (former M07 / Phase 03.3c). Add procedural texture and reusable material capabilities. Demonstrate the results with a material test scene and then a jukebox showcase. Record any manual steps honestly.
 
@@ -130,4 +133,4 @@ Evaluate voluntary sponsorship for ongoing open-source maintenance (for example 
 - Reviewable commit and reproducible instructions; independent review and explicit release approval as applicable.
 - No silent production changes, no automatic public release.
 
-The roadmap order is provisional beyond the next shader architecture review. Packaging and broader capability work can be reprioritized based on evidence without pulling unrelated implementation into the current phase.
+The roadmap order is provisional beyond the next shader editing contract increment. Packaging and broader capability work can be reprioritized based on evidence without pulling unrelated implementation into the current phase.
