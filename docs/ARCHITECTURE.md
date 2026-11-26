@@ -15,4 +15,23 @@ HTTP bridge worker threads never call `bpy`. They authenticate, parse bounded JS
 
 The protocol version is `1.0.0`. TypeScript and Python maintain matching conceptual schemas and stable error codes.
 
+## Shader Capability Discovery
+
+Shader discovery separates Blender registration, declared bridge
+support and actual socket write eligibility.
+
+The capability policy is explicitly allowlisted and defaults
+to denial. Exact material and top-level node names identify
+the inspection target. Socket direction and identifier
+identify sockets within that target.
+
+Discovery exposes typed default values, RNA constraints and
+blocking reasons through bounded read-only operations.
+
+TypeScript validates structural and semantic response invariants.
+Discovery does not authorize or perform shader writes.
+
+See [BMB-02.2 Engineering Evidence](BMB-02.2-EVIDENCE.md)
+for verified behavior and known limitations.
+
 `blender_batch_operations` is intentionally omitted in v1. Reliable rollback cannot be claimed across supported Blender versions without deeper undo-stack testing, and the brief allows omitting the batch tool when safe rollback is not demonstrably implemented.

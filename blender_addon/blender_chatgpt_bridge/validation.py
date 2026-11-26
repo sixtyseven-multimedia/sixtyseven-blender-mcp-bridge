@@ -34,6 +34,8 @@ OPERATION_NAMES = {
     "list_materials",
     "get_material",
     "get_material_graph",
+    "list_shader_capabilities",
+    "get_shader_capabilities",
     "create_or_update_material",
     "assign_material",
     "create_light",
@@ -106,6 +108,9 @@ def reject_bad_scalars(value: Any) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    from .shader_validation import OPS as SHADER_OPS, validate_shader_args
+    if operation in SHADER_OPS:
+        return validate_shader_args(operation, args)
     from .material_validation import OPS as MATERIAL_OPS, validate_material_args
     if operation in MATERIAL_OPS:
         return validate_material_args(operation, args)

@@ -37,7 +37,18 @@ def main() -> int:
             "blender --background --factory-startup --python blender_tests/smoke_test.py"
         )
         return 1
-    for test in ("blender_tests/smoke_test.py", "blender_tests/mesh_form_test.py", "scripts/test_curve_runtime.py", "scripts/test_form_runtime.py"):
+    tests = (
+        "blender_tests/smoke_test.py",
+        "blender_tests/mesh_form_test.py",
+        "scripts/test_curve_runtime.py",
+        "scripts/test_form_runtime.py",
+        "tests/python/blender_material_inspection_runtime.py",
+        "tests/python/blender_material_write_runtime.py",
+        "scripts/test_shader_runtime.py",
+    )
+
+    for test in tests:
+        print(f"START: {test}", flush=True)
         result = subprocess.call(
         [
             blender,
@@ -45,13 +56,19 @@ def main() -> int:
             "--gpu-backend", "opengl",
             "--factory-startup",
             "--python-exit-code", "1",
+            "--python-expr", "if not __debug__: raise RuntimeError('Assertions disabled')",
             "--python",
             str(ROOT / test),
         ],
         cwd=ROOT,
         )
         if result:
+            print(f"FAIL: {test} (exit code {result})", flush=True)
             return result
+
+        print(f"PASS: {test}", flush=True)
+
+    print(f"PASS: {len(tests)}/{len(tests)} Blender runtime suites", flush=True)
     return 0
 
 

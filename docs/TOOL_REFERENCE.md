@@ -26,6 +26,22 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 
 Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint: false`, `destructiveHint: false`. Preview returns an MCP image content block plus metadata.
 
+## Shader Capability Discovery
+
+| Tool | Access | Parameters |
+| --- | --- | --- |
+| `blender_list_shader_capabilities` | read-only | `offset`, `limit` |
+| `blender_get_shader_capabilities` | read-only | exact `material_name`, exact `node_name`, `offset`, `limit` |
+
+Pagination defaults to offset 0 and limit 8.
+Maximum page size is 16; maximum request offset is 100000.
+
+Registered node types are not necessarily supported or eligible.
+Socket defaults are not evaluated shader results.
+RNA constraints are not semantic shader limits.
+
+Generic shader writes are not provided by these tools.
+
 ## Defaults And Limits
 
 - Names: maximum 128 characters, exact match required.

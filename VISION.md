@@ -20,6 +20,20 @@ Blender is the product focus. The bridge should expose Blender's native capabili
 - Positive, negative and targeted mutation tests, with real Blender runtime evidence.
 - Preserve upstream history, attribution and license obligations; see PROVENANCE.md.
 
+## Architectural boundaries
+
+The bridge is Blender-specific in implementation, modular in structure,
+and standardized at its external interfaces.
+
+- Keep functional components loosely coupled and replaceable.
+- Maintain stable, typed MCP tool contracts.
+- Encapsulate Blender-specific API access.
+- Prefer declarative capability definitions where appropriate.
+- Avoid speculative abstractions and cross-application frameworks.
+
+Extensibility must support future Blender capabilities and external
+integrations without requiring unrelated orchestration infrastructure.
+
 ## Distribution and public release
 
 The repository remains private during development. Public release requires explicit owner approval, a security and licensing review, reproducible installation, useful documentation, and convincing end-to-end demonstrations.
