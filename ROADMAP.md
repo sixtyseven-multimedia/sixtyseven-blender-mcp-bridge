@@ -1,6 +1,6 @@
 # Development roadmap
 
-Status: planning baseline, 2026-11-25. Dates and delivery formats are not commitments.
+Status: planning baseline, updated 2026-11-26. Dates and delivery formats are not commitments.
 
 ## Current baseline
 
@@ -12,9 +12,10 @@ Commit d8336d1 establishes the Sixtyseven development baseline on top of upstrea
 | --- | --- | --- |
 | BMB-00 | Repository, version control and CI foundation | Implemented and verified |
 | BMB-01 | Geometry and material inspection/write baseline | Implemented; local, live Blender and CI evidence available |
-| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented and technically verified; independent review pending |
+| BMB-02 | Generic shader capability architecture | BMB-02.2 implemented; Watchdog Green after iterative review and remediation; owner accepted and merged on 2026-11-26 |
 | BMB-03 | Generic shader editing and material assignment | Planned |
 | BMB-04 | Textures, reusable materials and material test scene | Planned |
+| BMB-SK | Blender skill evaluation and integration | Planned; parallel evaluation, pre-showcase gate |
 | BMB-05 | Jukebox showcase: geometry, materials, lighting, rendering | Planned |
 | BMB-06 | Broader Blender capabilities: modifiers, animation and further native features | Planned; prioritize after gap review |
 | BMB-07 | Product installation, diagnostics and lifecycle | Planned |
@@ -35,7 +36,7 @@ Completed on 2026-11-25.
 Evidence: PR #7, merge commit ccd719b, CI run 45668572321.
 Remaining development-environment improvements belong to BMB-07.
 
-## Next: BMB-02 / Phase 03.3b redesign
+## BMB-02 / Phase 03.3b redesign
 
 The previous proposal to add nine fixed Principled BSDF fields is deferred, not implemented. First define a bounded capability catalog for node types, sockets and editable properties; distinguish read-only discovery from write permissions; specify typed values, stable identifiers, graph revision scope and conflict handling. Decide which capabilities are dynamically discoverable and which require explicit allowlisting. No unrestricted RNA traversal or arbitrary Python execution.
 
@@ -43,20 +44,45 @@ Validate the design against renamed shaders, linked sockets, multiple nodes, gro
 
 ### BMB-02.2 - Generic Shader Capability Discovery
 
-Implemented and technically verified on 2026-11-26.
+Implemented and technically verified on 2026-11-26. The owner confirmed that multiple pre-commit Watchdog review and remediation cycles were completed and that the final technical result was Green. No redundant code-review cycle is planned solely because the draft PR has no submitted GitHub review. Independent reviewer identity and revision linkage beyond the existing engineering evidence have not been separately established; this is not a claim of formal WATCHDOG APPROVED certification.
 
 - 38 MCP tools.
 - Seven Blender runtime suites passed.
 - 56 targeted mutation checks passed.
 - Live shader registry and socket discovery verified.
+- GitHub CI run 45759947060 succeeded for implementation commit `effb2c327de4938e9375d7c6c51fffbfdc2c6469`.
+- Creative end-to-end feasibility demonstrated through MCP-driven jukebox modeling, materials, lighting, camera setup and iterative rendering. On 2026-11-26, the saved `jukebox_radio.blend` scene was read back (22 objects), and a 512 × 512 preview rendered successfully. This supplements but does not replace shader-specific tests or showcase acceptance.
 - Generic shader writes remain outside this increment.
+- Owner acceptance and explicit merge authorization were granted on 2026-11-26. PR #8 was merged into main at `a5bf580d43110dfac07b72133d78a6ff93c8995d`. BMB-03 contract planning is next; this approval does not authorize public release.
 
 See [BMB-02.2 Engineering Evidence](docs/BMB-02.2-EVIDENCE.md)
-for implementation evidence, limitations and pending review gates.
+for implementation evidence, limitations and the originally recorded review gates. The roadmap records the subsequent owner clarification of the completed technical review cycles.
 
-## BMB-03 to BMB-05
+## Next: BMB-03 to BMB-05
 
 Implement approved graph operations in small reviewable increments. Preserve existing tool contracts or document intentional breaking changes. Address shared mesh data and material slots (former M07 / Phase 03.3c). Add procedural texture and reusable material capabilities. Demonstrate the results with a material test scene and then a jukebox showcase. Record any manual steps honestly.
+
+## BMB-SK — Blender Skill Evaluation & Integration
+
+Status: Planned. Evaluation may proceed in parallel with capability development; integration must not bypass existing review or approval gates. Before BMB-05 showcase production, complete the relevant skill evaluation and resolve or explicitly accept blocking capability gaps.
+
+- Evaluate revision-pinned sources, initially https://github.com/EL4CTEO/blender-skills and https://github.com/RobLe3/cc-blender-skill. Verify licenses, provenance, dependencies and third-party assets; preserve required notices and credit original authors.
+- Separate reusable Blender domain knowledge from agent-specific tooling, executable scripts and project-specific knowledge. Adapt only reviewed content to the typed, bounded MCP contracts; no arbitrary Python execution, unrestricted RNA traversal or security bypass.
+- Cover modeling, topology, material physics, glass, wood, textures, lighting, scene composition, reflections, shadows, rendering, camera work and animation. Teach principles and tradeoffs rather than fixed creative recipes.
+- Map each relevant technique to existing capabilities, limitations and proposed extensions. Prioritize gaps by workflow evidence; use the normal implementation and review gates for every extension.
+- Compare identical tasks with and without skills using recorded prompts, model/version, bridge revision, scene baseline and comparable resource budgets; assess visual quality, technical correctness, tool failures, reproducibility and manual intervention. Include positive and negative counterprobes.
+- Keep private Rock City and Sixtyseven Toolbox knowledge out of the public skill package. Document source revisions, adaptations, evaluation results and remaining limitations before acceptance.
+
+## BMB-05 — Showcase production requirements
+
+The existing jukebox prototype is a feasibility demonstration, not a finished showcase. Target a premium product-film presentation of Rock’n’Rolla Model ’67.
+
+- Validate physically plausible materials, glass, wood, metal, textures, reflections and shadows in a representative material test scene.
+- Evaluate controlled studio lighting, exposure, color management, render-engine settings, image quality and bounded preview delivery.
+- Verify camera framing, focal length, depth of field, macro shots, smooth contour-following camera motion, full turntable coverage and deterministic animation/render workflows.
+- Derive missing capabilities from these requirements before showcase production; prioritize and approve them separately rather than embedding unrelated changes in BMB-03.
+- Record actual human–AI creative iterations, initial prompt, skill revisions, tool usage and manual steps. Obtain owner approval before public documentation or asset release.
+- Require technical evidence and separate human visual acceptance; a green technical gate alone does not establish showcase quality.
 
 ## BMB-06 to BMB-07
 
@@ -107,4 +133,4 @@ Evaluate voluntary sponsorship for ongoing open-source maintenance (for example 
 - Reviewable commit and reproducible instructions; independent review and explicit release approval as applicable.
 - No silent production changes, no automatic public release.
 
-The roadmap order is provisional beyond the next shader architecture review. Packaging and broader capability work can be reprioritized based on evidence without pulling unrelated implementation into the current phase.
+The roadmap order is provisional beyond the next shader editing contract increment. Packaging and broader capability work can be reprioritized based on evidence without pulling unrelated implementation into the current phase.
