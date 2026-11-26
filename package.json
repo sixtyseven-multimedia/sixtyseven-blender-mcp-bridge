@@ -13,7 +13,7 @@
   },
   "homepage": "https://github.com/bakaroart/blender-chatgpt-mcp#readme",
   "engines": {
-    "node": ">=20"
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "bin": {
     "blender-chatgpt-mcp": "dist/index.js"
@@ -35,18 +35,18 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {
-    "@eslint/js": "^9.17.0",
+    "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.0",
-    "@types/node": "^22.10.2",
-    "eslint": "^9.17.0",
-    "tsx": "^4.19.2",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.15.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.18.2",
-    "vitest": "^4.1.9"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
