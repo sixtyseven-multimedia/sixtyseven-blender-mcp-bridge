@@ -15,6 +15,7 @@ Commit d8336d1 establishes the Sixtyseven development baseline on top of upstrea
 | BMB-02 | Generic shader capability architecture | BMB-02.2 implemented and technically verified; independent review pending |
 | BMB-03 | Generic shader editing and material assignment | Planned |
 | BMB-04 | Textures, reusable materials and material test scene | Planned |
+| BMB-SK | Blender skill evaluation and integration | Planned; parallel evaluation, pre-showcase gate |
 | BMB-05 | Jukebox showcase: geometry, materials, lighting, rendering | Planned |
 | BMB-06 | Broader Blender capabilities: modifiers, animation and further native features | Planned; prioritize after gap review |
 | BMB-07 | Product installation, diagnostics and lifecycle | Planned |
@@ -57,6 +58,28 @@ for implementation evidence, limitations and pending review gates.
 ## BMB-03 to BMB-05
 
 Implement approved graph operations in small reviewable increments. Preserve existing tool contracts or document intentional breaking changes. Address shared mesh data and material slots (former M07 / Phase 03.3c). Add procedural texture and reusable material capabilities. Demonstrate the results with a material test scene and then a jukebox showcase. Record any manual steps honestly.
+
+## BMB-SK — Blender Skill Evaluation & Integration
+
+Status: Planned. Evaluation may proceed in parallel with capability development; integration must not bypass existing review or approval gates. Before BMB-05 showcase production, complete the relevant skill evaluation and resolve or explicitly accept blocking capability gaps.
+
+- Evaluate revision-pinned sources, initially https://github.com/EL4CTEO/blender-skills and https://github.com/RobLe3/cc-blender-skill. Verify licenses, provenance, dependencies and third-party assets; preserve required notices and credit original authors.
+- Separate reusable Blender domain knowledge from agent-specific tooling, executable scripts and project-specific knowledge. Adapt only reviewed content to the typed, bounded MCP contracts; no arbitrary Python execution, unrestricted RNA traversal or security bypass.
+- Cover modeling, topology, material physics, glass, wood, textures, lighting, scene composition, reflections, shadows, rendering, camera work and animation. Teach principles and tradeoffs rather than fixed creative recipes.
+- Map each relevant technique to existing capabilities, limitations and proposed extensions. Prioritize gaps by workflow evidence; use the normal implementation and review gates for every extension.
+- Compare identical tasks with and without skills using recorded prompts, model/version, bridge revision, scene baseline and comparable resource budgets; assess visual quality, technical correctness, tool failures, reproducibility and manual intervention. Include positive and negative counterprobes.
+- Keep private Rock City and Sixtyseven Toolbox knowledge out of the public skill package. Document source revisions, adaptations, evaluation results and remaining limitations before acceptance.
+
+## BMB-05 — Showcase production requirements
+
+The existing jukebox prototype is a feasibility demonstration, not a finished showcase. Target a premium product-film presentation of Rock’n’Rolla Model ’67.
+
+- Validate physically plausible materials, glass, wood, metal, textures, reflections and shadows in a representative material test scene.
+- Evaluate controlled studio lighting, exposure, color management, render-engine settings, image quality and bounded preview delivery.
+- Verify camera framing, focal length, depth of field, macro shots, smooth contour-following camera motion, full turntable coverage and deterministic animation/render workflows.
+- Derive missing capabilities from these requirements before showcase production; prioritize and approve them separately rather than embedding unrelated changes in BMB-03.
+- Record actual human–AI creative iterations, initial prompt, skill revisions, tool usage and manual steps. Obtain owner approval before public documentation or asset release.
+- Require technical evidence and separate human visual acceptance; a green technical gate alone does not establish showcase quality.
 
 ## BMB-06 to BMB-07
 
