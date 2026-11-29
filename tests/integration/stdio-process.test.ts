@@ -98,6 +98,19 @@ const expectRefused = async (child: Child, reason?: string) => {
   if (reason) expect(refused[0]?.reason).toBe(reason);
 };
 
+/**
+ * Zwei vollständige weitere Aufrufe nach einem Beobachtungsfenster. Eine unerlaubte Wirkung, die erst beim
+ * nächsten Eingang oder Aufruf eintritt, liegt dann vor. Eine nur zeitlich verzögerte Wirkung, die später
+ * als Fenster und diese Aufrufe eintritt, kann damit nicht ausgeschlossen werden.
+ */
+const laterRoundTrips = async (child: Child) => {
+  bridge.mode = "ok";
+  for (const id of [101, 102]) {
+    child.call(id, "blender_get_status");
+    expect((await child.reply(id)).result?.structuredContent?.ok).toBe(true);
+  }
+};
+
 /** Das Testlimit der Blöcke liegt über der Obergrenze des Prüfgerüsts; es ist keine Produktanforderung. */
 const BLOCK = { timeout: 90000 };
 
@@ -292,6 +305,10 @@ describe("stdio protocol channel", BLOCK, () => {
     expect((await child.reply(1))?.result?.structuredContent?.ok).toBe(true);
     expect(await child.exited(300)).toBe("running");
     expect(eventsOf(child, "startup")).toHaveLength(1);
+    await laterRoundTrips(child);
+    expect(eventsOf(child, "shutdown_started")).toEqual([]);
+    expect(eventsOf(child, "startup")).toHaveLength(1);
+    expect(await child.exited(0)).toBe("running");
   });
 
   it("T10 refuses every invalid configuration without output or bridge contact", async () => {
@@ -366,6 +383,9 @@ describe("stdio lifecycle and cancellation", BLOCK, () => {
     expect(await child.replyWithin(7, 600)).toBeUndefined();
     expect(bridge.requests).toHaveLength(1);
     expect(eventsOf(child, "bridge_command").map((e) => e.outcome)).toEqual(["cancelled"]);
+    await laterRoundTrips(child);
+    expect(child.peekReply(7)).toBeUndefined();
+    expect(bridge.requests.map((r) => r.operation)).toEqual(["create_primitive", "get_status", "get_status"]);
   });
 
   it("T17 sends nothing when call and cancel arrive in one write", async () => {
@@ -376,6 +396,9 @@ describe("stdio lifecycle and cancellation", BLOCK, () => {
     );
     expect(await child.replyWithin(7, 600)).toBeUndefined();
     expect(bridge.requests).toHaveLength(0);
+    await laterRoundTrips(child);
+    expect(child.peekReply(7)).toBeUndefined();
+    expect(bridge.requests.map((r) => r.operation)).toEqual(["get_status", "get_status"]);
   });
 
   it("T18 reports a command timeout as before and logs it as timeout", async () => {
@@ -408,6 +431,8 @@ describe("stdio lifecycle and cancellation", BLOCK, () => {
     child.send({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 7 } });
     expect(await until(() => bridge.requests[1]!.aborted, 1000)).toBe(true);
     expect(await child.replyWithin(7, 300)).toBeUndefined();
+    await laterRoundTrips(child);
+    expect(child.peekReply(7)).toBeUndefined();
   });
 
   it("T21 keeps no state per connection or client capability", async () => {
