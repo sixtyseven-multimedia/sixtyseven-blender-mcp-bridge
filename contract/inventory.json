@@ -1,0 +1,1006 @@
+{
+  "projectedTools": [
+    "add_modifier",
+    "edit_mesh"
+  ],
+  "noArgumentTools": [
+    "get_status"
+  ],
+  "tools": {
+    "get_status": {
+      "tag": null,
+      "variants": {
+        "_": {}
+      }
+    },
+    "get_scene_summary": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "include_hidden": {
+            "default": false
+          },
+          "object_types": "optional",
+          "max_objects": {
+            "default": 100
+          }
+        }
+      }
+    },
+    "get_object": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required"
+        }
+      }
+    },
+    "create_primitive": {
+      "tag": "primitive_type",
+      "variants": {
+        "cube": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          }
+        },
+        "plane": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          },
+          "radius": "optional"
+        },
+        "uv_sphere": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          },
+          "segments": "optional",
+          "ring_count": "optional",
+          "radius": "optional"
+        },
+        "ico_sphere": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          },
+          "segments": "optional",
+          "radius": "optional"
+        },
+        "cylinder": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          },
+          "vertices": "optional",
+          "radius": "optional",
+          "depth": "optional"
+        },
+        "cone": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          },
+          "vertices": "optional",
+          "radius": "optional",
+          "depth": "optional"
+        },
+        "torus": {
+          "primitive_type": "required",
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "collection_name": "optional",
+          "name_conflict": {
+            "default": "error"
+          },
+          "major_radius": "optional",
+          "minor_radius": "optional",
+          "segments": "optional"
+        }
+      }
+    },
+    "duplicate_object": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "source_name": "required",
+          "new_name": "required",
+          "linked_data": {
+            "default": false
+          },
+          "location": "optional",
+          "rotation_euler": "optional",
+          "scale": "optional"
+        }
+      }
+    },
+    "rename_object": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "current_name": "required",
+          "new_name": "required"
+        }
+      }
+    },
+    "set_transform": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "location": "optional",
+          "rotation_euler": "optional",
+          "scale": "optional",
+          "allow_zero_scale": {
+            "default": false
+          }
+        }
+      }
+    },
+    "set_visibility": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "hide_viewport": "optional",
+          "hide_render": "optional"
+        }
+      }
+    },
+    "add_modifier": {
+      "tag": "modifier_type",
+      "variants": {
+        "bevel": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "width": {
+            "default": 0.1
+          },
+          "segments": {
+            "default": 1
+          },
+          "limit_method": {
+            "default": "none"
+          }
+        },
+        "subdivision_surface": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "levels_viewport": {
+            "default": 1
+          },
+          "levels_render": {
+            "default": 1
+          },
+          "subdivision_type": {
+            "default": "catmull_clark"
+          }
+        },
+        "solidify": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "thickness": {
+            "default": 0.1
+          },
+          "offset": {
+            "default": 0
+          }
+        },
+        "mirror": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "use_axis": {
+            "default": [
+              true,
+              false,
+              false
+            ]
+          },
+          "merge": {
+            "default": true
+          },
+          "merge_threshold": {
+            "default": 0.001
+          },
+          "mirror_object_name": "optional"
+        }
+      }
+    },
+    "remove_modifier": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "object_name": "required",
+          "modifier_name": "required"
+        }
+      }
+    },
+    "delete_objects": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "names": "required"
+        }
+      }
+    },
+    "get_mesh": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "domain": {
+            "default": "vertices"
+          },
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 128
+          }
+        }
+      }
+    },
+    "create_mesh": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "vertices": "required",
+          "edges": {
+            "default": []
+          },
+          "faces": {
+            "default": []
+          },
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "shading": {
+            "default": "flat"
+          }
+        }
+      }
+    },
+    "edit_mesh": {
+      "tag": "operation",
+      "variants": {
+        "translate": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "selection": "required",
+          "delta": "required"
+        },
+        "bevel": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "selection": "required",
+          "offset": "required",
+          "segments": {
+            "default": 1
+          }
+        },
+        "subdivide": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "selection": "required",
+          "cuts": {
+            "default": 1
+          }
+        },
+        "extrude": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "selection": "required",
+          "delta": "required"
+        },
+        "inset": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "selection": "required",
+          "thickness": "required"
+        },
+        "smooth": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "selection": "required",
+          "factor": {
+            "default": 0.5
+          },
+          "iterations": {
+            "default": 1
+          }
+        },
+        "recalculate_normals": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required"
+        },
+        "bisect": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operation": "required",
+          "plane_point": "required",
+          "plane_normal": "required"
+        }
+      }
+    },
+    "set_shading": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "mode": "required"
+        }
+      }
+    },
+    "create_curve": {
+      "tag": "kind",
+      "variants": {
+        "bezier": {
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "kind": "required",
+          "points": "required",
+          "cyclic": {
+            "default": false
+          },
+          "resolution": {
+            "default": 12
+          }
+        },
+        "poly": {
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "kind": "required",
+          "points": "required",
+          "cyclic": {
+            "default": false
+          },
+          "resolution": {
+            "default": 12
+          }
+        },
+        "nurbs": {
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "kind": "required",
+          "points": "required",
+          "cyclic": {
+            "default": false
+          },
+          "resolution": {
+            "default": 12
+          }
+        }
+      }
+    },
+    "get_curve": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required"
+        }
+      }
+    },
+    "edit_curve": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "kind": "required",
+          "points": "required",
+          "cyclic": {
+            "default": false
+          },
+          "resolution": {
+            "default": 12
+          }
+        }
+      }
+    },
+    "sweep_profile": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "radius": "required",
+          "bevel_resolution": {
+            "default": 2
+          },
+          "caps": {
+            "default": true
+          }
+        }
+      }
+    },
+    "loft_profiles": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "profiles": "required",
+          "closed": {
+            "default": false
+          },
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "shading": {
+            "default": "smooth"
+          }
+        }
+      }
+    },
+    "convert_to_mesh": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "new_name": "required",
+          "expected_revision": "required"
+        }
+      }
+    },
+    "sweep_custom_profile": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "path": "required",
+          "profile": "required",
+          "up": {
+            "default": [
+              0,
+              0,
+              1
+            ]
+          },
+          "closed_profile": {
+            "default": true
+          },
+          "caps": {
+            "default": false
+          },
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "evaluate_mesh": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "domain": {
+            "default": "vertices"
+          },
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 128
+          }
+        }
+      }
+    },
+    "analyze_geometry": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "evaluated": {
+            "default": false
+          }
+        }
+      }
+    },
+    "boolean": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "operand_name": "required",
+          "new_name": "required",
+          "expected_revision": "required",
+          "operand_revision": "required",
+          "operation": "required"
+        }
+      }
+    },
+    "list_shader_capabilities": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 8
+          }
+        }
+      }
+    },
+    "get_shader_capabilities": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "material_name": "required",
+          "node_name": "required",
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 8
+          }
+        }
+      }
+    },
+    "list_materials": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 8
+          }
+        }
+      }
+    },
+    "get_material": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "material_name": "required",
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 8
+          }
+        }
+      }
+    },
+    "get_material_graph": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "material_name": "required",
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 8
+          },
+          "domain": {
+            "default": "nodes"
+          }
+        }
+      }
+    },
+    "create_or_update_material": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "material_name": "required",
+          "create_if_missing": {
+            "default": true
+          },
+          "base_color": "optional",
+          "metallic": "optional",
+          "roughness": "optional",
+          "specular_ior_level": "optional",
+          "transmission_weight": "optional",
+          "alpha": "optional",
+          "emission_color": "optional",
+          "emission_strength": "optional",
+          "blend_method": "optional"
+        }
+      }
+    },
+    "assign_material": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "object_name": "required",
+          "material_name": "required",
+          "slot_index": "optional",
+          "replace_existing": {
+            "default": false
+          }
+        }
+      }
+    },
+    "create_light": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "light_type": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation_euler": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "energy": {
+            "default": 10
+          },
+          "color": {
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "size": "optional",
+          "radius": "optional",
+          "spot_size": "optional",
+          "spot_blend": "optional"
+        }
+      }
+    },
+    "update_light": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "location": "optional",
+          "rotation_euler": "optional",
+          "energy": "optional",
+          "color": "optional",
+          "size": "optional",
+          "radius": "optional",
+          "spot_size": "optional",
+          "spot_blend": "optional"
+        }
+      }
+    },
+    "create_or_update_camera": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "camera_name": "required",
+          "create_if_missing": {
+            "default": true
+          },
+          "set_active": {
+            "default": true
+          },
+          "location": "optional",
+          "rotation_euler": "optional",
+          "lens_mm": "optional",
+          "sensor_width_mm": "optional",
+          "clip_start": "optional",
+          "clip_end": "optional",
+          "camera_type": {
+            "default": "perspective"
+          },
+          "ortho_scale": "optional"
+        }
+      }
+    },
+    "set_world": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "color": "optional",
+          "strength": "optional"
+        }
+      }
+    },
+    "render_preview": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "width": {
+            "default": 512
+          },
+          "height": {
+            "default": 512
+          },
+          "samples": {
+            "default": 16
+          },
+          "format": {
+            "default": "jpeg"
+          },
+          "quality": {
+            "default": 85
+          },
+          "camera_name": "optional",
+          "transparent_background": {
+            "default": false
+          }
+        }
+      }
+    },
+    "save_copy": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "relative_path": "required",
+          "compress": {
+            "default": true
+          },
+          "create_directories": {
+            "default": false
+          }
+        }
+      }
+    }
+  },
+  "nested": {
+    "edit_mesh": {
+      "selection": {
+        "tag": "mode",
+        "variants": {
+          "all": {
+            "mode": "required"
+          },
+          "indices": {
+            "mode": "required",
+            "indices": "required"
+          }
+        }
+      }
+    },
+    "create_curve": {
+      "points[]": {
+        "tag": null,
+        "variants": {
+          "_": {
+            "co": "required",
+            "radius": {
+              "default": 1
+            },
+            "tilt": {
+              "default": 0
+            },
+            "weight": "optional"
+          }
+        }
+      }
+    },
+    "edit_curve": {
+      "points[]": {
+        "tag": null,
+        "variants": {
+          "_": {
+            "co": "required",
+            "radius": {
+              "default": 1
+            },
+            "tilt": {
+              "default": 0
+            },
+            "weight": "optional"
+          }
+        }
+      }
+    }
+  }
+}

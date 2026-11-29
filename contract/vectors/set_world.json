@@ -1,0 +1,23 @@
+{
+  "tool": "set_world",
+  "vectors": [
+    {"id": "set_world/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"strength": 1}, "args": {"strength": 1}},
+    {"id": "set_world/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"strength": 1, "color": [0, 0, 0]}, "args": {"strength": 1, "color": [0, 0, 0]}},
+    {"id": "set_world/type/color", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "set_world/positive/max", "changed": ["color"], "args": {"strength": 1, "color": "red"}},
+    {"id": "set_world/null/color", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "set_world/positive/max", "changed": ["color"], "args": {"strength": 1, "color": null}},
+    {"id": "set_world/type/strength", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "set_world/positive/max", "changed": ["strength"], "args": {"strength": "1", "color": [0, 0, 0]}},
+    {"id": "set_world/null/strength", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "set_world/positive/max", "changed": ["strength"], "args": {"strength": null, "color": [0, 0, 0]}},
+    {"id": "set_world/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "set_world/positive/min", "changed": ["zz_unknown"], "args": {"strength": 1, "zz_unknown": 1}},
+    {"id": "set_world/limit/set_world.strength.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"strength": 0, "color": [0, 0, 0]}},
+    {"id": "set_world/limit/set_world.strength.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_world/limit/set_world.strength.minimum/at", "changed": ["strength"], "args": {"strength": -0.001, "color": [0, 0, 0]}},
+    {"id": "set_world/limit/set_world.strength.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"strength": 1000, "color": [0, 0, 0]}},
+    {"id": "set_world/limit/set_world.strength.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_world/limit/set_world.strength.maximum/at", "changed": ["strength"], "args": {"strength": 1000.001, "color": [0, 0, 0]}},
+    {"id": "set_world/limit/set_world.color.minItems/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"strength": 1, "color": [1, 1, 1]}},
+    {"id": "set_world/limit/set_world.color.minItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_world/limit/set_world.color.minItems/at", "changed": ["color"], "args": {"strength": 1, "color": [1, 1]}},
+    {"id": "set_world/limit/set_world.color.maxItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_world/limit/set_world.color.minItems/at", "changed": ["color"], "args": {"strength": 1, "color": [1, 1, 1, 1]}},
+    {"id": "set_world/limit/set_world.color.0.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_world/positive/max", "changed": ["color"], "args": {"strength": 1, "color": [-0.001, 0, 0]}},
+    {"id": "set_world/limit/set_world.color.0.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"strength": 1, "color": [1, 0, 0]}},
+    {"id": "set_world/limit/set_world.color.0.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_world/limit/set_world.color.0.maximum/at", "changed": ["color"], "args": {"strength": 1, "color": [1.001, 0, 0]}},
+    {"id": "set_world/rule/R-WORLD-AT-LEAST-ONE", "expect": "reject", "kind": "rule", "rule": "R-WORLD-AT-LEAST-ONE", "base": "set_world/positive/min", "changed": ["strength"], "args": {}}
+  ]
+}

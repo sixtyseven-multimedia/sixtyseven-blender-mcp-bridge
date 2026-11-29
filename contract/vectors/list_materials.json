@@ -1,0 +1,20 @@
+{
+  "tool": "list_materials",
+  "vectors": [
+    {"id": "list_materials/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"offset": 0, "limit": 8}, "args": {}},
+    {"id": "list_materials/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"offset": 1, "limit": 5}, "args": {"offset": 1, "limit": 5}},
+    {"id": "list_materials/type/limit", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_materials/positive/max", "changed": ["limit"], "args": {"offset": 1, "limit": "1"}},
+    {"id": "list_materials/null/limit", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_materials/positive/max", "changed": ["limit"], "args": {"offset": 1, "limit": null}},
+    {"id": "list_materials/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_materials/positive/max", "changed": ["offset"], "args": {"offset": "1", "limit": 5}},
+    {"id": "list_materials/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_materials/positive/max", "changed": ["offset"], "args": {"offset": null, "limit": 5}},
+    {"id": "list_materials/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "list_materials/positive/min", "changed": ["zz_unknown"], "args": {"zz_unknown": 1}},
+    {"id": "list_materials/limit/list_materials.offset.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 0, "limit": 5}},
+    {"id": "list_materials/limit/list_materials.offset.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_materials/limit/list_materials.offset.minimum/at", "changed": ["offset"], "args": {"offset": -1, "limit": 5}},
+    {"id": "list_materials/limit/list_materials.offset.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 100000, "limit": 5}},
+    {"id": "list_materials/limit/list_materials.offset.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_materials/limit/list_materials.offset.maximum/at", "changed": ["offset"], "args": {"offset": 100001, "limit": 5}},
+    {"id": "list_materials/limit/list_materials.limit.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 1, "limit": 1}},
+    {"id": "list_materials/limit/list_materials.limit.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_materials/limit/list_materials.limit.minimum/at", "changed": ["limit"], "args": {"offset": 1, "limit": 0}},
+    {"id": "list_materials/limit/list_materials.limit.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 1, "limit": 16}},
+    {"id": "list_materials/limit/list_materials.limit.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_materials/limit/list_materials.limit.maximum/at", "changed": ["limit"], "args": {"offset": 1, "limit": 17}}
+  ]
+}

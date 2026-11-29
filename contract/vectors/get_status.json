@@ -1,0 +1,7 @@
+{
+  "tool": "get_status",
+  "vectors": [
+    {"id": "get_status/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {}, "args": {}},
+    {"id": "get_status/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "get_status/positive/min", "changed": ["zz_unknown"], "args": {"zz_unknown": 1}}
+  ]
+}

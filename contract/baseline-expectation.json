@@ -1,0 +1,14 @@
+{
+  "baseline": "6c53265c9f1e40b942b26394cd26ccfa95f9023f",
+  "note": "Predicted by hand BEFORE the first run of the contract. Granularity: rule and tool.",
+  "violations": [
+    "C2 add_modifier", "C2 edit_mesh",
+    "C3 add_modifier", "C3 edit_mesh",
+    "C4 add_modifier", "C4 edit_mesh",
+    "C8 add_modifier", "C8 edit_mesh",
+    "C10 add_modifier", "C10 edit_mesh",
+    "C13 add_modifier", "C13 edit_mesh",
+    "C15 add_modifier", "C15 edit_mesh",
+    "G1 *"
+  ]
+}

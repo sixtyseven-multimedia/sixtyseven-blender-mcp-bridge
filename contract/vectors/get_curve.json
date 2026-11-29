@@ -1,0 +1,13 @@
+{
+  "tool": "get_curve",
+  "vectors": [
+    {"id": "get_curve/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"name": "A"}, "args": {"name": "A"}},
+    {"id": "get_curve/required/name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "get_curve/positive/min", "changed": ["name"], "args": {}},
+    {"id": "get_curve/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "get_curve/positive/min", "changed": ["name"], "args": {"name": 7}},
+    {"id": "get_curve/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "get_curve/positive/min", "changed": ["zz_unknown"], "args": {"name": "A", "zz_unknown": 1}},
+    {"id": "get_curve/limit/get_curve.name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "x"}},
+    {"id": "get_curve/limit/get_curve.name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "get_curve/limit/get_curve.name.minLength/at", "changed": ["name"], "args": {"name": ""}},
+    {"id": "get_curve/limit/get_curve.name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": {"$chars": ["x", 128]}}},
+    {"id": "get_curve/limit/get_curve.name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "get_curve/limit/get_curve.name.maxLength/at", "changed": ["name"], "args": {"name": {"$chars": ["x", 129]}}}
+  ]
+}

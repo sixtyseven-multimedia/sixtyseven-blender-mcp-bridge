@@ -1,0 +1,7202 @@
+{
+ "tools": [
+  {
+   "name": "blender_get_status",
+   "title": "Get Blender Bridge Status",
+   "description": "Inspect the local Blender bridge, active scene, render engine, object count, and project-root status.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_scene_summary",
+   "title": "Get Blender Scene Summary",
+   "description": "Return a bounded summary of the active Blender scene without mesh geometry, animation curves, or custom properties.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "include_hidden": {
+      "default": false,
+      "type": "boolean"
+     },
+     "object_types": {
+      "maxItems": 13,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "mesh",
+        "curve",
+        "surface",
+        "meta",
+        "font",
+        "armature",
+        "lattice",
+        "empty",
+        "light",
+        "camera",
+        "speaker",
+        "volume",
+        "grease_pencil"
+       ]
+      }
+     },
+     "max_objects": {
+      "default": 100,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_object",
+   "title": "Get Blender Object",
+   "description": "Return a detailed bounded summary for one exact Blender object name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_create_primitive",
+   "title": "Create Blender Primitive",
+   "description": "Create one bounded mesh primitive with explicit transform, name conflict behavior, and fixed primitive settings.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "primitive_type": {
+      "type": "string",
+      "enum": [
+       "cube",
+       "plane",
+       "uv_sphere",
+       "ico_sphere",
+       "cylinder",
+       "cone",
+       "torus"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "location": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "rotation_euler": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "scale": {
+      "default": [
+       1,
+       1,
+       1
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "collection_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender collection name."
+     },
+     "name_conflict": {
+      "default": "error",
+      "type": "string",
+      "enum": [
+       "error",
+       "unique"
+      ]
+     },
+     "vertices": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 256
+     },
+     "segments": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 256
+     },
+     "ring_count": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 128
+     },
+     "radius": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "major_radius": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "minor_radius": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "depth": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "primitive_type",
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_duplicate_object",
+   "title": "Duplicate Blender Object",
+   "description": "Duplicate one exact source object into a new exact object name with optional transform overrides.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "source_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "linked_data": {
+      "default": false,
+      "type": "boolean"
+     },
+     "location": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "rotation_euler": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "scale": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     }
+    },
+    "required": [
+     "source_name",
+     "new_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_rename_object",
+   "title": "Rename Blender Object",
+   "description": "Rename one exact Blender object, failing if the target name already exists.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "current_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     }
+    },
+    "required": [
+     "current_name",
+     "new_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_set_transform",
+   "title": "Set Blender Object Transform",
+   "description": "Set location, Euler rotation, and/or scale for one exact Blender object name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "location": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "rotation_euler": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "scale": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "allow_zero_scale": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_set_visibility",
+   "title": "Set Blender Object Visibility",
+   "description": "Set viewport and/or render visibility for one exact Blender object name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "hide_viewport": {
+      "type": "boolean"
+     },
+     "hide_render": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_add_modifier",
+   "title": "Add Blender Modifier",
+   "description": "Add one allowlisted typed modifier to an exact Blender object.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_remove_modifier",
+   "title": "Remove Blender Modifier",
+   "description": "Remove one exact modifier from one exact Blender object after an undo checkpoint.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "object_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "modifier_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     }
+    },
+    "required": [
+     "object_name",
+     "modifier_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_delete_objects",
+   "title": "Delete Blender Objects",
+   "description": "Delete one to fifty exact Blender object names after an undo checkpoint; wildcards and generic selectors are rejected.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "names": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      }
+     }
+    },
+    "required": [
+     "names"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_mesh",
+   "title": "Read Blender Mesh",
+   "description": "Read paginated base mesh topology in object-local coordinates with a geometry/shading SHA-256 revision. Use this revision before editing. Indices are valid only for this revision. Up to 512 elements per page.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "domain": {
+      "default": "vertices",
+      "type": "string",
+      "enum": [
+       "vertices",
+       "edges",
+       "faces"
+      ]
+     },
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16384
+     },
+     "limit": {
+      "default": 128,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_create_mesh",
+   "title": "Create Blender Mesh",
+   "description": "Create a new exact-name mesh from explicit local-space vertices, edges, and faces. Reject invalid/degenerate geometry; never replace existing objects.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "vertices": {
+      "minItems": 1,
+      "maxItems": 8192,
+      "type": "array",
+      "items": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      }
+     },
+     "edges": {
+      "default": [],
+      "maxItems": 16384,
+      "type": "array",
+      "items": {
+       "minItems": 2,
+       "maxItems": 2,
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16383
+       }
+      }
+     },
+     "faces": {
+      "default": [],
+      "maxItems": 8192,
+      "type": "array",
+      "items": {
+       "minItems": 3,
+       "maxItems": 64,
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16383
+       }
+      }
+     },
+     "location": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "shading": {
+      "default": "flat",
+      "type": "string",
+      "enum": [
+       "flat",
+       "smooth"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "vertices"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_edit_mesh",
+   "title": "Create Edited Mesh Variant",
+   "description": "Create a NEW mesh-only object from a source base mesh, never modify the source. Requires its current geometry revision and unused new_name. Selection domain is implicit: vertices for translate/smooth; edges for bevel/subdivide; faces for extrude/inset. Bisect and recalculate_normals affect whole mesh. Preserves mesh materials and world transform, not modifiers, parents, animation or constraints. Object Mode only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_set_shading",
+   "title": "Create Mesh Shading Variant",
+   "description": "Create a NEW mesh-only object with flat or smooth polygon shading; keep original unchanged. Requires source geometry revision and unused name. Does not copy modifiers, parents, animation or constraints.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "flat",
+       "smooth"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "new_name",
+     "expected_revision",
+     "mode"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_create_curve",
+   "title": "Create spline",
+   "description": "Create a new single 3D Bezier (automatic handles), poly or NURBS spline. Per-point radius, tilt and NURBS weight.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "location": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "bezier",
+       "poly",
+       "nurbs"
+      ]
+     },
+     "points": {
+      "minItems": 2,
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "co": {
+         "minItems": 3,
+         "maxItems": 3,
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+         }
+        },
+        "radius": {
+         "default": 1,
+         "type": "number",
+         "minimum": 0.0001,
+         "maximum": 100
+        },
+        "tilt": {
+         "default": 0,
+         "type": "number",
+         "minimum": -100,
+         "maximum": 100
+        },
+        "weight": {
+         "type": "number",
+         "minimum": 0.0001,
+         "maximum": 100
+        }
+       },
+       "required": [
+        "co"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "cyclic": {
+      "default": false,
+      "type": "boolean"
+     },
+     "resolution": {
+      "default": 12,
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 32
+     }
+    },
+    "required": [
+     "name",
+     "kind",
+     "points"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_curve",
+   "title": "Read spline",
+   "description": "Read single 3D spline control points, handles, sweep settings, world transform and SHA-256 revision.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_edit_curve",
+   "title": "Create spline variant",
+   "description": "Replace the full spline definition on a new object, preserving source world transform and basic sweep settings. Source unchanged. Requires revision.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "bezier",
+       "poly",
+       "nurbs"
+      ]
+     },
+     "points": {
+      "minItems": 2,
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "co": {
+         "minItems": 3,
+         "maxItems": 3,
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+         }
+        },
+        "radius": {
+         "default": 1,
+         "type": "number",
+         "minimum": 0.0001,
+         "maximum": 100
+        },
+        "tilt": {
+         "default": 0,
+         "type": "number",
+         "minimum": -100,
+         "maximum": 100
+        },
+        "weight": {
+         "type": "number",
+         "minimum": 0.0001,
+         "maximum": 100
+        }
+       },
+       "required": [
+        "co"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "cyclic": {
+      "default": false,
+      "type": "boolean"
+     },
+     "resolution": {
+      "default": 12,
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 32
+     }
+    },
+    "required": [
+     "name",
+     "new_name",
+     "expected_revision",
+     "kind",
+     "points"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_sweep_profile",
+   "title": "Circular sweep variant",
+   "description": "Create a new native circular bevel sweep along a curve with per-point radius and minimum twist. Not arbitrary profiles. Requires revision.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "radius": {
+      "type": "number",
+      "minimum": 0.0001,
+      "maximum": 100
+     },
+     "bevel_resolution": {
+      "default": 2,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+     },
+     "caps": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "new_name",
+     "expected_revision",
+     "radius"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_loft_profiles",
+   "title": "Ruled loft",
+   "description": "Create mesh from ordered equal-length explicit 3D cross sections. Linear quad connections; open ends; no automatic correspondence or interpolation.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "profiles": {
+      "minItems": 2,
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+       "minItems": 2,
+       "maxItems": 64,
+       "type": "array",
+       "items": {
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       }
+      }
+     },
+     "closed": {
+      "default": false,
+      "type": "boolean"
+     },
+     "location": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "shading": {
+      "default": "smooth",
+      "type": "string",
+      "enum": [
+       "flat",
+       "smooth"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "profiles"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_convert_to_mesh",
+   "title": "Convert swept curve",
+   "description": "Create new mesh from bounded evaluated swept curve; source unchanged. Requires revision.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    },
+    "required": [
+     "name",
+     "new_name",
+     "expected_revision"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_sweep_custom_profile",
+   "title": "Discrete custom sweep",
+   "description": "Sweep an explicit 2D profile along sampled open 3D path with transported frames. No spline interpolation or self-intersection guarantee. Specify initial up not parallel to path.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "path": {
+      "minItems": 2,
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      }
+     },
+     "profile": {
+      "minItems": 2,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+       "minItems": 2,
+       "maxItems": 2,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000,
+        "maximum": 1000
+       }
+      }
+     },
+     "up": {
+      "default": [
+       0,
+       0,
+       1
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "closed_profile": {
+      "default": true,
+      "type": "boolean"
+     },
+     "caps": {
+      "default": false,
+      "type": "boolean"
+     },
+     "location": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     }
+    },
+    "required": [
+     "name",
+     "path",
+     "profile"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_evaluate_mesh",
+   "title": "Read evaluated mesh",
+   "description": "Paged evaluated local mesh geometry for static base mesh or one simple Solidify modifier. Revision includes world transform.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "domain": {
+      "default": "vertices",
+      "type": "string",
+      "enum": [
+       "vertices",
+       "edges",
+       "faces"
+      ]
+     },
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16384
+     },
+     "limit": {
+      "default": 128,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_analyze_geometry",
+   "title": "Analyze mesh topology",
+   "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Does not check self intersections. Revision includes world transform.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "evaluated": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_boolean",
+   "title": "Exact Boolean variant",
+   "description": "New mesh from two small closed static base meshes using Exact solver. Requires both transform-inclusive revisions from analyze_geometry. Empty results rejected. Inputs unchanged.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "operand_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "operand_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "operation": {
+      "type": "string",
+      "enum": [
+       "union",
+       "difference",
+       "intersect"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "operand_name",
+     "new_name",
+     "expected_revision",
+     "operand_revision",
+     "operation"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_list_shader_capabilities",
+   "title": "List shader capabilities",
+   "description": "List registered shader node types and declared bridge support. Registration does not establish material context suitability or write eligibility.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "limit": {
+      "default": 8,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "total": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "next_offset": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "items": {
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "node_type": {
+           "type": "string"
+          },
+          "registered": {
+           "type": "boolean"
+          },
+          "input_write_supported": {
+           "type": "boolean"
+          },
+          "output_write_supported": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "node_type",
+          "registered",
+          "input_write_supported",
+          "output_write_supported"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "total",
+       "offset",
+       "next_offset",
+       "items"
+      ],
+      "additionalProperties": false
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_shader_capabilities",
+   "title": "Inspect shader capabilities",
+   "description": "Inspect an exact top-level material node and its paged sockets. Values are socket defaults, not evaluated shader results. RNA bounds are not semantic limits. Discovery does not modify Blender data or authorize writes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "material_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender material name."
+     },
+     "node_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender material name."
+     },
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "limit": {
+      "default": 8,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     }
+    },
+    "required": [
+     "material_name",
+     "node_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "total": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "next_offset": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "items": {
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "identifier": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "direction": {
+           "type": "string",
+           "enum": [
+            "INPUT",
+            "OUTPUT"
+           ]
+          },
+          "socket_type": {
+           "type": "string"
+          },
+          "socket_class": {
+           "type": "string"
+          },
+          "rna_type": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "value_type": {
+           "type": "string",
+           "enum": [
+            "FLOAT",
+            "INTEGER",
+            "BOOLEAN",
+            "VECTOR",
+            "COLOR",
+            "STRING",
+            "ENUM",
+            "SHADER",
+            "UNSUPPORTED"
+           ]
+          },
+          "value": {
+           "anyOf": [
+            {
+             "type": "number"
+            },
+            {
+             "type": "boolean"
+            },
+            {
+             "type": "string",
+             "maxLength": 4096
+            },
+            {
+             "maxItems": 4,
+             "type": "array",
+             "items": {
+              "type": "number"
+             }
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "readable": {
+           "type": "boolean"
+          },
+          "constraints": {
+           "type": "object",
+           "properties": {
+            "hard_min": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "hard_max": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "soft_min": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "soft_max": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "array_length": {
+             "anyOf": [
+              {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "hard_min",
+            "hard_max",
+            "soft_min",
+            "soft_max",
+            "array_length"
+           ],
+           "additionalProperties": false
+          },
+          "enabled": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "unavailable": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "linked": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "rna_readonly": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "write_supported": {
+           "type": "boolean"
+          },
+          "write_eligible": {
+           "type": "boolean"
+          },
+          "blocked_reason": {
+           "anyOf": [
+            {
+             "type": "string",
+             "enum": [
+              "AMBIGUOUS_IDENTIFIER",
+              "MATERIAL_NOT_EDITABLE",
+              "NODE_TREE_NOT_EDITABLE",
+              "SOCKET_UNAVAILABLE",
+              "SOCKET_LINKED_OR_UNKNOWN",
+              "NO_DEFAULT_VALUE",
+              "RNA_READONLY_OR_UNKNOWN",
+              "UNSUPPORTED_CAPABILITY",
+              "VALUE_NOT_READABLE"
+             ]
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "required": [
+          "identifier",
+          "name",
+          "direction",
+          "socket_type",
+          "socket_class",
+          "rna_type",
+          "value_type",
+          "value",
+          "readable",
+          "constraints",
+          "enabled",
+          "unavailable",
+          "linked",
+          "rna_readonly",
+          "write_supported",
+          "write_eligible",
+          "blocked_reason"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "material_name": {
+        "type": "string"
+       },
+       "node_name": {
+        "type": "string"
+       },
+       "node_type": {
+        "type": "string"
+       },
+       "material_editable": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "tree_editable": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "total",
+       "offset",
+       "next_offset",
+       "items",
+       "material_name",
+       "node_name",
+       "node_type",
+       "material_editable",
+       "tree_editable"
+      ],
+      "additionalProperties": false
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_list_materials",
+   "title": "List materials",
+   "description": "Page exact material datablocks sorted by name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "limit": {
+      "default": 8,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "total": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "next_offset": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "users": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "fake_user": {
+           "type": "boolean"
+          },
+          "use_nodes": {
+           "type": "boolean"
+          },
+          "node_count": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "shader_types": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "name",
+          "users",
+          "fake_user",
+          "use_nodes",
+          "node_count",
+          "shader_types"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "total",
+       "offset",
+       "next_offset",
+       "items"
+      ],
+      "additionalProperties": false
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_material",
+   "title": "Inspect material",
+   "description": "Read viewport settings and paged Principled nodes by type. Linked defaults are not effective shader values. Revision covers inspected top-level fields only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "material_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender material name."
+     },
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "limit": {
+      "default": 8,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     }
+    },
+    "required": [
+     "material_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "material": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "users": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "fake_user": {
+          "type": "boolean"
+         },
+         "use_nodes": {
+          "type": "boolean"
+         },
+         "node_count": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "shader_types": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "name",
+         "users",
+         "fake_user",
+         "use_nodes",
+         "node_count",
+         "shader_types"
+        ],
+        "additionalProperties": false
+       },
+       "settings": {
+        "type": "object",
+        "properties": {
+         "use_nodes": {
+          "type": "boolean"
+         },
+         "diffuse_color": {
+          "minItems": 4,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+           "type": "number"
+          }
+         },
+         "surface_render_method": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "blend_method": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "use_nodes",
+         "diffuse_color",
+         "surface_render_method",
+         "blend_method"
+        ],
+        "additionalProperties": false
+       },
+       "revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "principled": {
+        "type": "object",
+        "properties": {
+         "total": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "offset": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "next_offset": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            },
+            "active_output": {
+             "type": "boolean"
+            },
+            "inputs": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "identifier": {
+                "type": "string"
+               },
+               "type": {
+                "type": "string"
+               },
+               "linked": {
+                "type": "boolean"
+               },
+               "default_value": {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "boolean"
+                 },
+                 {
+                  "type": "string"
+                 },
+                 {
+                  "type": "array",
+                  "items": {
+                   "type": "number"
+                  }
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "default_readable": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "name",
+               "identifier",
+               "type",
+               "linked",
+               "default_value",
+               "default_readable"
+              ],
+              "additionalProperties": false
+             }
+            },
+            "outputs": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "identifier": {
+                "type": "string"
+               },
+               "type": {
+                "type": "string"
+               },
+               "linked": {
+                "type": "boolean"
+               },
+               "default_value": {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "boolean"
+                 },
+                 {
+                  "type": "string"
+                 },
+                 {
+                  "type": "array",
+                  "items": {
+                   "type": "number"
+                  }
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "default_readable": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "name",
+               "identifier",
+               "type",
+               "linked",
+               "default_value",
+               "default_readable"
+              ],
+              "additionalProperties": false
+             }
+            }
+           },
+           "required": [
+            "name",
+            "type",
+            "active_output",
+            "inputs",
+            "outputs"
+           ],
+           "additionalProperties": false
+          }
+         }
+        },
+        "required": [
+         "total",
+         "offset",
+         "next_offset",
+         "items"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "material",
+       "settings",
+       "revision",
+       "principled"
+      ],
+      "additionalProperties": false
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_get_material_graph",
+   "title": "Inspect material graph",
+   "description": "Page top-level nodes or links; no recursive group inspection. Revision covers inspected fields only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "material_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender material name."
+     },
+     "offset": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "limit": {
+      "default": 8,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     },
+     "domain": {
+      "default": "nodes",
+      "type": "string",
+      "enum": [
+       "nodes",
+       "links"
+      ]
+     }
+    },
+    "required": [
+     "material_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "total": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "next_offset": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            },
+            "active_output": {
+             "type": "boolean"
+            },
+            "inputs": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "identifier": {
+                "type": "string"
+               },
+               "type": {
+                "type": "string"
+               },
+               "linked": {
+                "type": "boolean"
+               },
+               "default_value": {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "boolean"
+                 },
+                 {
+                  "type": "string"
+                 },
+                 {
+                  "type": "array",
+                  "items": {
+                   "type": "number"
+                  }
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "default_readable": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "name",
+               "identifier",
+               "type",
+               "linked",
+               "default_value",
+               "default_readable"
+              ],
+              "additionalProperties": false
+             }
+            },
+            "outputs": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "identifier": {
+                "type": "string"
+               },
+               "type": {
+                "type": "string"
+               },
+               "linked": {
+                "type": "boolean"
+               },
+               "default_value": {
+                "anyOf": [
+                 {
+                  "type": "number"
+                 },
+                 {
+                  "type": "boolean"
+                 },
+                 {
+                  "type": "string"
+                 },
+                 {
+                  "type": "array",
+                  "items": {
+                   "type": "number"
+                  }
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "default_readable": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "name",
+               "identifier",
+               "type",
+               "linked",
+               "default_value",
+               "default_readable"
+              ],
+              "additionalProperties": false
+             }
+            }
+           },
+           "required": [
+            "name",
+            "type",
+            "active_output",
+            "inputs",
+            "outputs"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "from_node": {
+             "type": "string"
+            },
+            "from_socket": {
+             "type": "string"
+            },
+            "to_node": {
+             "type": "string"
+            },
+            "to_socket": {
+             "type": "string"
+            },
+            "valid": {
+             "type": "boolean"
+            },
+            "muted": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "from_node",
+            "from_socket",
+            "to_node",
+            "to_socket",
+            "valid",
+            "muted"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        }
+       },
+       "material_name": {
+        "type": "string"
+       },
+       "revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "domain": {
+        "type": "string",
+        "enum": [
+         "nodes",
+         "links"
+        ]
+       }
+      },
+      "required": [
+       "total",
+       "offset",
+       "next_offset",
+       "items",
+       "material_name",
+       "revision",
+       "domain"
+      ],
+      "additionalProperties": false
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_create_or_update_material",
+   "title": "Create Or Update Blender Material",
+   "description": "Create or update a Principled BSDF material using only fixed, bounded material fields.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "material_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender material name."
+     },
+     "create_if_missing": {
+      "default": true,
+      "type": "boolean"
+     },
+     "base_color": {
+      "minItems": 4,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "metallic": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "roughness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "specular_ior_level": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "transmission_weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "alpha": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "emission_color": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "emission_strength": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+     },
+     "blend_method": {
+      "type": "string",
+      "enum": [
+       "opaque",
+       "blend",
+       "hashed",
+       "clip"
+      ]
+     }
+    },
+    "required": [
+     "material_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_assign_material",
+   "title": "Assign Blender Material",
+   "description": "Assign an existing material to a mesh-compatible object without deleting unrelated material datablocks.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "object_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "material_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender material name."
+     },
+     "slot_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31
+     },
+     "replace_existing": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "object_name",
+     "material_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_create_light",
+   "title": "Create Blender Light",
+   "description": "Create a point, sun, spot, or area light with bounded transform and light settings.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "light_type": {
+      "type": "string",
+      "enum": [
+       "point",
+       "sun",
+       "spot",
+       "area"
+      ]
+     },
+     "location": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "rotation_euler": {
+      "default": [
+       0,
+       0,
+       0
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "energy": {
+      "default": 10,
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "color": {
+      "default": [
+       1,
+       1,
+       1
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "size": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "radius": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "spot_size": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 3.141592653589793
+     },
+     "spot_blend": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "required": [
+     "name",
+     "light_type"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_update_light",
+   "title": "Update Blender Light",
+   "description": "Update transform and typed light settings for one exact Blender light object.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "location": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "rotation_euler": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "energy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "color": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "size": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "radius": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "spot_size": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 3.141592653589793
+     },
+     "spot_blend": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_create_or_update_camera",
+   "title": "Create Or Update Blender Camera",
+   "description": "Create or update a perspective or orthographic camera with bounded optics, clipping, transform, and active-camera selection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "camera_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "create_if_missing": {
+      "default": true,
+      "type": "boolean"
+     },
+     "set_active": {
+      "default": true,
+      "type": "boolean"
+     },
+     "location": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "rotation_euler": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "lens_mm": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 500
+     },
+     "sensor_width_mm": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "clip_start": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "clip_end": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000000
+     },
+     "camera_type": {
+      "default": "perspective",
+      "type": "string",
+      "enum": [
+       "perspective",
+       "orthographic"
+      ]
+     },
+     "ortho_scale": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 100000
+     }
+    },
+    "required": [
+     "camera_name"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_set_world",
+   "title": "Set Blender World",
+   "description": "Set only the active world's background color and/or strength.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "color": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "strength": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+     }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_render_preview",
+   "title": "Render Blender Preview",
+   "description": "Render a bounded preview from the active or specified camera and return an MCP image content block plus metadata.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "default": 512,
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 1024
+     },
+     "height": {
+      "default": 512,
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 1024
+     },
+     "samples": {
+      "default": 16,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+     },
+     "format": {
+      "default": "jpeg",
+      "type": "string",
+      "enum": [
+       "jpeg",
+       "png"
+      ]
+     },
+     "quality": {
+      "default": 85,
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 95
+     },
+     "camera_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     },
+     "transparent_background": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_save_copy",
+   "title": "Save Blender File Copy",
+   "description": "Save a copy of the current Blender file under the configured project root without overwriting existing files.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+     },
+     "compress": {
+      "default": true,
+      "type": "boolean"
+     },
+     "create_directories": {
+      "default": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "relative_path"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  }
+ ],
+ "runtimeSchemas": {
+  "get_status": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  },
+  "get_scene_summary": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "include_hidden": {
+     "default": false,
+     "type": "boolean"
+    },
+    "object_types": {
+     "maxItems": 13,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "mesh",
+       "curve",
+       "surface",
+       "meta",
+       "font",
+       "armature",
+       "lattice",
+       "empty",
+       "light",
+       "camera",
+       "speaker",
+       "volume",
+       "grease_pencil"
+      ]
+     }
+    },
+    "max_objects": {
+     "default": 100,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 500
+    }
+   },
+   "additionalProperties": false
+  },
+  "get_object": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "create_primitive": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "primitive_type": {
+     "type": "string",
+     "enum": [
+      "cube",
+      "plane",
+      "uv_sphere",
+      "ico_sphere",
+      "cylinder",
+      "cone",
+      "torus"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "location": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "rotation_euler": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "scale": {
+     "default": [
+      1,
+      1,
+      1
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "collection_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender collection name."
+    },
+    "name_conflict": {
+     "default": "error",
+     "type": "string",
+     "enum": [
+      "error",
+      "unique"
+     ]
+    },
+    "vertices": {
+     "type": "integer",
+     "minimum": 3,
+     "maximum": 256
+    },
+    "segments": {
+     "type": "integer",
+     "minimum": 3,
+     "maximum": 256
+    },
+    "ring_count": {
+     "type": "integer",
+     "minimum": 3,
+     "maximum": 128
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "major_radius": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "minor_radius": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "depth": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    }
+   },
+   "required": [
+    "primitive_type",
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "duplicate_object": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "source_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "linked_data": {
+     "default": false,
+     "type": "boolean"
+    },
+    "location": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "rotation_euler": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "scale": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    }
+   },
+   "required": [
+    "source_name",
+    "new_name"
+   ],
+   "additionalProperties": false
+  },
+  "rename_object": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "current_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    }
+   },
+   "required": [
+    "current_name",
+    "new_name"
+   ],
+   "additionalProperties": false
+  },
+  "set_transform": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "location": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "rotation_euler": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "scale": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "allow_zero_scale": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "set_visibility": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "hide_viewport": {
+     "type": "boolean"
+    },
+    "hide_render": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "add_modifier": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "object_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "modifier_type": {
+       "type": "string",
+       "const": "bevel"
+      },
+      "modifier_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "width": {
+       "default": 0.1,
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10000
+      },
+      "segments": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 64
+      },
+      "limit_method": {
+       "default": "none",
+       "type": "string",
+       "enum": [
+        "none",
+        "angle",
+        "weight"
+       ]
+      }
+     },
+     "required": [
+      "object_name",
+      "modifier_type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "object_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "modifier_type": {
+       "type": "string",
+       "const": "subdivision_surface"
+      },
+      "modifier_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "levels_viewport": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6
+      },
+      "levels_render": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6
+      },
+      "subdivision_type": {
+       "default": "catmull_clark",
+       "type": "string",
+       "enum": [
+        "catmull_clark",
+        "simple"
+       ]
+      }
+     },
+     "required": [
+      "object_name",
+      "modifier_type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "object_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "modifier_type": {
+       "type": "string",
+       "const": "solidify"
+      },
+      "modifier_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "thickness": {
+       "default": 0.1,
+       "type": "number",
+       "minimum": -10000,
+       "maximum": 10000
+      },
+      "offset": {
+       "default": 0,
+       "type": "number",
+       "minimum": -1,
+       "maximum": 1
+      }
+     },
+     "required": [
+      "object_name",
+      "modifier_type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "object_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "modifier_type": {
+       "type": "string",
+       "const": "mirror"
+      },
+      "modifier_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "use_axis": {
+       "default": [
+        true,
+        false,
+        false
+       ],
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "boolean"
+       }
+      },
+      "merge": {
+       "default": true,
+       "type": "boolean"
+      },
+      "merge_threshold": {
+       "default": 0.001,
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "mirror_object_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      }
+     },
+     "required": [
+      "object_name",
+      "modifier_type"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "remove_modifier": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "object_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "modifier_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    }
+   },
+   "required": [
+    "object_name",
+    "modifier_name"
+   ],
+   "additionalProperties": false
+  },
+  "delete_objects": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "names": {
+     "minItems": 1,
+     "maxItems": 50,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
+     }
+    }
+   },
+   "required": [
+    "names"
+   ],
+   "additionalProperties": false
+  },
+  "get_mesh": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "domain": {
+     "default": "vertices",
+     "type": "string",
+     "enum": [
+      "vertices",
+      "edges",
+      "faces"
+     ]
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 16384
+    },
+    "limit": {
+     "default": 128,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 512
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "create_mesh": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "vertices": {
+     "minItems": 1,
+     "maxItems": 8192,
+     "type": "array",
+     "items": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     }
+    },
+    "edges": {
+     "default": [],
+     "maxItems": 16384,
+     "type": "array",
+     "items": {
+      "minItems": 2,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16383
+      }
+     }
+    },
+    "faces": {
+     "default": [],
+     "maxItems": 8192,
+     "type": "array",
+     "items": {
+      "minItems": 3,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16383
+      }
+     }
+    },
+    "location": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "shading": {
+     "default": "flat",
+     "type": "string",
+     "enum": [
+      "flat",
+      "smooth"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "vertices"
+   ],
+   "additionalProperties": false
+  },
+  "edit_mesh": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "translate"
+      },
+      "selection": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "all"
+          }
+         },
+         "required": [
+          "mode"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "indices"
+          },
+          "indices": {
+           "minItems": 1,
+           "maxItems": 16384,
+           "type": "array",
+           "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383
+           }
+          }
+         },
+         "required": [
+          "mode",
+          "indices"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "delta": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "selection",
+      "delta"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "bevel"
+      },
+      "selection": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "all"
+          }
+         },
+         "required": [
+          "mode"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "indices"
+          },
+          "indices": {
+           "minItems": 1,
+           "maxItems": 16384,
+           "type": "array",
+           "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383
+           }
+          }
+         },
+         "required": [
+          "mode",
+          "indices"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "offset": {
+       "type": "number",
+       "minimum": 0.000001,
+       "maximum": 100
+      },
+      "segments": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 4
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "selection",
+      "offset"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "subdivide"
+      },
+      "selection": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "all"
+          }
+         },
+         "required": [
+          "mode"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "indices"
+          },
+          "indices": {
+           "minItems": 1,
+           "maxItems": 16384,
+           "type": "array",
+           "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383
+           }
+          }
+         },
+         "required": [
+          "mode",
+          "indices"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "cuts": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 4
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "selection"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "extrude"
+      },
+      "selection": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "all"
+          }
+         },
+         "required": [
+          "mode"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "indices"
+          },
+          "indices": {
+           "minItems": 1,
+           "maxItems": 16384,
+           "type": "array",
+           "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383
+           }
+          }
+         },
+         "required": [
+          "mode",
+          "indices"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "delta": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "selection",
+      "delta"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "inset"
+      },
+      "selection": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "all"
+          }
+         },
+         "required": [
+          "mode"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "indices"
+          },
+          "indices": {
+           "minItems": 1,
+           "maxItems": 16384,
+           "type": "array",
+           "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383
+           }
+          }
+         },
+         "required": [
+          "mode",
+          "indices"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "thickness": {
+       "type": "number",
+       "minimum": 0.000001,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "selection",
+      "thickness"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "smooth"
+      },
+      "selection": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "all"
+          }
+         },
+         "required": [
+          "mode"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "type": "string",
+           "const": "indices"
+          },
+          "indices": {
+           "minItems": 1,
+           "maxItems": 16384,
+           "type": "array",
+           "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383
+           }
+          }
+         },
+         "required": [
+          "mode",
+          "indices"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "factor": {
+       "default": 0.5,
+       "type": "number",
+       "minimum": 0.01,
+       "maximum": 1
+      },
+      "iterations": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 5
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "selection"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "recalculate_normals"
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "expected_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+       "type": "string",
+       "const": "bisect"
+      },
+      "plane_point": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      },
+      "plane_normal": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      }
+     },
+     "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation",
+      "plane_point",
+      "plane_normal"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "set_shading": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "flat",
+      "smooth"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "new_name",
+    "expected_revision",
+    "mode"
+   ],
+   "additionalProperties": false
+  },
+  "create_curve": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "location": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "bezier",
+      "poly",
+      "nurbs"
+     ]
+    },
+    "points": {
+     "minItems": 2,
+     "maxItems": 128,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "co": {
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       },
+       "radius": {
+        "default": 1,
+        "type": "number",
+        "minimum": 0.0001,
+        "maximum": 100
+       },
+       "tilt": {
+        "default": 0,
+        "type": "number",
+        "minimum": -100,
+        "maximum": 100
+       },
+       "weight": {
+        "type": "number",
+        "minimum": 0.0001,
+        "maximum": 100
+       }
+      },
+      "required": [
+       "co"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "cyclic": {
+     "default": false,
+     "type": "boolean"
+    },
+    "resolution": {
+     "default": 12,
+     "type": "integer",
+     "minimum": 2,
+     "maximum": 32
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "points"
+   ],
+   "additionalProperties": false
+  },
+  "get_curve": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "edit_curve": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "bezier",
+      "poly",
+      "nurbs"
+     ]
+    },
+    "points": {
+     "minItems": 2,
+     "maxItems": 128,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "co": {
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       },
+       "radius": {
+        "default": 1,
+        "type": "number",
+        "minimum": 0.0001,
+        "maximum": 100
+       },
+       "tilt": {
+        "default": 0,
+        "type": "number",
+        "minimum": -100,
+        "maximum": 100
+       },
+       "weight": {
+        "type": "number",
+        "minimum": 0.0001,
+        "maximum": 100
+       }
+      },
+      "required": [
+       "co"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "cyclic": {
+     "default": false,
+     "type": "boolean"
+    },
+    "resolution": {
+     "default": 12,
+     "type": "integer",
+     "minimum": 2,
+     "maximum": 32
+    }
+   },
+   "required": [
+    "name",
+    "new_name",
+    "expected_revision",
+    "kind",
+    "points"
+   ],
+   "additionalProperties": false
+  },
+  "sweep_profile": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 0.0001,
+     "maximum": 100
+    },
+    "bevel_resolution": {
+     "default": 2,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4
+    },
+    "caps": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name",
+    "new_name",
+    "expected_revision",
+    "radius"
+   ],
+   "additionalProperties": false
+  },
+  "loft_profiles": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "profiles": {
+     "minItems": 2,
+     "maxItems": 128,
+     "type": "array",
+     "items": {
+      "minItems": 2,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      }
+     }
+    },
+    "closed": {
+     "default": false,
+     "type": "boolean"
+    },
+    "location": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "shading": {
+     "default": "smooth",
+     "type": "string",
+     "enum": [
+      "flat",
+      "smooth"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "profiles"
+   ],
+   "additionalProperties": false
+  },
+  "convert_to_mesh": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   },
+   "required": [
+    "name",
+    "new_name",
+    "expected_revision"
+   ],
+   "additionalProperties": false
+  },
+  "sweep_custom_profile": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "path": {
+     "minItems": 2,
+     "maxItems": 128,
+     "type": "array",
+     "items": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     }
+    },
+    "profile": {
+     "minItems": 2,
+     "maxItems": 64,
+     "type": "array",
+     "items": {
+      "minItems": 2,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000,
+       "maximum": 1000
+      }
+     }
+    },
+    "up": {
+     "default": [
+      0,
+      0,
+      1
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "closed_profile": {
+     "default": true,
+     "type": "boolean"
+    },
+    "caps": {
+     "default": false,
+     "type": "boolean"
+    },
+    "location": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    }
+   },
+   "required": [
+    "name",
+    "path",
+    "profile"
+   ],
+   "additionalProperties": false
+  },
+  "evaluate_mesh": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "domain": {
+     "default": "vertices",
+     "type": "string",
+     "enum": [
+      "vertices",
+      "edges",
+      "faces"
+     ]
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 16384
+    },
+    "limit": {
+     "default": 128,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 512
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "analyze_geometry": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "evaluated": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "boolean": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "operand_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "operand_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation": {
+     "type": "string",
+     "enum": [
+      "union",
+      "difference",
+      "intersect"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "operand_name",
+    "new_name",
+    "expected_revision",
+    "operand_revision",
+    "operation"
+   ],
+   "additionalProperties": false
+  },
+  "list_shader_capabilities": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "limit": {
+     "default": 8,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    }
+   },
+   "additionalProperties": false
+  },
+  "get_shader_capabilities": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "material_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender material name."
+    },
+    "node_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender material name."
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "limit": {
+     "default": 8,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    }
+   },
+   "required": [
+    "material_name",
+    "node_name"
+   ],
+   "additionalProperties": false
+  },
+  "list_materials": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "limit": {
+     "default": 8,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    }
+   },
+   "additionalProperties": false
+  },
+  "get_material": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "material_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender material name."
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "limit": {
+     "default": 8,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    }
+   },
+   "required": [
+    "material_name"
+   ],
+   "additionalProperties": false
+  },
+  "get_material_graph": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "material_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender material name."
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "limit": {
+     "default": 8,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    },
+    "domain": {
+     "default": "nodes",
+     "type": "string",
+     "enum": [
+      "nodes",
+      "links"
+     ]
+    }
+   },
+   "required": [
+    "material_name"
+   ],
+   "additionalProperties": false
+  },
+  "create_or_update_material": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "material_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender material name."
+    },
+    "create_if_missing": {
+     "default": true,
+     "type": "boolean"
+    },
+    "base_color": {
+     "minItems": 4,
+     "maxItems": 4,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "metallic": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "roughness": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "specular_ior_level": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "transmission_weight": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "alpha": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "emission_color": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "emission_strength": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000
+    },
+    "blend_method": {
+     "type": "string",
+     "enum": [
+      "opaque",
+      "blend",
+      "hashed",
+      "clip"
+     ]
+    }
+   },
+   "required": [
+    "material_name"
+   ],
+   "additionalProperties": false
+  },
+  "assign_material": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "object_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "material_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender material name."
+    },
+    "slot_index": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 31
+    },
+    "replace_existing": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "object_name",
+    "material_name"
+   ],
+   "additionalProperties": false
+  },
+  "create_light": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "light_type": {
+     "type": "string",
+     "enum": [
+      "point",
+      "sun",
+      "spot",
+      "area"
+     ]
+    },
+    "location": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "rotation_euler": {
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "energy": {
+     "default": 10,
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "color": {
+     "default": [
+      1,
+      1,
+      1
+     ],
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "size": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "spot_size": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 3.141592653589793
+    },
+    "spot_blend": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   },
+   "required": [
+    "name",
+    "light_type"
+   ],
+   "additionalProperties": false
+  },
+  "update_light": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "location": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "rotation_euler": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "energy": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "color": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "size": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "spot_size": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 3.141592653589793
+    },
+    "spot_blend": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "create_or_update_camera": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "camera_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "create_if_missing": {
+     "default": true,
+     "type": "boolean"
+    },
+    "set_active": {
+     "default": true,
+     "type": "boolean"
+    },
+    "location": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "rotation_euler": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "lens_mm": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 500
+    },
+    "sensor_width_mm": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 100
+    },
+    "clip_start": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "clip_end": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 1000000
+    },
+    "camera_type": {
+     "default": "perspective",
+     "type": "string",
+     "enum": [
+      "perspective",
+      "orthographic"
+     ]
+    },
+    "ortho_scale": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 100000
+    }
+   },
+   "required": [
+    "camera_name"
+   ],
+   "additionalProperties": false
+  },
+  "set_world": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "color": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "strength": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000
+    }
+   },
+   "additionalProperties": false
+  },
+  "render_preview": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "width": {
+     "default": 512,
+     "type": "integer",
+     "minimum": 64,
+     "maximum": 1024
+    },
+    "height": {
+     "default": 512,
+     "type": "integer",
+     "minimum": 64,
+     "maximum": 1024
+    },
+    "samples": {
+     "default": 16,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 64
+    },
+    "format": {
+     "default": "jpeg",
+     "type": "string",
+     "enum": [
+      "jpeg",
+      "png"
+     ]
+    },
+    "quality": {
+     "default": 85,
+     "type": "integer",
+     "minimum": 30,
+     "maximum": 95
+    },
+    "camera_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact Blender object name."
+    },
+    "transparent_background": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "save_copy": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "relative_path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 256
+    },
+    "compress": {
+     "default": true,
+     "type": "boolean"
+    },
+    "create_directories": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "relative_path"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

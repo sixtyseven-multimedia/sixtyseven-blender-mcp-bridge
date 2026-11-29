@@ -1,0 +1,19 @@
+{
+  "tool": "rename_object",
+  "vectors": [
+    {"id": "rename_object/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"current_name": "A", "new_name": "B"}, "args": {"current_name": "A", "new_name": "B"}},
+    {"id": "rename_object/required/current_name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "rename_object/positive/min", "changed": ["current_name"], "args": {"new_name": "B"}},
+    {"id": "rename_object/required/new_name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "rename_object/positive/min", "changed": ["new_name"], "args": {"current_name": "A"}},
+    {"id": "rename_object/type/current_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "rename_object/positive/min", "changed": ["current_name"], "args": {"current_name": 7, "new_name": "B"}},
+    {"id": "rename_object/type/new_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "rename_object/positive/min", "changed": ["new_name"], "args": {"current_name": "A", "new_name": 7}},
+    {"id": "rename_object/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "rename_object/positive/min", "changed": ["zz_unknown"], "args": {"current_name": "A", "new_name": "B", "zz_unknown": 1}},
+    {"id": "rename_object/limit/rename_object.current_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"current_name": "x", "new_name": "B"}},
+    {"id": "rename_object/limit/rename_object.current_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "rename_object/limit/rename_object.current_name.minLength/at", "changed": ["current_name"], "args": {"current_name": "", "new_name": "B"}},
+    {"id": "rename_object/limit/rename_object.current_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"current_name": {"$chars": ["x", 128]}, "new_name": "B"}},
+    {"id": "rename_object/limit/rename_object.current_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "rename_object/limit/rename_object.current_name.maxLength/at", "changed": ["current_name"], "args": {"current_name": {"$chars": ["x", 129]}, "new_name": "B"}},
+    {"id": "rename_object/limit/rename_object.new_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"current_name": "A", "new_name": "x"}},
+    {"id": "rename_object/limit/rename_object.new_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "rename_object/limit/rename_object.new_name.minLength/at", "changed": ["new_name"], "args": {"current_name": "A", "new_name": ""}},
+    {"id": "rename_object/limit/rename_object.new_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"current_name": "A", "new_name": {"$chars": ["x", 128]}}},
+    {"id": "rename_object/limit/rename_object.new_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "rename_object/limit/rename_object.new_name.maxLength/at", "changed": ["new_name"], "args": {"current_name": "A", "new_name": {"$chars": ["x", 129]}}}
+  ]
+}

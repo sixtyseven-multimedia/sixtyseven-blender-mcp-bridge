@@ -1,0 +1,15 @@
+{
+  "cases": [
+    { "input": { "$chars": ["ab", 3] }, "expected": "ababab" },
+    { "input": { "$cat": [{ "$chars": ["x", 2] }, ".blend"] }, "expected": "xx.blend" },
+    { "input": { "$repeat": [{ "$range": 2 }, 2] }, "expected": [[0, 1], [0, 1]] },
+    { "input": { "$names": 3 }, "expected": ["n0", "n1", "n2"] },
+    { "input": { "$pairs": 4 }, "expected": [[0, 1], [0, 2], [1, 2], [0, 3]] },
+    { "input": { "$triples": 4 }, "expected": [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]] },
+    { "input": { "$faces": [2, 3] }, "expected": [[0, 1, 2], [1, 2, 3]] },
+    { "input": { "$points": 2 }, "expected": [{ "co": [0, 0, 0] }, { "co": [1, 0, 0] }] },
+    { "input": { "$line3": 2 }, "expected": [[0, 0, 0], [1, 0, 0]] },
+    { "input": { "$line2": 2 }, "expected": [[0, 0], [1, 0]] },
+    { "input": { "plain": [1, { "$range": 2 }] }, "expected": { "plain": [1, [0, 1]] } }
+  ]
+}
