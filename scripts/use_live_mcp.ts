@@ -1,11 +1,13 @@
 import { Buffer } from "node:buffer";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { CallToolResultSchema, ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
+import { connectStdio } from "./lib/stdio-client.js";
+import { expectationFrom, verifyThrowawayScene, type ReadTool } from "./lib/throwaway-scene.js";
 
-const serverUrl = process.env.MCP_URL ?? "http://127.0.0.1:3000/mcp";
+// ACHTUNG: Dieses Skript verändert die geöffnete Szene und löscht eigene Objekte. Es läuft nur in der
+// vorgesehenen Wegwerfszene (BLENDER_THROWAWAY_CONFIRM=1 und BLENDER_THROWAWAY_BLEND=<…/wegwerf-KENNUNG.blend>).
 const previewPath = join(process.cwd(), "dist", "live-preview.jpg");
 const blendRelativePath = `dist/live-codex-demo-${new Date().toISOString().replace(/[:.]/g, "-")}.blend`;
 
@@ -14,10 +16,7 @@ type ToolResult = {
   structuredContent?: unknown;
 };
 
-const client = new Client({
-  name: "blender-chatgpt-live-demo",
-  version: "0.1.0"
-});
+let client: Client;
 
 const callTool = async (name: string, args: Record<string, unknown>): Promise<ToolResult> => {
   const result = await client.request(
@@ -35,28 +34,26 @@ const callTool = async (name: string, args: Record<string, unknown>): Promise<To
   return result as ToolResult;
 };
 
-const sceneObjectNames = (result: ToolResult): string[] => {
-  const structured = result.structuredContent as { result?: { objects?: Array<{ name?: unknown }> } } | undefined;
-  return (
-    structured?.result?.objects
-      ?.map((object) => object.name)
-      .filter((name): name is string => typeof name === "string") ?? []
-  );
+const main = async (): Promise<void> => {
+  // WS1 vor jedem Verbindungsaufbau.
+  const expected = expectationFrom(process.env);
+  client = await connectStdio("blender-chatgpt-live-demo");
+  try {
+    await run(expected);
+  } finally {
+    await client.close();
+  }
 };
 
-const main = async (): Promise<void> => {
-  const transport = new StreamableHTTPClientTransport(new URL(serverUrl));
-  await client.connect(transport);
-
+const run = async (expected: ReturnType<typeof expectationFrom>): Promise<void> => {
   const tools = await client.request({ method: "tools/list", params: {} }, ListToolsResultSchema);
   console.log(`connected: ${tools.tools.length} tools available`);
 
-  await callTool("blender_get_status", {});
-  const before = await callTool("blender_get_scene_summary", { include_hidden: true, max_objects: 100 });
-  const staleNames = sceneObjectNames(before).filter(
-    (name) => name.startsWith("CodexLiveCube") || name === "CodexLiveKeyLight" || name === "CodexLiveCamera"
-  );
-  if (staleNames.length > 0) {
+  const read: ReadTool = (name, args) => callTool(name, args);
+  const present = await verifyThrowawayScene(read, expected, true);
+  if (present.length > 0) {
+    // Unmittelbar vor dem Löschen erneut prüfen; gelöscht werden nur die exakten, geprüften Namen.
+    const staleNames = await verifyThrowawayScene(read, expected, false);
     await callTool("blender_delete_objects", {
       names: staleNames
     });
@@ -124,8 +121,6 @@ const main = async (): Promise<void> => {
     create_directories: true
   });
   console.log(`blend saved: ${join(process.cwd(), blendRelativePath)}`);
-
-  await transport.close();
 };
 
 main().catch((error: unknown) => {

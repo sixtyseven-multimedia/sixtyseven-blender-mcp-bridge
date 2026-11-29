@@ -28,10 +28,61 @@ export const ERROR_CODES = [
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
+export const CONFIG_REASONS = [
+  "token_source_missing",
+  "token_source_conflict",
+  "token_file_not_absolute",
+  "token_format",
+  "token_protection_ts1",
+  "token_protection_ts2",
+  "token_protection_ts3",
+  "token_protection_ts4",
+  "token_protection_ts5",
+  "token_protection_ts6",
+  "token_protection_ts7",
+  "token_protection_ts8",
+  "bridge_url_invalid",
+  "timeout_invalid",
+  "log_level_invalid",
+  "port_or_path_invalid",
+  "env_proxy",
+  "unsafe_override",
+  "catalog_invalid",
+  "config_invalid"
+] as const;
+
+export type ConfigReason = (typeof CONFIG_REASONS)[number];
+
+export const CONFIG_SETTINGS = [
+  "BLENDER_BRIDGE_TOKEN",
+  "BLENDER_BRIDGE_TOKEN_FILE",
+  "BLENDER_BRIDGE_URL",
+  "BLENDER_COMMAND_TIMEOUT_MS",
+  "BLENDER_RENDER_TIMEOUT_MS",
+  "BLENDER_ALLOW_UNSAFE_BRIDGE_URL",
+  "LOG_LEVEL",
+  "MCP_PORT",
+  "MCP_PATH",
+  "NODE_USE_ENV_PROXY",
+  "NODE_OPTIONS",
+  "execArgv",
+  "catalog",
+  "unknown"
+] as const;
+
+export type ConfigSetting = (typeof CONFIG_SETTINGS)[number];
+
 export class ConfigError extends Error {
-  constructor(message: string) {
+  readonly reason: ConfigReason;
+  readonly setting: ConfigSetting;
+  readonly tool: string | undefined;
+
+  constructor(message: string, reason: ConfigReason = "config_invalid", setting: ConfigSetting = "unknown", tool?: string) {
     super(message);
     this.name = "ConfigError";
+    this.reason = reason;
+    this.setting = setting;
+    this.tool = tool;
   }
 }
 

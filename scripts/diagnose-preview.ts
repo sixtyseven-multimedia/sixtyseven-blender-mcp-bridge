@@ -4,9 +4,8 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import { connectStdio } from './lib/stdio-client.js';
 
 type Format = 'png' | 'jpeg';
 function validate(reply: unknown, format: Format) {
@@ -49,11 +48,8 @@ function counterprobes(reply: unknown, format: Format) {
   console.log('PASS: 4 negative counterprobes');
 }
 async function main() {
-  const url = process.env.MCP_URL ?? 'http://127.0.0.1:3000/mcp';
-  const client = new Client({name:'blender-preview-diagnostic',version:'1.0.0'});
-  const transport = new StreamableHTTPClientTransport(new URL(url));
+  const client = await connectStdio('blender-preview-diagnostic');
   try {
-    await client.connect(transport);
     for (const format of ['png','jpeg'] as const) {
       const reply = await client.request({method:'tools/call',params:{name:'blender_render_preview',arguments:{width:512,height:512,samples:16,format}}},CallToolResultSchema,{timeout:120000});
       console.log('Content types:',reply.content.map(c=>c.type).join(', '));

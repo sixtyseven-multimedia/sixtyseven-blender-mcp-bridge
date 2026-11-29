@@ -28,6 +28,14 @@ export default tseslint.config(
     }
   },
   {
+    // PK2: stdout gehört allein dem MCP-Protokoll.
+    files: ["src/**/*.ts"],
+    rules: {
+      "no-console": ["error", { allow: ["error", "warn"] }],
+      "no-restricted-properties": ["error", { object: "process", property: "stdout" }]
+    }
+  },
+  {
     files: ["tests/**/*.ts"],
     rules: {
       "@typescript-eslint/no-non-null-assertion": "off"

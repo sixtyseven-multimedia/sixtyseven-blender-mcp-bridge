@@ -73,7 +73,7 @@ const stripPreviewImage = (value: unknown): unknown => {
 
 export const makeToolHandler =
   (definition: ToolDefinition, client: BlenderBridgeClient, options: ToolHandlerOptions) =>
-  async (rawArgs: unknown): Promise<ToolResult> => {
+  async (rawArgs: unknown, extra?: { signal?: AbortSignal }): Promise<ToolResult> => {
     const parsed = definition.inputSchema.safeParse(rawArgs ?? {});
     if (!parsed.success) {
       return {
@@ -93,7 +93,8 @@ export const makeToolHandler =
     try {
       const bridge = await client.call(definition.operation, parsed.data, {
         readOnly: definition.readOnly,
-        timeoutMs: definition.timeoutKind === "render" ? options.renderTimeoutMs : options.commandTimeoutMs
+        timeoutMs: definition.timeoutKind === "render" ? options.renderTimeoutMs : options.commandTimeoutMs,
+        ...(extra?.signal ? { signal: extra.signal } : {})
       });
       const renderRecord =
         definition.operation === "render_preview" && typeof bridge.result === "object" && bridge.result !== null

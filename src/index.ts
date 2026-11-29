@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import "dotenv/config";
 import { BlenderBridgeClient } from "./bridge/client.js";
 import { loadConfig } from "./config.js";
 import { ConfigError } from "./errors.js";
@@ -9,10 +8,10 @@ import { startHttpServer } from "./transport.js";
 const main = async (): Promise<void> => {
   let config;
   try {
-    config = loadConfig();
+    config = loadConfig(process.env);
   } catch (error) {
     const message = error instanceof ConfigError ? error.message : "Configuration failed.";
-    console.error(JSON.stringify({ timestamp: new Date().toISOString(), level: "error", message }));
+    process.stderr.write(`${JSON.stringify({ timestamp: new Date().toISOString(), level: "error", message })}\n`);
     process.exitCode = 1;
     return;
   }

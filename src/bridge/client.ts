@@ -25,6 +25,8 @@ export interface BridgeClientOptions {
 export interface BridgeCallOptions {
   readOnly: boolean;
   timeoutMs?: number;
+  /** Abbruch durch die Gegenstelle oder das Herunterfahren. Nach dem Senden ist das Ergebnis unbekannt (AB6). */
+  signal?: AbortSignal;
 }
 
 export interface BridgeCommandResult {
@@ -41,6 +43,7 @@ export class BlenderBridgeClient {
   private readonly logger: Logger;
   private readonly maxResponseBytes: number;
   private readonly userAgent: string;
+  private readonly active = new Set<Promise<unknown>>();
 
   constructor(options: BridgeClientOptions) {
     this.bridgeUrl = options.bridgeUrl;
@@ -56,7 +59,8 @@ export class BlenderBridgeClient {
     const url = new URL("/healthz", this.bridgeUrl);
     const response = await fetch(url, {
       method: "GET",
-      headers: { "User-Agent": this.userAgent }
+      headers: { "User-Agent": this.userAgent },
+      redirect: "error"
     });
     const json = await this.readJson(response, 128 * 1024);
     return bridgeHealthSchema.parse(json);
@@ -66,7 +70,8 @@ export class BlenderBridgeClient {
     const url = new URL("/v1/status", this.bridgeUrl);
     const response = await fetch(url, {
       method: "GET",
-      headers: this.authHeaders()
+      headers: this.authHeaders(),
+      redirect: "error"
     });
     if (response.status === 401) {
       throw new BridgeError({ code: "AUTH_INVALID", message: "Blender bridge authentication failed.", status: 401 });
@@ -75,13 +80,69 @@ export class BlenderBridgeClient {
     return bridgeStatusSchema.parse(json);
   }
 
-  async call(operation: BridgeOperation, args: unknown, options: BridgeCallOptions): Promise<BridgeCommandResult> {
+  /** Zahl der laufenden Befehle. */
+  get activeCount(): number {
+    return this.active.size;
+  }
+
+  /** Erfüllt, sobald kein Befehl mehr läuft. */
+  async whenIdle(): Promise<void> {
+    while (this.active.size > 0) {
+      await Promise.allSettled([...this.active]);
+    }
+  }
+
+  call(operation: BridgeOperation, args: unknown, options: BridgeCallOptions): Promise<BridgeCommandResult> {
+    const task = this.perform(operation, args, options);
+    this.active.add(task);
+    const done = () => {
+      this.active.delete(task);
+    };
+    task.then(done, done);
+    return task;
+  }
+
+  private async perform(
+    operation: BridgeOperation,
+    args: unknown,
+    options: BridgeCallOptions
+  ): Promise<BridgeCommandResult> {
     const requestId = randomUUID();
     const timeoutMs = options.timeoutMs ?? this.defaultTimeout(operation);
+    const external = options.signal;
+    const isCancelled = (): boolean => external?.aborted === true;
     const attempt = async (): Promise<BridgeCommandResult> => {
       const started = Date.now();
+      const log = (outcome: string, errorCode?: string) => {
+        const fields = {
+          request_id: requestId,
+          operation,
+          duration_ms: Date.now() - started,
+          success: outcome === "ok",
+          outcome,
+          ...(errorCode ? { error_code: errorCode } : {})
+        };
+        if (outcome === "ok") {
+          this.logger.info("bridge_command", fields);
+        } else {
+          this.logger.warn("bridge_command", fields);
+        }
+      };
+      // AB5: Die sichtbaren Codes und Texte bleiben wie bisher; unterschieden wird nur intern und im Log.
+      const abortedError = () =>
+        new BridgeError({ code: "COMMAND_TIMEOUT", message: "Blender bridge command timed out.", requestId });
+      if (isCancelled()) {
+        log("cancelled");
+        throw abortedError();
+      }
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      let timedOut = false;
+      const timeout = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+      const cancel = () => controller.abort();
+      external?.addEventListener("abort", cancel, { once: true });
       try {
         const url = new URL("/v1/commands", this.bridgeUrl);
         const response = await fetch(url, {
@@ -96,6 +157,7 @@ export class BlenderBridgeClient {
             operation,
             args
           }),
+          redirect: "error",
           signal: controller.signal
         });
         const payload = bridgeResponseSchema.parse(await this.readJson(response, this.maxResponseBytes));
@@ -116,36 +178,26 @@ export class BlenderBridgeClient {
             requestId
           });
         }
-        this.logger.info("bridge_command", {
-          request_id: requestId,
-          operation,
-          duration_ms: Date.now() - started,
-          success: true
-        });
+        log("ok");
         return {
           requestId,
           result: payload.result,
           warnings: payload.warnings
         };
       } catch (error) {
+        if (isCancelled()) {
+          log("cancelled");
+          throw abortedError();
+        }
         if (error instanceof BridgeError) {
-          this.logger.warn("bridge_command", {
-            request_id: requestId,
-            operation,
-            duration_ms: Date.now() - started,
-            success: false,
-            error_code: error.code
-          });
+          log("bridge_error", error.code);
           throw error;
         }
-        const code = error instanceof DOMException && error.name === "AbortError" ? "COMMAND_TIMEOUT" : "BRIDGE_UNAVAILABLE";
-        this.logger.warn("bridge_command", {
-          request_id: requestId,
-          operation,
-          duration_ms: Date.now() - started,
-          success: false,
-          error_code: code
-        });
+        const code =
+          timedOut || (error instanceof DOMException && error.name === "AbortError")
+            ? "COMMAND_TIMEOUT"
+            : "BRIDGE_UNAVAILABLE";
+        log(code === "COMMAND_TIMEOUT" ? "timeout" : "unavailable", code);
         throw new BridgeError({
           code,
           message: code === "COMMAND_TIMEOUT" ? "Blender bridge command timed out." : "Blender bridge is unavailable.",
@@ -153,13 +205,15 @@ export class BlenderBridgeClient {
         });
       } finally {
         clearTimeout(timeout);
+        external?.removeEventListener("abort", cancel);
       }
     };
 
     try {
       return await attempt();
     } catch (error) {
-      if (options.readOnly && error instanceof BridgeError && error.code === "BRIDGE_UNAVAILABLE") {
+      // AB3: Nach einem Abbruch wird nie wiederholt, auch nicht bei lesenden Aufrufen.
+      if (options.readOnly && !isCancelled() && error instanceof BridgeError && error.code === "BRIDGE_UNAVAILABLE") {
         return attempt();
       }
       throw error;
