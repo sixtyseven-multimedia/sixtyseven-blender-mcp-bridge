@@ -45,6 +45,7 @@ def main() -> int:
         "tests/python/blender_material_inspection_runtime.py",
         "tests/python/blender_material_write_runtime.py",
         "scripts/test_shader_runtime.py",
+        "tests/python/blender_primitive_mode_runtime.py",
     )
 
     for test in tests:

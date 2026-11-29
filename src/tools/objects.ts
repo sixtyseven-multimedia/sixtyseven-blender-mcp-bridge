@@ -27,7 +27,7 @@ export const objectTools: ToolDefinition[] = [
   {
     name: "blender_create_primitive",
     title: "Create Blender Primitive",
-    description: "Create one bounded mesh primitive with explicit transform, name conflict behavior, and fixed primitive settings.",
+    description: "Create one bounded mesh primitive with explicit transform, name conflict behavior, and fixed primitive settings. Requires Blender to be in Object Mode; in any other mode the call is rejected, and the tool never switches modes.",
     operation: "create_primitive",
     inputSchema: createPrimitiveSchema,
     outputSchema: commonOutputSchema,
