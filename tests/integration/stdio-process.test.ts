@@ -86,14 +86,22 @@ timer.unref();
 const faultModule = (marker: string) => onDemandModule("fault", `throw new TypeError(${JSON.stringify(marker)});`);
 
 const expectRefused = async (child: Child, reason?: string) => {
-  expect(await child.exited(8000)).toBe(1);
+  // Auf das erste von zwei Ereignissen warten: Prozessende oder angenommene Konfiguration.
+  await until(() => child.closed() || eventsOf(child, "config_loaded").length > 0);
+  if (eventsOf(child, "config_loaded").length > 0) {
+    throw new Error(`configuration was accepted (config_loaded) although a refusal was expected: ${reason ?? "any reason"}`);
+  }
+  expect(await child.exited(0)).toBe(1);
   expect(child.stdoutText()).toBe("");
   const refused = eventsOf(child, "config_refused");
   expect(refused).toHaveLength(1);
   if (reason) expect(refused[0]?.reason).toBe(reason);
 };
 
-describe("stdio protocol channel", () => {
+/** Das Testlimit der Blöcke liegt über der Obergrenze des Prüfgerüsts; es ist keine Produktanforderung. */
+const BLOCK = { timeout: 90000 };
+
+describe("stdio protocol channel", BLOCK, () => {
   it("T01 writes only MCP JSON-RPC lines to stdout in every situation", async () => {
     const child = await ready(start());
     child.call(1, "blender_get_status");
@@ -107,7 +115,7 @@ describe("stdio protocol channel", () => {
     child.call(4, "blender_get_status");
     expect(await child.reply(4)).toBeDefined();
     child.endStdin();
-    await child.exited(3000);
+    expect(await child.exited(3000)).not.toBe("running");
     expect(child.stdoutLines().filter((line) => !isMcpLine(line))).toEqual([]);
     expect(eventsOf(child, "bridge_command").length).toBeGreaterThan(0);
 
@@ -153,7 +161,7 @@ describe("stdio protocol channel", () => {
     const child = await ready(start({ BLENDER_BRIDGE_URL: `${bridge.url}/` }));
     child.call(1, "blender_get_status");
     expect((await child.reply(1))?.result?.structuredContent?.ok).toBe(true);
-  }, 60000);
+  });
 
   it("T04 follows no redirect, neither same nor foreign origin", async () => {
     let targetHits = 0;
@@ -252,7 +260,7 @@ describe("stdio protocol channel", () => {
     child.write(`{"jsonrpc":"2.0","method":"x","params":{"t":"${TOKEN}"\n`);
     await until(() => eventsOf(child, "protocol_error").length >= 2);
     child.endStdin();
-    await child.exited(3000);
+    expect(await child.exited(3000)).not.toBe("running");
     expect(eventsOf(child, "bridge_command")).toHaveLength(1);
     expect(eventsOf(child, "protocol_error").map((e) => e.kind)).toContain("invalid_line");
     check(child);
@@ -260,7 +268,7 @@ describe("stdio protocol channel", () => {
     const fault = faultModule(`geheim ${TOKEN}`);
     const broken = await ready(start({}, { nodeArgs: fault.nodeArgs }));
     fault.fire();
-    await broken.exited(5000);
+    expect(await broken.exited(5000)).not.toBe("running");
     expect(eventsOf(broken, "fatal")[0]?.error_class).toBe("TypeError");
     check(broken);
   });
@@ -268,7 +276,7 @@ describe("stdio protocol channel", () => {
   it("T08 processes input below the limit and ends above 4 MiB", async () => {
     const child = await ready(start());
     child.call(1, "blender_get_object", { name: "a".repeat(4 * 1024 * 1024 - 2048) });
-    expect(await child.reply(1, 8000)).toBeDefined();
+    expect(await child.reply(1)).toBeDefined();
     child.call(2, "blender_get_status");
     expect((await child.reply(2))?.result?.structuredContent?.ok).toBe(true);
     child.write("a".repeat(4 * 1024 * 1024 + 4096));
@@ -301,10 +309,10 @@ describe("stdio protocol channel", () => {
       await expectRefused(child);
     }
     expect(bridge.requests).toHaveLength(0);
-  }, 60000);
+  });
 });
 
-describe("stdio lifecycle and cancellation", () => {
+describe("stdio lifecycle and cancellation", BLOCK, () => {
   it("T11 ends with exit 0 within 2 s when idle stdin ends", async () => {
     const child = await ready(start());
     const started = Date.now();
@@ -355,7 +363,7 @@ describe("stdio lifecycle and cancellation", () => {
     child.send({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 7 } });
     expect(await until(() => bridge.requests[0]!.aborted, 500)).toBe(true);
     expect(bridge.requests[0]!.abortedAt! - sent).toBeLessThan(500);
-    expect(await child.reply(7, 600)).toBeUndefined();
+    expect(await child.replyWithin(7, 600)).toBeUndefined();
     expect(bridge.requests).toHaveLength(1);
     expect(eventsOf(child, "bridge_command").map((e) => e.outcome)).toEqual(["cancelled"]);
   });
@@ -366,7 +374,7 @@ describe("stdio lifecycle and cancellation", () => {
       { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "blender_create_primitive", arguments: { primitive_type: "cube", name: "A" } } },
       { jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 7 } }
     );
-    expect(await child.reply(7, 600)).toBeUndefined();
+    expect(await child.replyWithin(7, 600)).toBeUndefined();
     expect(bridge.requests).toHaveLength(0);
   });
 
@@ -390,14 +398,16 @@ describe("stdio lifecycle and cancellation", () => {
     child.call(0, "blender_create_primitive", { primitive_type: "cube", name: "A" });
     expect(await until(() => bridge.requests.length === 1)).toBe(true);
     child.send({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 0 } });
-    expect(await child.reply(0, 2000)).toBeDefined();
+    // Eines von zwei Ereignissen: die Antwort, oder der Abbruch an der Gegenstelle (dann wäre OF-1 behoben).
+    await until(() => child.peekReply(0) !== undefined || bridge.requests[0]!.aborted);
     expect(bridge.requests[0]!.aborted).toBe(false);
+    expect(child.peekReply(0)).toBeDefined();
     bridge.mode = "hang";
     child.call(7, "blender_create_primitive", { primitive_type: "cube", name: "B" });
     expect(await until(() => bridge.requests.length === 2)).toBe(true);
     child.send({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 7 } });
     expect(await until(() => bridge.requests[1]!.aborted, 1000)).toBe(true);
-    expect(await child.reply(7, 300)).toBeUndefined();
+    expect(await child.replyWithin(7, 300)).toBeUndefined();
   });
 
   it("T21 keeps no state per connection or client capability", async () => {

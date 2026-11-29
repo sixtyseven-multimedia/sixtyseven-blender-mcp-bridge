@@ -122,21 +122,56 @@ export interface Child {
   logs: () => Record<string, unknown>[];
   send: (...messages: unknown[]) => void;
   write: (text: string) => void;
-  reply: (id: number | string, timeoutMs?: number) => Promise<RpcMessage | undefined>;
-  initialize: () => Promise<RpcMessage | undefined>;
+  /** Die schon eingetroffene Antwort, ohne zu warten. */
+  peekReply: (id: number | string) => RpcMessage | undefined;
+  /** Wartet auf die Antwort. Scheitert mit Grund, wenn der Prozess vorher endet. */
+  reply: (id: number | string) => Promise<RpcMessage>;
+  /** Beobachtungsfenster für Nichtereignisse: die Antwort, falls sie innerhalb des Fensters kommt. */
+  replyWithin: (id: number | string, windowMs: number) => Promise<RpcMessage | undefined>;
+  initialize: () => Promise<RpcMessage>;
   call: (id: number | string, name: string, args?: unknown) => void;
   endStdin: () => void;
+  /** Zeitanforderung: Exitcode, oder "running", wenn der Prozess nach timeoutMs noch läuft. */
   exited: (timeoutMs: number) => Promise<number | null | "running">;
+  /** Wahr, sobald der Prozess beendet ist und seine Ausgaben vollständig gelesen sind. */
+  closed: () => boolean;
+  /** Was der Prozess selbst über sein Ende berichtet hat, für Fehlermeldungen. */
+  describeEnd: () => string;
   kill: () => void;
 }
 
-export const until = async (condition: () => boolean, timeoutMs = 5000): Promise<boolean> => {
+/**
+ * Obergrenze des Prüfgerüsts für Ereignisse ohne Zeitzusage. KEINE Produktanforderung. Herleitung:
+ * 5 s Produktgrenze der Rechteprüfung (COLLECTOR_TIMEOUT_MS) plus 10 s gewählte Reserve für alles
+ * außerhalb dieser Grenze (Prozessstart, blockierender erster Kindprozessstart, Last). Die Reserve ist
+ * kein Messwert. Wird die Obergrenze erreicht, ist das Ergebnis unentschieden und kein Befund.
+ */
+export const HARNESS_CEILING_MS = 15000;
+
+export class HarnessUndecided extends Error {
+  constructor(what: string) {
+    super(`HARNESS-UNDECIDED: ${what} not observed within ${HARNESS_CEILING_MS} ms (test infrastructure limit, not a product requirement)`);
+    this.name = "HarnessUndecided";
+  }
+}
+
+const poll = async (condition: () => boolean, timeoutMs: number): Promise<boolean> => {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (condition()) return true;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   return condition();
+};
+
+/**
+ * Ohne timeoutMs: erwartetes Ereignis ohne Zeitzusage; liefert true oder wirft HarnessUndecided.
+ * Mit timeoutMs: die Dauer ist selbst Prüfgegenstand; liefert, ob die Bedingung rechtzeitig galt.
+ */
+export const until = async (condition: () => boolean, timeoutMs?: number): Promise<boolean> => {
+  if (timeoutMs !== undefined) return poll(condition, timeoutMs);
+  if (!(await poll(condition, HARNESS_CEILING_MS))) throw new HarnessUndecided("expected state");
+  return true;
 };
 
 const parse = (line: string): RpcMessage | undefined => {
@@ -167,6 +202,10 @@ export const startChild = (
   proc.on("exit", (value) => {
     code = value;
   });
+  let streamsClosed = false;
+  proc.on("close", () => {
+    streamsClosed = true;
+  });
   const stdoutText = () => Buffer.concat(out).toString("utf8");
   const stderrText = () => Buffer.concat(err).toString("utf8");
   const stdoutLines = () => stdoutText().split("\n").filter((line) => line !== "");
@@ -174,24 +213,46 @@ export const startChild = (
     proc.stdin.write(text);
   };
   const send = (...messages: unknown[]) => write(messages.map((m) => `${JSON.stringify(m)}\n`).join(""));
-  const reply = async (id: number | string, timeoutMs = 5000) => {
-    const find = () => stdoutLines().map(parse).find((m) => m?.id === id);
-    await until(() => find() !== undefined, timeoutMs);
-    return find();
+  const logs = () =>
+    stderrText()
+      .split("\n")
+      // Nur vollständige Zeilen: eine gerade eintreffende Zeile ist noch kein JSON.
+      .slice(0, -1)
+      .filter((line) => line.startsWith("{"))
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  const describeEnd = () => {
+    const found = logs().flatMap((entry) => {
+      if (entry.event === "config_refused") return [`config_refused reason=${String(entry.reason)}`];
+      if (entry.event === "shutdown_started") return [`shutdown_started reason=${String(entry.reason)}`];
+      if (entry.event === "fatal") return [`fatal error_class=${String(entry.error_class)} code=${String(entry.code)}`];
+      return [];
+    });
+    return `exit=${String(code)}; ${found.length > 0 ? found.join("; ") : "no refusal, shutdown or fatal event"}`;
+  };
+  const peekReply = (id: number | string) => stdoutLines().map(parse).find((m) => m?.id === id);
+  const reply = async (id: number | string) => {
+    const decided = await poll(() => peekReply(id) !== undefined || streamsClosed, HARNESS_CEILING_MS);
+    const message = peekReply(id);
+    if (message !== undefined) return message;
+    if (decided) throw new Error(`process ended before replying to ${String(id)} (${describeEnd()})`);
+    throw new HarnessUndecided(`reply to ${String(id)} (${describeEnd()})`);
   };
   return {
     proc,
     stdoutText,
     stderrText,
     stdoutLines,
-    logs: () =>
-      stderrText()
-        .split("\n")
-        .filter((line) => line.startsWith("{"))
-        .map((line) => JSON.parse(line) as Record<string, unknown>),
+    logs,
     send,
     write,
+    peekReply,
     reply,
+    replyWithin: async (id, windowMs) => {
+      await poll(() => peekReply(id) !== undefined, windowMs);
+      return peekReply(id);
+    },
+    closed: () => streamsClosed,
+    describeEnd,
     initialize: async () => {
       send({
         jsonrpc: "2.0",
@@ -206,7 +267,7 @@ export const startChild = (
     call: (id, name, args = {}) => send({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }),
     endStdin: () => proc.stdin.end(),
     exited: async (timeoutMs) => {
-      await until(() => code !== "running", timeoutMs);
+      await poll(() => code !== "running", timeoutMs);
       // Restliche Ausgaben abwarten.
       if (code !== "running") await new Promise((resolve) => setTimeout(resolve, 50));
       return code;
