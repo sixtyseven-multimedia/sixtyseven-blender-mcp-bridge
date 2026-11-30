@@ -1,0 +1,2 @@
+054def59d53bb932349e45679ef532b9f717e944 feat(preview): add opt-in visual return channel with focused checks
+78051da867fb287db68a7685f28c1c73f39ce398 test(preview): freeze baseline and optional UI contract references

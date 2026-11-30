@@ -1,0 +1,4 @@
+
+> blender-chatgpt-mcp@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p ui/preview/tsconfig.json
+

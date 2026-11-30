@@ -1,0 +1,253 @@
+{
+  "base": "fb679968bee04e595ada60b7a66d9dd01584ae68",
+  "implementationCommit": "054def59d53bb932349e45679ef532b9f717e944",
+  "generatedAtUtc": "2026-11-30T06:20:50.045Z",
+  "consolidationHead": "fb679968bee04e595ada60b7a66d9dd01584ae68",
+  "consolidationStatus": "?? diagnostics/",
+  "node": "v26.13.1",
+  "platform": "win32",
+  "protectedFiles": [
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/__init__.py",
+      "sha256": "9dbdb3427a7b9e9800eae6dd23bf9d62dc1da205dfa527040db4552e63a5fbfd",
+      "baselineWorkingCopySha256": "dcb273a86ee74d7b602ac736bd9c8a3c9ab1d5352c723b081fb70cfddf3b0c9f",
+      "canonicalSha256": "427d482e197b970abd013d3619d6e30443872a7fd915bd88ad3482d15d354a5f",
+      "baselineCanonicalSha256": "427d482e197b970abd013d3619d6e30443872a7fd915bd88ad3482d15d354a5f"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/bridge_server.py",
+      "sha256": "deeb7541fb6fb8e24679becb0890c82490141f56e4b60d937bdef8665d218b14",
+      "baselineWorkingCopySha256": "deeb7541fb6fb8e24679becb0890c82490141f56e4b60d937bdef8665d218b14",
+      "canonicalSha256": "b04e83682b9cee9c17e272528798ef98b8f3a61c376f2dd49a79975d4b09023b",
+      "baselineCanonicalSha256": "b04e83682b9cee9c17e272528798ef98b8f3a61c376f2dd49a79975d4b09023b"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/command_queue.py",
+      "sha256": "96a73e3c4fd6e591c6fbe53168423d8f072b476b89a559354a9f2a2a98dcc7ac",
+      "baselineWorkingCopySha256": "96a73e3c4fd6e591c6fbe53168423d8f072b476b89a559354a9f2a2a98dcc7ac",
+      "canonicalSha256": "cd0d2842f4f7c4a3feb155e83866c4689b810a6f9cdd312a47cb829c30fbbef8",
+      "baselineCanonicalSha256": "cd0d2842f4f7c4a3feb155e83866c4689b810a6f9cdd312a47cb829c30fbbef8"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/curve_validation.py",
+      "sha256": "6ae8d824687729510c4ff1954d1a4563cc4f6b65288cb2fc77ec6198af2074d0",
+      "baselineWorkingCopySha256": "4e1df85a0890d1ff94c8c6359e09978be82d0a573e0e8af27c06bcbaa68a43e9",
+      "canonicalSha256": "4e1df85a0890d1ff94c8c6359e09978be82d0a573e0e8af27c06bcbaa68a43e9",
+      "baselineCanonicalSha256": "4e1df85a0890d1ff94c8c6359e09978be82d0a573e0e8af27c06bcbaa68a43e9"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/dispatcher.py",
+      "sha256": "4fc578a5f5d458f3618d62cd9def6c2ef6ac8e38ccbd745d6da1b6e838023ecb",
+      "baselineWorkingCopySha256": "4fc578a5f5d458f3618d62cd9def6c2ef6ac8e38ccbd745d6da1b6e838023ecb",
+      "canonicalSha256": "0f8c1661d54b460597d3cf366b98ee99031774644b9ad18e659792ced301212b",
+      "baselineCanonicalSha256": "0f8c1661d54b460597d3cf366b98ee99031774644b9ad18e659792ced301212b"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/form_validation.py",
+      "sha256": "a25cd014faf3d9ec4435d6d1693c7a112bba6aec794b081adb0289153971e9f8",
+      "baselineWorkingCopySha256": "616b7e4f9afaf0bcd95ba57260cac9034d72996c69e24c9f253f83f787b21e19",
+      "canonicalSha256": "616b7e4f9afaf0bcd95ba57260cac9034d72996c69e24c9f253f83f787b21e19",
+      "baselineCanonicalSha256": "616b7e4f9afaf0bcd95ba57260cac9034d72996c69e24c9f253f83f787b21e19"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/material_validation.py",
+      "sha256": "c67fd395c713df172e9f03e5928ffe9aef24f8683aa6b367ea67b4cbfc541b46",
+      "baselineWorkingCopySha256": "c7910221f329dbf5f1cd1b25cdd2a3a7181224c5298781cd39b131b89d175b5e",
+      "canonicalSha256": "c7910221f329dbf5f1cd1b25cdd2a3a7181224c5298781cd39b131b89d175b5e",
+      "baselineCanonicalSha256": "c7910221f329dbf5f1cd1b25cdd2a3a7181224c5298781cd39b131b89d175b5e"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/mesh_validation.py",
+      "sha256": "b200c98c2c1abc8335fc8efb7e2f02e97cdaa17ee8ee40c1a6fbba757509a1a7",
+      "baselineWorkingCopySha256": "44122026b817368f4df08156d127771c2f94aa54d4cde95c756152c4efee61f4",
+      "canonicalSha256": "44122026b817368f4df08156d127771c2f94aa54d4cde95c756152c4efee61f4",
+      "baselineCanonicalSha256": "44122026b817368f4df08156d127771c2f94aa54d4cde95c756152c4efee61f4"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/__init__.py",
+      "sha256": "2534aa9f0d6aed6cf2a3e68db2050c0f4abdc9005b24b0ee7a67281fe8cbbf42",
+      "baselineWorkingCopySha256": "2534aa9f0d6aed6cf2a3e68db2050c0f4abdc9005b24b0ee7a67281fe8cbbf42",
+      "canonicalSha256": "146d0b1796e66406b8f2f36bcf33b12b500da5da66ff2320e7b94a3c7ceb2fd8",
+      "baselineCanonicalSha256": "146d0b1796e66406b8f2f36bcf33b12b500da5da66ff2320e7b94a3c7ceb2fd8"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/camera.py",
+      "sha256": "1ca840107dbeebcc037a86570094228bf9f8b7a30218feea11fb97b575b73c80",
+      "baselineWorkingCopySha256": "1ca840107dbeebcc037a86570094228bf9f8b7a30218feea11fb97b575b73c80",
+      "canonicalSha256": "ca1b8194e9cdf8a2a32cd8bdaf260c5deb17170934caf1f3c400d97f672e7b3c",
+      "baselineCanonicalSha256": "ca1b8194e9cdf8a2a32cd8bdaf260c5deb17170934caf1f3c400d97f672e7b3c"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/curves.py",
+      "sha256": "34fc121f3e66f1e55e9d70ef37d9e0351d4b2d72a3bb6a775f49a8d4363bc497",
+      "baselineWorkingCopySha256": "638a1fc97afc32d657846b32ac75258985f3522db85f053d09bcd391d884b246",
+      "canonicalSha256": "638a1fc97afc32d657846b32ac75258985f3522db85f053d09bcd391d884b246",
+      "baselineCanonicalSha256": "638a1fc97afc32d657846b32ac75258985f3522db85f053d09bcd391d884b246"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/files.py",
+      "sha256": "7f98e71c0525babee1141d5c34290fe367036235ebc58ec9032cc756a7b9a3d3",
+      "baselineWorkingCopySha256": "7f98e71c0525babee1141d5c34290fe367036235ebc58ec9032cc756a7b9a3d3",
+      "canonicalSha256": "36b1ab293ec50161b6ef8d8c67613660b30ba858f45f290502fa90f17b7d8b53",
+      "baselineCanonicalSha256": "36b1ab293ec50161b6ef8d8c67613660b30ba858f45f290502fa90f17b7d8b53"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/forms.py",
+      "sha256": "e421bff31898ff6b2701d2379f0877680f60530bbf4a5145ac6c205b5ce06f07",
+      "baselineWorkingCopySha256": "4abcd1e8d0569306ec806ddf8db136141966785b6d2af8055f4b2492a7ca5a1a",
+      "canonicalSha256": "4abcd1e8d0569306ec806ddf8db136141966785b6d2af8055f4b2492a7ca5a1a",
+      "baselineCanonicalSha256": "4abcd1e8d0569306ec806ddf8db136141966785b6d2af8055f4b2492a7ca5a1a"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/lights.py",
+      "sha256": "c4299518794db4a28d6a3240a7d5e573251f1f58761ded569714e681001fd364",
+      "baselineWorkingCopySha256": "c4299518794db4a28d6a3240a7d5e573251f1f58761ded569714e681001fd364",
+      "canonicalSha256": "f790c87f46542da563b9ae2b54cdf87d01133be316b0ce5986bdbf81524fe65d",
+      "baselineCanonicalSha256": "f790c87f46542da563b9ae2b54cdf87d01133be316b0ce5986bdbf81524fe65d"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/material_inspection.py",
+      "sha256": "ce31151aab07e674fec6ffea70f6c25675291455b5e988fdefa16ff9d8ec6bcb",
+      "baselineWorkingCopySha256": "ce31151aab07e674fec6ffea70f6c25675291455b5e988fdefa16ff9d8ec6bcb",
+      "canonicalSha256": "0f29707dd9f5e9883bd8187ed37fb324d17249f4b064555d274b28506b00346b",
+      "baselineCanonicalSha256": "0f29707dd9f5e9883bd8187ed37fb324d17249f4b064555d274b28506b00346b"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/materials.py",
+      "sha256": "7bbc48f20c479794719aaf9d777e77d35e4412c03f255693e4000534cbfe2f53",
+      "baselineWorkingCopySha256": "e3dfe79ea5842779fe54e524afc202a90e9db84f3942005ed6c7687a2bf9fb5b",
+      "canonicalSha256": "e3dfe79ea5842779fe54e524afc202a90e9db84f3942005ed6c7687a2bf9fb5b",
+      "baselineCanonicalSha256": "e3dfe79ea5842779fe54e524afc202a90e9db84f3942005ed6c7687a2bf9fb5b"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/mesh.py",
+      "sha256": "6cecebf3c5f1fafd4ed1bc5ff90cc9153edda74c88a2a68b5ac931ae33b4b4dd",
+      "baselineWorkingCopySha256": "04aa61a2b7f3bcb0e008eff828bf57b6b56f7fa5f59535c95bc02f4699d4fea3",
+      "canonicalSha256": "04aa61a2b7f3bcb0e008eff828bf57b6b56f7fa5f59535c95bc02f4699d4fea3",
+      "baselineCanonicalSha256": "04aa61a2b7f3bcb0e008eff828bf57b6b56f7fa5f59535c95bc02f4699d4fea3"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/objects.py",
+      "sha256": "49dcc3c0d10c094a06ea1abcaf9f930b950c04886714ded7c25e6e2d1cf077aa",
+      "baselineWorkingCopySha256": "49dcc3c0d10c094a06ea1abcaf9f930b950c04886714ded7c25e6e2d1cf077aa",
+      "canonicalSha256": "673494db5a78eb4c29c2d52e9612aaf07c431646ee58578f6109cb01a445ca86",
+      "baselineCanonicalSha256": "673494db5a78eb4c29c2d52e9612aaf07c431646ee58578f6109cb01a445ca86"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/render.py",
+      "sha256": "b775fdfd3f423a47f7eea61946f998cadc27dc92d907aa561f5ccb0863385060",
+      "baselineWorkingCopySha256": "b775fdfd3f423a47f7eea61946f998cadc27dc92d907aa561f5ccb0863385060",
+      "canonicalSha256": "5ecb9d02140615dea25b7868432da51f87c59628664820a52ccc57d541bb07a3",
+      "baselineCanonicalSha256": "5ecb9d02140615dea25b7868432da51f87c59628664820a52ccc57d541bb07a3"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/scene.py",
+      "sha256": "bb708541abb2c990f5e1c7591e617e205a0dfdbf0709c56cb90197008fbbaa78",
+      "baselineWorkingCopySha256": "bb708541abb2c990f5e1c7591e617e205a0dfdbf0709c56cb90197008fbbaa78",
+      "canonicalSha256": "c77f58e4e3f11b120b63ad408f8609fe9ab8ab329370a974a36cb322fd8a0140",
+      "baselineCanonicalSha256": "c77f58e4e3f11b120b63ad408f8609fe9ab8ab329370a974a36cb322fd8a0140"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/shader_inspection.py",
+      "sha256": "21de93c5ba9abb8a016991dac21cb44e5b00ac74567f28179993268139502782",
+      "baselineWorkingCopySha256": "21de93c5ba9abb8a016991dac21cb44e5b00ac74567f28179993268139502782",
+      "canonicalSha256": "af96cbdff265f1b25bc57eb6b16e434fafdce12293d58d124d71986530627fbc",
+      "baselineCanonicalSha256": "af96cbdff265f1b25bc57eb6b16e434fafdce12293d58d124d71986530627fbc"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operations/status.py",
+      "sha256": "aa215dd94cba9e9c726cd3a675b96d0710ad1dbb0b919760aa67a9fcfb0d83aa",
+      "baselineWorkingCopySha256": "82ae3ff8a91540319bb57f79b101b3777fb5b6c8465f11927b49ff72b6c950d2",
+      "canonicalSha256": "82ae3ff8a91540319bb57f79b101b3777fb5b6c8465f11927b49ff72b6c950d2",
+      "baselineCanonicalSha256": "82ae3ff8a91540319bb57f79b101b3777fb5b6c8465f11927b49ff72b6c950d2"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/operators.py",
+      "sha256": "0f7bd9cb61798b935573162ac48b4e9d7468c35d54dd9d83473f30d3275cffb4",
+      "baselineWorkingCopySha256": "0f7bd9cb61798b935573162ac48b4e9d7468c35d54dd9d83473f30d3275cffb4",
+      "canonicalSha256": "8addc2ec35af1d1fcc31ec1a0b616479174142d4af0506a99bb0f29357a2849a",
+      "baselineCanonicalSha256": "8addc2ec35af1d1fcc31ec1a0b616479174142d4af0506a99bb0f29357a2849a"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/panel.py",
+      "sha256": "aa4894595ad3361a03a798942162193d5fdaf1e286f7d125d7d9e1f112991776",
+      "baselineWorkingCopySha256": "aa4894595ad3361a03a798942162193d5fdaf1e286f7d125d7d9e1f112991776",
+      "canonicalSha256": "75f2bbc200008d60665d139699dc3e3e8bf8d07c5b52d597edc8c6ebe93087d9",
+      "baselineCanonicalSha256": "75f2bbc200008d60665d139699dc3e3e8bf8d07c5b52d597edc8c6ebe93087d9"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/path_sandbox.py",
+      "sha256": "de23d0ce248531592b5139a1999ff0374352f3a3c9b75604932de06ef993c3fa",
+      "baselineWorkingCopySha256": "de23d0ce248531592b5139a1999ff0374352f3a3c9b75604932de06ef993c3fa",
+      "canonicalSha256": "cbcb7c67b27291f55055e9d32b31966f39e082287a7d28d73baf142196637a80",
+      "baselineCanonicalSha256": "cbcb7c67b27291f55055e9d32b31966f39e082287a7d28d73baf142196637a80"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/preferences.py",
+      "sha256": "ce1a02d6eb257889357029d7ac731ccadd3f95e745c4f32f13bca855d623c43b",
+      "baselineWorkingCopySha256": "ce1a02d6eb257889357029d7ac731ccadd3f95e745c4f32f13bca855d623c43b",
+      "canonicalSha256": "4baf8e903c4a6d3e0555ba977068e424a1c475cf6450e34b4eb1b1ecd132547a",
+      "baselineCanonicalSha256": "4baf8e903c4a6d3e0555ba977068e424a1c475cf6450e34b4eb1b1ecd132547a"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/protocol.py",
+      "sha256": "56ddbbf078228bf6c0c6e8f3392d6ec7acb8ddbf29cac89aa28b21fb31ce4d36",
+      "baselineWorkingCopySha256": "56ddbbf078228bf6c0c6e8f3392d6ec7acb8ddbf29cac89aa28b21fb31ce4d36",
+      "canonicalSha256": "9fd1e81a6e7853c9788f9e649199fdbc02c37ddbd1ce689d5c2baf1ef28c1de3",
+      "baselineCanonicalSha256": "9fd1e81a6e7853c9788f9e649199fdbc02c37ddbd1ce689d5c2baf1ef28c1de3"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/security.py",
+      "sha256": "e33fe25c5dd97f15134ef460d89b1172d0b45afcecc23ff385a4317bd1faa850",
+      "baselineWorkingCopySha256": "e33fe25c5dd97f15134ef460d89b1172d0b45afcecc23ff385a4317bd1faa850",
+      "canonicalSha256": "466f2faef999e8cfca176e4373bc7a7d8460a18c3d15070aa9a14c4b2bc69f00",
+      "baselineCanonicalSha256": "466f2faef999e8cfca176e4373bc7a7d8460a18c3d15070aa9a14c4b2bc69f00"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/serialization.py",
+      "sha256": "283d09a8f592cebf4031096a67dc30f08c73109b801fe653f357570905775b11",
+      "baselineWorkingCopySha256": "283d09a8f592cebf4031096a67dc30f08c73109b801fe653f357570905775b11",
+      "canonicalSha256": "3db74095359a728c0f4c4078db18b2833165e67fb0c9940d66760aeef4e6088a",
+      "baselineCanonicalSha256": "3db74095359a728c0f4c4078db18b2833165e67fb0c9940d66760aeef4e6088a"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/shader_capabilities.py",
+      "sha256": "7ae3b2551b3bb4d77050c2cd522726c6769ccd86c4bd7207bcdec418faf691a6",
+      "baselineWorkingCopySha256": "7ae3b2551b3bb4d77050c2cd522726c6769ccd86c4bd7207bcdec418faf691a6",
+      "canonicalSha256": "478baf8614861e9d02e291d3c07f71cc8b6f0d1682c8e85663a7c7f638af1fdb",
+      "baselineCanonicalSha256": "478baf8614861e9d02e291d3c07f71cc8b6f0d1682c8e85663a7c7f638af1fdb"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/shader_validation.py",
+      "sha256": "2bf1d4296979b19eccecf8b64f25abed83dcd9b8cb7d69915c6587b412523710",
+      "baselineWorkingCopySha256": "2bf1d4296979b19eccecf8b64f25abed83dcd9b8cb7d69915c6587b412523710",
+      "canonicalSha256": "b5bd7dd8ffa55d0547209b1c0a98ff1f15c82f8c68fa66a9a61dde3cd5716c25",
+      "baselineCanonicalSha256": "b5bd7dd8ffa55d0547209b1c0a98ff1f15c82f8c68fa66a9a61dde3cd5716c25"
+    },
+    {
+      "path": "blender_addon/blender_chatgpt_bridge/validation.py",
+      "sha256": "100bc126a1a5240e0b699b7681c3370e86cf79d137dd2382e8032ebc5c49a6ff",
+      "baselineWorkingCopySha256": "100bc126a1a5240e0b699b7681c3370e86cf79d137dd2382e8032ebc5c49a6ff",
+      "canonicalSha256": "d51a278e88c0d6382b3c49df0d087711a2bf3ab814937c3e8abfdf9b4ae2ccd4",
+      "baselineCanonicalSha256": "d51a278e88c0d6382b3c49df0d087711a2bf3ab814937c3e8abfdf9b4ae2ccd4"
+    },
+    {
+      "path": "src/bridge/client.ts",
+      "sha256": "ccb617a852aead0e350643e75f2f23183a84019600cf5b4c0122cbd8977cccbb",
+      "baselineWorkingCopySha256": "ccb617a852aead0e350643e75f2f23183a84019600cf5b4c0122cbd8977cccbb",
+      "canonicalSha256": "9646e35b7071d82d3860cea3bcc8279667edb1fe406155544deb6efe426d1ea8",
+      "baselineCanonicalSha256": "9646e35b7071d82d3860cea3bcc8279667edb1fe406155544deb6efe426d1ea8"
+    }
+  ],
+  "repeatableUiSha256": "05defeca1fdd399fdcd1a589a010e1d02b725fccf5cc8e6e7eb492796674288f",
+  "licenseCopiesMatch": true,
+  "embeddedLicenseTextsMatch": true,
+  "referenceHashesMatch": true,
+  "scriptSyntaxChecks": true,
+  "licenseFileNames": [
+    "ext-apps-LICENSE.txt",
+    "sdk-LICENSE.txt",
+    "zod-LICENSE.txt",
+    "zod-to-json-schema-LICENSE.txt"
+  ]
+}
