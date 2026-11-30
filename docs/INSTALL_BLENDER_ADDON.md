@@ -15,7 +15,7 @@ This add-on targets Blender 5.1 or newer.
 6. Open the add-on preferences.
 7. Set a project root directory.
 8. Click "Generate Token".
-9. Put the same token in `.env` as `BLENDER_BRIDGE_TOKEN`.
+9. Store the same token in the protected token file for the MCP server (see [Step 3 of the README](../README.md#step-3-create-a-protected-token-file)). Only if you start Blender with `npm run bridge:blender`, also put it in `.env` as `BLENDER_BRIDGE_TOKEN`.
 10. In the 3D View sidebar, open `MCP Bridge`.
 11. Click "Start MCP Bridge".
 12. Verify non-secret health locally:

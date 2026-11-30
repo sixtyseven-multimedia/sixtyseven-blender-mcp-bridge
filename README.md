@@ -25,7 +25,7 @@ The path looks like this:
 
 ```text
 Codex
-  -> local MCP server at http://127.0.0.1:3000/mcp
+  -> local MCP server (STDIO, started by Codex)
   -> local Blender bridge at http://127.0.0.1:8765
   -> Blender
 ```
@@ -42,7 +42,7 @@ https://www.blender.org/lab/mcp-server/
 
 That project is a powerful general-purpose MCP server for exploring Blender through the Python API. Blender's own page warns that it can execute LLM-generated code in Blender without guards.
 
-This project is intentionally more conservative. It exposes fixed tools with typed inputs, bounded file access, localhost-only defaults, and no arbitrary Python or shell execution. Use Blender Lab MCP when you want broad Python API exploration. Use this project when you want a safer Codex-oriented local bridge for common scene operations.
+This project is intentionally more conservative. It exposes fixed tools with typed inputs, bounded file access, a localhost-only bridge, and no arbitrary Python or shell execution. Use Blender Lab MCP when you want broad Python API exploration. Use this project when you want a safer Codex-oriented local bridge for common scene operations.
 
 ## What You Need
 
@@ -108,31 +108,33 @@ Then open the add-on preferences:
 
 Keep Blender open.
 
-## Step 3: Create Your Local `.env` File
+## Step 3: Create A Protected Token File
 
-In the project folder, copy the example environment file:
+The MCP server reads the bridge token from a protected file. It does **not** read `.env`. Before it starts, it checks that only your account, SYSTEM and the Administrators group have access to the file and to its folder, and refuses to start otherwise.
 
-```bash
-cp .env.example .env
+On Windows, in PowerShell, create a new folder and restrict it **before** the token goes in:
+
+```powershell
+$dir = "$env:LOCALAPPDATA\BlenderBridge"
+New-Item -ItemType Directory $dir
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+icacls $dir /inheritance:r /grant:r "*${sid}:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F"
+icacls $dir
 ```
 
-Open `.env` in any text editor. On macOS, this works:
+The last command must list exactly two entries (your account and SYSTEM), none of them inherited. Then create the file, paste only the token you copied from Blender, save, and clear your clipboard:
 
-```bash
-open -e .env
+```powershell
+notepad "$dir\bridge-token.txt"
 ```
 
-Find this line:
+The file may end with at most one line break. It must be on a local fixed NTFS drive, and neither the path nor its parent folders may be links, junctions or `subst` drives.
 
-```text
-BLENDER_BRIDGE_TOKEN=replace-with-token-generated-in-blender
-```
+On macOS and Linux the file and its folder must belong to you and must not be accessible to group or others (for example folder mode `700`, file mode `600`). This path has not been verified on real macOS or Linux machines.
 
-Replace `replace-with-token-generated-in-blender` with the token you copied from Blender.
+The server also accepts `BLENDER_BRIDGE_TOKEN` from its process environment instead of the file. That is meant for tests and short-lived environments. Set exactly one of the two, and never write the token value into a client or tunnel configuration.
 
 Do not add `OPENAI_API_KEY`. Do not add any OpenAI account secret.
-
-Save the file.
 
 ## Step 4: Start The Blender Bridge
 
@@ -148,7 +150,13 @@ In Blender:
 
 ### Option B: Start From Terminal
 
-On macOS, you can also run:
+On macOS, you can also use the helper script. Only this script reads a local `.env` file; the MCP server does not. Copy the example file:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` in a text editor, replace the `BLENDER_BRIDGE_TOKEN` placeholder with the token you copied from Blender, and save. Then run:
 
 ```bash
 npm run bridge:blender
@@ -156,77 +164,64 @@ npm run bridge:blender
 
 This opens Blender and starts the bridge using the token in `.env`.
 
-## Step 5: Start The MCP Server
+## Step 5: How The MCP Server Starts
 
-Open a second Terminal window in the project folder and run:
+The MCP server speaks **STDIO only**. It opens no network port. Your MCP client starts it as a child process:
 
-```bash
-npm run start
+```text
+node /path/to/this/project/dist/stdio.js
 ```
 
-Leave this Terminal window open while you use Blender from Codex or ChatGPT.
+The client has to provide `BLENDER_BRIDGE_TOKEN_FILE` with the absolute path of your token file in the server's environment. You do not keep a separate server window open. (`npm run start` runs the same program, but it only waits for MCP messages on standard input.)
+
+Optional settings: `BLENDER_BRIDGE_URL` (default `http://127.0.0.1:8765`, only `127.0.0.1` is accepted), `BLENDER_COMMAND_TIMEOUT_MS`, `BLENDER_RENDER_TIMEOUT_MS` and `LOG_LEVEL`. Log messages go to standard error.
 
 ## Step 6: Check That Everything Is Connected
 
-Open another Terminal window and run:
+First check the Blender bridge:
 
 ```bash
-curl http://127.0.0.1:3000/healthz
-curl http://127.0.0.1:3000/readyz
 curl http://127.0.0.1:8765/healthz
 ```
 
-Good signs:
+Then connect your client (Step 7) and ask it to call `blender_get_status`. It reports whether the Blender bridge is reachable and accepts the token:
 
-- `/healthz` says the MCP server is running.
-- `/readyz` says the Blender bridge is available and authenticated.
-- Blender bridge `/healthz` says the bridge is running.
+- `BRIDGE_UNAVAILABLE`: start the bridge in Blender.
+- `AUTH_INVALID`: put the current token from Blender into your token file and restart the MCP server.
 
-If `/readyz` says `BRIDGE_UNAVAILABLE`, start the bridge in Blender.
-
-If `/readyz` says authentication failed, copy the token from Blender into `.env` again and restart `npm run start`.
+If the server does not start at all, look for a `config_refused` line on standard error. Its `reason` field says which check failed; `token_protection_...` means the token file or its folder is not restricted as described in Step 3.
 
 ## Step 7: Connect Codex
 
-This repository includes a project-scoped Codex config at:
+This repository includes a project-scoped Codex config with a commented STDIO example:
 
 ```text
 .codex/config.toml
 ```
 
-It points Codex to:
-
-```text
-http://127.0.0.1:3000/mcp
-```
-
-Start a new Codex session in this project folder so Codex loads the config. In the Codex terminal UI, run:
-
-```text
-/mcp
-```
-
-You should see the Blender MCP server listed.
-
-If Codex does not load the project config, copy this into your Codex `config.toml`:
+Copy the block below into that file or into your user config (often `~/.codex/config.toml`) and adjust both paths:
 
 ```toml
 [mcp_servers.blender_chatgpt]
-url = "http://127.0.0.1:3000/mcp"
+command = "node"
+args = ["C:/path/to/repository/dist/stdio.js"]
+env = { BLENDER_BRIDGE_TOKEN_FILE = "C:/path/to/protected-folder/bridge-token.txt" }
 startup_timeout_sec = 20
 tool_timeout_sec = 120
 default_tools_approval_mode = "prompt"
 ```
 
-For many Codex installs, the user config file is:
+Start a new Codex session so Codex loads the config. In the Codex terminal UI, run:
 
 ```text
-~/.codex/config.toml
+/mcp
 ```
+
+You should see the Blender MCP server listed. If Codex runs the server under a separate sandbox account, that account cannot read your restricted token file; this combination has not been verified.
 
 ## Step 8: Try It In Codex
 
-With Blender open, the Blender bridge running, and `npm run start` still running, ask Codex something like:
+With Blender open and the Blender bridge running, ask Codex something like:
 
 ```text
 Use the Blender MCP tools to inspect the scene, create a blue cube, add a camera and light, render a preview, and save a copy.
@@ -236,31 +231,17 @@ Keep tool approval set to prompt mode at first. This gives you a chance to revie
 
 ## Optional: Run The Built-In Demo
 
-After Blender and the MCP server are running:
+The demo changes the open scene and deletes its own earlier objects. It runs only in a dedicated throwaway scene: set `BLENDER_THROWAWAY_CONFIRM=1`, `BLENDER_THROWAWAY_BLEND` to that scene file (named like `wegwerf-<id>.blend`) and `BLENDER_BRIDGE_TOKEN_FILE`, build the project, and run:
 
 ```bash
 npm run demo:mcp
 ```
 
-For a larger scene:
-
-```bash
-npm run showcase:mcp
-```
-
-These commands use the same MCP tools Codex uses. They create objects, render a preview, and save a `.blend` copy under `dist/`.
+It starts the built server itself over STDIO, uses the same MCP tools Codex uses, renders a preview, and saves a `.blend` copy under `dist/`.
 
 ## Optional: Use With ChatGPT Connector
 
-Codex local setup is the simplest path. ChatGPT connector setup is optional and requires whatever ChatGPT developer/custom connector capability is available to your account or workspace.
-
-For ChatGPT connector setups, forward this local MCP endpoint through Secure MCP Tunnel:
-
-```text
-http://127.0.0.1:3000/mcp
-```
-
-Then create or refresh the ChatGPT connector and review the exposed Blender tools. Product UI labels can change, so use the current official ChatGPT connector instructions for your account.
+Codex local setup is the simplest path. ChatGPT connector setup is optional and requires whatever ChatGPT developer/custom connector capability is available to your account or workspace. It uses Secure MCP Tunnel, whose client starts this STDIO server itself. See [ChatGPT setup](docs/CHATGPT_SETUP.md).
 
 ## What The Tools Can Do
 
@@ -282,11 +263,7 @@ The server does not expose arbitrary Python execution, shell execution, unrestri
 
 ## Stopping Everything
 
-To stop the MCP server, press `Ctrl+C` in the Terminal window running:
-
-```bash
-npm run start
-```
+Your MCP client ends the server by closing the connection when the client or the tunnel stops. If you started it yourself in a terminal, press `Ctrl+C`.
 
 To stop the Blender bridge, either click Stop MCP Bridge in Blender or close Blender.
 
@@ -341,7 +318,7 @@ The Blender smoke test is mainly for contributors. If Blender exits before print
 
 If that command also crashes, it is a local Blender/background-mode issue rather than an MCP bridge setup issue. Open Blender normally and continue with the add-on setup from Step 2.
 
-### `/readyz` says `BRIDGE_UNAVAILABLE`
+### `blender_get_status` reports `BRIDGE_UNAVAILABLE`
 
 Blender is not reachable. Open Blender and start the MCP Bridge from the sidebar, or run:
 
@@ -349,23 +326,19 @@ Blender is not reachable. Open Blender and start the MCP Bridge from the sidebar
 npm run bridge:blender
 ```
 
-### `/readyz` says authentication failed
+### `blender_get_status` reports `AUTH_INVALID`
 
-The token in `.env` does not match Blender. Generate or copy the token from Blender again, paste it into `.env`, save the file, and restart:
-
-```bash
-npm run start
-```
+The token in your token file does not match Blender. Generate or copy the token from Blender again, put it into the token file (Step 3), and restart the MCP server through your client.
 
 ### Codex does not show the Blender server
 
-Restart Codex in this project folder, then run:
+Restart Codex, then run:
 
 ```text
 /mcp
 ```
 
-If it still does not appear, copy the MCP config block from Step 7 into `~/.codex/config.toml`.
+If it still does not appear, check the paths in the MCP config block from Step 7 and look for a `config_refused` line in the server's standard error output.
 
 ### Preview rendering fails
 
