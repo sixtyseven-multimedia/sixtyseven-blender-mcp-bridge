@@ -21,7 +21,7 @@ export const scrubEnvironment = (env: NodeJS.ProcessEnv): void => {
   }
 };
 
-const PASSED_TO_CONFIG = ["BLENDER_BRIDGE_URL", "BLENDER_COMMAND_TIMEOUT_MS", "BLENDER_RENDER_TIMEOUT_MS", "LOG_LEVEL"] as const;
+const PASSED_TO_CONFIG = ["BLENDER_BRIDGE_URL", "BLENDER_COMMAND_TIMEOUT_MS", "BLENDER_RENDER_TIMEOUT_MS", "LOG_LEVEL", "BLENDER_PREVIEW_UI"] as const;
 
 export interface ConfigSources {
   token_source: "env" | "file";
@@ -29,6 +29,7 @@ export interface ConfigSources {
   command_timeout_source: "default" | "env";
   render_timeout_source: "default" | "env";
   log_level_source: "default" | "env";
+  preview_ui_source: "default" | "env";
 }
 
 export interface EntryConfig {
@@ -123,7 +124,8 @@ export const resolveEntryConfig = async (
       bridge_url_source: from("BLENDER_BRIDGE_URL"),
       command_timeout_source: from("BLENDER_COMMAND_TIMEOUT_MS"),
       render_timeout_source: from("BLENDER_RENDER_TIMEOUT_MS"),
-      log_level_source: from("LOG_LEVEL")
+      log_level_source: from("LOG_LEVEL"),
+      preview_ui_source: from("BLENDER_PREVIEW_UI")
     }
   };
 };

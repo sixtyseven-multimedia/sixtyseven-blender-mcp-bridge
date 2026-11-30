@@ -387,3 +387,7 @@ The included `.gitignore` already ignores the common local outputs, but it is st
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security details](docs/SECURITY.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+## Optional visual return channel
+
+The optional `blender_show_preview` UI is disabled by default (`BLENDER_PREVIEW_UI=off`). See [preview UI setup, privacy, distribution and verification](docs/PREVIEW_UI.md). The existing native render tool remains available. Actual ChatGPT/Blender compatibility checks are separate from local implementation tests.

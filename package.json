@@ -22,15 +22,16 @@
     "dev": "tsx src/stdio.ts",
     "bridge:blender": "python3 scripts/run_blender_bridge.py",
     "demo:mcp": "tsx scripts/use_live_mcp.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && tsc -p ui/preview/tsconfig.json && node scripts/build-preview.mjs",
     "start": "node dist/stdio.js",
-    "lint": "eslint src tests scripts/*.ts vitest.config.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src \"tests/**/*.ts\" scripts/*.ts vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p ui/preview/tsconfig.json",
     "test": "vitest run tests/unit && python3 -m unittest discover -s tests/python",
     "test:integration": "vitest run tests/integration",
     "test:blender": "python3 scripts/run_blender_tests.py",
     "package:addon": "python3 scripts/package_addon.py",
-    "check": "npm run lint && npm run typecheck && npm test && npm run test:integration"
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:integration",
+    "test:preview-ui": "node tests/browser/preview.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -43,6 +44,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "esbuild": "0.28.2"
   }
 }

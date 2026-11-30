@@ -1,0 +1,30 @@
+import { buildSync } from "esbuild";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+
+const root=fileURLToPath(new URL("../../",import.meta.url));
+const tmp=join(root,".tmp","preview-browser");mkdirSync(tmp,{recursive:true});
+const html=readFileSync(join(root,"dist/ui/preview.html"),"utf8");
+const source=readFileSync(join(root,"ui/preview/widget.ts"),"utf8");
+const altered=(needle,replacement)=>{
+  if(source.split(needle).length!==2)throw new Error("Targeted control source anchor changed");
+  const js=buildSync({absWorkingDir:root,stdin:{contents:source.replace(needle,replacement),resolveDir:join(root,"ui/preview"),loader:"ts"},bundle:true,format:"iife",platform:"browser",target:"es2022",write:false}).outputFiles[0].text.replace(/<\/script/gi,"<\\/script");
+  return readFileSync(join(root,"ui/preview/template.html"),"utf8").replace("/*BUNDLE*/",()=>js);
+};
+const noHash=altered('if (await hash(bytesFrom(displayed.slice(displayed.indexOf(",") + 1))) !== data.sha256 ||','if (false ||');
+const falseSuccess=altered('show(persist("shared", [fileId]) ? "shared" : "pending");','persist("shared", [fileId]); show("shared");');
+const host=buildSync({absWorkingDir:root,entryPoints:["tests/browser/preview-host.js"],bundle:true,format:"iife",platform:"browser",target:"es2022",write:false}).outputFiles[0].text.replace(/<\/script/gi,"<\\/script");
+const encode=x=>JSON.stringify(x).replace(/</g,"\\u003c");
+const page=`<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="results">pending</pre><script>window.__html=${encode(html)};window.__noHash=${encode(noHash)};window.__falseSuccess=${encode(falseSuccess)};</script><script>${host}</script></body></html>`;
+const file=join(tmp,"host.html");writeFileSync(file,page);
+const edge=["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe","C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
+if(!edge)throw new Error("Edge unavailable");
+const version=process.version;
+const output=execFileSync(edge,["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions","--disable-sync","--disable-component-update",`--user-data-dir=${join(tmp,"profile")}`,"--dump-dom","--virtual-time-budget=30000",pathToFileURL(file).href],{encoding:"utf8",windowsHide:true,timeout:60000,maxBuffer:12*1024*1024,stdio:["ignore","pipe","pipe"]});
+const match=/<pre id="results">(.*?)<\/pre>/s.exec(output);
+if(!match || !output.includes('data-complete="true"'))throw new Error("Browser did not complete; no pass inferred");
+const rows=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"));
+console.log(JSON.stringify({browser:edge,node:version,method:"headless local file; prototype AppBridge host; no sockets or CDP",results:rows},null,2));
+if(rows.some(x=>!x.ok))process.exitCode=1;
