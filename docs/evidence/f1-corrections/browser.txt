@@ -1,0 +1,60 @@
+Tested commit: adfb7121e5cf6e7c82ef6e68698f1502ee204528
+Command: ["F:\\laragon\\bin\\nodejs\\node-v26\\node.exe","tests/browser/preview.mjs"]
+Exit: 0
+
+{
+  "testedCommit": "adfb7121e5cf6e7c82ef6e68698f1502ee204528",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "node": "v26.13.1",
+  "method": "headless local file; prototype AppBridge host; no sockets or CDP",
+  "results": [
+    {
+      "name": "Q5 display/share image/png",
+      "ok": true
+    },
+    {
+      "name": "Q5 display/share image/jpeg",
+      "ok": true
+    },
+    {
+      "name": "Q5 two instances",
+      "ok": true
+    },
+    {
+      "name": "Q5 missing function",
+      "ok": true
+    },
+    {
+      "name": "Q5 upload failure",
+      "ok": true
+    },
+    {
+      "name": "Q6 partial share/reload/retry same ID",
+      "ok": true
+    },
+    {
+      "name": "Q7 mismatch blocks share",
+      "ok": true
+    },
+    {
+      "name": "B2 conflict during initial load stays locked",
+      "ok": true
+    },
+    {
+      "name": "B2 conflict during upload never attaches image",
+      "ok": true
+    },
+    {
+      "name": "B3 malformed/unreadable saved state warns without upload",
+      "ok": true
+    },
+    {
+      "name": "Q6 criterion detects false success",
+      "ok": true
+    },
+    {
+      "name": "Q7 criterion detects removed hash gate",
+      "ok": true
+    }
+  ]
+}

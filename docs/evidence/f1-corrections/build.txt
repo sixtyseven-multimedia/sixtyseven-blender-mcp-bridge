@@ -1,0 +1,8 @@
+Tested commit: adfb7121e5cf6e7c82ef6e68698f1502ee204528
+Command: ["F:\\laragon\\bin\\nodejs\\node-v26\\node.exe","F:/laragon/bin/nodejs/node-v26/node_modules/npm/bin/npm-cli.js","run","build"]
+Exit: 0
+
+
+> blender-chatgpt-mcp@0.1.0 build
+> tsc -p tsconfig.build.json && tsc -p ui/preview/tsconfig.json && node scripts/build-preview.mjs
+
