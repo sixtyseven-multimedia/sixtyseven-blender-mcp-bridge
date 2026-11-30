@@ -502,7 +502,9 @@ describe("stdio lifecycle and cancellation", BLOCK, () => {
     const present = read()!;
     expect(present.filter((n) => names.includes(n))).toEqual([]);
     expect(present).toContain("BLENDER_BRIDGE_TOKEN");
-    expect(eventsOf(child, "config_loaded")[0]?.ignored_settings).toEqual(["MCP_PORT"]);
+    // Negativtest: Der geerbte Altwert MCP_PORT=unsinn hat den Start nicht blockiert und wird nicht mehr gemeldet.
+    expect(eventsOf(child, "config_loaded")).toHaveLength(1);
+    expect(eventsOf(child, "config_loaded")[0]).not.toHaveProperty("ignored_settings");
     for (const value of Object.values(secrets)) expect(leaks(child.stderrText() + child.stdoutText(), value)).toBe(false);
   });
 });

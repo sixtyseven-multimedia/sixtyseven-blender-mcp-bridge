@@ -3,9 +3,6 @@ import { ConfigError } from "./errors.js";
 import type { LogLevel } from "./logger.js";
 
 const DEFAULTS = {
-  MCP_HOST: "127.0.0.1",
-  MCP_PORT: "3000",
-  MCP_PATH: "/mcp",
   BLENDER_BRIDGE_URL: "http://127.0.0.1:8765",
   BLENDER_COMMAND_TIMEOUT_MS: "30000",
   BLENDER_RENDER_TIMEOUT_MS: "120000",
@@ -13,9 +10,6 @@ const DEFAULTS = {
 } as const;
 
 export interface AppConfig {
-  mcpHost: string;
-  mcpPort: number;
-  mcpPath: string;
   blenderBridgeUrl: URL;
   blenderBridgeToken: string;
   commandTimeoutMs: number;
@@ -26,28 +20,18 @@ export interface AppConfig {
 
 const logLevelSchema = z.enum(["debug", "info", "warn", "error"]);
 
-type IntSetting = "MCP_PORT" | "BLENDER_COMMAND_TIMEOUT_MS" | "BLENDER_RENDER_TIMEOUT_MS";
+type IntSetting = "BLENDER_COMMAND_TIMEOUT_MS" | "BLENDER_RENDER_TIMEOUT_MS";
 
 const parseIntInRange = (name: IntSetting, raw: string | undefined, min: number, max: number): number => {
   const parsed = Number(raw);
   if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
     throw new ConfigError(
       `${name} must be an integer from ${min} through ${max}.`,
-      name === "MCP_PORT" ? "port_or_path_invalid" : "timeout_invalid",
+      "timeout_invalid",
       name
     );
   }
   return parsed;
-};
-
-export const isLoopbackHost = (host: string): boolean => {
-  const normalized = host.replace(/^\[|\]$/g, "").toLowerCase();
-  return (
-    normalized === "localhost" ||
-    normalized === "::1" ||
-    normalized === "0:0:0:0:0:0:0:1" ||
-    normalized.startsWith("127.")
-  );
 };
 
 const bridgeUrlError = (message: string): ConfigError =>
@@ -73,17 +57,7 @@ const parseBridgeUrl = (raw: string): URL => {
   return url;
 };
 
-const parsePath = (path: string): string => {
-  if (!path.startsWith("/") || path.includes("\0") || path.includes("?") || path.includes("#")) {
-    throw new ConfigError("MCP_PATH must be an absolute HTTP path.", "port_or_path_invalid", "MCP_PATH");
-  }
-  return path;
-};
-
 export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
-  const mcpHost = env.MCP_HOST ?? DEFAULTS.MCP_HOST;
-  const mcpPort = parseIntInRange("MCP_PORT", env.MCP_PORT ?? DEFAULTS.MCP_PORT, 1, 65535);
-  const mcpPath = parsePath(env.MCP_PATH ?? DEFAULTS.MCP_PATH);
   if (env.BLENDER_ALLOW_UNSAFE_BRIDGE_URL !== undefined) {
     throw new ConfigError(
       "BLENDER_ALLOW_UNSAFE_BRIDGE_URL is no longer supported; remove it.",
@@ -120,9 +94,6 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
   const logLevel = parsedLogLevel.data;
 
   return {
-    mcpHost,
-    mcpPort,
-    mcpPath,
     blenderBridgeUrl: bridgeUrl,
     blenderBridgeToken: token,
     commandTimeoutMs,

@@ -3,7 +3,6 @@
 import { isAbsolute } from "node:path";
 import { loadConfig, type AppConfig } from "./config.js";
 import { ConfigError, type ConfigReason } from "./errors.js";
-import { IGNORED_SETTINGS } from "./logger.js";
 import { readProtectedTokenFile, type CheckOptions, type TokenFinding } from "./token-file.js";
 
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43,128}$/;
@@ -30,7 +29,6 @@ export interface ConfigSources {
   command_timeout_source: "default" | "env";
   render_timeout_source: "default" | "env";
   log_level_source: "default" | "env";
-  ignored_settings: string[];
 }
 
 export interface EntryConfig {
@@ -110,7 +108,7 @@ export const resolveEntryConfig = async (
     );
   }
   const { token, source } = await resolveToken(env, check);
-  // Alte MCP_*-Werte werden nicht weitergereicht, damit ein geerbter Altwert den Start nicht blockiert (KF8).
+  // Nur die benötigten Werte werden weitergereicht; geerbte Altwerte bleiben dadurch wirkungslos (KF8).
   const clean: NodeJS.ProcessEnv = { BLENDER_BRIDGE_TOKEN: token };
   for (const name of PASSED_TO_CONFIG) {
     if (env[name] !== undefined) {
@@ -125,8 +123,7 @@ export const resolveEntryConfig = async (
       bridge_url_source: from("BLENDER_BRIDGE_URL"),
       command_timeout_source: from("BLENDER_COMMAND_TIMEOUT_MS"),
       render_timeout_source: from("BLENDER_RENDER_TIMEOUT_MS"),
-      log_level_source: from("LOG_LEVEL"),
-      ignored_settings: IGNORED_SETTINGS.filter((name) => env[name] !== undefined)
+      log_level_source: from("LOG_LEVEL")
     }
   };
 };

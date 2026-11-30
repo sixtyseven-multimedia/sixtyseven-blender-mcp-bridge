@@ -111,7 +111,6 @@ describe("stdio server on injected streams", () => {
     const files = (readdirSync(root, { recursive: true }) as string[]).filter((f) => f.endsWith(".ts"));
     expect(files.length).toBeGreaterThan(10);
     const hits = files
-      .filter((f) => f !== "transport.ts") // HTTP-Anbindung, entfällt in P6
       .filter((f) => /getClientCapabilities|getClientVersion|oninitialized|sessionId|clientInfo/.test(readFileSync(root + f, "utf8")));
     expect(hits).toEqual([]);
   });

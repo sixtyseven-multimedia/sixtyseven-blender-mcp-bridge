@@ -60,15 +60,10 @@ const matches =
     typeof value === "string" && pattern.test(value);
 const count: Check = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
 const bool: Check = (value) => typeof value === "boolean";
-const listOf =
-  (values: readonly string[]): Check =>
-  (value) =>
-    Array.isArray(value) && value.every((item) => typeof item === "string" && values.includes(item));
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const source = oneOf(["default", "env", "file"]);
 
-export const IGNORED_SETTINGS = ["MCP_HOST", "MCP_PORT", "MCP_PATH"] as const;
 export const SHUTDOWN_REASONS = ["stdin_end", "signal", "broken_pipe", "input_limit", "fatal"] as const;
 export const OUTCOMES = ["ok", "bridge_error", "timeout", "cancelled", "unavailable"] as const;
 export const FATAL_ERROR_CLASSES = [
@@ -99,8 +94,7 @@ export const LOG_ALLOWLIST: Record<string, Record<string, Check>> = {
     bridge_url_source: source,
     command_timeout_source: source,
     render_timeout_source: source,
-    log_level_source: source,
-    ignored_settings: listOf(IGNORED_SETTINGS)
+    log_level_source: source
   },
   config_refused: {
     reason: oneOf(CONFIG_REASONS),
