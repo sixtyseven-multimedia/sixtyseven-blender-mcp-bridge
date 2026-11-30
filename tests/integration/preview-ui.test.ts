@@ -114,12 +114,12 @@ describe("preview UI contract over real STDIO", () => {
     expect(failure.isError).toBe(true);
     expect(failure._meta).toBeUndefined();
     assertNoPreviewLeak(failure, child.stderrText(), marker);
-    expect(failure.structuredContent?.error).toEqual({ code: "RENDER_FAILED", message: "Blender preview could not be completed." });
+    expect(failure.structuredContent?.error).toEqual({ code: "RENDER_FAILED", message: "Blender preview rendering failed." });
   });
   it("Q2 timeout and cancellation retain existing semantics without retry", async () => {
     const { child } = await start(); mode = "hang"; await new Promise((r) => setTimeout(r, 20));
     child.call(1, "blender_show_preview");
-    expect((await child.reply(1)).result?.structuredContent?.error).toEqual({ code: "COMMAND_TIMEOUT", message: "Blender preview could not be completed." });
+    expect((await child.reply(1)).result?.structuredContent?.error).toEqual({ code: "COMMAND_TIMEOUT", message: "Blender preview timed out." });
     child.call(2, "blender_show_preview");
     await until(() => requests.length === 2);
     child.send({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 2 } });

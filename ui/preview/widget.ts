@@ -2,11 +2,12 @@ import "./ohne-eval.js";
 import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 
 type ImageData = { base64: string; mimeType: "image/png" | "image/jpeg"; sha256: string; width: number; height: number };
-type Saved = { hash?: string; fileId?: string; status?: string };
+type Saved = { hash: string; fileId: string; status: "pending" | "shared" };
 type State = { modelContent?: string; privateContent?: Saved; imageIds?: string[] };
+type SavedRead = { kind: "absent" | "invalid" } | { kind: "valid"; value: Saved; imageIds: string[] };
 interface Host {
   toolResponseMetadata?: unknown;
-  widgetState?: State | null;
+  widgetState?: unknown;
   uploadFile?: (file: File) => Promise<{ fileId?: string }>;
   setWidgetState?: (state: State) => void;
 }
@@ -23,6 +24,7 @@ let fileId: string | undefined;
 let ready = false;
 let busy = false;
 let uncertain = false;
+let conflicted = false;
 let state = "loading";
 const texts: Record<string, string> = {
   loading: "Loading preview…", ready: "Ready to share.", unavailable: "Sharing is unavailable in this host.",
@@ -33,6 +35,7 @@ const texts: Record<string, string> = {
   unknown: "Previous upload state is unclear. A new upload may duplicate an earlier transfer."
 };
 function show(next: string) {
+  if (conflicted) { next = "invalid"; ready = false; }
   state = next;
   status.textContent = texts[next] ?? texts.invalid!;
   status.dataset.state = next;
@@ -47,16 +50,33 @@ async function hash(bytes: Uint8Array<ArrayBuffer>) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-function saved(): Saved | undefined {
-  const p = window.openai?.widgetState?.privateContent;
-  return p && p.hash === current?.sha256 && typeof p.fileId === "string" && p.fileId.length > 0 ? p : undefined;
+function readSaved(): SavedRead {
+  try {
+    const raw = window.openai?.widgetState;
+    if (raw === undefined || raw === null) return { kind: "absent" };
+    if (typeof raw !== "object" || Array.isArray(raw)) return { kind: "invalid" };
+    const stateRecord = raw as Record<string, unknown>;
+    if (!Object.hasOwn(stateRecord, "privateContent")) return { kind: "absent" };
+    const value = stateRecord.privateContent;
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { kind: "invalid" };
+    const p = value as Record<string, unknown>;
+    if (typeof p.hash !== "string" || p.hash !== current?.sha256 || typeof p.fileId !== "string" || !p.fileId.trim() ||
+        p.fileId.trim() !== p.fileId || (p.status !== "pending" && p.status !== "shared")) return { kind: "invalid" };
+    const ids = stateRecord.imageIds;
+    if (ids !== undefined && (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string"))) return { kind: "invalid" };
+    return { kind: "valid", value: { hash: p.hash, fileId: p.fileId, status: p.status }, imageIds: (ids ?? []) as string[] };
+  } catch { return { kind: "invalid" }; }
 }
 function restore() {
+  if (conflicted) { show("invalid"); return; }
   if (!ready || !current || busy) return;
-  const p = saved();
-  if (p) {
-    fileId = p.fileId;
-    show(p.status === "shared" && window.openai?.widgetState?.imageIds?.includes(fileId!) ? "shared" : "pending");
+  const stored = readSaved();
+  if (stored.kind === "valid") {
+    fileId = stored.value.fileId;
+    show(stored.value.status === "shared" && stored.imageIds.includes(fileId) ? "shared" : "pending");
+  } else if (stored.kind === "invalid") {
+    uncertain = true;
+    show("unknown");
   } else if (!functions()) show("unavailable");
   else if (!fileId && state !== "upload_failed") show(uncertain ? "unknown" : "ready");
 }
@@ -76,7 +96,7 @@ async function receive(value: unknown) {
   if (!data) { if (!current) show("invalid"); return; }
   if (current) {
     if (data.sha256 !== current.sha256 || data.base64 !== current.base64 || data.mimeType !== current.mimeType) {
-      ready = false; show("invalid");
+      conflicted = true; show("invalid");
     }
     return;
   }
@@ -91,6 +111,7 @@ async function receive(value: unknown) {
     const displayed = image.getAttribute("src")!;
     if (await hash(bytesFrom(displayed.slice(displayed.indexOf(",") + 1))) !== data.sha256 ||
         image.naturalWidth !== data.width || image.naturalHeight !== data.height) throw new Error();
+    if (conflicted) return;
     ready = true;
     identity.textContent = `${data.width} × ${data.height} · ${data.mimeType} · ${data.sha256.slice(0, 12)}`;
     // sessionStorage is only a duplicate-upload warning, never evidence of a completed share.
@@ -99,18 +120,18 @@ async function receive(value: unknown) {
   } catch { ready = false; show("invalid"); }
 }
 function persist(statusName: string, images: string[]) {
-  if (!fileId || !current) return false;
+  if (!fileId || !current || (conflicted && images.length > 0)) return false;
   const next: State = { modelContent: images.length ? "A preview image was shared." : "",
-    privateContent: { hash: current.sha256, fileId, status: statusName }, imageIds: images };
+    privateContent: { hash: current.sha256, fileId, status: statusName === "shared" ? "shared" : "pending" }, imageIds: images };
   try {
     window.openai!.setWidgetState!(next);
-    const p = saved();
-    return p?.fileId === fileId && p.status === statusName &&
-      (!images.length || window.openai?.widgetState?.imageIds?.includes(fileId) === true);
+    const stored = readSaved();
+    return stored.kind === "valid" && stored.value.fileId === fileId && stored.value.status === statusName &&
+      (!images.length || stored.imageIds.includes(fileId));
   } catch { return false; }
 }
 async function share() {
-  if (busy || !ready || !file || !current || !functions() || state === "shared") return;
+  if (conflicted || busy || !ready || !file || !current || !functions() || state === "shared") return;
   busy = true; show(fileId ? "pending" : "uploading");
   try {
     // Hash the displayed bytes again immediately before any transfer.
@@ -119,6 +140,7 @@ async function share() {
         await hash(new Uint8Array(await file.arrayBuffer())) !== current.sha256) {
       ready = false; show("invalid"); return;
     }
+    if (conflicted) return;
     if (!fileId) {
       try { sessionStorage.setItem(`preview-upload:${current.sha256}`, "started"); } catch { /* no promise of persistence */ }
       uncertain = true;

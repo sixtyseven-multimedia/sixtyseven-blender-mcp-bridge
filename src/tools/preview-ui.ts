@@ -2,14 +2,41 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import { renderPreviewSchema } from "../bridge/schemas.js";
-import { ERROR_CODES, normalizeErrorCode } from "../errors.js";
+import { ERROR_CODES, normalizeErrorCode, type ErrorCode } from "../errors.js";
 import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolResult } from "./common.js";
 import { renderPreview } from "./render-core.js";
 
 export const PREVIEW_URI = "ui://blender-bridge/preview-v1.html";
 export const PREVIEW_MIME = "text/html;profile=mcp-app";
 export const PREVIEW_SUCCESS = "Preview ready in the UI. Use its button to share it with the model, then ask in your next message. If no UI is available, use blender_render_preview.";
-const FAILURE = "Blender preview could not be completed.";
+const FAILURE_MESSAGES = {
+  AUTH_REQUIRED: "Blender bridge authentication is required.",
+  AUTH_INVALID: "Blender bridge authentication failed.",
+  REQUEST_TOO_LARGE: "Preview request exceeds the size limit.",
+  INVALID_JSON: "Blender bridge returned invalid JSON.",
+  INVALID_REQUEST: "Preview request is invalid.",
+  UNSUPPORTED_OPERATION: "Preview rendering is not supported.",
+  VALIDATION_ERROR: "Preview input did not match the required schema.",
+  QUEUE_FULL: "Blender command queue is full.",
+  COMMAND_TIMEOUT: "Blender preview timed out.",
+  BRIDGE_STOPPING: "Blender bridge is stopping.",
+  OBJECT_NOT_FOUND: "The requested Blender object was not found.",
+  OBJECT_NAME_CONFLICT: "A Blender object name is already in use.",
+  MATERIAL_NOT_FOUND: "The requested Blender material was not found.",
+  INVALID_OBJECT_TYPE: "The Blender object type is not supported.",
+  CAMERA_NOT_FOUND: "A render camera could not be found.",
+  PROJECT_ROOT_NOT_CONFIGURED: "The Blender project root is not configured.",
+  PATH_OUTSIDE_PROJECT_ROOT: "The requested path is outside the Blender project.",
+  TARGET_ALREADY_EXISTS: "The requested target already exists.",
+  RENDER_FAILED: "Blender preview rendering failed.",
+  BLENDER_CONTEXT_ERROR: "The Blender context does not allow this operation.",
+  PROTOCOL_VERSION_MISMATCH: "The Blender bridge protocol version is incompatible.",
+  INTERNAL_ERROR: "An internal preview error occurred.",
+  BRIDGE_UNAVAILABLE: "Blender bridge is unavailable.",
+  RESPONSE_TOO_LARGE: "Blender bridge response exceeds the size limit.",
+  REQUEST_ID_MISMATCH: "Blender bridge response could not be matched to the request."
+} as const satisfies Record<ErrorCode, string>;
+const failureMessageSchema = z.enum(Object.values(FAILURE_MESSAGES));
 const WARNING = "Bridge warnings were withheld.";
 const uuid = z.string().uuid();
 const metadata = z.object({
@@ -24,7 +51,7 @@ export const previewOutputSchema = z.object({
   result: metadata.optional(),
   warnings: z.array(z.literal(WARNING)).max(1).optional(),
   request_id: uuid.optional(),
-  error: z.object({ code: z.enum(ERROR_CODES), message: z.literal(FAILURE) }).strict().optional()
+  error: z.object({ code: z.enum(ERROR_CODES), message: failureMessageSchema }).strict().optional()
 }).strict();
 
 export const previewUiTool: ToolDefinition = {
@@ -40,11 +67,15 @@ const requestId = (value: unknown): { request_id?: string } => {
   return parsed.success ? { request_id: parsed.data } : {};
 };
 
-export const previewFailure = (code: unknown, id?: unknown): ToolResult => ({
-  isError: true,
-  content: [{ type: "text", text: `${normalizeErrorCode(code)}: ${FAILURE}` }],
-  structuredContent: { ok: false, error: { code: normalizeErrorCode(code), message: FAILURE }, ...requestId(id) }
-});
+export const previewFailure = (code: unknown, id?: unknown): ToolResult => {
+  const normalized = normalizeErrorCode(code);
+  const message = FAILURE_MESSAGES[normalized];
+  return {
+    isError: true,
+    content: [{ type: "text", text: `${normalized}: ${message}` }],
+    structuredContent: { ok: false, error: { code: normalized, message }, ...requestId(id) }
+  };
+};
 
 /** Explicit allowlist, never spread bridge data into a client-visible object. */
 export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolHandlerOptions) =>

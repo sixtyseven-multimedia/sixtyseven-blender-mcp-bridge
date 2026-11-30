@@ -26,5 +26,6 @@ const output=execFileSync(edge,["--headless=new","--no-first-run","--disable-bac
 const match=/<pre id="results">(.*?)<\/pre>/s.exec(output);
 if(!match || !output.includes('data-complete="true"'))throw new Error("Browser did not complete; no pass inferred");
 const rows=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"));
-console.log(JSON.stringify({browser:edge,node:version,method:"headless local file; prototype AppBridge host; no sockets or CDP",results:rows},null,2));
+const testedCommit=execFileSync("git",["rev-parse","HEAD"],{cwd:root,encoding:"utf8",windowsHide:true}).trim();
+console.log(JSON.stringify({testedCommit,browser:edge,node:version,method:"headless local file; prototype AppBridge host; no sockets or CDP",results:rows},null,2));
 if(rows.some(x=>!x.ok))process.exitCode=1;

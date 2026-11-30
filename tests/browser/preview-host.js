@@ -20,12 +20,15 @@ async function image(format="image/png") {
 async function mount(data, options={}) {
   const frame=document.createElement("iframe");
   frame.setAttribute("sandbox","allow-scripts allow-same-origin"); document.body.appendChild(frame);
-  const setup=`window.__uploads=[];window.__errors=[];window.__csp=[];
+  const setup=`window.__uploads=[];window.__states=[];window.__errors=[];window.__csp=[];
     window.addEventListener('error',()=>window.__errors.push('script_error'));
     document.addEventListener('securitypolicyviolation',()=>window.__csp.push('csp_error'));
     window.openai={widgetState:${JSON.stringify(options.saved??null)},
-      async uploadFile(file){window.__uploads.push({size:file.size,type:file.type});${options.uploadError?"throw new Error('PRIVATE_HOST_ERROR')":"return {fileId:'file_preview_test'}"}},
-      setWidgetState(value){${options.stateError?"if(value.imageIds.length)throw new Error('PRIVATE_HOST_ERROR');":""}this.widgetState=value;}};
+      async uploadFile(file){window.__uploads.push({size:file.size,type:file.type});${options.deferUpload?"await new Promise(resolve=>{window.__releaseUpload=resolve;window.__uploadWaiting=true;});window.__uploadReturned=true;":""}${options.uploadError?"throw new Error('PRIVATE_HOST_ERROR')":"return {fileId:'file_preview_test'}"}},
+      setWidgetState(value){window.__states.push(structuredClone(value));${options.stateError?"if(value.imageIds.length)throw new Error('PRIVATE_HOST_ERROR');":""}this.widgetState=value;}};
+    ${options.stateReadError?"Object.defineProperty(window.openai,'widgetState',{get(){throw new Error('PRIVATE_STATE_READ_ERROR');},set(){}});":""}
+    ${options.deferLoad?`window.__hashDone=0;const digest=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=async(...args)=>{const value=await digest(...args);window.__hashDone++;return value;};
+      const preview=document.querySelector('#preview');Object.defineProperty(preview,'onload',{set(callback){preview.addEventListener('load',()=>{window.__loadWaiting=true;window.__releaseLoad=()=>callback(new Event('load'));},{once:true});}});`:""}
     ${options.missing?"delete window.openai.uploadFile;":""}
     ${options.clear!==false?"sessionStorage.clear();":""}`;
   const html=(options.html??window.__html).replace("<script>","<script>"+setup+"<"+"/script><script>");
@@ -34,12 +37,14 @@ async function mount(data, options={}) {
   const bridge=new AppBridge(null,{name:"f1-local-host",version:"1"},{logging:{}},
     {hostContext:{theme:"light",displayMode:"inline",containerDimensions:{width:560,maxHeight:2000}}});
   let initialized=false;
-  bridge.oninitialized=()=>{initialized=true;void bridge.sendToolInput({arguments:{}}).then(()=>bridge.sendToolResult({content:[{type:"text",text:"Preview ready"}],_meta:{"blenderBridge/image":data}}));};
+  const deliver=(value)=>bridge.sendToolResult({content:[{type:"text",text:"Preview ready"}],_meta:{"blenderBridge/image":value}});
+  bridge.oninitialized=()=>{initialized=true;void bridge.sendToolInput({arguments:{}}).then(()=>deliver(data));};
   await bridge.connect(new PostMessageTransport(frame.contentWindow,frame.contentWindow));
   frame.srcdoc=page;
-  await wait(()=>initialized && ["ready","unavailable","invalid","pending","shared","unknown"].includes(frame.contentDocument.querySelector("#status")?.dataset.state));
+  await wait(()=>initialized && (options.deferLoad ? frame.contentWindow.__loadWaiting :
+    ["ready","unavailable","invalid","pending","shared","unknown"].includes(frame.contentDocument.querySelector("#status")?.dataset.state)));
   const doc=frame.contentDocument, win=frame.contentWindow;
-  return {frame,doc,win, state:()=>doc.querySelector("#status").dataset.state,
+  return {frame,doc,win,deliver, state:()=>doc.querySelector("#status").dataset.state,
     click:()=>doc.querySelector("#share").click(),
     async close(){await bridge.close();frame.remove();}};
 }
@@ -82,6 +87,44 @@ try {
     }finally{await b.close();}
   });
   await run("Q7 mismatch blocks share",async()=>{const m=await mount({...png,sha256:"0".repeat(64)});try{check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"hash gate");m.click();await pause(50);check(m.win.__uploads.length===0,"hash upload");}finally{await m.close();}});
+  await run("B2 conflict during initial load stays locked",async()=>{
+    const m=await mount(png,{deferLoad:true});try{
+      await m.deliver(jpeg);await wait(()=>m.state()==="invalid");
+      m.win.openai.widgetState={privateContent:{hash:png.sha256,fileId:"file_previous",status:"pending"},imageIds:[]};
+      m.win.dispatchEvent(new m.win.Event("openai:set_globals"));
+      m.win.__releaseLoad();await wait(()=>m.win.__hashDone>0);await pause(0);
+      m.win.dispatchEvent(new m.win.Event("openai:set_globals"));m.click();
+      check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"load/restore lifted conflict");
+      check(m.win.__uploads.length===0 && m.win.__states.length===0,"transfer after load conflict");
+    }finally{await m.close();}
+  });
+  await run("B2 conflict during upload never attaches image",async()=>{
+    const m=await mount(png,{deferUpload:true});try{
+      m.click();await wait(()=>m.win.__uploadWaiting);
+      await m.deliver(jpeg);await wait(()=>m.state()==="invalid");
+      m.win.__releaseUpload();await wait(()=>m.win.__uploadReturned);await pause(0);
+      m.win.dispatchEvent(new m.win.Event("openai:set_globals"));m.click();
+      check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"upload/restore lifted conflict");
+      check(m.win.__uploads.length===1,"second upload after conflict");
+      check(m.win.__states.every(s=>s.imageIds.length===0),"model attachment after conflict");
+    }finally{await m.close();}
+  });
+  await run("B3 malformed/unreadable saved state warns without upload",async()=>{
+    const fresh=await mount(png);try{check(fresh.state()==="ready" && fresh.win.__uploads.length===0,"fresh state not ready");}finally{await fresh.close();}
+    const broken=[
+      {saved:{privateContent:{hash:png.sha256,status:"pending"}}},
+      {saved:{privateContent:{hash:png.sha256,fileId:17,status:"pending"}}},
+      {saved:{privateContent:{hash:png.sha256,fileId:" ",status:"pending"}}},
+      {saved:{privateContent:{fileId:"file_previous",status:"pending"}}},
+      {saved:{privateContent:{hash:jpeg.sha256,fileId:"file_previous",status:"pending"}}},
+      {saved:{privateContent:[]}}, {saved:{privateContent:"broken"}}, {stateReadError:true}
+    ];
+    for(const options of broken){const m=await mount(png,options);try{
+      check(m.state()==="unknown" && m.doc.querySelector("#status").innerText.includes("may duplicate"),"missing uncertain-state warning");
+      check(m.win.__uploads.length===0 && m.win.__states.length===0,"automatic upload/attachment from stored state");
+      check(m.win.__errors.length===0,"uncaught state read error");
+    }finally{await m.close();}}
+  });
   // Two focused negative controls, not a mutation series.
   await run("Q6 criterion detects false success",async()=>{
     const m=await mount(png,{stateError:true,html:window.__falseSuccess});try{

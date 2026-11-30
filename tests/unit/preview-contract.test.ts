@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { assertPreviewCatalog, assertNoPreviewLeak } from "../helpers/preview-contract.js";
 import { effectiveTools, TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
-import { previewUiTool } from "../../src/tools/preview-ui.js";
+import { previewUiTool, previewFailure } from "../../src/tools/preview-ui.js";
+import { ERROR_CODES } from "../../src/errors.js";
 import { loadConfig } from "../../src/config.js";
 import { startStdioServer } from "../../src/stdio-server.js";
 import { BlenderBridgeClient } from "../../src/bridge/client.js";
@@ -12,6 +13,21 @@ import { PassThrough } from "node:stream";
 
 const config = loadConfig({ BLENDER_BRIDGE_TOKEN: "x", BLENDER_PREVIEW_UI: "on" });
 describe("targeted preview contract controls", () => {
+  it("B1 maps each code to the independent fixed expectation and rejects unknown codes", () => {
+    const expected = JSON.parse(readFileSync(new URL("../fixtures/preview/error-messages.json", import.meta.url), "utf8")) as Record<string, string>;
+    expect(Object.keys(expected).sort()).toEqual([...ERROR_CODES].sort());
+    expect(new Set(Object.values(expected)).size).toBe(Object.keys(expected).length);
+    for (const [code, message] of Object.entries(expected)) {
+      const result = previewFailure(code);
+      expect(result.structuredContent).toEqual({ ok: false, error: { code, message } });
+      expect(result.content).toEqual([{ type: "text", text: `${code}: ${message}` }]);
+      expect(result.isError).toBe(true);
+      expect(result._meta).toBeUndefined();
+    }
+    const unknown = previewFailure("PRIVATE_UNRECOGNIZED_CODE");
+    expect(unknown.structuredContent).toEqual({ ok: false, error: { code: "INTERNAL_ERROR", message: expected.INTERNAL_ERROR } });
+    expect(JSON.stringify(unknown)).not.toContain("PRIVATE_UNRECOGNIZED_CODE");
+  });
   it("Q1 oracle detects missing, extra, duplicate and changed descriptors", () => {
     const ref = JSON.parse(readFileSync(new URL("../fixtures/preview/on.json", import.meta.url), "utf8")) as { tools: { name: string; inputSchema: object; annotations: object; _meta?: object }[] };
     expect(() => assertPreviewCatalog(ref.tools, ref.tools)).not.toThrow();
