@@ -4929,7 +4929,33 @@
               },
               "message": {
                 "type": "string",
-                "const": "Blender preview could not be completed."
+                "enum": [
+                  "Blender bridge authentication is required.",
+                  "Blender bridge authentication failed.",
+                  "Preview request exceeds the size limit.",
+                  "Blender bridge returned invalid JSON.",
+                  "Preview request is invalid.",
+                  "Preview rendering is not supported.",
+                  "Preview input did not match the required schema.",
+                  "Blender command queue is full.",
+                  "Blender preview timed out.",
+                  "Blender bridge is stopping.",
+                  "The requested Blender object was not found.",
+                  "A Blender object name is already in use.",
+                  "The requested Blender material was not found.",
+                  "The Blender object type is not supported.",
+                  "A render camera could not be found.",
+                  "The Blender project root is not configured.",
+                  "The requested path is outside the Blender project.",
+                  "The requested target already exists.",
+                  "Blender preview rendering failed.",
+                  "The Blender context does not allow this operation.",
+                  "The Blender bridge protocol version is incompatible.",
+                  "An internal preview error occurred.",
+                  "Blender bridge is unavailable.",
+                  "Blender bridge response exceeds the size limit.",
+                  "Blender bridge response could not be matched to the request."
+                ]
               }
             },
             "required": [
