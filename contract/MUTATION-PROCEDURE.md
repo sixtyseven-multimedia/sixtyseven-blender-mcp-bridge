@@ -48,7 +48,7 @@ with it. Entries are "appears" unless noted.
 | SM-P6 | conflicting field types silently merged into a union (R5) | G1 |
 | SM-P7 | unsupported root construct published as empty object (R5/R7) | G1 |
 | SM-P8 | startup check removed, only checked during registration (R7) | G1: `server started with <construct>` for every construct |
-| SM-P8b | startup check moved behind `listen()` | G1: `listen() was called before the refusal: <construct>` for every construct |
+| SM-P8b | startup check moved behind the transport connection | G1: `transport was connected before the refusal: <construct>` and `injected streams were used before the refusal: <construct>` for every construct |
 | SM-P9 | nested union not flattened (R6) | C1 (`forbidden keyword in projected schema: … at /properties/selection…`), C3, C4, C10, C11 `edit_mesh`; fix the exact set before the first run |
 | SM-P13 | any `oneOf`/`anyOf`/`allOf`/`not`/`if`/`then`/`else`/`$ref`/`$dynamicRef` anywhere in a projected schema | C1 with keyword and JSON pointer, C11 |
 | SM-P10 | projection object not strict | C2, C7, C11 for both |

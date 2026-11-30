@@ -7,7 +7,7 @@ import { evaluate, lines, parseHint, summarise, walkSchema, type Facts } from ".
 import { PREDICATES } from "./rule-predicates.js";
 import { collectFacts } from "./facts.js";
 import { checkFailClosed, probeName, SUPPORTED, UNSUPPORTED, unsupportedProbes, WRITE_APIS, zodInternalUses, type StartServer } from "./guards.js";
-import { startHttpServer } from "../../src/transport.js";
+import { startStdioServer } from "../../src/stdio-server.js";
 import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 import { judge, REPORT_PREFIX, type Report } from "./oracle.js";
 
@@ -320,55 +320,74 @@ describe("no forbidden keywords inside projected schemas", () => {
 });
 
 // S1-R1. The stand-ins are NOT implementations: they only know, from the test itself, which probe must be refused.
-describe("G1 observes the order of check and listen()", () => {
+describe("G1 observes the order of check and connect", () => {
   const mustRefuse = (): Error | undefined => {
     const probe = TOOL_DEFINITIONS.find((d) => d.name === probeName);
     return probe && unsupportedProbes.has(probe.inputSchema) ? new Error(`cannot publish ${probeName}`) : undefined;
   };
-  const checkBeforeListen: StartServer = async (...parameters) => {
+  const checkBeforeConnect: StartServer = async (...parameters) => {
     const refusal = mustRefuse();
     if (refusal) throw refusal;
-    return startHttpServer(...parameters);
+    return startStdioServer(...parameters);
   };
-  const checkAfterListen: StartServer = async (...parameters) => {
-    const running = await startHttpServer(...parameters); // the port is open now
+  const checkAfterConnect: StartServer = async (...parameters) => {
+    const running = await startStdioServer(...parameters); // the transport is connected now
     const refusal = mustRefuse();
     if (refusal) {
-      await running.close();
+      await running.close("stdin_end");
       throw refusal;
     }
     return running;
   };
   const labels = Object.keys(UNSUPPORTED);
+  const healthy = ["unmodified catalogue", ...Object.keys(SUPPORTED).map((l) => `supported construct ${l}`)];
 
-  it("passes an implementation that refuses before listen()", async () => {
-    expect(await checkFailClosed(checkBeforeListen)).toEqual([]);
+  it("passes an implementation that refuses before connecting", async () => {
+    expect(await checkFailClosed(checkBeforeConnect)).toEqual([]);
   }, 60000);
 
-  it("fails an implementation that refuses only after the port was opened, for every construct", async () => {
-    expect((await checkFailClosed(checkAfterListen)).map((v) => v.subject)).toEqual(
-      labels.map((label) => `listen() was called before the refusal: ${label}`)
+  it("fails an implementation that refuses only after the transport was connected, for every construct", async () => {
+    expect((await checkFailClosed(checkAfterConnect)).map((v) => v.subject)).toEqual(
+      labels.flatMap((label) => [`transport was connected before the refusal: ${label}`, `injected streams were used before the refusal: ${label}`])
     );
   }, 60000);
 
   it("fails a refusal that does not name the tool", async () => {
     const unnamed: StartServer = async (...parameters) => {
       if (mustRefuse()) throw new Error("cannot publish");
-      return startHttpServer(...parameters);
+      return startStdioServer(...parameters);
     };
     expect((await checkFailClosed(unnamed)).map((v) => v.subject)).toEqual(labels.map((label) => `error does not name the tool: ${label}`));
   }, 60000);
 
   it("fails a start that bypasses the instrumentation (the positive control is not vacuous)", async () => {
-    const neverListens: StartServer = () => {
+    const neverConnects: StartServer = () => {
       const refusal = mustRefuse();
-      return refusal ? Promise.reject(refusal) : Promise.resolve({ url: "http://unused", close: () => Promise.resolve() });
+      return refusal ? Promise.reject(refusal) : Promise.resolve({ close: () => Promise.resolve() });
     };
-    const subjects = (await checkFailClosed(neverListens)).map((v) => v.subject);
-    expect(subjects).toEqual(
-      ["unmodified catalogue", ...Object.keys(SUPPORTED).map((l) => `supported construct ${l}`)].map(
-        (label) => `${label}: listen() observed 0 times on a successful start`
-      )
+    const subjects = (await checkFailClosed(neverConnects)).map((v) => v.subject);
+    expect(subjects).toEqual(healthy.map((label) => `${label}: connect observed 0 times and transport start 0 times on a successful start`));
+  }, 60000);
+
+  it("fails an implementation that refuses everything", async () => {
+    const refusesEverything: StartServer = () => Promise.reject(new Error(`cannot publish ${probeName}`));
+    expect((await checkFailClosed(refusesEverything)).map((v) => v.subject)).toEqual(healthy.map((label) => `${label} refused`));
+  }, 60000);
+
+  it("fails an implementation that touches process stdio instead of the injected streams before refusing", async () => {
+    const usesProcessStdio: StartServer = async (...parameters) => {
+      const refusal = mustRefuse();
+      if (refusal) {
+        // An "end" listener is enough to be observed and does not start reading from the real stdin.
+        const listener = () => {};
+        process.stdin.on("end", listener);
+        process.stdin.off("end", listener);
+        throw refusal;
+      }
+      return startStdioServer(...parameters);
+    };
+    expect((await checkFailClosed(usesProcessStdio)).map((v) => v.subject)).toEqual(
+      labels.map((label) => `process stdio was used before the refusal: ${label}`)
     );
   }, 60000);
 });

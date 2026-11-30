@@ -1,10 +1,13 @@
 // Requirements that are not visible in tools/list:
-// G1 fail closed before the server listens, G2 public Zod interfaces only, G3 reference data is never written.
+// G1 fail closed before the transport is connected, G2 public Zod interfaces only, G3 reference data is never written.
 import { readdirSync, readFileSync } from "node:fs";
 import net from "node:net";
 import { join, relative } from "node:path";
+import { PassThrough, Writable } from "node:stream";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { Protocol } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import { z } from "zod";
-import { startHttpServer } from "../../src/transport.js";
+import { startStdioServer } from "../../src/stdio-server.js";
 import type { ToolDefinition } from "../../src/tools/common.js";
 import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 import { ROOT } from "./data.js";
@@ -45,35 +48,95 @@ export const probeName = "blender_zz_contract_probe";
 /** Schemas of the current run that a correct server must refuse. Lets test stand-ins act as an oracle. */
 export const unsupportedProbes = new WeakSet<object>();
 
-export type StartServer = typeof startHttpServer;
+export type StartServer = typeof startStdioServer;
 
-interface Attempt {
-  started: boolean;
-  message: string;
-  /** Calls to listen() made while startHttpServer ran, successful or not. */
+/** What happened while the start function ran. */
+interface Observed {
+  /** Calls to connect() on any SDK protocol object, and to start() on any STDIO server transport. */
+  connectCalls: number;
+  startCalls: number;
+  /** Calls to listen() on any server, successful or not. */
   listenCalls: number;
+  /** Consumers added to, and bytes written to, the injected streams. */
+  injectedConsumers: number;
+  injectedBytes: number;
+  /** Listeners added to, and writes on, the streams of this process. */
+  processListeners: number;
+  processWrites: number;
 }
 
-/**
- * Counts every listen() on any net/http/tls server of this process while `action` runs.
- * http.Server and tls.Server inherit listen() from net.Server.
- */
-const countingListen = async <T>(action: () => Promise<T>, seen: { calls: number }): Promise<T> => {
-  const prototype = net.Server.prototype as unknown as { listen: (this: net.Server, ...parameters: unknown[]) => net.Server };
-  const original = prototype.listen;
-  prototype.listen = function (this: net.Server, ...parameters: unknown[]) {
-    seen.calls += 1;
+interface Attempt extends Observed {
+  started: boolean;
+  message: string;
+}
+
+type Method = (this: unknown, ...parameters: unknown[]) => unknown;
+
+/** Replaces a prototype method with a counting one and returns the function that restores it. */
+const countCalls = (owner: object, name: string, count: () => void): (() => void) => {
+  const methods = owner as Record<string, Method>;
+  const original = methods[name]!;
+  methods[name] = function (this: unknown, ...parameters: unknown[]) {
+    count();
     return original.apply(this, parameters);
   };
+  return () => {
+    methods[name] = original;
+  };
+};
+
+/**
+ * Starts with injected streams and observes the whole process while `start` runs. The counters sit on the
+ * prototypes (net.Server covers http and tls), so they do not depend on which objects the server creates.
+ */
+const observeStart = async (start: StartServer, bridge: Parameters<typeof mockConfig>[0], seen: Observed) => {
+  const injectedInput = new PassThrough();
+  const injectedOutput = new Writable({
+    write(chunk: Buffer, _encoding, callback) {
+      seen.injectedBytes += chunk.length;
+      callback();
+    }
+  });
+  injectedInput.on("newListener", (event: string | symbol) => {
+    if (event === "data" || event === "readable") seen.injectedConsumers += 1;
+  });
+
+  const input = process.stdin;
+  const output = process.stdout;
+  const added = (event: string | symbol) => {
+    if (event !== "newListener" && event !== "removeListener") seen.processListeners += 1;
+  };
+  input.on("newListener", added);
+  output.on("newListener", added);
+
+  const restore = [
+    countCalls(output, "write", () => (seen.processWrites += 1)),
+    countCalls(Protocol.prototype, "connect", () => (seen.connectCalls += 1)),
+    countCalls(StdioServerTransport.prototype, "start", () => (seen.startCalls += 1)),
+    countCalls(net.Server.prototype, "listen", () => (seen.listenCalls += 1))
+  ];
   try {
-    return await action();
+    const running = await start(mockConfig(bridge), mockClient(bridge), silentLogger(), {
+      stdin: injectedInput,
+      stdout: injectedOutput,
+      exit: () => {}
+    });
+    return { running, snapshot: { ...seen } };
+  } catch (error) {
+    throw Object.assign(new Error(error instanceof Error ? error.message : String(error)), { snapshot: { ...seen } });
   } finally {
-    prototype.listen = original;
+    for (const undo of restore) undo();
+    input.off("newListener", added);
+    output.off("newListener", added);
   }
 };
 
+const nothingObserved = (): Observed => ({
+  connectCalls: 0, startCalls: 0, listenCalls: 0, injectedConsumers: 0, injectedBytes: 0, processListeners: 0, processWrites: 0
+});
+
 const tryStart = async (schema: z.ZodType | undefined, start: StartServer): Promise<Attempt> => {
-  // The mock bridge listens BEFORE the counter is installed, so it is never counted.
+  // The mock bridge listens BEFORE the counters are installed, so it is never counted.
   const bridge = await startMockBridge();
   const injected: ToolDefinition | undefined = schema && {
     ...TOOL_DEFINITIONS[0]!,
@@ -82,13 +145,13 @@ const tryStart = async (schema: z.ZodType | undefined, start: StartServer): Prom
   };
   const length = TOOL_DEFINITIONS.length;
   if (injected) TOOL_DEFINITIONS.push(injected);
-  const seen = { calls: 0 };
   try {
-    const running = await countingListen(() => start({ ...mockConfig(bridge), mcpPort: 0 }, mockClient(bridge), silentLogger()), seen);
-    await running.close();
-    return { started: true, message: "", listenCalls: seen.calls };
+    const { running, snapshot } = await observeStart(start, bridge, nothingObserved());
+    await running.close("stdin_end");
+    return { started: true, message: "", ...snapshot };
   } catch (error) {
-    return { started: false, message: error instanceof Error ? error.message : String(error), listenCalls: seen.calls };
+    const { message, snapshot } = error as Error & { snapshot?: Observed };
+    return { started: false, message, ...(snapshot ?? nothingObserved()) };
   } finally {
     TOOL_DEFINITIONS.length = length;
     await bridge.close();
@@ -96,14 +159,20 @@ const tryStart = async (schema: z.ZodType | undefined, start: StartServer): Prom
 };
 
 /** `start` is replaceable only so that tests can prove which implementations this check rejects. */
-export const checkFailClosed = async (start: StartServer = startHttpServer): Promise<Violation[]> => {
+export const checkFailClosed = async (start: StartServer = startStdioServer): Promise<Violation[]> => {
   const out: Violation[] = [];
   const add = (subject: string) => out.push({ rule: "G1", tool: "*", subject });
   const expectStart = async (label: string, schema: z.ZodType | undefined) => {
     const result = await tryStart(schema, start);
-    if (!result.started) add(`${label} refused`);
-    // Positive control of the instrumentation: a started server must have been seen listening exactly once.
-    else if (result.listenCalls !== 1) add(`${label}: listen() observed ${result.listenCalls} times on a successful start`);
+    if (!result.started) {
+      add(`${label} refused`);
+      return;
+    }
+    // Positive control of the instrumentation: a started server must have been seen connecting exactly once.
+    if (result.connectCalls !== 1 || result.startCalls !== 1)
+      add(`${label}: connect observed ${result.connectCalls} times and transport start ${result.startCalls} times on a successful start`);
+    if (result.listenCalls !== 0) add(`${label}: listen() observed ${result.listenCalls} times on a successful start`);
+    if (result.processListeners !== 0 || result.processWrites !== 0) add(`${label}: process stdio was used on a successful start`);
   };
   await expectStart("unmodified catalogue", undefined);
   for (const [label, build] of Object.entries(SUPPORTED)) await expectStart(`supported construct ${label}`, build());
@@ -113,7 +182,10 @@ export const checkFailClosed = async (start: StartServer = startHttpServer): Pro
     const result = await tryStart(schema, start);
     if (result.started) add(`server started with ${label}`);
     else {
-      // The refusal must happen before the port is ever opened, not after opening and closing it again.
+      // The refusal must happen before the transport is ever connected, not after connecting and closing it again.
+      if (result.connectCalls !== 0 || result.startCalls !== 0) add(`transport was connected before the refusal: ${label}`);
+      if (result.injectedConsumers !== 0 || result.injectedBytes !== 0) add(`injected streams were used before the refusal: ${label}`);
+      if (result.processListeners !== 0 || result.processWrites !== 0) add(`process stdio was used before the refusal: ${label}`);
       if (result.listenCalls !== 0) add(`listen() was called before the refusal: ${label}`);
       if (!result.message.includes(probeName)) add(`error does not name the tool: ${label}`);
     }

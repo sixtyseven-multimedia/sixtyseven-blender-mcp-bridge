@@ -3,7 +3,7 @@
 ## Positive list of supported schema constructs
 
 **Binding (review decision):** S2 supports only the schema constructs on a positive list. Every construct that is
-not on the list makes the server refuse to start, before the first `listen()`, with an error naming the tool.
+not on the list makes the server refuse to start, before the transport is connected and without any `listen()`, with an error naming the tool.
 The implementation must not be a negative list of known bad constructs: anything unknown is refused.
 This applies to the runtime schema that is about to be projected, at every depth.
 
