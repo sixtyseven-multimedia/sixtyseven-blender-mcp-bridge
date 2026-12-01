@@ -34,6 +34,7 @@
     {"id": "sweep_custom_profile/rule/caps/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "path": [[0, 0, 0], [1, 0, 0]], "profile": [[0, 0], [1, 0], [0, 1]], "closed_profile": false}},
     {"id": "sweep_custom_profile/rule/R-SWEEP-CAPS-NEED-CLOSED", "expect": "reject", "kind": "rule", "rule": "R-SWEEP-CAPS-NEED-CLOSED", "base": "sweep_custom_profile/rule/caps/at", "changed": ["caps"], "args": {"name": "A", "path": [[0, 0, 0], [1, 0, 0]], "profile": [[0, 0], [1, 0], [0, 1]], "closed_profile": false, "caps": true}},
     {"id": "sweep_custom_profile/rule/R-SWEEP-UNIQUE-PROFILE", "expect": "reject", "kind": "rule", "rule": "R-SWEEP-UNIQUE-PROFILE", "base": "sweep_custom_profile/positive/min", "changed": ["profile"], "args": {"name": "A", "path": [[0, 0, 0], [1, 0, 0]], "profile": [[0, 0], [0, 0], [1, 0]]}},
-    {"id": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH", "expect": "reject", "kind": "rule", "rule": "R-SWEEP-NO-REPEATED-PATH", "base": "sweep_custom_profile/positive/min", "changed": ["path"], "args": {"name": "A", "path": [[0, 0, 0], [0, 0, 0]], "profile": [[0, 0], [1, 0], [0, 1]]}}
+    {"id": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH", "expect": "reject", "kind": "rule", "rule": "R-SWEEP-NO-REPEATED-PATH", "base": "sweep_custom_profile/positive/min", "changed": ["path"], "args": {"name": "A", "path": [[0, 0, 0], [0, 0, 0]], "profile": [[0, 0], [1, 0], [0, 1]]}},
+    {"id": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH/signed-zero", "expect": "reject", "kind": "rule", "rule": "R-SWEEP-NO-REPEATED-PATH", "base": "sweep_custom_profile/positive/min", "changed": ["path"], "args": {"name": "A", "path": [[1, 0.0, 0], [1, -0.0, 0]], "profile": [[0, 0], [1, 0], [0, 1]]}}
   ]
 }

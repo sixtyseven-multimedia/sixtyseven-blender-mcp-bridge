@@ -4,7 +4,6 @@
     {"id": "D-PY-RING-COUNT", "observed": "accept", "source": "blender_addon/blender_chatgpt_bridge/validation.py:259-261", "text": "ring_count is limited to 256 instead of 128."},
     {"id": "D-PY-OBJECT-TYPES-LENGTH", "observed": "accept", "source": "blender_addon/blender_chatgpt_bridge/validation.py:218-228", "text": "object_types has no item limit."},
     {"id": "D-PY-PATH-LENGTH", "observed": "accept", "source": "blender_addon/blender_chatgpt_bridge/validation.py:463-468", "text": "relative_path has no 256 character limit (only the generic 4096 string limit)."},
-    {"id": "D-PY-DRIVE-LETTER", "observed": "accept", "source": "blender_addon/blender_chatgpt_bridge/validation.py:466; blender_addon/blender_chatgpt_bridge/path_sandbox.py:41", "text": "A drive-letter path passes validation; the path sandbox rejects it later by code reading (not executed here)."},
     {"id": "D-PY-UNHASHABLE-CRASH", "observed": "crash", "source": "blender_addon/blender_chatgpt_bridge/validation.py:208, :397-405, :442", "text": "Unhashable values raise TypeError instead of a validation error."}
   ],
   "entries": [
@@ -71,7 +70,6 @@
     {"vector": "create_primitive/limit/create_primitive.uv_sphere.ring_count.maximum/beyond", "deviation": "D-PY-RING-COUNT", "observed": "accept"},
     {"vector": "get_scene_summary/limit/get_scene_summary.object_types.maxItems/beyond", "deviation": "D-PY-OBJECT-TYPES-LENGTH", "observed": "accept"},
     {"vector": "save_copy/limit/save_copy.relative_path.maxLength/beyond", "deviation": "D-PY-PATH-LENGTH", "observed": "accept"},
-    {"vector": "save_copy/rule/R-PATH-RELATIVE/drive-letter", "deviation": "D-PY-DRIVE-LETTER", "observed": "accept"},
     {"vector": "add_modifier/unhashable/modifier_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "create_light/unhashable/light_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "create_or_update_camera/unhashable/camera_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},

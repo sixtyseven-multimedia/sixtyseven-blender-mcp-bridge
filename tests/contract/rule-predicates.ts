@@ -15,7 +15,10 @@ const isObject = (v: Json | undefined): v is { [key: string]: Json } => typeof v
 const list = (v: Json | undefined): Json[] => (Array.isArray(v) ? v : []);
 const text = (v: Json | undefined): string | undefined => (typeof v === "string" ? v : undefined);
 const hasDuplicates = (values: Json[]): boolean => new Set(values.map((v) => JSON.stringify(v))).size !== values.length;
-const consecutiveEqual = (values: Json[]): boolean => values.some((v, i) => i > 0 && isDeepStrictEqual(v, values[i - 1]));
+// Mirrors the runtime comparison `a.some((x, j) => x !== b[j])`: componentwise ===, so +0 and -0 are the same coordinate.
+const sameCoordinate = (a: Json | undefined, b: Json | undefined): boolean =>
+  Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, j) => x === b[j]) : isDeepStrictEqual(a, b);
+const consecutiveEqual = (values: Json[]): boolean => values.some((v, i) => i > 0 && sameCoordinate(v, values[i - 1]));
 const zeroVector = (v: Json | undefined): boolean => list(v).length > 0 && list(v).every((c) => c === 0);
 const absent = (args: Args, ...keys: string[]): boolean => keys.every((k) => args[k] === undefined);
 
@@ -69,7 +72,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
   "R-DELETE-UNIQUE": { tools: ["delete_objects"], violated: (a) => hasDuplicates(list(a.names)) },
   "R-DELETE-NO-WILDCARD": { tools: ["delete_objects"], violated: (a) => list(a.names).some((n) => /[*?[\]{}()|\\^$+]/.test(text(n) ?? "")) },
   "R-DELETE-NULL-BYTE": { tools: ["delete_objects"], violated: (a) => list(a.names).some((n) => text(n)?.includes("\0") === true) },
-  "R-PATH-RELATIVE": { tools: ["save_copy"], violated: (a) => /^(\/|[A-Za-z]:[\\/])/.test(path(a) ?? "") },
+  "R-PATH-RELATIVE": { tools: ["save_copy"], violated: (a) => /^([\\/]|[A-Za-z]:)/.test(path(a) ?? "") },
   "R-PATH-NO-TRAVERSAL": { tools: ["save_copy"], violated: (a) => (path(a) ?? "").split(/[\\/]/).includes("..") },
   "R-PATH-SUFFIX": { tools: ["save_copy"], violated: (a) => path(a) !== undefined && !path(a)!.toLowerCase().endsWith(".blend") },
   "R-PATH-NULL-BYTE": { tools: ["save_copy"], violated: (a) => path(a)?.includes("\0") === true },
@@ -110,7 +113,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
     tools: CURVES,
     violated: (a) => {
       const co = points(a).map((p) => p.co ?? null);
-      return consecutiveEqual(co) || (a.cyclic === true && co.length > 1 && isDeepStrictEqual(co[0], co[co.length - 1]));
+      return consecutiveEqual(co) || (a.cyclic === true && co.length > 1 && sameCoordinate(co[0], co[co.length - 1]));
     }
   },
   "R-LOFT-EQUAL-ROWS": { tools: ["loft_profiles"], violated: (a) => new Set(list(a.profiles).map((r) => list(r).length)).size > 1 },

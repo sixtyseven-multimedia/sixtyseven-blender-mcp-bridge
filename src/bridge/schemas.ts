@@ -20,7 +20,7 @@ export const relativeBlendPathSchema = z
   .min(1)
   .max(256)
   .refine((value) => !value.includes("\0"), "Path must not contain null bytes.")
-  .refine((value) => !value.startsWith("/") && !/^[A-Za-z]:[\\/]/.test(value), "Path must be relative.")
+  .refine((value) => !/^(?:[\\/]|[A-Za-z]:)/.test(value), "Path must be relative.")
   .refine((value) => value.split(/[\\/]/).every((part) => part !== ".."), "Path traversal is not allowed.")
   .refine((value) => value.toLowerCase().endsWith(".blend"), "Path must end in .blend.");
 

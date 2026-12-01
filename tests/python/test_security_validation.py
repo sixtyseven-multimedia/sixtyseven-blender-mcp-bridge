@@ -40,6 +40,17 @@ class SecurityValidationTests(unittest.TestCase):
             validate_operation_args("save_copy", {"relative_path": "../scene.blend"})
         self.assertEqual(validate_operation_args("save_copy", {"relative_path": "scene.blend"})["relative_path"], "scene.blend")
 
+    def test_save_copy_rejects_rooted_and_drive_prefixed_paths(self) -> None:
+        for path in (r"\\server\share\copy.blend", r"\\?\UNC\server\share\copy.blend", r"\copy.blend", "/copy.blend",
+                     r"C:\copy.blend", "C:/copy.blend", "C:copy.blend", r"C:folder\copy.blend", "c:copy.blend"):
+            with self.subTest(path=path):
+                with self.assertRaises(BridgeError) as ctx:
+                    validate_operation_args("save_copy", {"relative_path": path})
+                self.assertEqual(ctx.exception.code, "VALIDATION_ERROR")
+        for path in ("copy.blend", r"folder\copy.blend", "folder/copy.blend"):
+            with self.subTest(path=path):
+                self.assertEqual(validate_operation_args("save_copy", {"relative_path": path})["relative_path"], path)
+
 
 if __name__ == "__main__":
     unittest.main()
