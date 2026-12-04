@@ -1,0 +1,43 @@
+{
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "node": "v26.13.1",
+  "method": "headless local file; prototype AppBridge host; no sockets or CDP",
+  "results": [
+    {
+      "name": "Q5 display/share image/png",
+      "ok": true
+    },
+    {
+      "name": "Q5 display/share image/jpeg",
+      "ok": true
+    },
+    {
+      "name": "Q5 two instances",
+      "ok": true
+    },
+    {
+      "name": "Q5 missing function",
+      "ok": true
+    },
+    {
+      "name": "Q5 upload failure",
+      "ok": true
+    },
+    {
+      "name": "Q6 partial share/reload/retry same ID",
+      "ok": true
+    },
+    {
+      "name": "Q7 mismatch blocks share",
+      "ok": true
+    },
+    {
+      "name": "Q6 criterion detects false success",
+      "ok": true
+    },
+    {
+      "name": "Q7 criterion detects removed hash gate",
+      "ok": true
+    }
+  ]
+}

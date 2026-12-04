@@ -9,7 +9,7 @@ import { ConfigError } from "./errors.js";
 import type { Logger, SHUTDOWN_REASONS } from "./logger.js";
 import { createMcpServer } from "./mcp-server.js";
 import { createProtocolStream } from "./stdout-stream.js";
-import { TOOL_DEFINITIONS } from "./tools/register-tools.js";
+import { effectiveTools } from "./tools/register-tools.js";
 
 /** PK5: Grenze für den gesamten Eingabepuffer. */
 export const MAX_INPUT_BYTES = 4 * 1024 * 1024;
@@ -46,9 +46,9 @@ const catalogError = (tool: string | undefined): ConfigError =>
   );
 
 /** LZ1: Der Katalog wird geprüft, bevor der Transport verbunden und stdin gelesen wird. */
-const assertCatalog = (): void => {
+const assertCatalog = (config: AppConfig): void => {
   const seen = new Set<string>();
-  for (const definition of TOOL_DEFINITIONS) {
+  for (const definition of effectiveTools(config)) {
     if (seen.has(definition.name)) {
       throw catalogError(definition.name);
     }
@@ -91,13 +91,14 @@ export const startStdioServer = async (
   logger: Logger,
   io: StdioIo = processIo()
 ): Promise<RunningStdioServer> => {
-  assertCatalog();
+  assertCatalog(config);
   let server: ReturnType<typeof createMcpServer>;
   try {
     server = createMcpServer(client, config);
   } catch (error) {
+    if (error instanceof ConfigError) throw error;
     const text = error instanceof Error ? error.message : "";
-    throw catalogError(TOOL_DEFINITIONS.find((definition) => text.includes(definition.name))?.name);
+    throw catalogError(effectiveTools(config).find((definition) => text.includes(definition.name))?.name);
   }
   const transport = new StdioServerTransport(io.stdin, io.stdout, { maxBufferSize: MAX_INPUT_BYTES });
 

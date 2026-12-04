@@ -1,0 +1,48 @@
+
+> blender-chatgpt-mcp@0.1.0 check
+> npm run lint && npm run typecheck && npm test && npm run test:integration
+
+
+> blender-chatgpt-mcp@0.1.0 lint
+> eslint src "tests/**/*.ts" scripts/*.ts vitest.config.ts
+
+
+> blender-chatgpt-mcp@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p ui/preview/tsconfig.json
+
+
+> blender-chatgpt-mcp@0.1.0 test
+> vitest run tests/unit && python3 -m unittest discover -s tests/python
+
+failed to load config from F:\blender-poc\bridge-visual-return-channel\vitest.config.ts
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ» Startup Error ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»
+Error: Build failed with 1 error:
+
+[plugin externalize-deps]
+Error: EPERM: operation not permitted, realpath 'F:\blender-poc\bridge-visual-return-channel\node_modules\vite\dist\node\module-runner.js'
+    at realpathSync.native (node:fs:3525:18)
+    at windowsLazyRealpathSync (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:2467:35)
+    at getRealPath (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29638:36)
+    at tryResolveRealFileOrType (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29632:9)
+    at tryCleanFsResolve (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29381:21)
+    at tryFsResolve (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29374:14)
+    at resolveDeepImport (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29594:20)
+    at tryNodeResolve (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29446:70)
+    at nodeResolveWithVite (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:29706:9)
+    at PluginContextImpl.handler (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:38066:19)
+    at aggregateBindingErrorsIntoJsError (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:50:18)
+    at unwrapBindingResult (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:20:128)
+    at #build (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/rolldown/dist/shared/rolldown-AohEFLrh.mjs:146:34)
+    at async bundleConfigFile (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:38122:12)
+    at async bundleAndLoadConfigFile (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:38018:18)
+    at async loadConfigFromFile (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:37979:42)
+    at async resolveConfig (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vite/dist/node/chunks/node.js:37580:22)
+    at async resolveConfig (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:9429:25)
+    at async createVitest (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14221:17)
+    at async prepareVitest (file:///F:/blender-poc/bridge-visual-return-channel/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14908:14) {
+  errors: [Getter/Setter]
+}
+
+
+

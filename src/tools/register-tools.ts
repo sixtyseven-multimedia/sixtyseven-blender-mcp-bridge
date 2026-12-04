@@ -13,6 +13,7 @@ import { renderTools } from "./render.js";
 import { sceneTools } from "./scene.js";
 import { makeToolHandler, type ToolDefinition } from "./common.js";
 import { statusTools } from "./status.js";
+import { makePreviewUiHandler, previewUiTool } from "./preview-ui.js";
 
 export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...statusTools,
@@ -28,9 +29,15 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...fileTools
 ];
 
+export const effectiveTools = (config: AppConfig): ToolDefinition[] => [
+  ...TOOL_DEFINITIONS, ...(config.previewUi ? [previewUiTool] : [])
+];
+
 export const registerTools = (server: McpServer, client: BlenderBridgeClient, config: AppConfig): void => {
-  for (const definition of TOOL_DEFINITIONS) {
-    const handler = makeToolHandler(definition, client, {
+  for (const definition of effectiveTools(config)) {
+    const factory = definition.name === previewUiTool.name ? makePreviewUiHandler.bind(null, client) :
+      makeToolHandler.bind(null, definition, client);
+    const handler = factory({
       commandTimeoutMs: config.commandTimeoutMs,
       renderTimeoutMs: config.renderTimeoutMs
     }) as ToolCallback<typeof definition.inputSchema>;
@@ -41,7 +48,8 @@ export const registerTools = (server: McpServer, client: BlenderBridgeClient, co
         description: definition.description,
         inputSchema: definition.inputSchema,
         outputSchema: definition.outputSchema,
-        annotations: definition.annotations
+        annotations: definition.annotations,
+        ...(definition.meta ? { _meta: definition.meta } : {})
       },
       handler
     );

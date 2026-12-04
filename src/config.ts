@@ -16,6 +16,7 @@ export interface AppConfig {
   renderTimeoutMs: number;
   logLevel: LogLevel;
   unsafeBridgeUrlOverride: boolean;
+  previewUi?: boolean;
 }
 
 const logLevelSchema = z.enum(["debug", "info", "warn", "error"]);
@@ -58,6 +59,10 @@ const parseBridgeUrl = (raw: string): URL => {
 };
 
 export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
+  const previewUi = env.BLENDER_PREVIEW_UI ?? "off";
+  if (previewUi !== "on" && previewUi !== "off") {
+    throw new ConfigError("BLENDER_PREVIEW_UI must be on or off.", "preview_ui_invalid", "BLENDER_PREVIEW_UI");
+  }
   if (env.BLENDER_ALLOW_UNSAFE_BRIDGE_URL !== undefined) {
     throw new ConfigError(
       "BLENDER_ALLOW_UNSAFE_BRIDGE_URL is no longer supported; remove it.",
@@ -99,6 +104,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
     commandTimeoutMs,
     renderTimeoutMs,
     logLevel,
-    unsafeBridgeUrlOverride: false
+    unsafeBridgeUrlOverride: false,
+    previewUi: previewUi === "on"
   };
 };

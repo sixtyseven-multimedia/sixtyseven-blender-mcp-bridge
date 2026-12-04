@@ -29,6 +29,8 @@ export const ERROR_CODES = [
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export const CONFIG_REASONS = [
+  "preview_ui_invalid",
+  "preview_bundle_missing",
   "token_source_missing",
   "token_source_conflict",
   "token_file_not_absolute",
@@ -53,6 +55,7 @@ export const CONFIG_REASONS = [
 export type ConfigReason = (typeof CONFIG_REASONS)[number];
 
 export const CONFIG_SETTINGS = [
+  "BLENDER_PREVIEW_UI",
   "BLENDER_BRIDGE_TOKEN",
   "BLENDER_BRIDGE_TOKEN_FILE",
   "BLENDER_BRIDGE_URL",

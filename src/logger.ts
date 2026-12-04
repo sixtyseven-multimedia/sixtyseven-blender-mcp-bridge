@@ -90,6 +90,7 @@ export const LOG_ALLOWLIST: Record<string, Record<string, Check>> = {
     protocol_version: oneOf([String(PROTOCOL_VERSION)])
   },
   config_loaded: {
+    preview_ui_source: source,
     token_source: source,
     bridge_url_source: source,
     command_timeout_source: source,

@@ -1,0 +1,5 @@
+Tested commit: adfb7121e5cf6e7c82ef6e68698f1502ee204528
+Command: ["F:\\laragon\\bin\\nodejs\\node-v26\\node.exe","node_modules/vitest/vitest.mjs","run","tests/unit/preview-contract.test.ts","tests/integration/preview-ui.test.ts","--configLoader","native","--reporter=json","--outputFile=docs/evidence/f1-corrections/focused-tests.json"]
+Exit: 0
+
+JSON report written to F:/blender-poc/bridge-visual-return-channel/docs/evidence/f1-corrections/focused-tests.json
