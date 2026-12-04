@@ -1,0 +1,35 @@
+{
+  "testedCommit": "adfb7121e5cf6e7c82ef6e68698f1502ee204528",
+  "startedAtUtc": "2026-11-30T07:46:08.006Z",
+  "node": "v26.13.1",
+  "results": [
+    {
+      "name": "build",
+      "exit": 0,
+      "error": null
+    },
+    {
+      "name": "lint",
+      "exit": 0,
+      "error": null
+    },
+    {
+      "name": "typecheck",
+      "exit": 0,
+      "error": null
+    },
+    {
+      "name": "focused",
+      "exit": 0,
+      "error": null
+    },
+    {
+      "name": "browser",
+      "exit": 0,
+      "error": null
+    }
+  ],
+  "completedAtUtc": "2026-11-30T07:46:43.229Z",
+  "uiSha256": "b5e97787cf310d04f1044e9bba53daa18dd1fcd62a59ee2d1f31af2f6cb0e7b7",
+  "protectedDiff": ""
+}

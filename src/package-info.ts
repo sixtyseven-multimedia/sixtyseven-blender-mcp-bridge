@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { z } from "zod";
 
 const packageSchema = z.object({
   version: z.string()
 });
 
+/** Liest die Paketdaten relativ zum Programm, nie aus dem Arbeitsverzeichnis (KF2). */
 export const getPackageVersion = (): string => {
   try {
-    const packageJson = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as unknown;
+    const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as unknown;
     return packageSchema.parse(packageJson).version;
   } catch {
     return "0.0.0";

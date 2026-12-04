@@ -1,12 +1,13 @@
 # Troubleshooting
 
 - Blender bridge not running: open the 3D View sidebar, check status, token, project root, and click Start.
-- Token mismatch: generate a new token in Blender and copy it to `.env` as `BLENDER_BRIDGE_TOKEN`.
+- Token mismatch (`AUTH_INVALID`): put the current token from Blender into your protected token file and restart the MCP server. If you start Blender with `npm run bridge:blender`, update `.env` too.
+- Server does not start: look for `config_refused` on standard error; the `reason` field names the failed check.
 - Wrong port: verify `BLENDER_BRIDGE_URL` and Blender preferences both use port `8765` unless you intentionally changed both.
 - Add-on registration failure: install the zip root folder `blender_chatgpt_bridge`, not a parent directory.
 - Timers not processing commands: ensure Blender is responsive; long modal operations can delay timers.
 - Blender busy during render: render preview can block the command queue until Blender finishes.
-- MCP cannot reach Blender: run `curl http://127.0.0.1:8765/healthz`.
+- MCP cannot reach Blender (`BRIDGE_UNAVAILABLE`): run `curl http://127.0.0.1:8765/healthz`.
 - ChatGPT tunnel not connected: run the official tunnel diagnostic command.
 - ChatGPT connector does not refresh: refresh connector metadata or start a new ChatGPT conversation.
 - Preview too large: lower width, height, samples, or use JPEG.

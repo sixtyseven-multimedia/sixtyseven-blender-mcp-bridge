@@ -1,0 +1,8 @@
+Tested commit: adfb7121e5cf6e7c82ef6e68698f1502ee204528
+Command: ["F:\\laragon\\bin\\nodejs\\node-v26\\node.exe","F:/laragon/bin/nodejs/node-v26/node_modules/npm/bin/npm-cli.js","run","lint"]
+Exit: 0
+
+
+> blender-chatgpt-mcp@0.1.0 lint
+> eslint src "tests/**/*.ts" scripts/*.ts vitest.config.ts
+

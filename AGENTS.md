@@ -2,7 +2,7 @@
 
 ## Architecture
 
-Codex connects directly to the local TypeScript Streamable HTTP MCP server at `127.0.0.1:3000/mcp`; ChatGPT connector setups can reach the same endpoint through Secure MCP Tunnel. The MCP server validates tool inputs with Zod, sends authenticated JSON envelopes to the Blender bridge at `127.0.0.1:8765`, and returns MCP `structuredContent` plus concise text. The Blender add-on runs a standard-library `ThreadingHTTPServer`; HTTP worker threads authenticate, parse, validate, and enqueue only. Blender API calls happen from the `bpy.app.timers` queue drain on Blender's main thread.
+The local TypeScript MCP server speaks STDIO only (`dist/stdio.js`); Codex, or the Secure MCP Tunnel client for ChatGPT setups, starts it as a child process. The MCP server validates tool inputs with Zod, sends authenticated JSON envelopes to the Blender bridge at `127.0.0.1:8765`, and returns MCP `structuredContent` plus concise text. The Blender add-on runs a standard-library `ThreadingHTTPServer`; HTTP worker threads authenticate, parse, validate, and enqueue only. Blender API calls happen from the `bpy.app.timers` queue drain on Blender's main thread.
 
 ## Commands
 
@@ -31,7 +31,7 @@ Codex connects directly to the local TypeScript Streamable HTTP MCP server at `1
 
 - No arbitrary Python, shell, Blender operator, module, property-path, or generic attribute execution.
 - Bridge binds only to `127.0.0.1`.
-- MCP defaults to `127.0.0.1`; non-loopback bind is development-only and unsupported for public deployment.
+- The MCP server opens no network listener; do not add an HTTP MCP transport.
 - Every bridge command requires a bearer token compared with constant-time comparison.
 - File writes stay under the configured Blender project root.
 - Do not log tokens, raw environment values, base64 image bodies, prompt text, or full scene dumps.

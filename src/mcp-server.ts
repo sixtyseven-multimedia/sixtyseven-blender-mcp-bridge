@@ -3,6 +3,9 @@ import type { BlenderBridgeClient } from "./bridge/client.js";
 import type { AppConfig } from "./config.js";
 import { getPackageVersion } from "./package-info.js";
 import { registerTools } from "./tools/register-tools.js";
+import { readFileSync } from "node:fs";
+import { ConfigError } from "./errors.js";
+import { PREVIEW_MIME, PREVIEW_URI } from "./tools/preview-ui.js";
 
 export const SERVER_INSTRUCTIONS = [
   "Inspect the Blender scene before making changes.",
@@ -28,5 +31,17 @@ export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig):
     }
   );
   registerTools(server, client, config);
+  if (config.previewUi) {
+    let html: string;
+    try {
+      html = readFileSync(new URL("./ui/preview.html", import.meta.url), "utf8");
+    } catch {
+      throw new ConfigError("Preview UI bundle is missing.", "preview_bundle_missing", "BLENDER_PREVIEW_UI");
+    }
+    server.registerResource("blender-preview", PREVIEW_URI, { mimeType: PREVIEW_MIME }, (uri) => ({
+      contents: [{ uri: uri.href, mimeType: PREVIEW_MIME, text: html,
+        _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }]
+    }));
+  }
   return server;
 };

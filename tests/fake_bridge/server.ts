@@ -9,16 +9,21 @@ export type FakeBridgeMode =
   | "mismatch"
   | "oversized"
   | "bridge_error"
-  | "drop";
+  | "drop"
+  /** Nimmt den Auftrag an und antwortet nie. */
+  | "hang";
 
 export interface FakeBridge {
   url: URL;
   setMode: (mode: FakeBridgeMode) => void;
+  /** Zahl der bisher eingegangenen Aufträge an /v1/commands. */
+  commandRequests: () => number;
   close: () => Promise<void>;
 }
 
 export const startFakeBridge = async (token = "test-token"): Promise<FakeBridge> => {
   let mode: FakeBridgeMode = "success";
+  let commands = 0;
   const server = http.createServer((req, res) => {
     if (req.url === "/healthz") {
       res.setHeader("content-type", "application/json");
@@ -40,10 +45,12 @@ export const startFakeBridge = async (token = "test-token"): Promise<FakeBridge>
       res.end();
       return;
     }
+    commands++;
     if (mode === "drop") {
       req.socket.destroy();
       return;
     }
+    if (mode === "hang") return;
     const chunks: Buffer[] = [];
     req.on("data", (chunk: Buffer) => chunks.push(chunk));
     req.on("end", () => {
@@ -102,8 +109,10 @@ export const startFakeBridge = async (token = "test-token"): Promise<FakeBridge>
     setMode: (next) => {
       mode = next;
     },
+    commandRequests: () => commands,
     close: async () => {
       await new Promise<void>((resolve, reject) => {
+        server.closeAllConnections();
         server.close((error) => (error ? reject(error) : resolve()));
       });
     }

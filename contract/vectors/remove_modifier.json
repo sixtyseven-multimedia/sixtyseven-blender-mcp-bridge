@@ -1,0 +1,19 @@
+{
+  "tool": "remove_modifier",
+  "vectors": [
+    {"id": "remove_modifier/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"object_name": "A", "modifier_name": "M"}, "args": {"object_name": "A", "modifier_name": "M"}},
+    {"id": "remove_modifier/required/modifier_name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "remove_modifier/positive/min", "changed": ["modifier_name"], "args": {"object_name": "A"}},
+    {"id": "remove_modifier/required/object_name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "remove_modifier/positive/min", "changed": ["object_name"], "args": {"modifier_name": "M"}},
+    {"id": "remove_modifier/type/modifier_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "remove_modifier/positive/min", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_name": 7}},
+    {"id": "remove_modifier/type/object_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "remove_modifier/positive/min", "changed": ["object_name"], "args": {"object_name": 7, "modifier_name": "M"}},
+    {"id": "remove_modifier/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "remove_modifier/positive/min", "changed": ["zz_unknown"], "args": {"object_name": "A", "modifier_name": "M", "zz_unknown": 1}},
+    {"id": "remove_modifier/limit/remove_modifier.object_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"object_name": "x", "modifier_name": "M"}},
+    {"id": "remove_modifier/limit/remove_modifier.object_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "remove_modifier/limit/remove_modifier.object_name.minLength/at", "changed": ["object_name"], "args": {"object_name": "", "modifier_name": "M"}},
+    {"id": "remove_modifier/limit/remove_modifier.object_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"object_name": {"$chars": ["x", 128]}, "modifier_name": "M"}},
+    {"id": "remove_modifier/limit/remove_modifier.object_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "remove_modifier/limit/remove_modifier.object_name.maxLength/at", "changed": ["object_name"], "args": {"object_name": {"$chars": ["x", 129]}, "modifier_name": "M"}},
+    {"id": "remove_modifier/limit/remove_modifier.modifier_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"object_name": "A", "modifier_name": "x"}},
+    {"id": "remove_modifier/limit/remove_modifier.modifier_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "remove_modifier/limit/remove_modifier.modifier_name.minLength/at", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_name": ""}},
+    {"id": "remove_modifier/limit/remove_modifier.modifier_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"object_name": "A", "modifier_name": {"$chars": ["x", 128]}}},
+    {"id": "remove_modifier/limit/remove_modifier.modifier_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "remove_modifier/limit/remove_modifier.modifier_name.maxLength/at", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_name": {"$chars": ["x", 129]}}}
+  ]
+}

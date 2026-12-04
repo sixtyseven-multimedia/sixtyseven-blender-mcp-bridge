@@ -27,3 +27,12 @@ preview-*
 *.zip
 *.blend
 *.blend[0-9]*
+/diagnostics/
+*.bak
+
+# Feature test scratch
+.tmp/
+tests/browser/.tmp/
+!**/preview-*.ts
+!**/preview-*.mjs
+!tests/browser/preview-host.js

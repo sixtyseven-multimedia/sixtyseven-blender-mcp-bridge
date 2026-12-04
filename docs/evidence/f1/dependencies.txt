@@ -1,0 +1,13 @@
+blender-chatgpt-mcp@0.1.0 F:\blender-poc\bridge-visual-return-channel
+Ôö£ÔöÇÔöÇ @eslint/js@10.0.1
+Ôö£ÔöÇÔöÇ @modelcontextprotocol/ext-apps@1.7.5
+Ôö£ÔöÇÔöÇ @modelcontextprotocol/sdk@1.32.2
+Ôö£ÔöÇÔöÇ @types/node@22.20.7
+Ôö£ÔöÇÔöÇ esbuild@0.28.2
+Ôö£ÔöÇÔöÇ eslint@10.15.0
+Ôö£ÔöÇÔöÇ tsx@4.23.15
+Ôö£ÔöÇÔöÇ typescript-eslint@8.74.0
+Ôö£ÔöÇÔöÇ typescript@5.9.3
+Ôö£ÔöÇÔöÇ vitest@5.1.2
+ÔööÔöÇÔöÇ zod@4.6.7
+

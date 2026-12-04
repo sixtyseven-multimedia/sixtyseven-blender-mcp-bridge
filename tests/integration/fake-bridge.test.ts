@@ -5,6 +5,13 @@ import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 import { makeToolHandler } from "../../src/tools/common.js";
 import { startFakeBridge, type FakeBridge } from "../fake_bridge/server.js";
 
+/**
+ * Zeitgrenze für die Prüfungen der Fehlerarten. Die Dauer ist dort NICHT Prüfgegenstand und keine
+ * Produktanforderung; eine knappe Grenze ließ Stillstände des Testprozesses als COMMAND_TIMEOUT erscheinen.
+ * Das Zeitverhalten prüft "handles delayed timeout" mit einer eigenen, kurzen Grenze.
+ */
+const CLASSIFICATION_LIMIT_MS = 5000;
+
 describe("fake bridge integration", () => {
   let bridge: FakeBridge;
   let client: BlenderBridgeClient;
@@ -14,8 +21,8 @@ describe("fake bridge integration", () => {
     client = new BlenderBridgeClient({
       bridgeUrl: bridge.url,
       token: "test-token",
-      commandTimeoutMs: 100,
-      renderTimeoutMs: 100,
+      commandTimeoutMs: CLASSIFICATION_LIMIT_MS,
+      renderTimeoutMs: CLASSIFICATION_LIMIT_MS,
       logger: createLogger("error"),
       maxResponseBytes: 1024 * 1024
     });
@@ -28,7 +35,8 @@ describe("fake bridge integration", () => {
   it("runs a successful tool handler against the fake bridge", async () => {
     const definition = TOOL_DEFINITIONS.find((tool) => tool.name === "blender_get_status");
     expect(definition).toBeDefined();
-    const result = await makeToolHandler(definition!, client, { commandTimeoutMs: 100, renderTimeoutMs: 100 })({});
+    const limits = { commandTimeoutMs: CLASSIFICATION_LIMIT_MS, renderTimeoutMs: CLASSIFICATION_LIMIT_MS };
+    const result = await makeToolHandler(definition!, client, limits)({});
     expect(result.structuredContent?.ok).toBe(true);
     expect(result.content[0]).toMatchObject({ type: "text" });
   });
@@ -40,10 +48,22 @@ describe("fake bridge integration", () => {
   });
 
   it("handles delayed timeout", async () => {
-    bridge.setMode("delay");
-    await expect(client.call("get_status", {}, { readOnly: true, timeoutMs: 20 })).rejects.toMatchObject({
-      code: "COMMAND_TIMEOUT"
-    });
+    // Die Gegenstelle antwortet nie: Es gibt kein Wettrennen zwischen Grenze und Antwort.
+    bridge.setMode("hang");
+    let guard: NodeJS.Timeout | undefined;
+    const outcome = await Promise.race([
+      client.call("get_status", {}, { readOnly: true, timeoutMs: 20 }).then(
+        () => "resolved",
+        (error: unknown) => error
+      ),
+      new Promise((resolve) => {
+        guard = setTimeout(() => resolve("LIMIT-NOT-ENFORCED"), CLASSIFICATION_LIMIT_MS);
+      })
+    ]);
+    clearTimeout(guard);
+    expect(outcome).toMatchObject({ code: "COMMAND_TIMEOUT" });
+    // Nach einer Zeitüberschreitung wird nicht wiederholt. Null Eingänge sind möglich (nie gesendet).
+    expect(bridge.commandRequests()).toBeLessThanOrEqual(1);
   });
 
   it("handles malformed JSON, mismatched IDs, oversized responses, bridge errors, and dropped connections", async () => {
@@ -58,6 +78,9 @@ describe("fake bridge integration", () => {
       code: "OBJECT_NOT_FOUND"
     });
     bridge.setMode("drop");
+    const beforeDrop = bridge.commandRequests();
     await expect(client.call("get_status", {}, { readOnly: true })).rejects.toMatchObject({ code: "BRIDGE_UNAVAILABLE" });
+    // Ein lesender Aufruf wird nach "nicht erreichbar" genau einmal wiederholt.
+    expect(bridge.commandRequests() - beforeDrop).toBe(2);
   });
 });

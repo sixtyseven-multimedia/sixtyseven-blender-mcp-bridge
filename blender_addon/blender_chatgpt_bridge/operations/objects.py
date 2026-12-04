@@ -54,6 +54,11 @@ def get_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
 
 def create_primitive(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     bpy = _bpy()
+    # Outside Object Mode, bpy.ops.mesh.primitive_*_add can merge into the open mesh,
+    # and the code below would then rename and rescale the user's object.
+    # Keep this ahead of every side effect and never switch modes for the user.
+    if bpy.context.mode != "OBJECT":
+        raise BridgeError("VALIDATION_ERROR", "create_primitive requires Object Mode.", status=409)
     name = args["name"] if args.get("name_conflict", "error") == "error" else _unique_name(args["name"])
     if args.get("name_conflict", "error") == "error":
         _ensure_no_object(name)

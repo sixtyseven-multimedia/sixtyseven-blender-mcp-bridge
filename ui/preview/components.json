@@ -1,0 +1,6 @@
+[
+  { "name": "@modelcontextprotocol/ext-apps", "version": "1.7.5", "license": "MIT/Apache-2.0 transition; see original LICENSE", "file": "ext-apps-LICENSE.txt", "source": "https://github.com/modelcontextprotocol/ext-apps" },
+  { "name": "@modelcontextprotocol/sdk", "version": "1.32.2", "license": "MIT", "file": "sdk-LICENSE.txt", "source": "https://github.com/modelcontextprotocol/typescript-sdk" },
+  { "name": "zod", "version": "4.6.7", "license": "MIT", "file": "zod-LICENSE.txt", "source": "https://github.com/colinhacks/zod" },
+  { "name": "zod-to-json-schema", "version": "3.25.2", "license": "ISC", "file": "zod-to-json-schema-LICENSE.txt", "source": "https://github.com/StefanTerdell/zod-to-json-schema" }
+]

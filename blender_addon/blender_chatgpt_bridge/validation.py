@@ -463,6 +463,6 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
 def _save_copy(args: dict[str, Any]) -> dict[str, Any]:
     _allowed(args, {"relative_path", "compress", "create_directories"})
     path = args.get("relative_path")
-    if not isinstance(path, str) or not path or "\0" in path or path.startswith("/") or ".." in re.split(r"[\\/]+", path) or not path.lower().endswith(".blend"):
+    if not isinstance(path, str) or not path or "\0" in path or re.match(r"(?:[\\/]|[A-Za-z]:)", path) or ".." in re.split(r"[\\/]+", path) or not path.lower().endswith(".blend"):
         raise BridgeError("VALIDATION_ERROR", "relative_path must be a safe relative .blend path.", status=400)
     return {"relative_path": path, "compress": _bool(args.get("compress"), True), "create_directories": _bool(args.get("create_directories"), False)}

@@ -1,0 +1,20 @@
+{
+  "tool": "delete_objects",
+  "vectors": [
+    {"id": "delete_objects/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"names": ["A"]}, "args": {"names": ["A"]}},
+    {"id": "delete_objects/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"names": ["A", "B"]}, "args": {"names": ["A", "B"]}},
+    {"id": "delete_objects/required/names", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "delete_objects/positive/min", "changed": ["names"], "args": {}},
+    {"id": "delete_objects/type/names", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "delete_objects/positive/max", "changed": ["names"], "args": {"names": "x"}},
+    {"id": "delete_objects/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "delete_objects/positive/min", "changed": ["zz_unknown"], "args": {"names": ["A"], "zz_unknown": 1}},
+    {"id": "delete_objects/limit/delete_objects.names.minItems/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"names": {"$names": 1}}},
+    {"id": "delete_objects/limit/delete_objects.names.minItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "delete_objects/limit/delete_objects.names.minItems/at", "changed": ["names"], "args": {"names": {"$names": 0}}},
+    {"id": "delete_objects/limit/delete_objects.names.maxItems/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"names": {"$names": 50}}},
+    {"id": "delete_objects/limit/delete_objects.names.maxItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "delete_objects/limit/delete_objects.names.maxItems/at", "changed": ["names"], "args": {"names": {"$names": 51}}},
+    {"id": "delete_objects/limit/delete_objects.names.0.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"names": [{"$chars": ["x", 128]}, "B"]}},
+    {"id": "delete_objects/limit/delete_objects.names.0.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "delete_objects/limit/delete_objects.names.0.maxLength/at", "changed": ["names"], "args": {"names": [{"$chars": ["x", 129]}, "B"]}},
+    {"id": "delete_objects/rule/R-DELETE-UNIQUE", "expect": "reject", "kind": "rule", "rule": "R-DELETE-UNIQUE", "base": "delete_objects/positive/min", "changed": ["names"], "args": {"names": ["A", "A"]}},
+    {"id": "delete_objects/rule/R-DELETE-NO-WILDCARD", "expect": "reject", "kind": "rule", "rule": "R-DELETE-NO-WILDCARD", "base": "delete_objects/positive/min", "changed": ["names"], "args": {"names": ["A*"]}},
+    {"id": "delete_objects/rule/R-DELETE-NULL-BYTE", "expect": "reject", "kind": "rule", "rule": "R-DELETE-NULL-BYTE", "base": "delete_objects/positive/min", "changed": ["names"], "args": {"names": ["A\u0000"]}},
+    {"id": "delete_objects/unhashable/names", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "delete_objects/positive/max", "changed": ["names"], "args": {"names": [{}]}}
+  ]
+}

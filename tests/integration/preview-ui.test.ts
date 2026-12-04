@@ -1,0 +1,164 @@
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
+import { baseEnv, startChild, TOKEN, until, type Child } from "../helpers/stdio.js";
+
+import { assertPreviewCatalog, assertNoPreviewLeak } from "../helpers/preview-contract.js";
+const children: Child[] = [];
+
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAARElEQVR4nO3PQQ0AIBDAsAP/nuGNAvZoFSzZOjNnyNi0dT8AXgPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeAwXHPAF/hInYAAAAAElFTkSuQmCC", "base64");
+const marker = "PRIVATE_SCENE_MARKER_NOT_FOR_MODEL_827495";
+let result: Record<string, unknown>;
+let mode: "ok" | "error" | "hang" = "ok";
+const requests: string[] = [];
+const timers: ReturnType<typeof setInterval>[] = [];
+const imageResult = (bytes = png, mime = "image/png") => ({ mime_type: mime, width: 64, height: 64,
+  byte_size: bytes.length, render_duration_ms: 10, image_base64: bytes.toString("base64"), camera_name: marker });
+
+async function start(ui: "on" | "off" = "on", timeout = 1000) {
+  result = imageResult(); mode = "ok"; requests.length = 0;
+  mkdirSync('.tmp/preview-tests', { recursive: true });
+  const fixture = fileURLToPath(new URL('../../.tmp/preview-tests/fixture.json', import.meta.url));
+  const requestFile = fileURLToPath(new URL('../../.tmp/preview-tests/requests.txt', import.meta.url));
+  writeFileSync(requestFile, '');
+  const sync = () => writeFileSync(fixture, JSON.stringify({ result, mode, marker }));
+  sync();
+  const timer = setInterval(() => { requests.splice(0, requests.length, ...readFileSync(requestFile, 'utf8').trim().split('\n').filter(Boolean)); }, 5);
+  timers.push(timer);
+  const child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: 'http://127.0.0.1:9',
+    BLENDER_PREVIEW_UI: ui, BLENDER_RENDER_TIMEOUT_MS: String(timeout), F1_FIXTURE: fixture, F1_REQUESTS: requestFile }),
+    { nodeArgs: ['--import', new URL('../helpers/preview-fetch.mjs', import.meta.url).href] });  const call = child.call;
+  child.call = (...args) => { sync(); call(...args); };
+  children.push(child);
+  const init = await child.initialize();
+  return { child, init };
+}
+afterEach(async () => {
+  for (const child of children.splice(0)) { child.endStdin(); if (await child.exited(2500) === "running") child.kill(); }
+  for (const timer of timers.splice(0)) clearInterval(timer);
+});
+
+describe("preview UI contract over real STDIO", () => {
+  it("Q1 invalid setting and missing bundle refuse before stdout", async () => {
+    const invalid = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "invalid" }));
+    children.push(invalid);
+    expect(await invalid.exited(3000)).toBe(1);
+    expect(invalid.stdoutText()).toBe("");
+    expect(invalid.logs()).toContainEqual(expect.objectContaining({ event: "config_refused", reason: "preview_ui_invalid", setting: "BLENDER_PREVIEW_UI" }));
+    const path = fileURLToPath(new URL("../../dist/ui/preview.html", import.meta.url));
+    renameSync(path, path + ".hold");
+    try {
+      const missing = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "on" }));
+      children.push(missing);
+      expect(await missing.exited(3000)).toBe(1);
+      expect(missing.stdoutText()).toBe("");
+      expect(missing.logs()).toContainEqual(expect.objectContaining({ reason: "preview_bundle_missing" }));
+    } finally { renameSync(path + ".hold", path); }
+  });
+  for (const setting of ["off", "on"] as const) {
+    it(`Q1 ${setting}: independent catalog, capabilities and resources`, async () => {
+      const ref = JSON.parse(readFileSync(new URL(`../fixtures/preview/${setting}.json`, import.meta.url), "utf8")) as {
+        initialize: unknown; tools: { name: string }[]; resources?: unknown;
+      };
+      const { child, init } = await start(setting);
+      expect(init.result?.capabilities).toEqual(ref.initialize);
+      const initializeReference = JSON.parse(readFileSync(new URL("../fixtures/preview/initialize.json", import.meta.url), "utf8")) as Record<string, unknown>;
+      expect(init.result).toEqual({ ...initializeReference, capabilities: ref.initialize });
+      child.send({ jsonrpc: "2.0", id: "reinit", method: "initialize", params: {
+        protocolVersion: "2025-11-25", capabilities: { sampling: {}, roots: {} }, clientInfo: { name: "different", version: "9" }
+      } });
+      expect((await child.reply("reinit")).result).toEqual(init.result);
+      child.send({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+      const tools = (await child.reply(1)).result?.tools as { name: string }[];
+      expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
+      assertPreviewCatalog(tools, ref.tools);
+      if (setting === "on") {
+        child.send({ jsonrpc: "2.0", id: 2, method: "resources/list", params: {} });
+        expect((await child.reply(2)).result?.resources).toEqual(ref.resources);
+        child.send({ jsonrpc: "2.0", id: 3, method: "resources/read", params: { uri: "ui://blender-bridge/preview-v1.html" } });
+        const contents = (await child.reply(3)).result?.contents as { text: string; mimeType: string; _meta: unknown }[];
+        expect(contents[0]?.text).toBe(readFileSync(new URL("../../dist/ui/preview.html", import.meta.url), "utf8"));
+        expect(contents[0]?.mimeType).toBe("text/html;profile=mcp-app");
+        expect(contents[0]?._meta).toEqual({ ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } });
+        child.send({ jsonrpc: "2.0", id: 4, method: "resources/read", params: { uri: "ui://unknown" } });
+        expect((await child.reply(4)).error).toBeDefined();
+      }
+    });
+  }
+  it("Q2/Q3 success and invalid input: no bridge text leaks", async () => {
+    const { child } = await start();
+    child.call(1, "blender_show_preview");
+    const reply = (await child.reply(1)).result!;
+    expect(reply.isError).not.toBe(true);
+    expect(reply.content).toHaveLength(1);
+    assertNoPreviewLeak(reply, child.stderrText(), marker);
+    expect(JSON.stringify(reply.structuredContent)).not.toContain(png.toString("base64"));
+    const meta = reply._meta as Record<string, { base64: string; sha256: string }>;
+    expect(meta["blenderBridge/image"]?.base64).toBe(png.toString("base64"));
+    expect(meta["blenderBridge/image"]?.sha256).toBe(createHash("sha256").update(png).digest("hex"));
+    expect(child.stderrText()).not.toContain(marker);
+    child.call(2, "blender_show_preview", { width: 1 });
+    const invalid = (await child.reply(2)).result!;
+    expect(invalid.isError).toBe(true);
+    expect(invalid.structuredContent).toBeUndefined();
+    const invalidContent = invalid.content as { type: unknown; text: unknown }[];
+    expect(invalidContent).toHaveLength(1);
+    expect(invalidContent[0]?.type).toBe("text");
+    expect(invalidContent[0]?.text).toMatch(/^MCP error -32602/);
+    expect(requests).toEqual(["render_preview"]);
+    mode = "error"; await new Promise((r) => setTimeout(r, 20));
+    child.call(3, "blender_show_preview");
+    const failure = (await child.reply(3)).result!;
+    expect(failure.isError).toBe(true);
+    expect(failure._meta).toBeUndefined();
+    assertNoPreviewLeak(failure, child.stderrText(), marker);
+    expect(failure.structuredContent?.error).toEqual({ code: "RENDER_FAILED", message: "Blender preview rendering failed." });
+  });
+  it("Q2 timeout and cancellation retain existing semantics without retry", async () => {
+    const { child } = await start(); mode = "hang"; await new Promise((r) => setTimeout(r, 20));
+    child.call(1, "blender_show_preview");
+    expect((await child.reply(1)).result?.structuredContent?.error).toEqual({ code: "COMMAND_TIMEOUT", message: "Blender preview timed out." });
+    child.call(2, "blender_show_preview");
+    await until(() => requests.length === 2);
+    child.send({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 2 } });
+    child.send({ jsonrpc: "2.0", id: 3, method: "tools/list", params: {} });
+    await child.reply(3);
+    child.endStdin(); await child.exited(2500);
+    expect(child.peekReply(2)).toBeUndefined();
+    expect(requests).toEqual(["render_preview", "render_preview"]);
+    expect(child.logs()).toContainEqual(expect.objectContaining({ outcome: "cancelled" }));
+  });
+  it("Q4 formats, malformed data and near-limit response", async () => {
+    const { child } = await start();
+    let id = 0;
+    for (const value of [imageResult(png), imageResult(Buffer.from([255,216,255,217]), "image/jpeg"),
+      imageResult(Buffer.concat([png, Buffer.alloc(2097152 - png.length)]))]) {
+      result = value; await new Promise((r) => setTimeout(r, 20)); child.call(++id, "blender_show_preview");
+      const reply = (await child.reply(id)).result!;
+      expect(reply.isError).not.toBe(true);
+      expect((reply._meta as Record<string, { base64: string }>)["blenderBridge/image"]?.base64).toBe(value.image_base64);
+    }
+    for (const value of [ { ...imageResult(), image_base64: "%%%=" },
+      { ...imageResult(), byte_size: png.length + 1 }, { ...imageResult(), mime_type: "image/jpeg" },
+      { ...imageResult(), image_base64: "QUJD" }, { ...imageResult(), width: 4096 } ]) {
+      result = value; await new Promise((r) => setTimeout(r, 20)); child.call(++id, "blender_show_preview");
+      const reply = (await child.reply(id)).result!;
+      expect(reply.isError).toBe(true); expect(reply._meta).toBeUndefined();
+    }
+  });
+  for (const setting of ["off", "on"] as const) {
+    it(`Q9 native output unchanged at ${setting}`, async () => {
+      const { child } = await start(setting);
+      for (const bytes of [png, Buffer.concat([png, Buffer.alloc(70000)])]) {
+        result = imageResult(bytes); await new Promise((r) => setTimeout(r, 20)); child.call(bytes.length, "blender_render_preview");
+        const reply = (await child.reply(bytes.length)).result!;
+        const stripped = Object.fromEntries(Object.entries(result).filter(([key]) => key !== "image_base64"));
+        expect(reply.content).toEqual([{ type: "text", text: "Preview render completed." }, { type: "image", data: bytes.toString("base64"), mimeType: "image/png" }]);
+        expect(reply.structuredContent?.result).toEqual(bytes.toString("base64").length <= 65536 ? result : stripped);
+        expect(reply.structuredContent?.warnings).toEqual([marker]);
+      }
+    });
+  }
+});

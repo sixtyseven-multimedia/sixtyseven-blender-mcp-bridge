@@ -1,0 +1,16 @@
+{
+  "tool": "analyze_geometry",
+  "vectors": [
+    {"id": "analyze_geometry/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"evaluated": false, "name": "A"}, "args": {"name": "A"}},
+    {"id": "analyze_geometry/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"evaluated": true, "name": "A"}, "args": {"name": "A", "evaluated": true}},
+    {"id": "analyze_geometry/required/name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "analyze_geometry/positive/min", "changed": ["name"], "args": {}},
+    {"id": "analyze_geometry/type/evaluated", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "analyze_geometry/positive/max", "changed": ["evaluated"], "args": {"name": "A", "evaluated": "true"}},
+    {"id": "analyze_geometry/null/evaluated", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "analyze_geometry/positive/max", "changed": ["evaluated"], "args": {"name": "A", "evaluated": null}},
+    {"id": "analyze_geometry/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "analyze_geometry/positive/max", "changed": ["name"], "args": {"name": 7, "evaluated": true}},
+    {"id": "analyze_geometry/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "analyze_geometry/positive/min", "changed": ["zz_unknown"], "args": {"name": "A", "zz_unknown": 1}},
+    {"id": "analyze_geometry/limit/analyze_geometry.name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "x", "evaluated": true}},
+    {"id": "analyze_geometry/limit/analyze_geometry.name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "analyze_geometry/limit/analyze_geometry.name.minLength/at", "changed": ["name"], "args": {"name": "", "evaluated": true}},
+    {"id": "analyze_geometry/limit/analyze_geometry.name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": {"$chars": ["x", 128]}, "evaluated": true}},
+    {"id": "analyze_geometry/limit/analyze_geometry.name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "analyze_geometry/limit/analyze_geometry.name.maxLength/at", "changed": ["name"], "args": {"name": {"$chars": ["x", 129]}, "evaluated": true}}
+  ]
+}

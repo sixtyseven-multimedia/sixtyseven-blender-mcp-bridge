@@ -1,0 +1,4 @@
+# Frozen contract references must keep their recorded bytes across checkouts.
+tests/fixtures/preview/*.json text eol=lf
+tests/fixtures/preview/*.sha256 text eol=lf
+ui/preview/licenses/*.txt -text

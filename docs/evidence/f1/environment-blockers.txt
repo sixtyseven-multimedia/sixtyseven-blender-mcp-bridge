@@ -1,0 +1,7 @@
+13 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with ENOTFOUND
+17 http fetch GET https://registry.npmjs.org/@modelcontextprotocol%2fext-apps attempt 1 failed with ENOTFOUND
+18 http fetch GET https://registry.npmjs.org/npm attempt 2 failed with ENOTFOUND
+19 http fetch GET https://registry.npmjs.org/@modelcontextprotocol%2fext-apps attempt 2 failed with ENOTFOUND
+152 verbose stack Error: request to https://registry.npmjs.org/@modelcontextprotocol%2fext-apps failed: cache mode is 'only-if-cached' but no cached response is available.
+153 error code ENOTCACHED
+154 error request to https://registry.npmjs.org/@modelcontextprotocol%2fext-apps failed: cache mode is 'only-if-cached' but no cached response is available.

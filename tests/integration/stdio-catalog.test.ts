@@ -1,0 +1,58 @@
+// Vertragsprüfung der Veröffentlichung: Was der echte STDIO-Prozess meldet, muss der getrennt gepflegten
+// Referenz entsprechen (Werkzeugnamen, Titel, Beschreibungen, Schemas, Annotationen und Fähigkeiten).
+// Die Referenz wird nie aus dem Prüfling erneuert. Jede Änderung ist ein eigener, gelesener Unterschied.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import { baseEnv, startChild, startMockBridge, TOKEN, type Child, type MockBridge } from "../helpers/stdio.js";
+
+interface Tool {
+  name: string;
+  [field: string]: unknown;
+}
+
+interface Publication {
+  initialize: Record<string, unknown>;
+  tools: Tool[];
+}
+
+const reference = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../reference/stdio-publication.json", import.meta.url)), "utf8")
+) as Publication;
+
+/** Auf der Rohliste prüfen: Eine Zuordnung nach Namen würde Duplikate verschlucken. */
+const duplicates = (tools: Tool[]): string[] =>
+  tools.map((tool) => tool.name).filter((name, index, names) => names.indexOf(name) !== index);
+
+const names = (tools: Tool[]): string[] => tools.map((tool) => tool.name).sort();
+
+describe("STDIO catalog publication", () => {
+  let bridge: MockBridge | undefined;
+  let child: Child | undefined;
+
+  afterEach(async () => {
+    child?.kill();
+    await bridge?.close();
+  });
+
+  it("matches the maintained reference", async () => {
+    expect(reference.tools.length).toBeGreaterThan(0);
+    expect(duplicates(reference.tools)).toEqual([]);
+
+    bridge = await startMockBridge();
+    child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url }));
+    const initialize = await child.initialize();
+    child.send({ jsonrpc: "2.0", id: "list", method: "tools/list", params: {} });
+    const listed = (await child.reply("list")).result as { tools: Tool[]; nextCursor?: string };
+
+    expect(listed.nextCursor).toBeUndefined();
+    expect(duplicates(listed.tools)).toEqual([]);
+    // Fehlende und zusätzliche Werkzeuge zeigen sich hier namentlich.
+    expect(names(listed.tools)).toEqual(names(reference.tools));
+    for (const expected of reference.tools) {
+      expect(listed.tools.find((tool) => tool.name === expected.name), expected.name).toStrictEqual(expected);
+    }
+    expect(initialize.result).toStrictEqual(reference.initialize);
+    expect(bridge.requests).toHaveLength(0);
+  });
+});

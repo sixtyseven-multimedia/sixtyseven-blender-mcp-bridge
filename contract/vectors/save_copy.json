@@ -1,0 +1,22 @@
+{
+  "tool": "save_copy",
+  "vectors": [
+    {"id": "save_copy/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"compress": true, "create_directories": false, "relative_path": "a.blend"}, "args": {"relative_path": "a.blend"}},
+    {"id": "save_copy/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"compress": false, "create_directories": true, "relative_path": "a.blend"}, "args": {"relative_path": "a.blend", "compress": false, "create_directories": true}},
+    {"id": "save_copy/required/relative_path", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {}},
+    {"id": "save_copy/type/compress", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "save_copy/positive/max", "changed": ["compress"], "args": {"relative_path": "a.blend", "compress": "true", "create_directories": true}},
+    {"id": "save_copy/null/compress", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "save_copy/positive/max", "changed": ["compress"], "args": {"relative_path": "a.blend", "compress": null, "create_directories": true}},
+    {"id": "save_copy/type/create_directories", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "save_copy/positive/max", "changed": ["create_directories"], "args": {"relative_path": "a.blend", "compress": false, "create_directories": "true"}},
+    {"id": "save_copy/null/create_directories", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "save_copy/positive/max", "changed": ["create_directories"], "args": {"relative_path": "a.blend", "compress": false, "create_directories": null}},
+    {"id": "save_copy/type/relative_path", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "save_copy/positive/max", "changed": ["relative_path"], "args": {"relative_path": 7, "compress": false, "create_directories": true}},
+    {"id": "save_copy/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "save_copy/positive/min", "changed": ["zz_unknown"], "args": {"relative_path": "a.blend", "zz_unknown": 1}},
+    {"id": "save_copy/limit/save_copy.relative_path.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"relative_path": {"$cat": [{"$chars": ["x", 250]}, ".blend"]}, "compress": false, "create_directories": true}},
+    {"id": "save_copy/limit/save_copy.relative_path.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "save_copy/limit/save_copy.relative_path.maxLength/at", "changed": ["relative_path"], "args": {"relative_path": {"$cat": [{"$chars": ["x", 251]}, ".blend"]}, "compress": false, "create_directories": true}},
+    {"id": "save_copy/rule/R-PATH-RELATIVE", "expect": "reject", "kind": "rule", "rule": "R-PATH-RELATIVE", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {"relative_path": "/x.blend"}},
+    {"id": "save_copy/rule/R-PATH-RELATIVE/drive-letter", "expect": "reject", "kind": "rule", "rule": "R-PATH-RELATIVE", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {"relative_path": "C:/x.blend"}},
+    {"id": "save_copy/rule/R-PATH-RELATIVE/unc", "expect": "reject", "kind": "rule", "rule": "R-PATH-RELATIVE", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {"relative_path": "\\\\server\\share\\copy.blend"}},
+    {"id": "save_copy/rule/R-PATH-NO-TRAVERSAL", "expect": "reject", "kind": "rule", "rule": "R-PATH-NO-TRAVERSAL", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {"relative_path": "../x.blend"}},
+    {"id": "save_copy/rule/R-PATH-SUFFIX", "expect": "reject", "kind": "rule", "rule": "R-PATH-SUFFIX", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {"relative_path": "x.txt"}},
+    {"id": "save_copy/rule/R-PATH-NULL-BYTE", "expect": "reject", "kind": "rule", "rule": "R-PATH-NULL-BYTE", "base": "save_copy/positive/min", "changed": ["relative_path"], "args": {"relative_path": "a\u0000.blend"}}
+  ]
+}

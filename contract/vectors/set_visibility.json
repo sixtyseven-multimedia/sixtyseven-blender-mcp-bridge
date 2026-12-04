@@ -1,0 +1,19 @@
+{
+  "tool": "set_visibility",
+  "vectors": [
+    {"id": "set_visibility/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"name": "A", "hide_render": true}, "args": {"name": "A", "hide_render": true}},
+    {"id": "set_visibility/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"name": "A", "hide_render": true, "hide_viewport": false}, "args": {"name": "A", "hide_render": true, "hide_viewport": false}},
+    {"id": "set_visibility/required/name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "set_visibility/positive/min", "changed": ["name"], "args": {"hide_render": true}},
+    {"id": "set_visibility/type/hide_render", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "set_visibility/positive/max", "changed": ["hide_render"], "args": {"name": "A", "hide_render": "true", "hide_viewport": false}},
+    {"id": "set_visibility/null/hide_render", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "set_visibility/positive/max", "changed": ["hide_render"], "args": {"name": "A", "hide_render": null, "hide_viewport": false}},
+    {"id": "set_visibility/type/hide_viewport", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "set_visibility/positive/max", "changed": ["hide_viewport"], "args": {"name": "A", "hide_render": true, "hide_viewport": "true"}},
+    {"id": "set_visibility/null/hide_viewport", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "set_visibility/positive/max", "changed": ["hide_viewport"], "args": {"name": "A", "hide_render": true, "hide_viewport": null}},
+    {"id": "set_visibility/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "set_visibility/positive/max", "changed": ["name"], "args": {"name": 7, "hide_render": true, "hide_viewport": false}},
+    {"id": "set_visibility/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "set_visibility/positive/min", "changed": ["zz_unknown"], "args": {"name": "A", "hide_render": true, "zz_unknown": 1}},
+    {"id": "set_visibility/limit/set_visibility.name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "x", "hide_render": true, "hide_viewport": false}},
+    {"id": "set_visibility/limit/set_visibility.name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_visibility/limit/set_visibility.name.minLength/at", "changed": ["name"], "args": {"name": "", "hide_render": true, "hide_viewport": false}},
+    {"id": "set_visibility/limit/set_visibility.name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": {"$chars": ["x", 128]}, "hide_render": true, "hide_viewport": false}},
+    {"id": "set_visibility/limit/set_visibility.name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "set_visibility/limit/set_visibility.name.maxLength/at", "changed": ["name"], "args": {"name": {"$chars": ["x", 129]}, "hide_render": true, "hide_viewport": false}},
+    {"id": "set_visibility/rule/R-VISIBILITY-AT-LEAST-ONE", "expect": "reject", "kind": "rule", "rule": "R-VISIBILITY-AT-LEAST-ONE", "base": "set_visibility/positive/min", "changed": ["hide_render"], "args": {"name": "A"}}
+  ]
+}

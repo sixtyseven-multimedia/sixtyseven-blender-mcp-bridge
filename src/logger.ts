@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { operationNames, PROTOCOL_VERSION } from "./bridge/protocol.js";
+import { CONFIG_REASONS, CONFIG_SETTINGS, ERROR_CODES } from "./errors.js";
+
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
 const LEVEL_ORDER: Record<LogLevel, number> = {
@@ -44,34 +48,118 @@ export const redactForLog = (value: unknown): unknown => {
   return output;
 };
 
-export const createLogger = (level: LogLevel = "info"): Logger => {
+type Check = (value: unknown) => boolean;
+
+const oneOf =
+  (values: readonly string[]): Check =>
+  (value) =>
+    typeof value === "string" && values.includes(value);
+const matches =
+  (pattern: RegExp): Check =>
+  (value) =>
+    typeof value === "string" && pattern.test(value);
+const count: Check = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
+const bool: Check = (value) => typeof value === "boolean";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const source = oneOf(["default", "env", "file"]);
+
+export const SHUTDOWN_REASONS = ["stdin_end", "signal", "broken_pipe", "input_limit", "fatal"] as const;
+export const OUTCOMES = ["ok", "bridge_error", "timeout", "cancelled", "unavailable"] as const;
+export const FATAL_ERROR_CLASSES = [
+  "Error",
+  "TypeError",
+  "RangeError",
+  "SyntaxError",
+  "ReferenceError",
+  "EvalError",
+  "URIError",
+  "AggregateError",
+  "other"
+] as const;
+export const FATAL_CODES = ["uncaught_exception", "unhandled_rejection", "startup"] as const;
+
+const shutdownFields = { reason: oneOf(SHUTDOWN_REASONS), aborted: count, forced: bool };
+
+/** Erlaubnisliste für stderr: Ereignis -> Feld -> Prüfung. Alles andere wird verworfen, nicht bereinigt. */
+export const LOG_ALLOWLIST: Record<string, Record<string, Check>> = {
+  startup: {
+    version: matches(/^\d+\.\d+\.\d+[0-9A-Za-z.+-]{0,32}$/),
+    node: matches(/^v\d+\.\d+\.\d+[0-9A-Za-z.+-]{0,32}$/),
+    pid: count,
+    protocol_version: oneOf([String(PROTOCOL_VERSION)])
+  },
+  config_loaded: {
+    preview_ui_source: source,
+    token_source: source,
+    bridge_url_source: source,
+    command_timeout_source: source,
+    render_timeout_source: source,
+    log_level_source: source
+  },
+  config_refused: {
+    reason: oneOf(CONFIG_REASONS),
+    setting: oneOf(CONFIG_SETTINGS),
+    tool: matches(/^blender_[a-z0-9_]{1,64}$/)
+  },
+  bridge_command: {
+    request_id: matches(UUID_PATTERN),
+    operation: oneOf(operationNames),
+    duration_ms: count,
+    success: bool,
+    outcome: oneOf(OUTCOMES),
+    error_code: oneOf(ERROR_CODES)
+  },
+  protocol_error: { kind: oneOf(["invalid_line", "input_limit", "transport"]) },
+  shutdown_started: shutdownFields,
+  shutdown_complete: shutdownFields,
+  fatal: { error_class: oneOf(FATAL_ERROR_CLASSES), code: oneOf(FATAL_CODES) }
+};
+
+const INSTANCE_ID = randomUUID();
+
+export const formatLogLine = (level: LogLevel, event: string, fields: LogFields = {}): string | undefined => {
+  if (!Object.hasOwn(LOG_ALLOWLIST, event)) {
+    return undefined;
+  }
+  const allowed = LOG_ALLOWLIST[event]!;
+  const payload: Record<string, unknown> = {
+    timestamp: new Date().toISOString(),
+    level,
+    event,
+    instance: INSTANCE_ID
+  };
+  for (const [key, check] of Object.entries(allowed)) {
+    if (Object.hasOwn(fields, key) && check(fields[key])) {
+      payload[key] = fields[key];
+    }
+  }
+  return JSON.stringify(payload);
+};
+
+/** Schreibt ausschließlich auf stderr (PK2); stdout gehört dem MCP-Protokoll. */
+export const createLogger = (
+  level: LogLevel = "info",
+  write: (line: string) => void = (line) => {
+    process.stderr.write(`${line}\n`);
+  }
+): Logger => {
   const threshold = LEVEL_ORDER[level] ?? LEVEL_ORDER.info;
 
-  const write = (entryLevel: LogLevel, message: string, fields: LogFields = {}) => {
+  const emit = (entryLevel: LogLevel, event: string, fields?: LogFields) => {
     if (LEVEL_ORDER[entryLevel] < threshold) {
       return;
     }
-    const sanitizedFields = redactForLog(fields) as Record<string, unknown>;
-    const payload = {
-      timestamp: new Date().toISOString(),
-      level: entryLevel,
-      message,
-      ...sanitizedFields
-    };
-    const line = JSON.stringify(payload);
-    if (entryLevel === "error") {
-      console.error(line);
-    } else if (entryLevel === "warn") {
-      console.warn(line);
-    } else {
-      console.log(line);
+    const line = formatLogLine(entryLevel, event, fields);
+    if (line !== undefined) {
+      write(line);
     }
   };
 
   return {
-    debug: (message, fields) => write("debug", message, fields),
-    info: (message, fields) => write("info", message, fields),
-    warn: (message, fields) => write("warn", message, fields),
-    error: (message, fields) => write("error", message, fields)
+    debug: (event, fields) => emit("debug", event, fields),
+    info: (event, fields) => emit("info", event, fields),
+    warn: (event, fields) => emit("warn", event, fields),
+    error: (event, fields) => emit("error", event, fields)
   };
 };

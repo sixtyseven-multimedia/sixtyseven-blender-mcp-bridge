@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { BridgeError } from "../errors.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { BridgeOperation } from "../bridge/protocol.js";
+import { renderPreview } from "./render-core.js";
 
 export interface ToolAnnotations {
   readOnlyHint: boolean;
@@ -22,6 +23,7 @@ export interface ToolDefinition {
   readOnly: boolean;
   timeoutKind?: "normal" | "render";
   text: (result: unknown) => string;
+  meta?: Record<string, unknown>;
 }
 
 export interface ToolHandlerOptions {
@@ -73,7 +75,7 @@ const stripPreviewImage = (value: unknown): unknown => {
 
 export const makeToolHandler =
   (definition: ToolDefinition, client: BlenderBridgeClient, options: ToolHandlerOptions) =>
-  async (rawArgs: unknown): Promise<ToolResult> => {
+  async (rawArgs: unknown, extra?: { signal?: AbortSignal }): Promise<ToolResult> => {
     const parsed = definition.inputSchema.safeParse(rawArgs ?? {});
     if (!parsed.success) {
       return {
@@ -91,9 +93,13 @@ export const makeToolHandler =
     }
 
     try {
-      const bridge = await client.call(definition.operation, parsed.data, {
+      const render = definition.operation === "render_preview"
+        ? await renderPreview(client, parsed.data, options.renderTimeoutMs, extra?.signal) : undefined;
+      if (render && !render.ok) throw render.error;
+      const bridge = render?.ok ? render.bridge : await client.call(definition.operation, parsed.data, {
         readOnly: definition.readOnly,
-        timeoutMs: definition.timeoutKind === "render" ? options.renderTimeoutMs : options.commandTimeoutMs
+        timeoutMs: definition.timeoutKind === "render" ? options.renderTimeoutMs : options.commandTimeoutMs,
+        ...(extra?.signal ? { signal: extra.signal } : {})
       });
       const renderRecord =
         definition.operation === "render_preview" && typeof bridge.result === "object" && bridge.result !== null

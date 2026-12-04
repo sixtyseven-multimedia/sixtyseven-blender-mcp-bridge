@@ -1,0 +1,20 @@
+{
+  "tool": "list_shader_capabilities",
+  "vectors": [
+    {"id": "list_shader_capabilities/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"offset": 0, "limit": 8}, "args": {}},
+    {"id": "list_shader_capabilities/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"offset": 1, "limit": 5}, "args": {"offset": 1, "limit": 5}},
+    {"id": "list_shader_capabilities/type/limit", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_shader_capabilities/positive/max", "changed": ["limit"], "args": {"offset": 1, "limit": "1"}},
+    {"id": "list_shader_capabilities/null/limit", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_shader_capabilities/positive/max", "changed": ["limit"], "args": {"offset": 1, "limit": null}},
+    {"id": "list_shader_capabilities/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_shader_capabilities/positive/max", "changed": ["offset"], "args": {"offset": "1", "limit": 5}},
+    {"id": "list_shader_capabilities/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_shader_capabilities/positive/max", "changed": ["offset"], "args": {"offset": null, "limit": 5}},
+    {"id": "list_shader_capabilities/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "list_shader_capabilities/positive/min", "changed": ["zz_unknown"], "args": {"zz_unknown": 1}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.offset.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 0, "limit": 5}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.offset.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_shader_capabilities/limit/list_shader_capabilities.offset.minimum/at", "changed": ["offset"], "args": {"offset": -1, "limit": 5}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.offset.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 100000, "limit": 5}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.offset.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_shader_capabilities/limit/list_shader_capabilities.offset.maximum/at", "changed": ["offset"], "args": {"offset": 100001, "limit": 5}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.limit.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 1, "limit": 1}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.limit.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_shader_capabilities/limit/list_shader_capabilities.limit.minimum/at", "changed": ["limit"], "args": {"offset": 1, "limit": 0}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.limit.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"offset": 1, "limit": 16}},
+    {"id": "list_shader_capabilities/limit/list_shader_capabilities.limit.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "list_shader_capabilities/limit/list_shader_capabilities.limit.maximum/at", "changed": ["limit"], "args": {"offset": 1, "limit": 17}}
+  ]
+}

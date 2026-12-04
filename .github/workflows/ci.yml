@@ -33,11 +33,11 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
 
-      - name: Check
-        run: npm run check
-
       - name: Build
         run: npm run build
+
+      - name: Check
+        run: npm run check
 
       - name: Package Blender add-on
         run: npm run package:addon
