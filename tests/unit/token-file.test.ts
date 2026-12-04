@@ -195,9 +195,9 @@ describe.runIf(!windows)("token file protection with POSIX modes", () => {
     const link = join(folder, "link.txt");
     symlinkSync(file, link);
     // POSIX link modes can also trigger a permission finding on the link itself.
-    await expect(readProtectedTokenFile(link)).resolves.toEqual({
-      ok: false,
-      findings: expect.arrayContaining(["ts6"])
-    });
+    const result = await readProtectedTokenFile(link);
+    expect(result.ok).toBe(false);
+    expect(result).toHaveProperty("findings.0", "ts6");
+    expect(result).not.toHaveProperty("content");
   });
 });
