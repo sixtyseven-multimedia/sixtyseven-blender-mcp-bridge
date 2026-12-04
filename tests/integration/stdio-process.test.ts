@@ -232,7 +232,8 @@ describe("stdio protocol channel", BLOCK, () => {
       [{ ...withFile, BLENDER_BRIDGE_TOKEN: TOKEN }, "token_source_conflict"],
       [none, "token_source_missing"],
       [{ ...none, BLENDER_BRIDGE_TOKEN_FILE: "token.txt" }, "token_file_not_absolute"],
-      [{ ...none, BLENDER_BRIDGE_TOKEN_FILE: join(folder, "fehlt.txt") }, "token_protection_ts6"],
+      [{ ...none, BLENDER_BRIDGE_TOKEN_FILE: join(folder, "fehlt.txt") },
+        process.platform === "win32" ? "token_protection_ts6" : "token_protection_ts4"],
       [{ ...none, BLENDER_BRIDGE_TOKEN: "zu-kurz" }, "token_format"],
       [{ ...none, BLENDER_BRIDGE_TOKEN: `${TOKEN} ` }, "token_format"]
     ];
