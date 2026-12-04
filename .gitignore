@@ -27,6 +27,8 @@ preview-*
 *.zip
 *.blend
 *.blend[0-9]*
+/diagnostics/
+*.bak
 
 # Feature test scratch
 .tmp/

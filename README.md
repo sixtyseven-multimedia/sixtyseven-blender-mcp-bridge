@@ -388,6 +388,6 @@ The included `.gitignore` already ignores the common local outputs, but it is st
 - [Security details](docs/SECURITY.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-## Optional visual return channel
+## Experimental visual return channel
 
-The optional `blender_show_preview` UI is disabled by default (`BLENDER_PREVIEW_UI=off`). See [preview UI setup, privacy, distribution and verification](docs/PREVIEW_UI.md). The existing native render tool remains available. Actual ChatGPT/Blender compatibility checks are separate from local implementation tests.
+The experimental `blender_show_preview` UI is disabled by default (`BLENDER_PREVIEW_UI=off`). Set `BLENDER_PREVIEW_UI=on` to opt in. In ChatGPT, a connector refresh can leave the tool unavailable, and a later turn can lack access to Blender tools even after successful image sharing. The existing native render tool remains available. See [preview setup, compatibility limits and privacy](docs/PREVIEW_UI.md).

@@ -1,6 +1,6 @@
-# Optional preview UI
+# Experimental preview UI
 
-Set `BLENDER_PREVIEW_UI=on` in the environment of the STDIO server process to enable `blender_show_preview`. The default is `off`; any other value refuses startup. Restarting a process is outside the implementation step. The setting applies equally to every client using that process; there is no client capability negotiation.
+The experimental `blender_show_preview` tool is disabled by default. To opt in, set `BLENDER_PREVIEW_UI=on` in the environment of the STDIO server process and restart it. The accepted values are `on` and `off`; an invalid value prevents startup. The setting applies to every client using that process, without client capability negotiation.
 
 Build with `npm run build`. Ship the complete `dist/ui/` directory, including `THIRD_PARTY_NOTICES.txt`, `components.json` and `licenses/`. The server reads `dist/ui/preview.html` relative to its program, independently of the working directory. When enabled, a missing HTML bundle refuses startup. No Blender add-on update is needed.
 
@@ -14,7 +14,13 @@ The tool publishes only bounded numeric metadata, MIME type, a UUID request ID a
 
 Each UI instance has its own image hash, uploaded file ID and state. A successful upload followed by an unconfirmed state update is shown separately. Clicking retry reuses that file ID. Reload restores a readable matching widget state; it never triggers an upload. A session-storage marker is only a warning about a possible previous transfer, not proof of successful sharing. If storage is unavailable and widget state cannot be written/read, the file ID may be lost after reload; the next explicit upload may duplicate a transfer. Missing image data is shown as unavailable, not as a persistence success.
 
-Hosts without the required ChatGPT functions can display the image but cannot share it this way. Use `blender_render_preview` when native MCP image output is appropriate. Other clients, maximum real upload sizes and long-term reliability remain unverified. Real ChatGPT/Blender checks belong to F2/F4.
+Hosts without the required ChatGPT functions can display the image but cannot share it this way. Use `blender_render_preview` when native MCP image output is appropriate. Model perception of that native output also depends on the client.
+
+## Known compatibility limits
+
+- After enabling the tool, refresh the ChatGPT app's tools and confirm that `blender_show_preview` appears in its tool list. The local server advertises 38 tools with preview disabled and 39 with it enabled. In a live F4 run, the control returned to idle while the app still showed the 38-tool list. The tunnel log recorded no forwarded discovery request during that run.
+- In a separate F4 run, two images were shared and correctly identified in one chat. ChatGPT later reported no callable Blender tool in the correction turn, and the tunnel recorded no forwarded request for that turn. A complete multi-image workflow with a correction cycle has therefore not been verified.
+- F2 was accepted with documented limitations, including failed cases. F4 did not pass. Other clients, mobile use, maximum real upload sizes and long-term reliability remain unverified.
 
 ## Verification and references
 
@@ -24,10 +30,10 @@ Run `npm run build`, `npm run check`, and `npm run test:preview-ui` on Windows. 
 
 `tests/helpers/preview-fetch.mjs` is a test-only preloader used by the preview SDK/STDIO cases. It returns fixed fake bridge responses without sockets. It is never imported by production code. This verifies the complete MCP/SDK and handler path, but does not establish real Node-to-Blender connectivity. Existing socket-based regression remains a separate requirement.
 
-H7 is absent from this branch. Per A3 its unchanged baseline evaluation is due at F3; historical expected red results remain expected. No H7 coverage is claimed for the optional tool.
+The integrated F3 run reproduced the H7 baseline with preview disabled, including the known failing cases. The separate preview contract tests cover `blender_show_preview`.
 
 ## Third-party components
 
 `ui/preview/components.json` lists the four packages actually included by the browser bundler: ext-apps, MCP SDK, zod and zod-to-json-schema. Original license texts are retained in `ui/preview/licenses/`, copied into the distribution and embedded as inert JSON in each delivered HTML resource. The build rejects an unknown bundled package or changed version. ext-apps includes its original MIT/Apache-2.0 transition notice and license texts; no legal determination of individual contributions is implied.
 
-Build-only additions are esbuild 0.28.2 (MIT, optional platform binary at the same version) and @standard-schema/spec 1.1.0 (MIT, type-only in this UI). React/React DOM are optional peers and are not installed. Existing tooling is unchanged except the explicitly approved esbuild upgrade. No publication is authorized.
+Build-only additions are esbuild 0.28.2 (MIT, optional platform binary at the same version) and @standard-schema/spec 1.1.0 (MIT, type-only in this UI). React and React DOM are optional peers.
