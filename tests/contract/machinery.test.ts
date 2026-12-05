@@ -1,6 +1,7 @@
 // Proves that the contract is satisfiable and that its checks are not vacuous, BEFORE the projection exists.
 // Uses a hand-written reference publication for the projected tools; it is not produced by projection code.
 import { beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { classifyDiff } from "./classify.js";
 import { expand, hashReferenceFiles, loadReferencePublication, loadSelftest, type Vector } from "./data.js";
 import { evaluate, lines, parseHint, summarise, walkSchema, type Facts } from "./engine.js";
@@ -331,13 +332,19 @@ describe("G1 observes the order of check and connect", () => {
     return startStdioServer(...parameters);
   };
   const checkAfterConnect: StartServer = async (...parameters) => {
-    const running = await startStdioServer(...parameters); // the transport is connected now
     const refusal = mustRefuse();
-    if (refusal) {
+    if (!refusal) return startStdioServer(...parameters);
+    // Let this stand-in reach the transport without triggering the real startup guard first.
+    const index = TOOL_DEFINITIONS.findIndex((tool) => tool.name === probeName);
+    const probe = TOOL_DEFINITIONS[index]!;
+    TOOL_DEFINITIONS[index] = { ...probe, inputSchema: z.strictObject({ guard_control: z.string() }) };
+    try {
+      const running = await startStdioServer(...parameters);
       await running.close("stdin_end");
-      throw refusal;
+    } finally {
+      TOOL_DEFINITIONS[index] = probe;
     }
-    return running;
+    throw refusal;
   };
   const labels = Object.keys(UNSUPPORTED);
   const healthy = ["unmodified catalogue", ...Object.keys(SUPPORTED).map((l) => `supported construct ${l}`)];

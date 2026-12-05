@@ -95,8 +95,8 @@ const projectUnion = (union: z.ZodDiscriminatedUnion, path: string): z.ZodObject
   const entries = [...new Set(variants.flatMap(Object.keys))].map((name) => {
     if (name === tag) return [name, z.enum(values)] as const;
     const uses = variants.flatMap((variant, index) => {
-      const source = variant[name];
-      return source ? [{ variant: values[index]!, ...readField(source as z.ZodType) }] : [];
+      const source = variant[name] as z.ZodType | undefined;
+      return source ? [{ variant: values[index]!, ...readField(source) }] : [];
     });
     const fieldPath = `${path}.${name}`;
     const fields = uses.map(({ inner }) => projectField(inner, fieldPath));
