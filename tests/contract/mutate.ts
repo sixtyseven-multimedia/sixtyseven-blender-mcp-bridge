@@ -6,6 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { join, resolve, sep } from "node:path";
 import { ROOT, hashReferenceFiles } from "./data.js";
 import { judge, readReport, type Expectation, type RunResult } from "./oracle.js";
+import { s2Mutations } from "./s2-mutations.js";
 
 interface Mutation {
   id: string;
@@ -70,7 +71,8 @@ const MUTATIONS: Mutation[] = [
         "C15 create_or_update_camera | wire arguments: create_or_update_camera/positive/min: set_active expected=true observed=false"
       ]
     }
-  }
+  },
+  ...s2Mutations()
 ];
 
 // Controls. None of these may be counted as a kill of ANY mutation above.

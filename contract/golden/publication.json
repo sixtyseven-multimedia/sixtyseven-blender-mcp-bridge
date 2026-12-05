@@ -244,7 +244,7 @@
   {
    "name": "blender_create_primitive",
    "title": "Create Blender Primitive",
-   "description": "Create one bounded mesh primitive with explicit transform, name conflict behavior, and fixed primitive settings.",
+   "description": "Create one bounded mesh primitive with explicit transform, name conflict behavior, and fixed primitive settings. Requires Blender to be in Object Mode; in any other mode the call is rejected, and the tool never switches modes.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -813,8 +813,113 @@
    "title": "Add Blender Modifier",
    "description": "Add one allowlisted typed modifier to an exact Blender object.",
    "inputSchema": {
-    "type": "object",
-    "properties": {}
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+       "object_name",
+       "modifier_type"
+     ],
+     "properties": {
+       "object_name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128,
+         "description": "Exact Blender object name."
+       },
+       "modifier_type": {
+         "type": "string",
+         "enum": [
+           "bevel",
+           "subdivision_surface",
+           "solidify",
+           "mirror"
+         ]
+       },
+       "modifier_name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+       },
+       "width": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 10000,
+         "description": "bevel: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":0.1}}"
+       },
+       "segments": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 64,
+         "description": "bevel: optional, default 1. Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":1}}"
+       },
+       "limit_method": {
+         "type": "string",
+         "enum": [
+           "none",
+           "angle",
+           "weight"
+         ],
+         "description": "bevel: optional, default \"none\". Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":\"none\"}}"
+       },
+       "levels_viewport": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 6,
+         "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}"
+       },
+       "levels_render": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 6,
+         "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}"
+       },
+       "subdivision_type": {
+         "type": "string",
+         "enum": [
+           "catmull_clark",
+           "simple"
+         ],
+         "description": "subdivision_surface: optional, default \"catmull_clark\". Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":\"catmull_clark\"}}"
+       },
+       "thickness": {
+         "type": "number",
+         "minimum": -10000,
+         "maximum": 10000,
+         "description": "solidify: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0.1}}"
+       },
+       "offset": {
+         "type": "number",
+         "minimum": -1,
+         "maximum": 1,
+         "description": "solidify: optional, default 0. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0}}"
+       },
+       "use_axis": {
+         "type": "array",
+         "items": {
+           "type": "boolean"
+         },
+         "minItems": 3,
+         "maxItems": 3,
+         "description": "mirror: optional, default [true,false,false]. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":[true,false,false]}}"
+       },
+       "merge": {
+         "type": "boolean",
+         "description": "mirror: optional, default true. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":true}}"
+       },
+       "merge_threshold": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "mirror: optional, default 0.001. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":0.001}}"
+       },
+       "mirror_object_name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128,
+         "description": "Exact Blender object name. mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}"
+       }
+     },
+     "$schema": "http://json-schema.org/draft-07/schema#"
    },
    "outputSchema": {
     "type": "object",
@@ -1278,8 +1383,143 @@
    "title": "Create Edited Mesh Variant",
    "description": "Create a NEW mesh-only object from a source base mesh, never modify the source. Requires its current geometry revision and unused new_name. Selection domain is implicit: vertices for translate/smooth; edges for bevel/subdivide; faces for extrude/inset. Bisect and recalculate_normals affect whole mesh. Preserves mesh materials and world transform, not modifiers, parents, animation or constraints. Object Mode only.",
    "inputSchema": {
-    "type": "object",
-    "properties": {}
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+       "name",
+       "new_name",
+       "expected_revision",
+       "operation"
+     ],
+     "properties": {
+       "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128,
+         "description": "Exact Blender object name."
+       },
+       "new_name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128,
+         "description": "Exact Blender object name."
+       },
+       "expected_revision": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+       },
+       "operation": {
+         "type": "string",
+         "enum": [
+           "translate",
+           "bevel",
+           "subdivide",
+           "extrude",
+           "inset",
+           "smooth",
+           "recalculate_normals",
+           "bisect"
+         ]
+       },
+       "selection": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+           "mode"
+         ],
+         "properties": {
+           "mode": {
+             "type": "string",
+             "enum": [
+               "all",
+               "indices"
+             ]
+           },
+           "indices": {
+             "type": "array",
+             "items": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 16383
+             },
+             "minItems": 1,
+             "maxItems": 16384,
+             "description": "Use unique indices for mode indices. Omit for mode all. indices: required. Omit for other variants. Variants(mode): {\"indices\":\"required\"}"
+           }
+         },
+         "description": "Select vertices for translate/smooth, edges for bevel/subdivide, or faces for extrude/inset. Omit for bisect and recalculate_normals. translate: required. bevel: required. subdivide: required. extrude: required. inset: required. smooth: required. Omit for other variants. Variants(operation): {\"translate\":\"required\",\"bevel\":\"required\",\"subdivide\":\"required\",\"extrude\":\"required\",\"inset\":\"required\",\"smooth\":\"required\"}"
+       },
+       "delta": {
+         "type": "array",
+         "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+         },
+         "minItems": 3,
+         "maxItems": 3,
+         "description": "translate: required. extrude: required. Omit for other variants. Variants(operation): {\"translate\":\"required\",\"extrude\":\"required\"}"
+       },
+       "offset": {
+         "type": "number",
+         "minimum": 1e-06,
+         "maximum": 100,
+         "description": "bevel: required. Omit for other variants. Variants(operation): {\"bevel\":\"required\"}"
+       },
+       "segments": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 4,
+         "description": "bevel: optional, default 1. Omit for other variants. Variants(operation): {\"bevel\":{\"default\":1}}"
+       },
+       "cuts": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 4,
+         "description": "subdivide: optional, default 1. Omit for other variants. Variants(operation): {\"subdivide\":{\"default\":1}}"
+       },
+       "thickness": {
+         "type": "number",
+         "minimum": 1e-06,
+         "maximum": 100,
+         "description": "inset: required. Omit for other variants. Variants(operation): {\"inset\":\"required\"}"
+       },
+       "factor": {
+         "type": "number",
+         "minimum": 0.01,
+         "maximum": 1,
+         "description": "smooth: optional, default 0.5. Omit for other variants. Variants(operation): {\"smooth\":{\"default\":0.5}}"
+       },
+       "iterations": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 5,
+         "description": "smooth: optional, default 1. Omit for other variants. Variants(operation): {\"smooth\":{\"default\":1}}"
+       },
+       "plane_point": {
+         "type": "array",
+         "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+         },
+         "minItems": 3,
+         "maxItems": 3,
+         "description": "bisect: required. Omit for other variants. Variants(operation): {\"bisect\":\"required\"}"
+       },
+       "plane_normal": {
+         "type": "array",
+         "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+         },
+         "minItems": 3,
+         "maxItems": 3,
+         "description": "bisect: required. Omit for other variants. Variants(operation): {\"bisect\":\"required\"}"
+       }
+     },
+     "$schema": "http://json-schema.org/draft-07/schema#"
    },
    "outputSchema": {
     "type": "object",

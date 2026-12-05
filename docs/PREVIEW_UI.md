@@ -30,7 +30,7 @@ Run `npm run build`, `npm run check`, and `npm run test:preview-ui` on Windows. 
 
 `tests/helpers/preview-fetch.mjs` is a test-only preloader used by the preview SDK/STDIO cases. It returns fixed fake bridge responses without sockets. It is never imported by production code. This verifies the complete MCP/SDK and handler path, but does not establish real Node-to-Blender connectivity. Existing socket-based regression remains a separate requirement.
 
-The integrated F3 run reproduced the H7 baseline with preview disabled, including the known failing cases. The separate preview contract tests cover `blender_show_preview`.
+The historical F3 run reproduced the pre-fix H7 baseline with preview disabled. The current [modeling input schema reference](TOOL_REFERENCE.md#modeling-input-schema-compatibility) describes the H7 fix and its verified scope. The separate preview contract tests cover `blender_show_preview`.
 
 ## Third-party components
 

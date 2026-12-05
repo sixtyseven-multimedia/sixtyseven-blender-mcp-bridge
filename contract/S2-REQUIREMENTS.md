@@ -2,15 +2,25 @@
 
 ## Positive list of supported schema constructs
 
-**Binding (review decision):** S2 supports only the schema constructs on a positive list. Every construct that is
-not on the list makes the server refuse to start, before the transport is connected and without any `listen()`, with an error naming the tool.
-The implementation must not be a negative list of known bad constructs: anything unknown is refused.
-This applies to the runtime schema that is about to be projected, at every depth.
+**Binding (review decision):** S2 supports only the schema constructs on the positive list. At every depth of
+the runtime schema under projection, an unsupported construct identifiable through public Zod APIs makes the
+server refuse to start before the transport connects or calls `listen()`, with an error naming the tool.
 
-G1 in this contract checks the behaviour with a **sample** of 12 unsupported and 3 supported constructs.
-Passing G1 does not by itself show that the implementation is a positive list; that is verified in the S2 review.
+Coercion and type-preserving transformations such as `overwrite`, `trim` and case conversion are outside the
+positive list. Public Zod introspection does not reliably reveal all of them. The Owner approved a test-time
+change guard for this boundary on 2026-12-05. It does not guarantee startup refusal for these constructs.
 
-## Proposed content of the list (PROPOSAL, to be approved before S2)
+The regular CI unit test pins LF-normalized hashes of the two reviewed schema sources, the resolved Zod
+release and the exact projected-tool names and schema identities in both catalog modes. The source set
+covers the current local schema dependencies. Review the positive list and expand the pinned set whenever
+a change adds a relevant transitive schema dependency. Update pins only after a documented review. CI
+compares the pins and never rewrites them. An unreviewed pin update or a build that bypasses the test is
+outside the protection of this guard.
+
+G1 checks representative supported and unsupported constructs. Passing G1 alone does not establish
+conformance with the positive list.
+
+## Approved positive list
 
 Derived by reading the two current union sources (`addModifierSchema` in
 `src/bridge/schemas.ts` and `editMeshSchema` in `src/bridge/mesh-schemas.ts`). It names what they use today

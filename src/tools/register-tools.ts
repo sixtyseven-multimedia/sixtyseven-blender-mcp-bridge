@@ -13,6 +13,7 @@ import { renderTools } from "./render.js";
 import { sceneTools } from "./scene.js";
 import { makeToolHandler, type ToolDefinition } from "./common.js";
 import { statusTools } from "./status.js";
+import { inputForRegistration } from "./input-publication.js";
 import { makePreviewUiHandler, previewUiTool } from "./preview-ui.js";
 
 export const TOOL_DEFINITIONS: ToolDefinition[] = [
@@ -46,7 +47,7 @@ export const registerTools = (server: McpServer, client: BlenderBridgeClient, co
       {
         title: definition.title,
         description: definition.description,
-        inputSchema: definition.inputSchema,
+        inputSchema: inputForRegistration(definition.inputSchema, definition.name),
         outputSchema: definition.outputSchema,
         annotations: definition.annotations,
         ...(definition.meta ? { _meta: definition.meta } : {})

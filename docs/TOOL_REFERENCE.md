@@ -18,13 +18,46 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_update_light` | write | exact light object and typed settings |
 | `blender_create_or_update_camera` | write | camera name, type, transform, optics, clipping |
 | `blender_set_world` | write | background color and/or strength |
-| `blender_add_modifier` | write | bevel, subdivision surface, solidify, or mirror |
+| `blender_add_modifier` | write | exact `object_name`, `modifier_type`, optional `modifier_name`, and [variant settings](#modifier-settings) |
 | `blender_remove_modifier` | destructive | exact object and modifier name |
+| `blender_edit_mesh` | write | source `name`, unused `new_name`, `expected_revision`, `operation`, and [operation settings](#mesh-edit-settings) |
 | `blender_delete_objects` | destructive | 1-50 exact names; no wildcards |
 | `blender_render_preview` | read-only | 64-1024 width/height, max 1,048,576 pixels, max 64 samples |
 | `blender_save_copy` | write | relative `.blend` path under project root, no overwrite |
 
 Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint: false`, `destructiveHint: false`. Preview returns an MCP image content block plus metadata.
+
+## Modifier settings
+
+| `modifier_type` | Optional settings and defaults |
+| --- | --- |
+| `bevel` | `width` (0.1), `segments` (1), `limit_method` (`none`) |
+| `subdivision_surface` | `levels_viewport` (1), `levels_render` (1), `subdivision_type` (`catmull_clark`) |
+| `solidify` | `thickness` (0.1), `offset` (0) |
+| `mirror` | `use_axis` (`[true, false, false]`), `merge` (true), `merge_threshold` (0.001), `mirror_object_name` (optional exact object name) |
+
+## Mesh edit settings
+
+Mesh edits create a new mesh object in Object Mode. Obtain the source geometry revision and any required indices with `blender_get_mesh`.
+
+| `operation` | Required operation settings | Optional settings and defaults |
+| --- | --- | --- |
+| `translate` | vertex `selection`, nonzero `delta` | |
+| `bevel` | edge `selection`, `offset` | `segments` (1) |
+| `subdivide` | edge `selection` | `cuts` (1) |
+| `extrude` | face `selection`, nonzero `delta` | |
+| `inset` | face `selection`, `thickness` | |
+| `smooth` | vertex `selection` | `factor` (0.5), `iterations` (1) |
+| `recalculate_normals` | applies to the whole mesh | |
+| `bisect` | `plane_point`, nonzero `plane_normal`; applies to the whole mesh | |
+
+Use `{"mode":"all"}` or `{"mode":"indices","indices":[0,1]}` for `selection`. Indices must be unique. Omit `selection` for `recalculate_normals` and `bisect`.
+
+## Modeling input schema compatibility
+
+The MCP catalog publishes all supported input fields for `blender_add_modifier` and `blender_edit_mesh` (H7). Field descriptions specify variant membership, required values, and defaults. The flat input schemas describe fields common to the variants as required. The server enforces the variant-specific requirements, rejects fields from other variants, and applies defaults for the selected variant at runtime.
+
+The published catalog and runtime behavior were verified over STDIO with a mock bridge. Practical H7 verification with a live MCP host or Blender remains outstanding. The [S2 contract](../contract/S2-REQUIREMENTS.md) documents the test-time change guard, and the [gap register](../contract/gap-register.json) records runtime rules the published schemas cannot express.
 
 ## Shader Capability Discovery
 
