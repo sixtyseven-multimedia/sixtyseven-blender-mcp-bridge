@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 import re
 import uuid
+
+from .h8_fields import H8_FIELDS
 from typing import Any
 
 from .protocol import PROTOCOL_VERSION, BridgeError
@@ -24,6 +26,7 @@ OPERATION_NAMES = {
     "edit_mesh",
     "set_shading",
     "get_status",
+    "get_operation_status",
     "get_scene_summary",
     "get_object",
     "create_primitive",
@@ -125,6 +128,7 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
         return validate_mesh_args(operation, args)
     validators = {
         "get_status": _empty,
+        "get_operation_status": _operation_status,
         "get_scene_summary": _scene_summary,
         "get_object": _get_object,
         "create_primitive": _create_primitive,
@@ -145,6 +149,24 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
         "save_copy": _save_copy,
     }
     return validators[operation](dict(args))
+
+
+def _operation_status(args: dict[str, Any]) -> dict[str, Any]:
+    _allowed(args, {"operation_id", "request_id"})
+    if len(args) != 1:
+        raise BridgeError("VALIDATION_ERROR", "Supply exactly one operation_id or request_id.")
+    key, value = next(iter(args.items()))
+    if key == "operation_id":
+        if not isinstance(value, str) or len(value) > H8_FIELDS["MAX_OPERATION_ID"] or re.fullmatch(r"[A-Za-z0-9_-]+", value) is None:
+            raise BridgeError("VALIDATION_ERROR", "Invalid operation_id.")
+    else:
+        try:
+            if not isinstance(value, str) or str(uuid.UUID(value)) != value.lower():
+                raise ValueError()
+        except ValueError as exc:
+            raise BridgeError("VALIDATION_ERROR", "Invalid request_id.") from exc
+        value = value.lower()
+    return {key: value}
 
 
 def _allowed(args: dict[str, Any], keys: set[str]) -> None:
@@ -449,7 +471,8 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name", "transparent_background"})
+    _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name",
+                    "transparent_background", "view_mode", "view", "focus_names"})
     width = _int(args.get("width"), "width", 64, 1024, 512)
     height = _int(args.get("height"), "height", 64, 1024, 512)
     if width * height > 1_048_576:
@@ -457,6 +480,23 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     result = {"width": width, "height": height, "samples": _int(args.get("samples"), "samples", 1, 64, 16), "format": _enum(args.get("format"), "format", {"jpeg", "png"}, "jpeg"), "quality": _int(args.get("quality"), "quality", 30, 95, 85), "transparent_background": _bool(args.get("transparent_background"), False)}
     if "camera_name" in args:
         result["camera_name"] = _name(args["camera_name"], "camera_name")
+    mode = _enum(args.get("view_mode", "scene"), "view_mode", set(H8_FIELDS["PREVIEW_MODES"]))
+    view = _enum(args.get("view", "camera" if mode == "scene" else "iso"), "view",
+                 set(H8_FIELDS["PREVIEW_VIEWS"]))
+    if mode == "scene" and (view != "camera" or "focus_names" in args) or (
+        mode != "scene" and (view == "camera" or "camera_name" in args)
+    ):
+        raise BridgeError("VALIDATION_ERROR", "Use a scene camera or a modeling view with optional focus objects.")
+    if "view_mode" in args or "view" in args:
+        result.update(view_mode=mode, view=view)
+    if "focus_names" in args:
+        names = args["focus_names"]
+        if not isinstance(names, list) or not 1 <= len(names) <= H8_FIELDS["MAX_FOCUS_NAMES"]:
+            raise BridgeError("VALIDATION_ERROR", "Use one to 32 focus object names.")
+        names = [_name(name, "focus_names") for name in names]
+        if len(set(names)) != len(names):
+            raise BridgeError("VALIDATION_ERROR", "Focus names must be distinct.")
+        result["focus_names"] = names
     return result
 
 

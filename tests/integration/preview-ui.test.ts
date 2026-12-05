@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, mkdirSync, renameSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -57,20 +57,18 @@ describe("preview UI contract over real STDIO", () => {
     expect(await invalid.exited(3000)).toBe(1);
     expect(invalid.stdoutText()).toBe("");
     expect(invalid.logs()).toContainEqual(expect.objectContaining({ event: "config_refused", reason: "preview_ui_invalid", setting: "BLENDER_PREVIEW_UI" }));
-    const path = fileURLToPath(new URL("../../dist/ui/preview.html", import.meta.url));
-    renameSync(path, path + ".hold");
-    try {
-      const missing = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "on" }));
-      children.push(missing);
-      expect(await missing.exited(3000)).toBe(1);
-      expect(missing.stdoutText()).toBe("");
-      expect(missing.logs()).toContainEqual(expect.objectContaining({ reason: "preview_bundle_missing" }));
-    } finally { renameSync(path + ".hold", path); }
+    const missing = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "on" }), {
+      nodeArgs: ["--import", new URL("../helpers/preview-missing-bundle.mjs", import.meta.url).href]
+    });
+    children.push(missing);
+    expect(await missing.exited(3000)).toBe(1);
+    expect(missing.stdoutText()).toBe("");
+    expect(missing.logs()).toContainEqual(expect.objectContaining({ reason: "preview_bundle_missing" }));
   });
   for (const setting of ["off", "on"] as const) {
     it(`Q1 ${setting}: independent catalog, capabilities and resources`, async () => {
       const ref = JSON.parse(readFileSync(new URL(`../fixtures/preview/${setting}.json`, import.meta.url), "utf8")) as {
-        initialize: unknown; tools: { name: string }[]; resources?: unknown;
+        initialize: unknown; tools: { name: string; inputSchema?: { properties?: Record<string, unknown> } }[]; resources?: unknown;
       };
       const { child, init } = await start(setting);
       expect(init.result?.capabilities).toEqual(ref.initialize);
@@ -84,7 +82,34 @@ describe("preview UI contract over real STDIO", () => {
       const tools = (await child.reply(1)).result?.tools as { name: string }[];
       expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
       expect(h7Inputs.size).toBe(2);
-      assertPreviewCatalog(tools, ref.tools.map((tool) => h7Inputs.has(tool.name)
+      const status = tools.filter(({ name }) => name === "blender_get_operation_status");
+      expect(status).toHaveLength(1);
+      expect(tools).toHaveLength(setting === "on" ? 40 : 39);
+      const legacyTools = tools.filter(({ name }) => name !== "blender_get_operation_status")
+        .map((tool) => {
+          if (tool.name !== "blender_show_preview" && tool.name !== "blender_render_preview") return tool;
+          const copy = structuredClone(tool) as typeof ref.tools[number];
+          const properties = copy.inputSchema?.properties;
+          expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire"] });
+          delete properties?.view_mode;
+          delete properties?.view;
+          delete properties?.focus_names;
+          if (tool.name === "blender_show_preview") {
+            const actual = copy as typeof copy & { outputSchema?: {
+              properties?: { error?: { properties?: { code?: { enum: string[] }; message?: { enum: string[] } } } }
+            } };
+            const error = actual.outputSchema?.properties?.error?.properties;
+            const h8Codes = new Set(["REVISION_CONFLICT", "SELECTION_EMPTY", "BUDGET_EXCEEDED",
+              "GEOMETRY_REJECTED", "OPERATION_ABORTED", "ROLLBACK_INCOMPLETE", "OPERATION_CONFLICT"]);
+            const h8Messages = new Set(["Blender revision no longer matches.", "The Blender selection is empty.",
+              "Blender preview exceeds the allowed budget.", "Blender rejected the requested geometry.",
+              "Blender stopped the operation.", "Blender could not finish rollback.", "Blender operation identifiers conflict."]);
+            if (error?.code) error.code.enum = error.code.enum.filter((code) => !h8Codes.has(code));
+            if (error?.message) error.message.enum = error.message.enum.filter((message) => !h8Messages.has(message));
+          }
+          return copy;
+        });
+      assertPreviewCatalog(legacyTools, ref.tools.map((tool) => h7Inputs.has(tool.name)
         ? { ...tool, inputSchema: h7Inputs.get(tool.name) }
         : tool));
       if (setting === "on") {

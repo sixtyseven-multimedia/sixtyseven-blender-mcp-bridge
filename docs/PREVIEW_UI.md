@@ -1,10 +1,17 @@
-# Experimental preview UI
+# Visual preview
 
-The experimental `blender_show_preview` tool is disabled by default. To opt in, set `BLENDER_PREVIEW_UI=on` in the environment of the STDIO server process and restart it. The accepted values are `on` and `off`; an invalid value prevents startup. The setting applies to every client using that process, without client capability negotiation.
+`blender_show_preview` is enabled by default. Set `BLENDER_PREVIEW_UI=off` in the STDIO server environment to disable its tool and UI resource, then restart the server and refresh discovery. An invalid value prevents startup. Initialization and discovery do not start renders, transmit image data or change the scene. Clients without MCP Apps can still initialize, list tools and use the ordinary tools, including `blender_render_preview`.
 
-Build with `npm run build`. Ship the complete `dist/ui/` directory, including `THIRD_PARTY_NOTICES.txt`, `components.json` and `licenses/`. The server reads `dist/ui/preview.html` relative to its program, independently of the working directory. When enabled, a missing HTML bundle refuses startup. No Blender add-on update is needed.
+Build with `npm run build` and ship the complete `dist/ui/`, including license notices. The server reads its UI bundle independent of the working directory. With preview enabled, a missing bundle prevents startup. Update the Blender add-on as well as STDIO for the new modeling views.
 
-The existing `blender_render_preview` keeps its native MCP image output, including its historical small-image duplication. The optional tool uses the same render operation, input schema, timeout, cancellation and existing retry behavior, then returns image bytes only in result `_meta`. The shared render core is transport-neutral; OpenAI upload/state APIs exist only in the browser UI. The `openai/outputTemplate` descriptor is a compatibility alias.
+## Views
+
+- `scene` uses the active or explicitly named camera and the scene render engine. It is the default.
+- `solid`, `matcap`, `wireframe` and `solid_wire` render bounded copies of visible base meshes with Workbench. Matcap uses the bundled clay-brown light. Active modifiers and shape keys in focused objects are rejected.
+- Modeling views default to `iso` and also accept `front`, `back`, `left`, `right` or `top`. Supply up to 32 distinct `focus_names` to select visible meshes. Use `camera_name` only with `scene`.
+- Both preview tools use the same validated inputs and main-thread Blender queue. `blender_render_preview` returns a native MCP image. `blender_show_preview` supplies image bytes to the widget through result metadata.
+
+When ready to share the displayed image, choose **Share image with model**, wait for the widget to report sharing, and then ask about the image in a separate message.
 
 ## Privacy and sharing
 
@@ -18,7 +25,7 @@ Hosts without the required ChatGPT functions can display the image but cannot sh
 
 ## Known compatibility limits
 
-- After enabling the tool, refresh the ChatGPT app's tools and confirm that `blender_show_preview` appears in its tool list. The local server advertises 38 tools with preview disabled and 39 with it enabled. In a live F4 run, the control returned to idle while the app still showed the 38-tool list. The tunnel log recorded no forwarded discovery request during that run.
+- After enabling the tool, refresh the ChatGPT app's tools and confirm that `blender_show_preview` appears in its tool list. The H8.0 server advertises 39 tools with preview disabled and 40 with it enabled. In a live F4 run, the control returned to idle while the app still showed the 38-tool list. The tunnel log recorded no forwarded discovery request during that run.
 - In a separate F4 run, two images were shared and correctly identified in one chat. ChatGPT later reported no callable Blender tool in the correction turn, and the tunnel recorded no forwarded request for that turn. A complete multi-image workflow with a correction cycle has therefore not been verified.
 - F2 was accepted with documented limitations, including failed cases. F4 did not pass. Other clients, mobile use, maximum real upload sizes and long-term reliability remain unverified.
 

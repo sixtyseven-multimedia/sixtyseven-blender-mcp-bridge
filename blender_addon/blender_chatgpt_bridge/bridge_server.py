@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .h8_fields import CAPABILITIES
+
 import json
 import shutil
 import tempfile
@@ -13,7 +15,7 @@ from typing import Any
 from .command_queue import CommandQueue
 from .dispatcher import BridgeContext, dispatch, is_mutating
 from .path_sandbox import SafePathResolver
-from .protocol import BRIDGE_VERSION, MAX_REQUEST_BYTES, PROTOCOL_VERSION, BridgeError, error_response
+from .protocol import BRIDGE_VERSION, MAX_REQUEST_BYTES, PROTOCOL_VERSION, BridgeError, error_response, success_response
 from .security import extract_bearer_token, is_valid_bridge_bind, token_matches
 from .validation import validate_request_envelope
 
@@ -47,6 +49,13 @@ ERROR_HTTP_STATUS = {
     "BLENDER_CONTEXT_ERROR": 500,
     "PROTOCOL_VERSION_MISMATCH": 400,
     "INTERNAL_ERROR": 500,
+    "REVISION_CONFLICT": 409,
+    "SELECTION_EMPTY": 409,
+    "BUDGET_EXCEEDED": 429,
+    "GEOMETRY_REJECTED": 409,
+    "OPERATION_ABORTED": 409,
+    "ROLLBACK_INCOMPLETE": 500,
+    "OPERATION_CONFLICT": 409,
 }
 
 
@@ -80,7 +89,7 @@ class BridgeController:
         self.queue = CommandQueue(max_size=100)
         self.temp_dir = tempfile.mkdtemp(prefix="blender-mcp-preview-")
         self.blender_version = _bpy().app.version_string
-        self.context = BridgeContext(self.project_root, self.temp_dir, self.normal_timeout, self.render_timeout)
+        self.context = BridgeContext(self.project_root, self.temp_dir, self.normal_timeout, self.render_timeout, self.queue)
         self.server: LocalHTTPServer | None = None
         self.thread: threading.Thread | None = None
         self.audit_log_path = self._resolve_audit_log(audit_log_path)
@@ -125,6 +134,8 @@ class BridgeController:
             "port": self.port,
             "project_root_configured": bool(self.project_root),
             "queue_depth": self.queue.depth,
+            "session_id": self.queue.session_id,
+            "capabilities": list(CAPABILITIES),
             "last_error": self.last_error,
         }
 
@@ -203,12 +214,23 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
                 return
             payload = self._read_json()
             request_id, operation, args = validate_request_envelope(payload)
+            if operation == "get_operation_status":
+                self._json(200, success_response(request_id, controller.queue.operation_status(**args)))
+                return
             job = controller.queue.submit(request_id, operation, args, is_mutating(operation))
             timeout = controller.render_timeout if operation == "render_preview" else controller.normal_timeout
+            client_timeout = payload.get("client_timeout_ms")
+            if type(client_timeout) is int and client_timeout > 0:
+                timeout = max(0.0, min(timeout, (client_timeout - 250) / 1000))
             if not job.event.wait(timeout):
-                job.cancel_before_start()
-                raise BridgeError("COMMAND_TIMEOUT", "Command timed out.", status=504)
+                execution_state = controller.queue.expire_wait(job)
+                if execution_state is not None:
+                    raise BridgeError(
+                        "COMMAND_TIMEOUT", "Command timed out.", status=504,
+                        details={"execution_state": execution_state},
+                    )
             response = job.response or error_response("INTERNAL_ERROR", "Command did not produce a result.", request_id)
+            response = {**response, "request_id": request_id}
             status = 200 if response.get("ok") else ERROR_HTTP_STATUS.get(response["error"]["code"], 500)
             controller.audit(request_id, operation, int((time.monotonic() - started) * 1000), bool(response.get("ok")), None if response.get("ok") else response["error"]["code"])
             self._json(status, response)

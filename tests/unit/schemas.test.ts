@@ -14,7 +14,7 @@ import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 
 describe("tool schemas", () => {
   it("requires all tool annotations", () => {
-    expect(TOOL_DEFINITIONS).toHaveLength(38);
+    expect(TOOL_DEFINITIONS).toHaveLength(39);
     for (const tool of TOOL_DEFINITIONS) {
       expect(tool.annotations.readOnlyHint).toEqual(expect.any(Boolean));
       expect(tool.annotations.destructiveHint).toEqual(expect.any(Boolean));

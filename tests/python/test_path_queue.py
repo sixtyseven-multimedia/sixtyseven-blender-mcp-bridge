@@ -122,12 +122,25 @@ class PathQueueTests(unittest.TestCase):
     def test_queue_timeout_cancellation_prevents_execution(self) -> None:
         queue = CommandQueue(max_size=1)
         job = queue.submit("req-1", "create_primitive", {}, True)
-        job.cancel_before_start()
+        self.assertEqual(queue.expire_wait(job), "not_started")
         calls: list[str] = []
         queue.execute_pending(lambda operation, _args: calls.append(operation))
         self.assertEqual(calls, [])
         self.assertTrue(job.event.is_set())
         self.assertFalse(job.response["ok"])
+        self.assertEqual(job.response["error"]["details"], {"execution_state": "not_started"})
+
+    def test_queue_timeout_after_claim_or_completion_preserves_result(self) -> None:
+        queue = CommandQueue()
+        job = queue.submit("req-1", "create_primitive", {}, True)
+
+        def dispatch(_operation, _args):
+            self.assertEqual(queue.expire_wait(job), "running")
+            return {"name": "Result"}
+
+        self.assertEqual(queue.execute_pending(dispatch), 1)
+        self.assertIsNone(queue.expire_wait(job))
+        self.assertEqual(job.response["result"], {"name": "Result"})
 
 
 if __name__ == "__main__":

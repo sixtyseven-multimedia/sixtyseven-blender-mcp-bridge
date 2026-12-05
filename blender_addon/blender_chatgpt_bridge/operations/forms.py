@@ -1,6 +1,8 @@
 """Experimental 02b: discrete sweep, bounded evaluation, diagnostic and exact Boolean."""
 import hashlib,json,math
 from . import mesh
+from ..protocol import BridgeError
+from ..revision import MODIFIER_TYPES, evaluation_revision
 
 def sweep_custom_profile(a,c):
     from mathutils import Vector
@@ -23,29 +25,59 @@ def sweep_custom_profile(a,c):
     return mesh.create_mesh(dict(name=a['name'],vertices=vertices,faces=faces,edges=[],location=a['location'],shading='smooth'),c)
 
 def _preflight(obj):
-    # Deliberately limited: no arbitrary evaluation of user node graphs or modifiers.
+    # Bound growth before asking Blender to evaluate any admitted modifier.
     mesh._bounds(obj.data)
-    if obj.data.shape_keys or len(obj.constraints) or obj.animation_data: mesh._fail('Animated/constrained/shape-key evaluation unsupported.')
-    mods=[m for m in obj.modifiers if m.show_viewport]
-    if len(mods)>1 or any(m.type!='SOLIDIFY' or m.solidify_mode!='EXTRUDE' for m in mods): mesh._fail('Only base meshes or one simple Solidify modifier supported.')
-    if mods and (len(obj.data.vertices)>2048 or len(obj.data.edges)>4096 or len(obj.data.polygons)>2048): mesh._fail('Solidify input exceeds budget.')
+    if obj.data.shape_keys or len(obj.constraints) or obj.animation_data:
+        raise BridgeError("GEOMETRY_REJECTED", "Animated/constrained/shape-key evaluation unsupported.", status=409)
+    active = [modifier for modifier in obj.modifiers if modifier.show_viewport]
+    if len(active) > 4 or any(mod.type not in MODIFIER_TYPES for mod in active):
+        raise BridgeError("GEOMETRY_REJECTED", "Modifier stack is outside the evaluation allowlist.", status=409)
+    base = obj.data
+    if len(active) == 1 and active[0].type == "SOLIDIFY" and active[0].solidify_mode == "EXTRUDE":
+        if len(base.vertices) > 2048 or len(base.edges) > 4096 or len(base.polygons) > 2048:
+            mesh._fail("Solidify input exceeds budget.")
+        return
+
+    growth = max(len(base.vertices), len(base.edges), len(base.loops), 1)
+    for modifier in active:
+        if modifier.type == "MIRROR":
+            growth *= 2 ** sum(modifier.use_axis)
+        elif modifier.type == "SUBSURF":
+            if modifier.levels > 3 or modifier.use_limit_surface and len(base.loops) > 2048:
+                raise BridgeError("BUDGET_EXCEEDED", "Subdivision exceeds evaluation budget.", status=409)
+            growth *= 4 ** modifier.levels
+        elif modifier.type == "SOLIDIFY":
+            if modifier.solidify_mode != "EXTRUDE":
+                raise BridgeError("GEOMETRY_REJECTED", "Only simple Solidify is supported.", status=409)
+            growth *= 8
+        elif modifier.type == "BEVEL":
+            growth *= 8 * (modifier.segments + 1) ** 2
+        if growth > 65_536:
+            raise BridgeError("BUDGET_EXCEEDED", "Estimated modifier growth exceeds evaluation budget.", status=409)
+
 
 def _evaluated(obj):
-    _preflight(obj); bpy=mesh._bpy(); bpy.context.view_layer.update()
-    e=obj.evaluated_get(bpy.context.evaluated_depsgraph_get()); d=e.to_mesh()
-    if d is None: mesh._fail('Evaluation yielded no mesh.')
-    return e,d
+    _preflight(obj)
+    bpy = mesh._bpy()
+    bpy.context.view_layer.update()
+    own, revision = evaluation_revision(obj, bpy.context.scene)
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    data = evaluated.to_mesh()
+    if data is None:
+        mesh._fail("Evaluation yielded no mesh.")
+    return evaluated, data, own, revision
+
 
 def _revision(obj,d):
     return hashlib.sha256(json.dumps([mesh._snapshot(d)[0],[list(r) for r in obj.matrix_world]],allow_nan=False).encode()).hexdigest()
 
 def evaluate_mesh(a,c):
-    obj=mesh._source(a['name']); e,d=_evaluated(obj)
+    obj=mesh._source(a['name']); e,d,own,evaluation=_evaluated(obj)
     try:
         _,v,ed,f,s=mesh._snapshot(d); values={'vertices':v,'edges':ed,'faces':f}[a['domain']]; start=a['offset']
         if start>len(values): mesh._fail('Offset exceeds element count.')
         end=min(start+a['limit'],len(values))
-        return dict(name=obj.name,revision=_revision(obj,d),geometry='evaluated_mesh',coordinate_space='object_local',counts=dict(vertices=len(v),edges=len(ed),faces=len(f)),domain=a['domain'],offset=start,next_offset=end if end<len(values) else None,elements=[dict(index=i,value=values[i]) for i in range(start,end)])
+        return dict(name=obj.name,revision=_revision(obj,d),object_revision=own,evaluation_revision=evaluation,geometry='evaluated_mesh',coordinate_space='object_local',counts=dict(vertices=len(v),edges=len(ed),faces=len(f)),domain=a['domain'],offset=start,next_offset=end if end<len(values) else None,elements=[dict(index=i,value=values[i]) for i in range(start,end)])
     finally: e.to_mesh_clear()
 
 def _diagnostic(d):
@@ -59,11 +91,22 @@ def _diagnostic(d):
     finally: b.free()
 
 def analyze_geometry(a,c):
-    obj=mesh._source(a['name']); mesh._bpy().context.view_layer.update(); e=None; d=obj.data
-    if a['evaluated']: e,d=_evaluated(obj)
-    try: return dict(name=obj.name,revision=_revision(obj,d),geometry='evaluated_mesh' if e else 'base_mesh',coordinate_space='object_local',**_diagnostic(d))
+    obj = mesh._source(a["name"])
+    mesh._bpy().context.view_layer.update()
+    evaluated = None
+    data = obj.data
+    revisions = {}
+    if a["evaluated"]:
+        evaluated, data, own, evaluation = _evaluated(obj)
+        revisions = dict(object_revision=own, evaluation_revision=evaluation)
+    try:
+        return dict(name=obj.name, revision=_revision(obj, data),
+                    geometry="evaluated_mesh" if evaluated else "base_mesh",
+                    coordinate_space="object_local", **revisions, **_diagnostic(data))
     finally:
-        if e is not None: e.to_mesh_clear()
+        if evaluated is not None:
+            evaluated.to_mesh_clear()
+
 
 def boolean(a,c):
     bpy=mesh._bpy(); src=mesh._source(a['name']); cutter=mesh._source(a['operand_name']); mesh._name_available(a['new_name']); bpy.context.view_layer.update()

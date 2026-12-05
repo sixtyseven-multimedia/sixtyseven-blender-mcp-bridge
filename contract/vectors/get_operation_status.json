@@ -1,0 +1,69 @@
+{
+  "tool": "get_operation_status",
+  "vectors": [
+    {
+      "id": "get_operation_status/positive/id",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "wire": {
+        "operation_id": "h8_1"
+      },
+      "args": {
+        "operation_id": "h8_1"
+      }
+    },
+    {
+      "id": "get_operation_status/positive/request",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "wire": {
+        "request_id": "672883b4-b376-47e3-bf31-89e9f4f2dc5d"
+      },
+      "args": {
+        "request_id": "672883b4-b376-47e3-bf31-89e9f4f2dc5d"
+      }
+    },
+    {
+      "id": "get_operation_status/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "get_operation_status/positive/id",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "operation_id": "h8_1",
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "get_operation_status/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "get_operation_status/positive/id",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "operation_id": 1
+      }
+    },
+    {
+      "id": "get_operation_status/type/request_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "get_operation_status/positive/request",
+      "changed": [
+        "request_id"
+      ],
+      "args": {
+        "request_id": 1
+      }
+    }
+  ]
+}

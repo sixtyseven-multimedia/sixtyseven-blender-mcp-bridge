@@ -35,3 +35,7 @@ See [BMB-02.2 Engineering Evidence](BMB-02.2-EVIDENCE.md)
 for verified behavior and known limitations.
 
 `blender_batch_operations` is intentionally omitted in v1. Reliable rollback cannot be claimed across supported Blender versions without deeper undo-stack testing, and the brief allows omitting the batch tool when safe rollback is not demonstrably implemented.
+
+## H8.0 status and preview
+
+The operation-status request reads a bounded session registry from the authenticated HTTP worker without waiting for Blender's GUI timer. Scene rendering and temporary Workbench scenes use the normal main-thread queue. The STDIO catalog exposes preview metadata and its UI without issuing a render during discovery.

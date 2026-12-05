@@ -7,9 +7,11 @@ import { PassThrough, Writable } from "node:stream";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { Protocol } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import { z } from "zod";
+import { vi } from "vitest";
 import { startStdioServer } from "../../src/stdio-server.js";
 import type { ToolDefinition } from "../../src/tools/common.js";
 import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
+import { projectedInputs } from "../../src/tools/input-publication.js";
 import { ROOT } from "./data.js";
 import type { Violation } from "./engine.js";
 import { mockClient, mockConfig, silentLogger, startMockBridge } from "./harness.js";
@@ -145,6 +147,11 @@ const tryStart = async (schema: z.ZodType | undefined, start: StartServer): Prom
   };
   const length = TOOL_DEFINITIONS.length;
   if (injected) TOOL_DEFINITIONS.push(injected);
+  // The G1 fixture for a discriminated union is explicitly registered, just like a real tool.
+  const originalGet = projectedInputs.get.bind(projectedInputs);
+  const registry = schema instanceof z.ZodDiscriminatedUnion
+    ? vi.spyOn(projectedInputs, "get").mockImplementation((name) => name === probeName ? TOOL_DEFINITIONS.find((tool) => tool.name === name)?.inputSchema : originalGet(name))
+    : undefined;
   try {
     const { running, snapshot } = await observeStart(start, bridge, nothingObserved());
     await running.close("stdin_end");
@@ -153,6 +160,7 @@ const tryStart = async (schema: z.ZodType | undefined, start: StartServer): Prom
     const { message, snapshot } = error as Error & { snapshot?: Observed };
     return { started: false, message, ...(snapshot ?? nothingObserved()) };
   } finally {
+    registry?.mockRestore();
     TOOL_DEFINITIONS.length = length;
     await bridge.close();
   }

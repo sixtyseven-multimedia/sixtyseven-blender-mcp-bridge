@@ -134,3 +134,20 @@ Evaluate voluntary sponsorship for ongoing open-source maintenance (for example 
 - No silent production changes, no automatic public release.
 
 The roadmap order is provisional beyond the next shader editing contract increment. Packaging and broader capability work can be reprioritized based on evidence without pulling unrelated implementation into the current phase.
+
+## H8.0 — Foundation and visual return
+
+Status on 2026-12-05: development in progress. V1 passed owner acceptance for ChatGPT and Claude Code. The Claude Desktop compatibility check is deferred to commissioning. V6 passed owner acceptance for scene, solid, matcap, wireframe and solid-wire. See [V6 experiment evidence](experiments/h8-v6/README.md).
+
+The owner designated visual return as a regular product feature for the upcoming integration. Once that integration is authorized and implemented, the repository and product will default to `BLENDER_PREVIEW_UI=on`, retain explicit `off`, keep deliberate user sharing, and support all five view modes. Update the product and user documentation with the integration. The current runtime configuration still defaults to off.
+
+| Pending work | Dependency or acceptance gate |
+| --- | --- |
+| Field vocabulary, projection review and schema pins | Cross-language parity and approved catalog diff |
+| Revision v2 and bounded evaluation | Attribute coverage, mirrored operand revision, positive and negative geometry tests, V3/V4 |
+| Transaction journal, checkpoints, operation status and native context | V2, V5, V7 and V8, capability and protocol compatibility tests |
+| Product preview integration | Separate owner authorization, runtime render and cleanup, default/on/off and package compatibility, updated docs |
+| A5 Bevel+Mirror candidate sight check | Bounded Bevel+Mirror evaluation, isolated candidate environment and separate owner authorization |
+| H8.0 handover | Named commit with A1–A6 evidence, independent Claude review and owner acceptance |
+
+V6's five sight checks are closed. A5, product integration, merge, commissioning and release require separate owner authorization.

@@ -130,7 +130,7 @@ export class BlenderBridgeClient {
       };
       // AB5: Die sichtbaren Codes und Texte bleiben wie bisher; unterschieden wird nur intern und im Log.
       const abortedError = () =>
-        new BridgeError({ code: "COMMAND_TIMEOUT", message: "Blender bridge command timed out.", requestId });
+        new BridgeError({ code: "COMMAND_TIMEOUT", message: "Blender bridge command timed out.", details: { execution_state: "unknown" }, requestId });
       if (isCancelled()) {
         log("cancelled");
         throw abortedError();
@@ -154,6 +154,7 @@ export class BlenderBridgeClient {
           body: JSON.stringify({
             request_id: requestId,
             protocol_version: PROTOCOL_VERSION,
+            client_timeout_ms: timeoutMs,
             operation,
             args
           }),
@@ -201,6 +202,7 @@ export class BlenderBridgeClient {
         throw new BridgeError({
           code,
           message: code === "COMMAND_TIMEOUT" ? "Blender bridge command timed out." : "Blender bridge is unavailable.",
+          ...(code === "COMMAND_TIMEOUT" ? { details: { execution_state: "unknown" } } : {}),
           requestId
         });
       } finally {

@@ -14,6 +14,7 @@ class BridgeContext:
     temp_dir: str | None = None
     normal_timeout: float = 30.0
     render_timeout: float = 120.0
+    queue: Any = None
 
 
 OperationHandler = Callable[[dict[str, Any], BridgeContext], Any]
@@ -34,6 +35,7 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "edit_mesh": (mesh.edit_mesh, True),
     "set_shading": (mesh.set_shading, True),
     "get_status": (status.get_status, False),
+    "get_operation_status": (status.get_operation_status, False),
     "get_scene_summary": (status.get_scene_summary, False),
     "get_object": (objects.get_object, False),
     "create_primitive": (objects.create_primitive, True),

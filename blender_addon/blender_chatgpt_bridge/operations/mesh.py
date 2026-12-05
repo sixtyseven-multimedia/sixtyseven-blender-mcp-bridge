@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 from ..protocol import BridgeError
+from ..revision import mesh_revision
 from ..mesh_validation import MAX_VERTICES, MAX_EDGES, MAX_FACES, MAX_CORNERS
 
 
@@ -74,6 +75,7 @@ def get_mesh(args, _context):
     if offset > len(values): _fail("Offset exceeds element count.")
     end = min(offset + args["limit"], len(values))
     result = _summary(obj)
+    result['mesh_revision'] = mesh_revision(obj.data)
     result.update(domain=domain, offset=offset, next_offset=end if end < len(values) else None,
                   elements=[{"index": i, "value": values[i], **({"smooth": smooth[i]} if domain == "faces" else {})} for i in range(offset,end)])
     return result

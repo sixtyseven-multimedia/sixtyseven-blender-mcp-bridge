@@ -23,6 +23,8 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_edit_mesh` | write | source `name`, unused `new_name`, `expected_revision`, `operation`, and [operation settings](#mesh-edit-settings) |
 | `blender_delete_objects` | destructive | 1-50 exact names; no wildcards |
 | `blender_render_preview` | read-only | 64-1024 width/height, max 1,048,576 pixels, max 64 samples |
+| `blender_show_preview` | read-only | Same view inputs and limits, with interactive image sharing in compatible clients |
+| `blender_get_operation_status` | read-only | Exactly one operation ID or request UUID in the current bridge session |
 | `blender_save_copy` | write | relative `.blend` path under project root, no overwrite |
 
 Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint: false`, `destructiveHint: false`. Preview returns an MCP image content block plus metadata.
@@ -86,7 +88,7 @@ Generic shader writes are not provided by these tools.
 
 ## Side Effects
 
-- Read-only tools do not persist scene changes. `blender_render_preview` temporarily changes render settings and restores them in `finally`.
+- Read-only tools do not persist scene changes. `blender_render_preview` restores temporary render settings and removes modeling scenes after rendering.
 - Write tools mutate the active Blender scene but do not write files unless the tool is `blender_save_copy`.
 - `blender_remove_modifier` and `blender_delete_objects` push undo checkpoints where Blender supports it.
 - No tool publishes outside the local Blender process or configured project root.

@@ -36,4 +36,66 @@ d=call('analyze_geometry',name='Open Plane');assert d['boundary_edges']==4 and d
 call('add_modifier',object_name='Open Plane',modifier_type='solidify',thickness=.2)
 base=call('get_mesh',name='Open Plane');before=inv();e=call('evaluate_mesh',name='Open Plane',limit=2);assert e['counts']['vertices']==8 and e['next_offset']==2;assert inv()==before
 assert call('analyze_geometry',name='Open Plane',evaluated=True)['closed_oriented'];assert call('get_mesh',name='Open Plane')['revision']==base['revision']
+plane = bpy.data.objects['Open Plane']
+stack_before = tuple(mod.as_pointer() for mod in plane.modifiers)
+reject('add_modifier', object_name=plane.name, modifier_type='mirror',
+       mirror_object_name='Missing Mirror Target')
+assert tuple(mod.as_pointer() for mod in plane.modifiers) == stack_before
+mirror = call('add_modifier', object_name=plane.name, modifier_type='mirror',
+              mirror_object_name='Boolean A')
+assert plane.modifiers[mirror['name']].mirror_object == bpy.data.objects['Boolean A']
 print('PASS: custom sweep volume, Boolean analytic volumes, stale revisions, empty rejection, evaluated Solidify, diagnostics, cleanup')
+
+# H8.0: Bounded Bevel+Mirror and the distinction between stack and operand state.
+from blender_chatgpt_bridge.revision import require_evaluation_revision, tag_revision
+name = 'H8 Revision Witness'
+call('create_primitive', name=name, primitive_type='cube', location=[2, 0, 0])
+witness = bpy.data.objects[name]
+scene = bpy.context.scene
+anchor = bpy.data.objects.new('H8 Mirror Anchor', None)
+other = bpy.data.objects.new('H8 Mirror Equivalent', None)
+parent = bpy.data.objects.new('H8 Mirror Parent', None)
+for obj in (anchor, other, parent):
+    scene.collection.objects.link(obj)
+call('add_modifier', object_name=name, modifier_type='mirror', mirror_object_name=anchor.name)
+call('add_modifier', object_name=name, modifier_type='bevel', width=0.06, segments=3)
+before = call('evaluate_mesh', name=name)
+assert before['counts']['vertices'] > 16
+assert call('analyze_geometry', name=name, evaluated=True)['closed_oriented']
+anchor.location.x = 0.25
+moved = call('evaluate_mesh', name=name)
+assert moved['evaluation_revision'] != before['evaluation_revision']
+assert moved['object_revision'] == before['object_revision']
+try:
+    require_evaluation_revision(witness, scene, before['evaluation_revision'])
+except BridgeError as exc:
+    assert exc.code == 'REVISION_CONFLICT'
+else:
+    raise AssertionError('Stale evaluation revision was accepted')
+assert call('evaluate_mesh', name=name)['evaluation_revision'] == moved['evaluation_revision']
+anchor.parent = parent
+parent.location.y = 0.2
+parent.location.x = 0.25
+inherited = call('evaluate_mesh', name=name)
+assert inherited['evaluation_revision'] != moved['evaluation_revision']
+assert inherited['object_revision'] == moved['object_revision']
+other.matrix_world = anchor.matrix_world.copy()
+witness.modifiers[0].mirror_object = other
+swapped = call('evaluate_mesh', name=name)
+assert swapped['evaluation_revision'] != inherited['evaluation_revision']
+assert swapped['object_revision'] == inherited['object_revision']
+scene.collection.objects.unlink(other)
+reject('evaluate_mesh', name=name)
+before_tags = tag_revision(witness.data)
+base_before = call('get_mesh', name=name)
+tag = witness.data.attributes.new('mcp_tag_witness', 'BOOLEAN', 'POINT')
+tag.data[0].value = True
+base_after = call('get_mesh', name=name)
+assert tag_revision(witness.data) != before_tags
+assert base_after['mesh_revision'] == base_before['mesh_revision']
+attr = witness.data.attributes.new('h8_witness', 'FLOAT', 'POINT')
+attr.data[0].value = 1.0
+base_changed = call('get_mesh', name=name)
+assert base_changed['mesh_revision'] != base_after['mesh_revision']
+assert base_changed['revision'] == base_after['revision']
+print('PASS: H8.0 Bevel+Mirror, direct/parent motion, operand identity, revision guard, attribute/tag separation')

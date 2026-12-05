@@ -25,3 +25,5 @@ This add-on targets Blender 5.1 or newer.
     ```
 
 Do not expose the Blender bridge port publicly.
+
+H8.0 enables the interactive preview by default. Install the matching add-on and keep the built `dist/ui/` together with the STDIO server. Set `BLENDER_PREVIEW_UI=off` if you want to omit the interactive tool. Ordinary tools and native MCP previews remain available. See [visual preview](PREVIEW_UI.md).

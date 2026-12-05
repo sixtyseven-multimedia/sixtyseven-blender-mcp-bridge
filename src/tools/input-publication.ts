@@ -1,5 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { editMeshSchema } from "../bridge/mesh-schemas.js";
+import { addModifierSchema } from "../bridge/schemas.js";
+
+export const projectedInputs: ReadonlyMap<string, z.ZodType> = new Map<string, z.ZodType>([
+  ["blender_add_modifier", addModifierSchema],
+  ["blender_edit_mesh", editMeshSchema]
+]);
 
 type Usage = "required" | "optional" | { default: unknown };
 
@@ -12,6 +19,7 @@ const unsupported = (path: string): never => {
 /** Rebuild the public constraints; custom predicates stay in the original union. */
 const projectField = (schema: z.ZodType, path: string): z.ZodType => {
   if (schema instanceof z.ZodDiscriminatedUnion) return projectUnion(schema, path);
+  if (schema instanceof z.ZodObject) return projectObject(schema, path);
 
   const shape = jsonSchema(schema);
   delete shape.$schema;
@@ -61,6 +69,23 @@ const readField = (schema: z.ZodType): { inner: z.ZodType; usage: Usage } => {
   if (inner === schema) return { inner, usage: "required" };
   const omitted = schema.parse(undefined);
   return { inner, usage: omitted === undefined ? "optional" : { default: omitted } };
+};
+
+const projectObject = (schema: z.ZodObject, path: string): z.ZodObject => {
+  const shape = jsonSchema(schema);
+  if (shape.additionalProperties !== false ||
+      Object.keys(shape).some((key) => !["$schema", "type", "properties", "required", "additionalProperties", "description"].includes(key))) {
+    return unsupported(path);
+  }
+
+  return z.strictObject(Object.fromEntries(Object.entries(schema.shape as Record<string, z.ZodType>).map(([name, source]) => {
+    const { inner, usage } = readField(source);
+    let field = projectField(inner, `${path}.${name}`);
+    if (usage !== "required") field = field.optional();
+    const defaultNote = typeof usage === "object" ? `Default: ${JSON.stringify(usage.default)}.` : undefined;
+    const description = [inner.description, defaultNote].filter(Boolean).join(" ");
+    return [name, description ? field.describe(description) : field];
+  })));
 };
 
 const literalValue = (schema: unknown): string | undefined => {
@@ -127,12 +152,20 @@ const projectUnion = (union: z.ZodDiscriminatedUnion, path: string): z.ZodObject
 };
 
 export const inputForRegistration = (schema: z.ZodType, tool: string): z.ZodType => {
-  if (schema instanceof z.ZodObject) {
-    if (Object.keys(schema.shape).length === 0 && tool !== "blender_get_status") unsupported(tool);
+  const registered = projectedInputs.get(tool);
+  if (registered === undefined) {
+    if (!(schema instanceof z.ZodObject)) return unsupported(tool);
+    if (Object.keys(schema.shape).length === 0 && tool !== "blender_get_status") return unsupported(tool);
     return schema;
   }
-  if (!(schema instanceof z.ZodDiscriminatedUnion)) return unsupported(tool);
-  return projectUnion(schema, tool).superRefine((value, context) => {
+  if (registered !== schema) return unsupported(tool);
+  return projectRegisteredInput(schema, tool);
+};
+
+export const projectRegisteredInput = (schema: z.ZodType, tool: string): z.ZodObject => {
+  const projected = schema instanceof z.ZodObject ? projectObject(schema, tool) :
+    schema instanceof z.ZodDiscriminatedUnion ? projectUnion(schema, tool) : unsupported(tool);
+  return projected.superRefine((value, context) => {
     const result = schema.safeParse(value);
     if (!result.success) {
       for (const issue of result.error.issues) context.addIssue({ ...issue });

@@ -3,8 +3,8 @@
     "baseline-expectation.json": "67f3ca1cdaf147f7dc0d19c11f852f7359a997a5fa7843a5c3046eb1e3a52ac7",
     "expander-selftest.json": "7e2266eee6c9cdd27c7376d523291f2ca35ad521ad6dd91fafcf2afce1700962",
     "gap-register.json": "26d33d045e35ef6d8a5a0990ae1710abe2ff46a0494f2618268d3e9419b649cb",
-    "golden/publication.json": "9511bc0cf1084a1d52b2ed42b20a271ea226921d61e7cabd8bb8b39b2713773b",
-    "inventory.json": "94ce65307fa634d63c680f4d49f39a0a70b3a3e76738cb04e563b31654c21366",
+    "golden/publication.json": "d7e3cf0756fefd5c9be2f6840fb54107d0d8653bbb30f60ac83bc12ab8be3b05",
+    "inventory.json": "4ce01576dd8c564d6794757e3c6ae63bd5c5ffce2a4aae67172346434d2dc836",
     "limits.json": "4fc61cbc9ceae75217e80fa3c5a2e33acf0f0de87909758beb90b3bb8c5c3f70",
     "python-deviations.json": "8660b7570001b2070d8ba284b1fd1744028d7bd140f6943effc4fe0fadd82ddd",
     "reference-publication.json": "382ee4094ac6f7cf98d44e634b26b0ca990d052a411224e62a8f34d5ba8bac2d",
@@ -30,6 +30,7 @@
     "vectors/get_material_graph.json": "848f829eb40451ba6e8736b4441170405f9c5f1bbe2b2c1daaf4462337f8f56f",
     "vectors/get_mesh.json": "925bfa664f822fcf64207f838ca3db0b268106caf576f88ba831b79d3a4ff293",
     "vectors/get_object.json": "2c3f673c598b0625a9220ee1892ce905af71ca92c0a733051c99f4c57a5ec145",
+    "vectors/get_operation_status.json": "db3215d59989ac8a3cac65af956ff459140830938d982e2f37a9fcc8c0935d64",
     "vectors/get_scene_summary.json": "532638f38eb0e780750fda001970e271cca3b6a7073f40d767308d6a531340f8",
     "vectors/get_shader_capabilities.json": "6abd852f5818355bdaa6e84d67856e37ef1b40b92a1eca9c2c61b1d73853bc4c",
     "vectors/get_status.json": "82a42b4c4f334a40d0075f12fe61e74b943fa159db649cf5e9c89761a8392dd1",
@@ -38,7 +39,7 @@
     "vectors/loft_profiles.json": "b0f4c2eb89a8bfc13757e1fff70a8842500feb723a1a8b7619e5708b496f17db",
     "vectors/remove_modifier.json": "aa655ea60ab17316dfca023ede4725477ee2a32f60b99ef42a56b2d0f4772f4c",
     "vectors/rename_object.json": "3f7366a5561ff23e871c23e27f963ea357f4f43d2ae90f3ae29d084ae821f3e3",
-    "vectors/render_preview.json": "769d0f583cdb23b173cba6027de7d0bf82d1313c6a685e61a0f2266f8d9f2ce6",
+    "vectors/render_preview.json": "ec03c57a35c462708e4f82dae0d202675c8206898b28371104cb5cec34de0bfd",
     "vectors/save_copy.json": "ac389d88c217282b57ff6a2c84537c214f933b8182905fa91c1c9944af25199b",
     "vectors/set_shading.json": "da2c3b70bc6781478f1876942d50e8884e083e1dfa3be1b4ee76226aeb90775b",
     "vectors/set_transform.json": "aee5cc8070b4764d3db8187a521a13657ca915a39bc0fec1f55f8048c6122ce8",
@@ -78,7 +79,7 @@
     "loft_profiles": 26,
     "remove_modifier": 14,
     "rename_object": 14,
-    "render_preview": 39,
+    "render_preview": 42,
     "save_copy": 17,
     "set_shading": 15,
     "set_transform": 39,
@@ -86,6 +87,7 @@
     "set_world": 18,
     "sweep_custom_profile": 35,
     "sweep_profile": 26,
-    "update_light": 64
+    "update_light": 64,
+    "get_operation_status": 5
   }
 }

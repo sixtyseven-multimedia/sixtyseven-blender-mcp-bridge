@@ -46,7 +46,7 @@ Your assistant becomes a creative partner. Blender remains your creative environ
 | Visual Feedback     | Experimental interactive preview sharing with compatible hosts.                    |
 | File Management     | Save copies of your Blender project within configured file boundaries.             |
 
-38 standard MCP tools. One additional experimental preview tool.
+40 MCP tools by default, including interactive preview. Explicitly disabling interactive preview exposes 39 tools.
 
 Explore the [complete tool reference](docs/TOOL_REFERENCE.md).
 
@@ -227,23 +227,13 @@ Keep write operations in approval mode until you are familiar with the workflow.
 
 Start with a test scene rather than an important production project.
 
-## Experimental Visual Feedback
+## Visual Feedback
 
-The optional `blender_show_preview` tool introduces an interactive render preview for compatible MCP hosts.
+Interactive `blender_show_preview` is enabled by default. It supports the scene camera, Solid, Matcap, Wireframe and Solid-Wire. Click **Share image with model** in a compatible host and send a subsequent message to ask the model about the image.
 
-Enable it by setting:
+Set `BLENDER_PREVIEW_UI=off` to leave the interactive tool and its UI resource out of the catalog, then restart the MCP server and refresh client discovery. A client without MCP Apps can continue to use the other tools, including native MCP images from `blender_render_preview`.
 
-```text
-BLENDER_PREVIEW_UI=on
-```
-
-Restart the MCP server and refresh client tool discovery.
-
-The feature is disabled by default. Image sharing requires an explicit user interaction in supported hosts.
-
-Reliable multi-image creative workflows have not yet been established across all clients. The standard `blender_render_preview` tool remains available independently.
-
-Read the [preview documentation, privacy information and compatibility limits](docs/PREVIEW_UI.md).
+See the [preview guide](docs/PREVIEW_UI.md) for view parameters, sharing and client compatibility.
 
 ## Security
 

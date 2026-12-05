@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ERROR_CODES } from "../errors.js";
 
-export const PROTOCOL_VERSION = "1.0.0";
+export const PROTOCOL_VERSION = "1.1.0";
 export const MAX_BRIDGE_RESPONSE_BYTES = 5 * 1024 * 1024;
 export const MAX_BRIDGE_REQUEST_BYTES = 1024 * 1024;
 
@@ -69,6 +69,7 @@ export const operationNames = [
   "edit_mesh",
   "set_shading",
   "get_status",
+  "get_operation_status",
   "get_scene_summary",
   "get_object",
   "create_primitive",

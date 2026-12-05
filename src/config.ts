@@ -59,7 +59,7 @@ const parseBridgeUrl = (raw: string): URL => {
 };
 
 export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
-  const previewUi = env.BLENDER_PREVIEW_UI ?? "off";
+  const previewUi = env.BLENDER_PREVIEW_UI ?? "on";
   if (previewUi !== "on" && previewUi !== "off") {
     throw new ConfigError("BLENDER_PREVIEW_UI must be on or off.", "preview_ui_invalid", "BLENDER_PREVIEW_UI");
   }

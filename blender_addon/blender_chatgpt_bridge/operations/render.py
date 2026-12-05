@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import base64
-import os
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
 from ..protocol import MAX_PREVIEW_BYTES, BridgeError
+from .preview_views import modeling_scene
 
 
 def _bpy() -> Any:
@@ -33,6 +34,7 @@ def _snapshot(scene: Any) -> dict[str, Any]:
     return {
         "resolution_x": render.resolution_x,
         "resolution_y": render.resolution_y,
+        "resolution_percentage": render.resolution_percentage,
         "filepath": render.filepath,
         "film_transparent": render.film_transparent,
         "file_format": image_settings.file_format,
@@ -48,6 +50,7 @@ def _restore(scene: Any, snapshot: dict[str, Any]) -> None:
     image_settings = render.image_settings
     render.resolution_x = snapshot["resolution_x"]
     render.resolution_y = snapshot["resolution_y"]
+    render.resolution_percentage = snapshot["resolution_percentage"]
     render.filepath = snapshot["filepath"]
     render.film_transparent = snapshot["film_transparent"]
     image_settings.file_format = snapshot["file_format"]
@@ -69,8 +72,17 @@ def _cleanup_stale(temp_dir: Path) -> None:
 
 def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
     bpy = _bpy()
-    scene = bpy.context.scene
-    camera = _camera(args.get("camera_name"))
+    mode = args.get("view_mode", "scene")
+    view_context = (
+        nullcontext((bpy.context.scene, _camera(args.get("camera_name"))))
+        if mode == "scene" else modeling_scene(bpy, mode, args.get("view", "iso"), args.get("focus_names"), args["samples"])
+    )
+    with view_context as (scene, camera):
+        return _render(args, context, scene, camera)
+
+
+def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict[str, Any]:
+    bpy = _bpy()
     temp_dir = Path(context.temp_dir or Path.home() / ".cache" / "blender-mcp-bridge")
     temp_dir.mkdir(parents=True, exist_ok=True)
     _cleanup_stale(temp_dir)
@@ -82,20 +94,21 @@ def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
         scene.camera = camera
         scene.render.resolution_x = args["width"]
         scene.render.resolution_y = args["height"]
+        scene.render.resolution_percentage = 100
         scene.render.filepath = str(target)
         scene.render.film_transparent = args.get("transparent_background", False)
         scene.render.image_settings.file_format = "JPEG" if args["format"] == "jpeg" else "PNG"
         scene.render.image_settings.quality = args["quality"]
         if hasattr(scene, "cycles"):
             scene.cycles.samples = args["samples"]
-        bpy.ops.render.render(write_still=True)
+        bpy.ops.render.render(scene=scene.name, write_still=True)
         if not target.exists():
             raise BridgeError("RENDER_FAILED", "Preview file was not produced.", status=500)
         data = target.read_bytes()
         if len(data) > MAX_PREVIEW_BYTES and args["format"] == "jpeg":
             for quality in (70, 55, 40, 30):
                 scene.render.image_settings.quality = quality
-                bpy.ops.render.render(write_still=True)
+                bpy.ops.render.render(scene=scene.name, write_still=True)
                 data = target.read_bytes()
                 if len(data) <= MAX_PREVIEW_BYTES:
                     break

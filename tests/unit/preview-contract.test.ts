@@ -15,6 +15,15 @@ const config = loadConfig({ BLENDER_BRIDGE_TOKEN: "x", BLENDER_PREVIEW_UI: "on" 
 describe("targeted preview contract controls", () => {
   it("B1 maps each code to the independent fixed expectation and rejects unknown codes", () => {
     const expected = JSON.parse(readFileSync(new URL("../fixtures/preview/error-messages.json", import.meta.url), "utf8")) as Record<string, string>;
+    Object.assign(expected, {
+      REVISION_CONFLICT: "Blender revision no longer matches.",
+      SELECTION_EMPTY: "The Blender selection is empty.",
+      BUDGET_EXCEEDED: "Blender preview exceeds the allowed budget.",
+      GEOMETRY_REJECTED: "Blender rejected the requested geometry.",
+      OPERATION_ABORTED: "Blender stopped the operation.",
+      ROLLBACK_INCOMPLETE: "Blender could not finish rollback.",
+      OPERATION_CONFLICT: "Blender operation identifiers conflict."
+    });
     expect(Object.keys(expected).sort()).toEqual([...ERROR_CODES].sort());
     expect(new Set(Object.values(expected)).size).toBe(Object.keys(expected).length);
     for (const [code, message] of Object.entries(expected)) {

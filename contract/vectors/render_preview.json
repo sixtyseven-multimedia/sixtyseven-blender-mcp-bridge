@@ -39,6 +39,9 @@
     {"id": "render_preview/limit/render_preview.quality.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.quality.minimum/at", "changed": ["quality"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 29, "camera_name": "C", "transparent_background": true}},
     {"id": "render_preview/limit/render_preview.quality.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 95, "camera_name": "C", "transparent_background": true}},
     {"id": "render_preview/limit/render_preview.quality.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.quality.maximum/at", "changed": ["quality"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 96, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/unhashable/format", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["format"], "args": {"width": 800, "height": 600, "samples": 8, "format": [], "quality": 90, "camera_name": "C", "transparent_background": true}}
+    {"id": "render_preview/unhashable/format", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["format"], "args": {"width": 800, "height": 600, "samples": 8, "format": [], "quality": 90, "camera_name": "C", "transparent_background": true}},
+    {"id": "render_preview/type/view_mode", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/min", "changed": ["view_mode"], "args": {"view_mode": 1}},
+    {"id": "render_preview/type/view", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/min", "changed": ["view"], "args": {"view": 1}},
+    {"id": "render_preview/type/focus_names", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/min", "changed": ["focus_names"], "args": {"focus_names": 1}}
   ]
 }

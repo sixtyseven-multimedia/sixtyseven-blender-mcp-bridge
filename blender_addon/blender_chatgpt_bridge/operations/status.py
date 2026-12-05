@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ..h8_fields import CAPABILITIES
+
 from typing import Any
 
 from ..protocol import BRIDGE_VERSION, MAX_SCENE_OBJECTS, PROTOCOL_VERSION
@@ -26,6 +28,13 @@ def _relative_blend_path(filepath: str, project_root: str | None) -> str | None:
     return path.name
 
 
+def get_operation_status(args: dict[str, Any], context: Any) -> dict[str, Any]:
+    if context.queue is None:
+        from ..protocol import BridgeError
+        raise BridgeError("UNSUPPORTED_OPERATION", "Operation status needs a running bridge session.")
+    return context.queue.operation_status(**args)
+
+
 def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
     bpy = _bpy()
     scene = bpy.context.scene
@@ -37,6 +46,8 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
         "loaded_operations": sorted(OPERATIONS),
         "bridge_version": BRIDGE_VERSION,
         "protocol_version": PROTOCOL_VERSION,
+        "session_id": context.queue.session_id if context.queue is not None else None,
+        "capabilities": list(CAPABILITIES),
         "blender_version": bpy.app.version_string,
         "blend_filepath": _relative_blend_path(filepath, context.project_root),
         "has_unsaved_changes": bool(getattr(bpy.data, "is_dirty", False)),

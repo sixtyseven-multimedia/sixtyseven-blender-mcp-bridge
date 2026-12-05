@@ -934,7 +934,10 @@
           "camera_name": "optional",
           "transparent_background": {
             "default": false
-          }
+          },
+          "view_mode": "optional",
+          "view": "optional",
+          "focus_names": "optional"
         }
       }
     },
@@ -949,6 +952,15 @@
           "create_directories": {
             "default": false
           }
+        }
+      }
+    },
+    "get_operation_status": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "operation_id": "optional",
+          "request_id": "optional"
         }
       }
     }

@@ -34,7 +34,7 @@ export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig):
   if (config.previewUi) {
     let html: string;
     try {
-      html = readFileSync(new URL("./ui/preview.html", import.meta.url), "utf8");
+      html = readFileSync(new URL("../dist/ui/preview.html", import.meta.url), "utf8");
     } catch {
       throw new ConfigError("Preview UI bundle is missing.", "preview_bundle_missing", "BLENDER_PREVIEW_UI");
     }

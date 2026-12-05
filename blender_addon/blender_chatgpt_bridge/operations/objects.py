@@ -154,6 +154,10 @@ def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         "solidify": "SOLIDIFY",
         "mirror": "MIRROR",
     }
+    mirror_object_name = args.get("mirror_object_name")
+    mirror_object = None
+    if modifier_type == "mirror" and mirror_object_name:
+        mirror_object = _get_object(mirror_object_name)
     modifier_name = args.get("modifier_name") or modifier_type
     modifier = obj.modifiers.new(modifier_name, blender_types[modifier_type])
     if modifier_type == "bevel":
@@ -171,8 +175,8 @@ def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         modifier.use_axis = args["use_axis"]
         modifier.use_mirror_merge = args["merge"]
         modifier.merge_threshold = args["merge_threshold"]
-        if args.get("mirror_object_name"):
-            modifier.mirror_object = _get_object(args["mirror_object_name"])
+        if mirror_object is not None:
+            modifier.mirror_object = mirror_object
     return modifier_summary(modifier)
 
 

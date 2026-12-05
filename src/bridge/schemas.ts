@@ -1,3 +1,4 @@
+import { H8_FIELDS } from "./h8-fields.js";
 import { z } from "zod";
 
 export const MAX_NAME_LENGTH = 128;
@@ -330,10 +331,21 @@ export const renderPreviewSchema = z
     format: z.enum(["jpeg", "png"]).default("jpeg"),
     quality: z.number().int().min(30).max(95).default(85),
     camera_name: objectNameSchema.optional(),
-    transparent_background: z.boolean().default(false)
+    transparent_background: z.boolean().default(false),
+    view_mode: z.enum(H8_FIELDS.PREVIEW_MODES).optional(),
+    view: z.enum(H8_FIELDS.PREVIEW_VIEWS).optional(),
+    focus_names: z.array(objectNameSchema).min(1).max(H8_FIELDS.MAX_FOCUS_NAMES).optional()
   })
   .strict()
   .superRefine((value, context) => {
+    const sceneCamera = (value.view_mode ?? "scene") === "scene";
+    if (sceneCamera && (value.focus_names !== undefined || (value.view !== undefined && value.view !== "camera")) ||
+        !sceneCamera && (value.view === "camera" || value.camera_name !== undefined)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["view"], message: "Use a scene camera or a modeling view with optional focus objects." });
+    }
+    if (value.focus_names && new Set(value.focus_names).size !== value.focus_names.length) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["focus_names"], message: "Focus names must be distinct." });
+    }
     if (value.width * value.height > 1_048_576) {
       context.addIssue({ code: z.ZodIssueCode.custom, message: "Preview pixel count must not exceed 1,048,576." });
     }

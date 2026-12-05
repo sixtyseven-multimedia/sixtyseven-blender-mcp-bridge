@@ -25,3 +25,7 @@ The MVP is local-only:
 This differs from broad Blender Python API MCP servers: this project exposes only allowlisted operations and intentionally avoids LLM-generated code execution.
 
 See [docs/SECURITY.md](docs/SECURITY.md) for the detailed threat model.
+
+## H8.0 interactive preview
+
+With interactive preview enabled, catalog discovery performs no rendering or image transfer. Rendered widget images remain subject to the existing size and metadata checks, and attaching one to the model requires an explicit user action. The operation registry omits image payloads and bounds retained status results.

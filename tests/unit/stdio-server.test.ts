@@ -12,7 +12,7 @@ import { startStdioServer } from "../../src/stdio-server.js";
 import { makeToolHandler } from "../../src/tools/common.js";
 import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 
-const config = loadConfig({ BLENDER_BRIDGE_TOKEN: "x".repeat(43), BLENDER_BRIDGE_URL: "http://127.0.0.1:9" });
+const config = loadConfig({ BLENDER_BRIDGE_TOKEN: "x".repeat(43), BLENDER_BRIDGE_URL: "http://127.0.0.1:9", BLENDER_PREVIEW_UI: "off" });
 
 const recording = () => {
   const lines: Record<string, unknown>[] = [];

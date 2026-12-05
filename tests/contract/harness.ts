@@ -63,7 +63,7 @@ export const startMockBridge = async (): Promise<MockBridge> => {
 };
 
 export const mockConfig = (bridge: MockBridge): AppConfig => {
-  const config = loadConfig({ BLENDER_BRIDGE_TOKEN: "contract-token", BLENDER_BRIDGE_URL: bridge.url.href });
+  const config = loadConfig({ BLENDER_BRIDGE_TOKEN: "contract-token", BLENDER_BRIDGE_URL: bridge.url.href, BLENDER_PREVIEW_UI: "off" });
   if (config.blenderBridgeUrl.port !== bridge.url.port) throw new Error("Configuration does not point at the mock bridge.");
   return config;
 };
