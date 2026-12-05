@@ -32,6 +32,8 @@ V6 remains its own accepted test. Before an authorized A5 live run:
 
 The owner authorized targeted fixes to B1 and B2. Custom Bevel revisions now cover the authored ordered points, both handle types, preset, clipping and sampling settings. Point selection does not change the digest. The targeted follow-up to Hippocampus #349 rejects custom profiles with `FREE` or `ALIGN` handles using `GEOMETRY_REJECTED` because their authored coordinates are unavailable through Blender RNA. The runtime regression checks both handle positions through both evaluated read tools and confirms that the base mesh remains readable. Previously supported evaluation of objects with viewport-disabled foreign modifiers is restored. Active unsupported modifiers still fail before evaluation. The Blender regression checks both public reads, profile geometry and revision changes, stale revision refusal and the inactive/active modifier distinction.
 
+Hippocampus #351 confirmed B1 and B2 on `fdbcc80` and reported N8. The N8 patch skips custom profile capture for viewport-disabled Bevel modifiers. The modifier's scalar state, including `show_viewport`, still participates in the revision. The isolated Blender regression checks both handle types and positions through both evaluated reads, stable revisions and unchanged legacy geometry while disabled, refusal upon re-enabling, and revision changes when toggling visibility of a supported custom profile.
+
 | A6 finding | Disposition |
 |---|---|
 | N1 Mirror target identity in object revision | Deferred behavior change. Evaluation revision covers target identity and world transform. Revisit object-revision identity before H8.2 modifier management. |

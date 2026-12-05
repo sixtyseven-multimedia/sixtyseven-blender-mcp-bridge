@@ -147,7 +147,14 @@ assert call('evaluate_mesh', name=profile_name)['evaluation_revision'] == sampli
 profile.preset = 'STEPS'
 profile.update()
 profile_obj.update_tag()
-assert call('evaluate_mesh', name=profile_name)['object_revision'] != sampling['object_revision']
+preset = call('evaluate_mesh', name=profile_name)
+assert preset['object_revision'] != sampling['object_revision']
+bevel.show_viewport = False
+hidden_preset = call('evaluate_mesh', name=profile_name)
+assert hidden_preset['object_revision'] != preset['object_revision']
+assert hidden_preset['evaluation_revision'] != preset['evaluation_revision']
+bevel.show_viewport = True
+assert call('evaluate_mesh', name=profile_name)['evaluation_revision'] == preset['evaluation_revision']
 
 # Blender RNA does not expose these handle coordinates.
 for handle_type in ('FREE', 'ALIGN'):
@@ -155,6 +162,8 @@ for handle_type in ('FREE', 'ALIGN'):
         name = f'A6 Bevel {handle_type} {handle_field}'
         call('create_primitive', name=name, primitive_type='cube')
         obj = bpy.data.objects[name]
+        read_paths = (('evaluate_mesh', {}), ('analyze_geometry', {'evaluated': True}))
+        baseline = [call(operation, name=name, **kwargs) for operation, kwargs in read_paths]
         call('add_modifier', object_name=name, modifier_type='bevel', width=0.15, segments=6)
         modifier = obj.modifiers[0]
         modifier.profile_type = 'CUSTOM'
@@ -166,7 +175,18 @@ for handle_type in ('FREE', 'ALIGN'):
         assert getattr(custom.points[1], handle_field) == handle_type
         base = call('get_mesh', name=name)['mesh_revision']
         before = inv()
-        for operation, kwargs in (('evaluate_mesh', {}), ('analyze_geometry', {'evaluated': True})):
+        modifier.show_viewport = False
+        assert modifier.show_render
+        for (operation, kwargs), original in zip(read_paths, baseline):
+            hidden = call(operation, name=name, **kwargs)
+            assert hidden['revision'] == original['revision']
+            assert hidden['counts'] == original['counts']
+            assert hidden['object_revision'] != original['object_revision']
+            assert hidden['evaluation_revision'] != original['evaluation_revision']
+            assert call(operation, name=name, **kwargs) == hidden
+
+        modifier.show_viewport = True
+        for operation, kwargs in read_paths:
             try:
                 call(operation, name=name, **kwargs)
             except BridgeError as exc:

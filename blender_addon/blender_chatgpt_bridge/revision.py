@@ -121,7 +121,7 @@ def _stack(digest, obj):
                 continue
             if prop.type in {"BOOLEAN", "INT", "FLOAT", "ENUM", "STRING"}:
                 digest.add((key, getattr(modifier, key)))
-        if modifier.type == "BEVEL" and modifier.profile_type == "CUSTOM":
+        if modifier.type == "BEVEL" and modifier.show_viewport and modifier.profile_type == "CUSTOM":
             if modifier.custom_profile is None:
                 raise BridgeError("GEOMETRY_REJECTED", "Custom Bevel profile is unavailable.", status=409)
             _bevel_profile(digest, modifier.custom_profile)
