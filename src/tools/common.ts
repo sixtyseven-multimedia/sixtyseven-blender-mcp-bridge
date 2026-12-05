@@ -1,4 +1,3 @@
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { z } from "zod";
 import { BridgeError } from "../errors.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
@@ -31,7 +30,21 @@ export interface ToolHandlerOptions {
   renderTimeoutMs: number;
 }
 
-export type ToolResult = CallToolResult;
+export interface ToolRequestContext {
+  signal?: AbortSignal;
+}
+
+export type ToolResult = {
+  content: (
+    | { type: "text"; text: string }
+    | { type: "image"; data: string; mimeType: string }
+  )[];
+  structuredContent?: Record<string, unknown>;
+  isError?: boolean;
+  _meta?: Record<string, unknown>;
+};
+
+export type ToolHandler = (args: unknown, context?: ToolRequestContext) => Promise<ToolResult>;
 
 export const readOnlyAnnotations: ToolAnnotations = {
   readOnlyHint: true,
@@ -75,7 +88,7 @@ const stripPreviewImage = (value: unknown): unknown => {
 
 export const makeToolHandler =
   (definition: ToolDefinition, client: BlenderBridgeClient, options: ToolHandlerOptions) =>
-  async (rawArgs: unknown, extra?: { signal?: AbortSignal }): Promise<ToolResult> => {
+  async (rawArgs: unknown, extra?: ToolRequestContext): Promise<ToolResult> => {
     const parsed = definition.inputSchema.safeParse(rawArgs ?? {});
     if (!parsed.success) {
       return {
@@ -113,7 +126,7 @@ export const makeToolHandler =
       const result = definition.operation === "render_preview" && !exposePreview
         ? stripPreviewImage(bridge.result)
         : bridge.result;
-      const content: CallToolResult["content"] = [{ type: "text", text: definition.text(result) }];
+      const content: ToolResult["content"] = [{ type: "text", text: definition.text(result) }];
       if (typeof imageBase64 === "string" && typeof mimeType === "string") {
         content.push({ type: "image", data: imageBase64, mimeType });
       }

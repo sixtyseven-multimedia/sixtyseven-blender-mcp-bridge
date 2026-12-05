@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { createSdkServer, registerSdkPreview, sdkToolRegistrar } from "./sdk/adapter.js";
 import type { BlenderBridgeClient } from "./bridge/client.js";
 import type { AppConfig } from "./config.js";
 import { getPackageVersion } from "./package-info.js";
@@ -17,20 +17,9 @@ export const SERVER_INSTRUCTIONS = [
   "Avoid deletion unless the user clearly asks for it."
 ].join(" ");
 
-export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig): McpServer => {
-  const server = new McpServer(
-    {
-      name: "blender-chatgpt-mcp",
-      version: getPackageVersion(),
-      description: SERVER_INSTRUCTIONS
-    },
-    {
-      capabilities: {
-        logging: {}
-      }
-    }
-  );
-  registerTools(server, client, config);
+export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig) => {
+  const server = createSdkServer(getPackageVersion(), SERVER_INSTRUCTIONS);
+  registerTools(sdkToolRegistrar(server), client, config);
   if (config.previewUi) {
     let html: string;
     try {
@@ -38,10 +27,7 @@ export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig):
     } catch {
       throw new ConfigError("Preview UI bundle is missing.", "preview_bundle_missing", "BLENDER_PREVIEW_UI");
     }
-    server.registerResource("blender-preview", PREVIEW_URI, { mimeType: PREVIEW_MIME }, (uri) => ({
-      contents: [{ uri: uri.href, mimeType: PREVIEW_MIME, text: html,
-        _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }]
-    }));
+    registerSdkPreview(server, PREVIEW_URI, PREVIEW_MIME, html);
   }
   return server;
 };

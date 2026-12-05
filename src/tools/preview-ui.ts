@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import { renderPreviewSchema } from "../bridge/schemas.js";
 import { ERROR_CODES, normalizeErrorCode, type ErrorCode } from "../errors.js";
-import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolResult } from "./common.js";
+import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolRequestContext, type ToolResult } from "./common.js";
 import { renderPreview } from "./render-core.js";
 
 export const PREVIEW_URI = "ui://blender-bridge/preview-v1.html";
@@ -86,7 +86,7 @@ export const previewFailure = (code: unknown, id?: unknown): ToolResult => {
 
 /** Explicit allowlist, never spread bridge data into a client-visible object. */
 export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolHandlerOptions) =>
-  async (args: unknown, extra?: { signal?: AbortSignal }): Promise<ToolResult> => {
+  async (args: unknown, extra?: ToolRequestContext): Promise<ToolResult> => {
     let id: string | undefined;
     try {
       const input = renderPreviewSchema.safeParse(args ?? {});

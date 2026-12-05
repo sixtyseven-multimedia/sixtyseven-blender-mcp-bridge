@@ -1,7 +1,7 @@
 // STDIO-Eingang für den gemeinsamen Kern: Protokollkanal und Lebenszyklus (Vertrag, Abschnitte 3, 5 und 6).
 // Es gibt EINEN Server je Prozess für alle Gegenstellen; keine Trennung zwischen ihnen.
 import type { Readable, Writable } from "node:stream";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { prepareSdkStdio } from "./sdk/adapter.js";
 import { z } from "zod";
 import type { BlenderBridgeClient } from "./bridge/client.js";
 import type { AppConfig } from "./config.js";
@@ -100,7 +100,7 @@ export const startStdioServer = async (
     const text = error instanceof Error ? error.message : "";
     throw catalogError(effectiveTools(config).find((definition) => text.includes(definition.name))?.name);
   }
-  const transport = new StdioServerTransport(io.stdin, io.stdout, { maxBufferSize: MAX_INPUT_BYTES });
+  const transport = prepareSdkStdio(server, io.stdin, io.stdout, MAX_INPUT_BYTES);
 
   let closing: Promise<void> | undefined;
   const close = (reason: ShutdownReason): Promise<void> => {
@@ -128,7 +128,7 @@ export const startStdioServer = async (
           }
         });
       // server.close() bricht im SDK alle laufenden Handler ab; deren Abbruch erreicht die Bridge-Anfragen.
-      server
+      transport
         .close()
         .then(() => client.whenIdle())
         .then(flushed)
@@ -141,20 +141,19 @@ export const startStdioServer = async (
   };
 
   // PK6, PK7: Ereignis ohne Inhalt; Meldungen von SDK und Parser werden nie ausgegeben.
-  server.server.onerror = (error: Error) => {
-    if (error.message.startsWith("ReadBuffer exceeded")) {
+  transport.onProtocolError((kind) => {
+    if (kind === "input_limit") {
       logger.error("protocol_error", { kind: "input_limit" });
       void close("input_limit");
       return;
     }
-    const invalidLine = error instanceof SyntaxError || error.name === "ZodError" || error.name === "$ZodError";
-    logger.warn("protocol_error", { kind: invalidLine ? "invalid_line" : "transport" });
-  };
+    logger.warn("protocol_error", { kind });
+  });
   io.stdout.on("error", () => {
     void close("broken_pipe");
   });
 
-  await server.connect(transport);
+  await transport.connect();
 
   // LZ4: Der SDK-Transport reagiert nicht selbst auf das Ende von stdin.
   const onInputEnd = () => {

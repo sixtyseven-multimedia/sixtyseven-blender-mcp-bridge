@@ -36,6 +36,15 @@ export default tseslint.config(
     }
   },
   {
+    files: ["src/**/*.ts"],
+    ignores: ["src/sdk/adapter.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{ regex: "^@modelcontextprotocol/" }]
+      }]
+    }
+  },
+  {
     files: ["tests/**/*.ts"],
     rules: {
       "@typescript-eslint/no-non-null-assertion": "off"
