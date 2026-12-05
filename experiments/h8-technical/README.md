@@ -27,3 +27,19 @@ V6 remains its own accepted test. Before an authorized A5 live run:
 2. Start the named candidate in a fresh isolated Blender GUI at planned port 18767 with its own profile, its own project root and a copy of `a5-technical-fixture.blend`. Check the candidate commit, installed add-on and STDIO build, active A5 scene, Mirror/Bevel stack, capabilities and tool catalog before discovery. Leave production clients and credentials as configured.
 3. Only after explicit A5 authorization, select the candidate's private test route in a new chat. Use the existing A5 scene and camera. Proposed call: `blender_show_preview` with `view_mode: "scene"`, `view: "camera"`, `camera_name: "A5 Camera"`, `width: 512`, `height: 512`, `samples: 16`, `format: "png"`. The owner shares the widget image and sends a subsequent message. Chatty checks the mirrored silhouette, visible seam and beaded bevel edges. Apply the A5 call limit and stop conditions from revision 4.
 4. Save the sight finding and readback with the named commit, then close the candidate test route and GUI. A6, H8.0 acceptance and all operating changes are separate.
+
+## A6 targeted follow-up to fd51b93
+
+The owner authorized targeted fixes to B1 and B2. Custom Bevel revisions now cover the authored ordered points, both handle types, preset, clipping and sampling settings. Point selection does not change the digest. Previously supported evaluation of objects with viewport-disabled foreign modifiers is restored. Active unsupported modifiers still fail before evaluation. The Blender regression checks both public reads, profile geometry and revision changes, stale revision refusal and the inactive/active modifier distinction.
+
+| A6 finding | Disposition |
+|---|---|
+| N1 Mirror target identity in object revision | Deferred behavior change. Evaluation revision covers target identity and world transform. Revisit object-revision identity before H8.2 modifier management. |
+| N2 get_mesh can fail additive revision capture on unsuitable data | Deferred compatibility change. Documented; consider retaining the legacy response with explicit mesh-revision availability on unsupported or over-budget data. |
+| N3 Existing evaluation error codes and text | Corrected for legacy animated/constrained/shape-key, foreign active modifier and non-simple Solidify refusals. Regression asserts the historical validation envelope for active Array and shape keys. New stack limits retain their H8-specific refusal. |
+| N4 Register rejection reasons | Corrected by adding `session_mismatch` and `operation_register_full` in error details. Existing codes and texts are preserved. |
+| N5 Reject new writes while an operation runs | Deferred queue-policy change pending separate approval. Current queue behavior and write-lock behavior remain distinct. |
+| N6 Documentation drift | Corrected protocol version, tool count, preview status, view parameters, revision fields, supported modifier scope and error-code reference. |
+| N7 UV selection affects mesh revision | Deferred revision-semantics change. Record the three UV selection attributes for a future explicitly reviewed exclusion. |
+
+Product backlog: P1 support active modifiers in modeling views within the evaluation allowlist and budget; P2 preserve or explicitly account for smooth/sharp shading in detached preview copies; P3 measure and refine conservative topology budgets without weakening preflight checks. These are future changes. The Edge DOM gap, hosted client maximum wait, explicit old/new compatibility matrix gap and public checkpoint-restore phase remain recorded A6 observations. No V1/V6 repetition or new full independent audit is scheduled.

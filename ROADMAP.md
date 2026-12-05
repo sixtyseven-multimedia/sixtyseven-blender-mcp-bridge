@@ -137,9 +137,9 @@ The roadmap order is provisional beyond the next shader editing contract increme
 
 ## H8.0 — Foundation and visual return
 
-Status on 2026-12-05: development in progress. V1 passed owner acceptance for ChatGPT and Claude Code. The Claude Desktop compatibility check is deferred to commissioning. V6 passed owner acceptance for scene, solid, matcap, wireframe and solid-wire. See [V6 experiment evidence](experiments/h8-v6/README.md).
+Status on 2026-12-05: H8.0 candidate under targeted A6 follow-up. V1 passed owner acceptance for ChatGPT and Claude Code. The Claude Desktop compatibility check is deferred to commissioning. V6 passed owner acceptance for scene, solid, matcap, wireframe and solid-wire. See [V6 experiment evidence](experiments/h8-v6/README.md).
 
-The owner designated visual return as a regular product feature for the upcoming integration. Once that integration is authorized and implemented, the repository and product will default to `BLENDER_PREVIEW_UI=on`, retain explicit `off`, keep deliberate user sharing, and support all five view modes. Update the product and user documentation with the integration. The current runtime configuration still defaults to off.
+The H8.0 candidate treats visual return as a regular product feature with `BLENDER_PREVIEW_UI=on` by default, explicit `off`, deliberate user sharing and five view modes. The separate A5 live proof passed on the first candidate. Owner acceptance and authorization to change the operating configuration remain separate.
 
 | Pending work | Dependency or acceptance gate |
 | --- | --- |

@@ -93,10 +93,23 @@ def _id(value):
     return value.session_uid if value is not None else None
 
 
+def _bevel_profile(digest, profile):
+    # The sampled segments are derived from the authored curve and modifier segment count.
+    digest.add(("custom_profile", profile.preset, profile.use_clip,
+                profile.use_sample_straight_edges, profile.use_sample_even_lengths,
+                len(profile.points)))
+    for point in profile.points:
+        digest.add((point.location, point.handle_type_1, point.handle_type_2))
+
+
 def _stack(digest, obj):
     for modifier in obj.modifiers:
         if modifier.type not in MODIFIER_TYPES:
-            raise BridgeError("GEOMETRY_REJECTED", "Unsupported modifier in object revision.", status=409)
+            if modifier.show_viewport:
+                raise BridgeError("GEOMETRY_REJECTED", "Unsupported modifier in object revision.", status=409)
+            # Its ordered presence is known, but its parameters cannot affect viewport geometry.
+            digest.add((modifier.name, modifier.type, False))
+            continue
         digest.add((modifier.name, modifier.type))
         for prop in modifier.bl_rna.properties:
             key = prop.identifier
@@ -104,6 +117,10 @@ def _stack(digest, obj):
                 continue
             if prop.type in {"BOOLEAN", "INT", "FLOAT", "ENUM", "STRING"}:
                 digest.add((key, getattr(modifier, key)))
+        if modifier.type == "BEVEL" and modifier.profile_type == "CUSTOM":
+            if modifier.custom_profile is None:
+                raise BridgeError("GEOMETRY_REJECTED", "Custom Bevel profile is unavailable.", status=409)
+            _bevel_profile(digest, modifier.custom_profile)
 
 
 def object_revision(obj):

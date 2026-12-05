@@ -21,8 +21,9 @@ class RegistryTests(unittest.TestCase):
             job = self.submit(queue, str(index), f"operation-{index}")
             queue.execute_pending(lambda *_: {"index": index})
             self.assertTrue(job.event.is_set())
-        with self.assertRaisesRegex(BridgeError, "register is full"):
+        with self.assertRaisesRegex(BridgeError, "register is full") as full:
             self.submit(queue, "500", "overflow")
+        self.assertEqual(full.exception.details, {"reason": "operation_register_full"})
         known = self.submit(queue, "0", "duplicate")
         self.assertEqual(known.response["result"], {"index": 0})
         self.assertEqual(queue.depth, 0)
@@ -38,6 +39,7 @@ class RegistryTests(unittest.TestCase):
             restarted.submit("stale", "test_write", {}, True,
                              operation_id="0", expected_session_id=queue.session_id)
         self.assertEqual(caught.exception.code, "OPERATION_CONFLICT")
+        self.assertEqual(caught.exception.details, {"reason": "session_mismatch"})
 
     def test_replay_during_run_and_timeout(self):
         queue = CommandQueue()

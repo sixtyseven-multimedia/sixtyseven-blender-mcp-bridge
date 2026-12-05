@@ -75,7 +75,7 @@ class PathQueueTests(unittest.TestCase):
 
         for job in (before, failing, after):
             self.assertTrue(job.started)
-            self.assertTrue(job.event.is_set())
+            self.assertTrue(job.event.is_set(), "Queue completion event was not signaled")
             self.assertIsNotNone(job.response)
             self.assertEqual(
                 job.response["request_id"], job.request_id

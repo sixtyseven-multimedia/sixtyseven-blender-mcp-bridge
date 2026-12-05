@@ -99,3 +99,89 @@ base_changed = call('get_mesh', name=name)
 assert base_changed['mesh_revision'] != base_after['mesh_revision']
 assert base_changed['revision'] == base_after['revision']
 print('PASS: H8.0 Bevel+Mirror, direct/parent motion, operand identity, revision guard, attribute/tag separation')
+
+# A6 B1: the authored curve controls evaluated geometry even when scalar settings stay fixed.
+profile_name = 'A6 Custom Bevel'
+call('create_primitive', name=profile_name, primitive_type='cube')
+profile_obj = bpy.data.objects[profile_name]
+call('add_modifier', object_name=profile_name, modifier_type='bevel', width=0.15, segments=6)
+bevel = profile_obj.modifiers[0]
+bevel.profile_type = 'CUSTOM'
+profile = bevel.custom_profile
+profile.update()
+profile_before = call('evaluate_mesh', name=profile_name)
+profile_base = call('get_mesh', name=profile_name)['mesh_revision']
+point = profile.points.add(0.35, 0.75)
+point.handle_type_1 = 'VECTOR'
+point.handle_type_2 = 'VECTOR'
+profile.update()
+profile_obj.update_tag()
+profile_after = call('evaluate_mesh', name=profile_name)
+assert profile_after['revision'] != profile_before['revision'], 'Fixture must change evaluated geometry'
+assert profile_after['object_revision'] != profile_before['object_revision'], 'Profile points must affect object revision'
+assert profile_after['evaluation_revision'] != profile_before['evaluation_revision']
+assert call('get_mesh', name=profile_name)['mesh_revision'] == profile_base
+assert call('analyze_geometry', name=profile_name, evaluated=True)['evaluation_revision'] == profile_after['evaluation_revision']
+
+try:
+    require_evaluation_revision(profile_obj, scene, profile_before['evaluation_revision'])
+except BridgeError as exc:
+    assert exc.code == 'REVISION_CONFLICT'
+else:
+    raise AssertionError('Guard accepted the revision before the profile edit')
+
+point.handle_type_1 = 'AUTO'
+profile.update()
+profile_obj.update_tag()
+handles = call('evaluate_mesh', name=profile_name)
+assert handles['object_revision'] != profile_after['object_revision']
+assert handles['evaluation_revision'] != profile_after['evaluation_revision']
+profile.use_sample_even_lengths = not profile.use_sample_even_lengths
+profile.update()
+profile_obj.update_tag()
+sampling = call('evaluate_mesh', name=profile_name)
+assert sampling['object_revision'] != handles['object_revision']
+assert sampling['evaluation_revision'] != handles['evaluation_revision']
+point.select = not point.select
+assert call('evaluate_mesh', name=profile_name)['evaluation_revision'] == sampling['evaluation_revision']
+profile.preset = 'STEPS'
+profile.update()
+profile_obj.update_tag()
+assert call('evaluate_mesh', name=profile_name)['object_revision'] != sampling['object_revision']
+
+# A6 B2: viewport-disabled unsupported modifiers are inert for established read paths.
+inert_name = 'A6 Disabled Array'
+call('create_primitive', name=inert_name, primitive_type='cube')
+inert_obj = bpy.data.objects[inert_name]
+mesh_before = call('evaluate_mesh', name=inert_name)
+analysis_before = call('analyze_geometry', name=inert_name, evaluated=True)
+array = inert_obj.modifiers.new('Viewport Disabled Array', 'ARRAY')
+array.count = 4
+array.show_viewport = False
+assert array.show_render, 'Render visibility must not affect viewport evaluation'
+mesh_after = call('evaluate_mesh', name=inert_name)
+analysis_after = call('analyze_geometry', name=inert_name, evaluated=True)
+for old, new in ((mesh_before, mesh_after), (analysis_before, analysis_after)):
+    assert new['revision'] == old['revision']
+    assert new['counts'] == old['counts']
+    assert len(new['evaluation_revision']) == 64
+array.show_viewport = True
+for operation, kwargs in (('evaluate_mesh', {}), ('analyze_geometry', {'evaluated': True})):
+    try:
+        call(operation, name=inert_name, **kwargs)
+    except BridgeError as exc:
+        assert exc.code == 'VALIDATION_ERROR'
+        assert exc.message == 'Only base meshes or one simple Solidify modifier supported.'
+    else:
+        raise AssertionError('Active unsupported modifier was accepted')
+assert len(inert_obj.modifiers) == 1 and array.show_viewport and array.count == 4
+array.show_viewport = False
+inert_obj.shape_key_add(name="Basis")
+try:
+    call('analyze_geometry', name=inert_name, evaluated=True)
+except BridgeError as exc:
+    assert exc.code == 'VALIDATION_ERROR'
+    assert exc.message == 'Animated/constrained/shape-key evaluation unsupported.'
+else:
+    raise AssertionError('Shape-key evaluation was accepted')
+print('PASS: custom Bevel profile revisions and disabled unsupported modifier compatibility')

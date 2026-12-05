@@ -7,7 +7,7 @@ Build with `npm run build` and ship the complete `dist/ui/`, including license n
 ## Views
 
 - `scene` uses the active or explicitly named camera and the scene render engine. It is the default.
-- `solid`, `matcap`, `wireframe` and `solid_wire` render bounded copies of visible base meshes with Workbench. Matcap uses the bundled clay-brown light. Active modifiers and shape keys in focused objects are rejected.
+- `solid`, `matcap`, `wireframe` and `solid_wire` render bounded copies of visible base meshes with Workbench. Matcap uses the bundled clay-brown light. Active modifiers and shape keys in focused objects are rejected. Modeling-view copies may omit smooth or sharp shading settings, so surface shading can differ from the scene-camera view.
 - Modeling views default to `iso` and also accept `front`, `back`, `left`, `right` or `top`. Supply up to 32 distinct `focus_names` to select visible meshes. Use `camera_name` only with `scene`.
 - Both preview tools use the same validated inputs and main-thread Blender queue. `blender_render_preview` returns a native MCP image. `blender_show_preview` supplies image bytes to the widget through result metadata.
 

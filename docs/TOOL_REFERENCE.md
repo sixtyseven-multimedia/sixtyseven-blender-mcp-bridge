@@ -20,6 +20,9 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_set_world` | write | background color and/or strength |
 | `blender_add_modifier` | write | exact `object_name`, `modifier_type`, optional `modifier_name`, and [variant settings](#modifier-settings) |
 | `blender_remove_modifier` | destructive | exact object and modifier name |
+| `blender_get_mesh` | read-only | exact `name`, `domain`, `offset`, `limit` |
+| `blender_evaluate_mesh` | read-only | exact `name`, `domain`, `offset`, `limit` |
+| `blender_analyze_geometry` | read-only | exact `name`, optional `evaluated` |
 | `blender_edit_mesh` | write | source `name`, unused `new_name`, `expected_revision`, `operation`, and [operation settings](#mesh-edit-settings) |
 | `blender_delete_objects` | destructive | 1-50 exact names; no wildcards |
 | `blender_render_preview` | read-only | 64-1024 width/height, max 1,048,576 pixels, max 64 samples |
@@ -28,6 +31,18 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_save_copy` | write | relative `.blend` path under project root, no overwrite |
 
 Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint: false`, `destructiveHint: false`. Preview returns an MCP image content block plus metadata.
+
+## Preview views
+
+Both preview tools accept `view_mode`: `scene` (default), `solid`, `matcap`, `wireframe` or `solid_wire`. For `scene`, use the current camera or `camera_name` and omit `view` or set it to `camera`. For a modeling view, `view` defaults to `iso` and also accepts `front`, `back`, `left`, `right` or `top`. Supply `focus_names` for one to 32 distinct visible meshes. Omit `camera_name` for modeling views.
+
+## Mesh revision and evaluation
+
+`blender_get_mesh` returns the existing `revision` and the additive `mesh_revision` for durable mesh data. A mesh outside the revision budget or with an unreadable attribute can fail revision capture. Evaluated reads add `object_revision` for the object and supported stack state, and `evaluation_revision` for the evaluated state, including identity and world transform of active mirror targets. Revisions include authored custom Bevel profile points and settings. The existing `revision` remains the geometry revision used by existing callers.
+
+The viewport evaluation allowlist covers Bevel, Subdivision Surface, simple Solidify and Mirror, subject to conservative geometry-growth limits. Viewport-disabled unsupported modifiers are accepted and have no evaluated geometry effect. Active unsupported modifiers keep the existing validation refusal. Modeling preview views have a separate, narrower base-mesh scope described in [Visual preview](PREVIEW_UI.md).
+
+H8.0 adds `REVISION_CONFLICT`, `SELECTION_EMPTY`, `BUDGET_EXCEEDED`, `GEOMETRY_REJECTED`, `OPERATION_ABORTED`, `ROLLBACK_INCOMPLETE` and `OPERATION_CONFLICT`. Register errors can distinguish `details.reason=session_mismatch` and `details.reason=operation_register_full`.
 
 ## Modifier settings
 

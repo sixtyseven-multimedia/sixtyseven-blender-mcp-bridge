@@ -33,7 +33,7 @@ MUTATIONS = [
         "skip_job_finalization",
         "finally:\n            self._finish(job)",
         "finally:\n            pass",
-        "unexpectedly identical",
+        "Queue completion event was not signaled",
     ),
     (
         "stop_queue_after_error",

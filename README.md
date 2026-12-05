@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Blender-5.1%2B-E87D0D?logo=blender&logoColor=white" alt="Blender">
   <img src="https://img.shields.io/badge/MCP-STDIO-367CB5" alt="MCP STDIO">
-  <img src="https://img.shields.io/badge/Tools-38%20%2B%201-E87D0D" alt="MCP Tools">
+  <img src="https://img.shields.io/badge/Tools-40-E87D0D" alt="MCP Tools">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
 </p>
 
@@ -43,7 +43,7 @@ Your assistant becomes a creative partner. Blender remains your creative environ
 | Lighting & Cameras  | Compose scenes with adjustable lights, cameras and world settings.                 |
 | Scene Management    | Inspect, duplicate, rename, transform and organize objects.                        |
 | Render Previews     | Render images directly from the active Blender scene.                              |
-| Visual Feedback     | Experimental interactive preview sharing with compatible hosts.                    |
+| Visual Feedback     | Interactive preview sharing with compatible hosts.                    |
 | File Management     | Save copies of your Blender project within configured file boundaries.             |
 
 40 MCP tools by default, including interactive preview. Explicitly disabling interactive preview exposes 39 tools.
@@ -256,7 +256,7 @@ See the [security documentation](docs/SECURITY.md).
 | [ChatGPT](docs/CHATGPT_SETUP.md)              | Connect through Secure MCP Tunnel.                  |
 | [Tool Reference](docs/TOOL_REFERENCE.md)      | Complete MCP tool inventory and published schemas.  |
 | [Architecture](docs/ARCHITECTURE.md)          | Components, communication and design decisions.     |
-| [Visual Feedback](docs/PREVIEW_UI.md)         | Experimental preview configuration and limitations. |
+| [Visual Feedback](docs/PREVIEW_UI.md)         | Interactive preview configuration and limitations. |
 | [Security](docs/SECURITY.md)                  | Trust boundaries and security considerations.       |
 | [Troubleshooting](docs/TROUBLESHOOTING.md)    | Diagnose common connection and runtime issues.      |
 

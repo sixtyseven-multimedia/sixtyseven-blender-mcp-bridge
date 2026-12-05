@@ -13,7 +13,7 @@ Codex starts the server as a local child process. For ChatGPT connector setups, 
 
 HTTP bridge worker threads never call `bpy`. They authenticate, parse bounded JSON, validate request envelopes, enqueue jobs, and wait. A `bpy.app.timers` callback runs on Blender's main thread and drains the command queue into fixed dispatcher functions.
 
-The protocol version is `1.0.0`. TypeScript and Python maintain matching conceptual schemas and stable error codes.
+The H8.0 protocol version is `1.1.0`. TypeScript and Python maintain matching conceptual schemas and stable error codes.
 
 ## Shader Capability Discovery
 

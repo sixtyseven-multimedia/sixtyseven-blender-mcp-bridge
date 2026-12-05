@@ -84,9 +84,11 @@ class CommandQueue:
                 if (
                     not mutating or len(operation_id) > H8_FIELDS["MAX_OPERATION_ID"]
                     or re.fullmatch(r"[A-Za-z0-9_-]+", operation_id) is None
-                    or expected_session_id != self.session_id
                 ):
                     raise BridgeError("OPERATION_CONFLICT", "Operation or session identifier is invalid.", status=409)
+                if expected_session_id != self.session_id:
+                    raise BridgeError("OPERATION_CONFLICT", "Operation or session identifier is invalid.", status=409,
+                                      details={"reason": "session_mismatch"})
                 payload = json.dumps([operation, args], sort_keys=True, separators=(",", ":"), allow_nan=False)
                 fingerprint = hashlib.sha256(payload.encode()).hexdigest()
                 existing = self._operation_jobs.get(operation_id)
@@ -95,7 +97,8 @@ class CommandQueue:
                         raise BridgeError("OPERATION_CONFLICT", "Operation identifier is already bound.", status=409)
                     return existing[1]
                 if len(self._operation_jobs) >= REGISTER_CAPACITY:
-                    raise BridgeError("BUDGET_EXCEEDED", "Session operation register is full.", status=429)
+                    raise BridgeError("BUDGET_EXCEEDED", "Session operation register is full.", status=429,
+                                      details={"reason": "operation_register_full"})
             self._prune_completed_locked()
             if request_id in self._completed:
                 job = CommandJob(request_id, operation, args, mutating)

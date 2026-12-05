@@ -28,9 +28,13 @@ def _preflight(obj):
     # Bound growth before asking Blender to evaluate any admitted modifier.
     mesh._bounds(obj.data)
     if obj.data.shape_keys or len(obj.constraints) or obj.animation_data:
-        raise BridgeError("GEOMETRY_REJECTED", "Animated/constrained/shape-key evaluation unsupported.", status=409)
+        mesh._fail("Animated/constrained/shape-key evaluation unsupported.")
     active = [modifier for modifier in obj.modifiers if modifier.show_viewport]
-    if len(active) > 4 or any(mod.type not in MODIFIER_TYPES for mod in active):
+    if any(mod.type not in MODIFIER_TYPES or (mod.type == "SOLIDIFY" and mod.solidify_mode != "EXTRUDE")
+           for mod in active):
+        # Keep the historical error for inputs already refused by the previous evaluator.
+        mesh._fail("Only base meshes or one simple Solidify modifier supported.")
+    if len(active) > 4:
         raise BridgeError("GEOMETRY_REJECTED", "Modifier stack is outside the evaluation allowlist.", status=409)
     base = obj.data
     if len(active) == 1 and active[0].type == "SOLIDIFY" and active[0].solidify_mode == "EXTRUDE":
@@ -47,8 +51,6 @@ def _preflight(obj):
                 raise BridgeError("BUDGET_EXCEEDED", "Subdivision exceeds evaluation budget.", status=409)
             growth *= 4 ** modifier.levels
         elif modifier.type == "SOLIDIFY":
-            if modifier.solidify_mode != "EXTRUDE":
-                raise BridgeError("GEOMETRY_REJECTED", "Only simple Solidify is supported.", status=409)
             growth *= 8
         elif modifier.type == "BEVEL":
             growth *= 8 * (modifier.segments + 1) ** 2
