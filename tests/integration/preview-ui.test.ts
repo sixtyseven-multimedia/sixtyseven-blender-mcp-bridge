@@ -8,6 +8,16 @@ import { baseEnv, startChild, TOKEN, until, type Child } from "../helpers/stdio.
 import { assertPreviewCatalog, assertNoPreviewLeak } from "../helpers/preview-contract.js";
 const children: Child[] = [];
 
+// Keep the historical preview fixtures frozen and use the shared STDIO expectations for H7.
+const stdioReference = JSON.parse(readFileSync(new URL("../reference/stdio-publication.json", import.meta.url), "utf8")) as {
+  tools: { name: string; inputSchema: unknown }[];
+};
+const h7Inputs = new Map(
+  stdioReference.tools
+    .filter(({ name }) => name === "blender_add_modifier" || name === "blender_edit_mesh")
+    .map(({ name, inputSchema }) => [name, inputSchema])
+);
+
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAARElEQVR4nO3PQQ0AIBDAsAP/nuGNAvZoFSzZOjNnyNi0dT8AXgPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeAwXHPAF/hInYAAAAAElFTkSuQmCC", "base64");
 const marker = "PRIVATE_SCENE_MARKER_NOT_FOR_MODEL_827495";
 let result: Record<string, unknown>;
@@ -73,7 +83,10 @@ describe("preview UI contract over real STDIO", () => {
       child.send({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
       const tools = (await child.reply(1)).result?.tools as { name: string }[];
       expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
-      assertPreviewCatalog(tools, ref.tools);
+      expect(h7Inputs.size).toBe(2);
+      assertPreviewCatalog(tools, ref.tools.map((tool) => h7Inputs.has(tool.name)
+        ? { ...tool, inputSchema: h7Inputs.get(tool.name) }
+        : tool));
       if (setting === "on") {
         child.send({ jsonrpc: "2.0", id: 2, method: "resources/list", params: {} });
         expect((await child.reply(2)).result?.resources).toEqual(ref.resources);
