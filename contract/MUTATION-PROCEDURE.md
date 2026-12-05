@@ -31,12 +31,22 @@ outside it, compares every run with an unmutated reference run and verifies that
 SM-B1 to SM-B4 and the controls NC-1 to NC-9; see `tests/contract/mutate.ts`. NC-6 to NC-9 produce the same
 rule-and-tool keys as a mutation and must still not count; the runner prints this for each of them.
 
-## Required in S2 (need the projection, not executable yet)
+## Required in S2
 
-The reference run is then the green implementation. Anchors are chosen when the code exists.
-The table fixes the expected **rules and tools** now. These are a coarse prediction only: the **exact violation
-lines** of every mutation must be written into the runner **before the first S2 mutation run** and reviewed
-with it. Entries are "appears" unless noted.
+The reference run is the green implementation. The historical table below records coarse predictions.
+The runner uses the exact lines frozen in `tests/contract/s2-expectations.json` and the source edits in
+`tests/contract/s2-mutations.ts`. Review both before the first S2 mutation run.
+
+The exact predictions were derived from the hand-authored publication, the reviewed Golden diff, the
+frozen vectors and the original runtime schemas. For publication defects the predicted schema changes
+were applied to those reference facts and evaluated by the contract engine without executing a source
+mutant. Startup expectations enumerate the named G1 probes. There are nine SM-P13 cases, one per forbidden
+keyword. The runner compares each unchanged control against every expectation.
+
+The coarse table does not constrain the exact predictions. Publishing defaults does not change JSON Schema
+acceptance (C5), because AJV treats them as annotations. The inserted defaults still alter SDK acceptance or
+arguments (C6/C7/C15). Requiring variant fields can also cause stale gap entries (C8). Restoring the nested
+union makes its variant-specific hint and gap checks fail (C8/C13). These effects are included in the exact lines.
 
 | ID | Mutation of the projection or guard | Expected new keys |
 |---|---|---|

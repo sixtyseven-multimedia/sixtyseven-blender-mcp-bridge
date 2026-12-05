@@ -203,7 +203,7 @@ export const zodInternalUses = (source: string): boolean => /(\.|\[["'])_(zod|de
 export const checkPublicZodOnly = (): Violation[] =>
   files(join(ROOT, "src"), /\.ts$/)
     .filter((path) => zodInternalUses(readFileSync(path, "utf8")))
-    .map((path) => ({ rule: "G2", tool: "*", subject: `Zod internals in ${relative(ROOT, path)}` }));
+    .map((path) => ({ rule: "G2", tool: "*", subject: `Zod internals in ${relative(ROOT, path).split("\\").join("/")}` }));
 
 // Assembled from parts so that this list does not match itself.
 export const WRITE_APIS = new RegExp(
