@@ -13,7 +13,9 @@ const unsupported = (path: string): never => {
 const projectField = (schema: z.ZodType, path: string): z.ZodType => {
   if (schema instanceof z.ZodDiscriminatedUnion) return projectUnion(schema, path);
 
-  const { $schema: _dialect, description: _description, ...shape } = jsonSchema(schema);
+  const shape = jsonSchema(schema);
+  delete shape.$schema;
+  delete shape.description;
   const only = (...names: string[]) => {
     if (Object.keys(shape).some((key) => key !== "type" && !names.includes(key))) unsupported(path);
   };
@@ -82,7 +84,7 @@ const projectUnion = (union: z.ZodDiscriminatedUnion, path: string): z.ZodObject
     if (!(option instanceof z.ZodObject) || jsonSchema(option).additionalProperties !== false) {
       return unsupported(path);
     }
-    return option.shape as z.ZodRawShape;
+    return option.shape;
   });
   const first = variants[0] ?? unsupported(path);
   const tags = Object.keys(first).filter((key) => variants.every((variant) => literalValue(variant[key]) !== undefined));
@@ -100,8 +102,9 @@ const projectUnion = (union: z.ZodDiscriminatedUnion, path: string): z.ZodObject
     const fields = uses.map(({ inner }) => projectField(inner, fieldPath));
     let field = fields[0] ?? unsupported(fieldPath);
     const constraints = (value: z.ZodType) => {
-      const { description: _description, ...rest } = jsonSchema(value);
-      return rest;
+      const shape = jsonSchema(value);
+      delete shape.description;
+      return shape;
     };
     if (!fields.every((other) => isDeepStrictEqual(constraints(field), constraints(other)))) unsupported(fieldPath);
 

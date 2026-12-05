@@ -29,10 +29,11 @@ it("preserves the modifier and mesh edit contracts through the STDIO child", asy
         expect(requests[0]?.args, vector.id).toEqual(vector.wire ?? vector.args);
       } else {
         expect(requests, vector.id).toHaveLength(0);
-        expect(result, vector.id).toMatchObject({
-          isError: true,
-          content: [{ type: "text", text: expect.stringMatching(/^MCP error -32602/) }]
-        });
+        const content = result?.content as { type: string; text?: string }[] | undefined;
+        expect(result?.isError, vector.id).toBe(true);
+        expect(content, vector.id).toHaveLength(1);
+        expect(content?.[0]?.type, vector.id).toBe("text");
+        expect(content?.[0]?.text, vector.id).toMatch(/^MCP error -32602/);
         expect(result?.structuredContent, vector.id).toBeUndefined();
       }
     }
