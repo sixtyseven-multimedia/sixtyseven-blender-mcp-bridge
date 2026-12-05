@@ -811,7 +811,8 @@
       "C3 edit_mesh | properties differ at 'selection': missing=[\"indices\",\"mode\"] unexpected=[]",
       "C4 edit_mesh | required differs at 'selection': missing=[\"mode\"] unexpected=[]",
       "C8 edit_mesh | stale register entry: edit_mesh/rule/R-SELECTION-ALL-NO-INDICES",
-      "C8 edit_mesh | stale register entry: edit_mesh/rule/R-SELECTION-INDICES-REQUIRED"
+      "C8 edit_mesh | stale register entry: edit_mesh/rule/R-SELECTION-INDICES-REQUIRED",
+      "G1 * | server started with non-object-nested-union"
     ]
   },
   "SM-P10": {

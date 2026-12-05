@@ -48,6 +48,12 @@ acceptance (C5), because AJV treats them as annotations. The inserted defaults s
 arguments (C6/C7/C15). Requiring variant fields can also cause stale gap entries (C8). Restoring the nested
 union makes its variant-specific hint and gap checks fail (C8/C13). These effects are included in the exact lines.
 
+First S2 run at `436f7d6`: 25 of 26 mutations matched exactly; all nine controls were rejected. SM-P9
+emitted all 12 predicted lines plus `G1 * | server started with non-object-nested-union`.
+Returning the nested union directly skips both the projection and its strict-variant check, so the G1
+probe starts. Claude independently reviewed this explanation in Hippocampus #295 and approved adding
+the exact line. The first run remains failed. The revised expectation must be verified by a new run.
+
 | ID | Mutation of the projection or guard | Expected new keys |
 |---|---|---|
 | SM-P1 | projection publishes defaults (R1) | C5, C6, C9, C11, C15 for both projected tools (accepted calls of other variants get rejected) |
