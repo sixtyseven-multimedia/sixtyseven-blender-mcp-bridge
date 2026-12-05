@@ -149,6 +149,34 @@ profile.update()
 profile_obj.update_tag()
 assert call('evaluate_mesh', name=profile_name)['object_revision'] != sampling['object_revision']
 
+# Blender RNA does not expose these handle coordinates.
+for handle_type in ('FREE', 'ALIGN'):
+    for handle_field in ('handle_type_1', 'handle_type_2'):
+        name = f'A6 Bevel {handle_type} {handle_field}'
+        call('create_primitive', name=name, primitive_type='cube')
+        obj = bpy.data.objects[name]
+        call('add_modifier', object_name=name, modifier_type='bevel', width=0.15, segments=6)
+        modifier = obj.modifiers[0]
+        modifier.profile_type = 'CUSTOM'
+        custom = modifier.custom_profile
+        point = custom.points.add(0.35, 0.75)
+        setattr(point, handle_field, handle_type)
+        custom.update()
+        obj.update_tag()
+        assert getattr(custom.points[1], handle_field) == handle_type
+        base = call('get_mesh', name=name)['mesh_revision']
+        before = inv()
+        for operation, kwargs in (('evaluate_mesh', {}), ('analyze_geometry', {'evaluated': True})):
+            try:
+                call(operation, name=name, **kwargs)
+            except BridgeError as exc:
+                assert exc.code == 'GEOMETRY_REJECTED' and exc.status == 409
+                assert 'FREE or ALIGN' in exc.message
+            else:
+                raise AssertionError(f'{operation} accepted {handle_type} in {handle_field}')
+        assert inv() == before
+        assert call('get_mesh', name=name)['mesh_revision'] == base
+
 # A6 B2: viewport-disabled unsupported modifiers are inert for established read paths.
 inert_name = 'A6 Disabled Array'
 call('create_primitive', name=inert_name, primitive_type='cube')

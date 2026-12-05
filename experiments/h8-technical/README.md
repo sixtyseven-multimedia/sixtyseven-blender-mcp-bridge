@@ -30,7 +30,7 @@ V6 remains its own accepted test. Before an authorized A5 live run:
 
 ## A6 targeted follow-up to fd51b93
 
-The owner authorized targeted fixes to B1 and B2. Custom Bevel revisions now cover the authored ordered points, both handle types, preset, clipping and sampling settings. Point selection does not change the digest. Previously supported evaluation of objects with viewport-disabled foreign modifiers is restored. Active unsupported modifiers still fail before evaluation. The Blender regression checks both public reads, profile geometry and revision changes, stale revision refusal and the inactive/active modifier distinction.
+The owner authorized targeted fixes to B1 and B2. Custom Bevel revisions now cover the authored ordered points, both handle types, preset, clipping and sampling settings. Point selection does not change the digest. The targeted follow-up to Hippocampus #349 rejects custom profiles with `FREE` or `ALIGN` handles using `GEOMETRY_REJECTED` because their authored coordinates are unavailable through Blender RNA. The runtime regression checks both handle positions through both evaluated read tools and confirms that the base mesh remains readable. Previously supported evaluation of objects with viewport-disabled foreign modifiers is restored. Active unsupported modifiers still fail before evaluation. The Blender regression checks both public reads, profile geometry and revision changes, stale revision refusal and the inactive/active modifier distinction.
 
 | A6 finding | Disposition |
 |---|---|

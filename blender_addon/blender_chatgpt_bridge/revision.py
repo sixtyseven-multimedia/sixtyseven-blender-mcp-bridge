@@ -99,7 +99,11 @@ def _bevel_profile(digest, profile):
                 profile.use_sample_straight_edges, profile.use_sample_even_lengths,
                 len(profile.points)))
     for point in profile.points:
-        digest.add((point.location, point.handle_type_1, point.handle_type_2))
+        handle_types = (point.handle_type_1, point.handle_type_2)
+        if "FREE" in handle_types or "ALIGN" in handle_types:
+            # Blender RNA does not expose the authored coordinates of these handles.
+            raise BridgeError("GEOMETRY_REJECTED", "Custom Bevel profiles with FREE or ALIGN handles are unsupported.", status=409)
+        digest.add((point.location, *handle_types))
 
 
 def _stack(digest, obj):
