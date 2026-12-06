@@ -74,6 +74,16 @@ the exact line. The first run remains failed. The revised expectation must be ve
 For SM-P1, SM-P2, SM-P9 and SM-P13 the exact sets depend on the implementation shape. They must be
 predicted and written down **before** the first S2 mutation run, and reviewed with it.
 
+### Source anchors after the internal SDK adapter
+
+The runner uses the repository sources directly. The three anchor updates preserve the original mutation intent and the exact expectation file:
+
+| Mutation | Current injection | Unchanged check |
+|---|---|---|
+| SM-P7 | At the unregistered-root guard, return an empty strict object for a non-object schema instead of refusing it. The old union-only guard was replaced when registered object roots were added. | G1 detects all six unsupported roots that now reach startup. |
+| SM-P11 | Read the private Zod property immediately before the registered-root projection, preserving the projection expression. | G2 detects the forbidden private API without requiring a behavior change. |
+| SM-P8b | Import the real SDK STDIO transport in the injected code, then connect it before reporting the catalog refusal. Production source no longer imports the transport at this site. | The prototype guard and injected-stream counters still observe the premature SDK connection. |
+
 ## Controls required on every run
 
 At least: a no-op change, a process exiting 1 without a report, an import failure, an abort,

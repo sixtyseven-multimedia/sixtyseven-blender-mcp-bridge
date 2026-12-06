@@ -1,7 +1,6 @@
 // STDIO-Eingang für den gemeinsamen Kern: Protokollkanal und Lebenszyklus (Vertrag, Abschnitte 3, 5 und 6).
 // Es gibt EINEN Server je Prozess für alle Gegenstellen; keine Trennung zwischen ihnen.
 import type { Readable, Writable } from "node:stream";
-import { prepareSdkStdio } from "./sdk/adapter.js";
 import { z } from "zod";
 import type { BlenderBridgeClient } from "./bridge/client.js";
 import type { AppConfig } from "./config.js";
@@ -100,7 +99,7 @@ export const startStdioServer = async (
     const text = error instanceof Error ? error.message : "";
     throw catalogError(effectiveTools(config).find((definition) => text.includes(definition.name))?.name);
   }
-  const transport = prepareSdkStdio(server, io.stdin, io.stdout, MAX_INPUT_BYTES);
+  const transport = server.prepareStdio(io.stdin, io.stdout, MAX_INPUT_BYTES);
 
   let closing: Promise<void> | undefined;
   const close = (reason: ShutdownReason): Promise<void> => {

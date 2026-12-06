@@ -1,4 +1,4 @@
-import { createSdkServer, registerSdkPreview, sdkToolRegistrar } from "./sdk/adapter.js";
+import { createSdkServer, type McpStdioServer } from "./sdk/adapter.js";
 import type { BlenderBridgeClient } from "./bridge/client.js";
 import type { AppConfig } from "./config.js";
 import { getPackageVersion } from "./package-info.js";
@@ -17,9 +17,9 @@ export const SERVER_INSTRUCTIONS = [
   "Avoid deletion unless the user clearly asks for it."
 ].join(" ");
 
-export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig) => {
+export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig): McpStdioServer => {
   const server = createSdkServer(getPackageVersion(), SERVER_INSTRUCTIONS);
-  registerTools(sdkToolRegistrar(server), client, config);
+  registerTools(server, client, config);
   if (config.previewUi) {
     let html: string;
     try {
@@ -27,7 +27,7 @@ export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig) 
     } catch {
       throw new ConfigError("Preview UI bundle is missing.", "preview_bundle_missing", "BLENDER_PREVIEW_UI");
     }
-    registerSdkPreview(server, PREVIEW_URI, PREVIEW_MIME, html);
+    server.registerPreview(PREVIEW_URI, PREVIEW_MIME, html);
   }
   return server;
 };

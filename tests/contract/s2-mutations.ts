@@ -42,8 +42,8 @@ export const s2Edits = [
   },
   {
     id: "SM-P7", file: projection,
-    find: "if (!(schema instanceof z.ZodDiscriminatedUnion)) return unsupported(tool);",
-    replace: "if (!(schema instanceof z.ZodDiscriminatedUnion)) return z.strictObject({});"
+    find: "if (!(schema instanceof z.ZodObject)) return unsupported(tool);",
+    replace: "if (!(schema instanceof z.ZodObject)) return z.strictObject({});"
   },
   {
     id: "SM-P8", file: registration,
@@ -57,6 +57,7 @@ export const s2Edits = [
     id: "SM-P8b", file: "src/stdio-server.ts",
     find: 'const text = error instanceof Error ? error.message : "";',
     replace: `const { McpServer } = await import("@modelcontextprotocol/sdk/server/mcp.js");
+    const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
     const premature = new McpServer({ name: "premature", version: "1" });
     await premature.connect(new StdioServerTransport(io.stdin, io.stdout));
     await premature.close();
@@ -74,8 +75,8 @@ export const s2Edits = [
   },
   {
     id: "SM-P11", file: projection,
-    find: "if (!(schema instanceof z.ZodDiscriminatedUnion)) return unsupported(tool);",
-    replace: "void schema._zod;\n  if (!(schema instanceof z.ZodDiscriminatedUnion)) return unsupported(tool);"
+    find: "const projected = schema instanceof z.ZodObject ? projectObject(schema, tool) :",
+    replace: "void schema._zod;\n  const projected = schema instanceof z.ZodObject ? projectObject(schema, tool) :"
   },
   {
     id: "SM-P12", file: projection,

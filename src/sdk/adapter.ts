@@ -15,24 +15,39 @@ export interface ToolRegistrar {
   }, handler: ToolHandler): unknown;
 }
 
-export const createSdkServer = (version: string, description: string) =>
-  new McpServer({ name: "blender-chatgpt-mcp", version, description }, { capabilities: { logging: {} } });
+export interface McpStdioServer {
+  prepareStdio(stdin: Readable, stdout: Writable, maxBufferSize: number): {
+    connect(): Promise<void>;
+    close(): Promise<void>;
+    onProtocolError(report: (kind: ProtocolErrorKind) => void): void;
+  };
+}
 
-export const sdkToolRegistrar = (server: McpServer): ToolRegistrar => ({
-  registerTool: (name, config, handler) =>
-    server.registerTool(name, config, (args, context) => handler(args, { signal: context.signal }))
-});
+interface SdkServer extends McpStdioServer, ToolRegistrar {
+  registerPreview(uri: string, mimeType: string, html: string): void;
+}
 
-export const registerSdkPreview = (server: McpServer, uri: string, mimeType: string, html: string) => {
-  server.registerResource("blender-preview", uri, { mimeType }, (resourceUri) => ({
-    contents: [{ uri: resourceUri.href, mimeType, text: html,
-      _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }]
-  }));
+export const createSdkServer = (version: string, description: string): SdkServer => {
+  const server = new McpServer(
+    { name: "blender-chatgpt-mcp", version, description }, { capabilities: { logging: {} } }
+  );
+  return {
+    registerTool: (name, config, handler) => {
+      server.registerTool(name, config, (args, context) => handler(args, { signal: context.signal }));
+    },
+    registerPreview: (uri, mimeType, html) => {
+      server.registerResource("blender-preview", uri, { mimeType }, (resourceUri) => ({
+        contents: [{ uri: resourceUri.href, mimeType, text: html,
+          _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }]
+      }));
+    },
+    prepareStdio: (stdin, stdout, maxBufferSize) => prepareSdkStdio(server, stdin, stdout, maxBufferSize)
+  };
 };
 
 type ProtocolErrorKind = "input_limit" | "invalid_line" | "transport";
 
-export const prepareSdkStdio = (server: McpServer, stdin: Readable, stdout: Writable, maxBufferSize: number) => {
+const prepareSdkStdio = (server: McpServer, stdin: Readable, stdout: Writable, maxBufferSize: number) => {
   const transport = new StdioServerTransport(stdin, stdout, { maxBufferSize });
   return {
     connect: () => server.connect(transport),

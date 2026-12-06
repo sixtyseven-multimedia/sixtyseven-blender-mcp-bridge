@@ -2,7 +2,9 @@
 // Does NOT simulate or claim Blender geometry validation.
 import assert from 'node:assert/strict';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
-import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
+import {PassThrough} from 'node:stream';
+import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
+import {MAX_INPUT_BYTES} from '../dist/stdio-server.js';
 import {createMcpServer} from '../dist/mcp-server.js';
 import {loadConfig} from '../dist/config.js';
 import {createMeshSchema, getMeshSchema, editMeshSchema, setShadingSchema} from '../dist/bridge/mesh-schemas.js';
@@ -61,11 +63,14 @@ const shaderResult = {
 let shaderResponse = shaderResult;
 const calls=[];
 const mock = {call:async (op,args,opts)=>{calls.push({op,args,opts});return {requestId:'test',warnings:[],result:op==='get_shader_capabilities'?shaderResponse:op==='render_preview'?{image_base64:'YWJj',mime_type:'image/jpeg'}:{operation:op}};}};
-const server = createMcpServer(mock,loadConfig({BLENDER_BRIDGE_TOKEN:'test-token'}));
+const mcp = createMcpServer(mock,loadConfig({BLENDER_BRIDGE_TOKEN:'test-token'}));
 const client = new Client({name:'mesh-contract-test',version:'0.1.0'});
-const [ct,st] = InMemoryTransport.createLinkedPair();
+const input = new PassThrough();
+const output = new PassThrough();
+const server = mcp.prepareStdio(input, output, MAX_INPUT_BYTES);
 try {
-  await server.connect(st); await client.connect(ct);
+  await server.connect();
+  await client.connect(new StdioServerTransport(output, input, {maxBufferSize: MAX_INPUT_BYTES}));
   const list=await client.listTools(); assert.deepEqual(list.tools.map(t=>t.name).sort(),expected);
   for (const [name,args,readonly] of [['get_mesh',{name:'Cube'},true],['create_mesh',mesh,false],['edit_mesh',edit,false],['set_shading',{...base,mode:'smooth'},false]]) {
     const r=await client.callTool({name:'blender_'+name,arguments:args});

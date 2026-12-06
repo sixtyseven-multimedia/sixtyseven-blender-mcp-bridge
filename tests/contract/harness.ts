@@ -3,7 +3,8 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { PassThrough } from "node:stream";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolResultSchema, ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import { BlenderBridgeClient } from "../../src/bridge/client.js";
 import { loadConfig, type AppConfig } from "../../src/config.js";
 import { createLogger } from "../../src/logger.js";
 import { createMcpServer } from "../../src/mcp-server.js";
+import { MAX_INPUT_BYTES } from "../../src/stdio-server.js";
 import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 import type { Args, PublishedTool, Vector } from "./data.js";
 
@@ -117,16 +119,18 @@ export const openSession = async (): Promise<Session> => {
     registered.set(name.replace(/^blender_/, ""), config.inputSchema as SafeParser);
     return original.call(this, name, config, handler);
   };
-  let server: McpServer;
+  let mcp: ReturnType<typeof createMcpServer>;
   try {
-    server = createMcpServer(mockClient(bridge), mockConfig(bridge));
+    mcp = createMcpServer(mockClient(bridge), mockConfig(bridge));
   } finally {
     prototype.registerTool = original;
   }
   const client = new Client({ name: "contract", version: "1" });
-  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await server.connect(serverSide);
-  await client.connect(clientSide);
+  const input = new PassThrough();
+  const output = new PassThrough();
+  const server = mcp.prepareStdio(input, output, MAX_INPUT_BYTES);
+  await server.connect();
+  await client.connect(new StdioServerTransport(output, input, { maxBufferSize: MAX_INPUT_BYTES }));
   const listed = await client.request({ method: "tools/list", params: {} }, ListToolsResultSchema);
 
   return {

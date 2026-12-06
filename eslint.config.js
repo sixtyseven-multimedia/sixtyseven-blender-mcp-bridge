@@ -40,8 +40,17 @@ export default tseslint.config(
     ignores: ["src/sdk/adapter.ts"],
     rules: {
       "no-restricted-imports": ["error", {
-        patterns: [{ regex: "^@modelcontextprotocol/" }]
-      }]
+        patterns: [{ regex: "@modelcontextprotocol" }]
+      }],
+      "no-restricted-syntax": ["error",
+        ...["ImportExpression", "CallExpression[callee.name='require']",
+          "CallExpression[callee.object.name='require'][callee.property.name='resolve']", "TSImportType",
+          "TSImportEqualsDeclaration", "NewExpression[callee.name='URL']"
+        ].flatMap((loader) => [
+          `${loader} Literal[value=/@modelcontextprotocol/]`,
+          `${loader} TemplateElement[value.cooked=/@modelcontextprotocol/]`
+        ])
+      ]
     }
   },
   {
