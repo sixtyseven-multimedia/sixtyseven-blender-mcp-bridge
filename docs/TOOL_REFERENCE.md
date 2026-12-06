@@ -25,7 +25,7 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_analyze_geometry` | read-only | exact `name`, optional `evaluated` |
 | `blender_edit_mesh` | write | source `name`, unused `new_name`, `expected_revision`, `operation`, and [operation settings](#mesh-edit-settings) |
 | `blender_delete_objects` | destructive | 1-50 exact names; literal matching |
-| `blender_render_preview` | read-only | 64-1024 width/height, max 1,048,576 pixels, max 64 samples |
+| `blender_render_preview` | read-only | 64-2048 width/height, max 4,194,304 pixels, max 64 samples |
 | `blender_show_preview` | read-only | Same view inputs and limits, with interactive image sharing in compatible clients |
 | `blender_get_operation_status` | read-only | Exactly one operation ID or request UUID in the current bridge session |
 | `blender_save_copy` | write | relative `.blend` path under project root, no overwrite |
@@ -46,7 +46,7 @@ Both preview tools accept `view_mode`: `scene` (default), `solid`, `matcap`, `wi
 
 | Responses | `revision_kind` |
 | --- | --- |
-| `get_mesh` and mesh result summaries | `base_mesh_local_v1` |
+| `get_mesh` and mesh result summaries | `base_mesh_local_v2` |
 | `analyze_geometry` with `evaluated: false` | `base_mesh_world_bound_v1` |
 | `analyze_geometry` with `evaluated: true` and `evaluate_mesh` | `evaluated_mesh_world_bound_v1` |
 
@@ -57,6 +57,25 @@ Use the `get_mesh` token for `edit_mesh` and `set_shading`. Use the base-mesh `a
 The viewport evaluation allowlist covers Bevel, Subdivision Surface, simple Solidify and Mirror, subject to conservative geometry-growth limits. Viewport-disabled unsupported modifiers are accepted and have no evaluated geometry effect. Active unsupported modifiers keep the existing validation refusal. Modeling preview views have a separate, narrower base-mesh scope described in [Visual preview](PREVIEW_UI.md).
 
 H8.0 adds `REVISION_CONFLICT`, `SELECTION_EMPTY`, `BUDGET_EXCEEDED`, `GEOMETRY_REJECTED`, `OPERATION_ABORTED`, `ROLLBACK_INCOMPLETE` and `OPERATION_CONFLICT`. Register errors can distinguish `details.reason=session_mismatch` and `details.reason=operation_register_full`.
+
+## Geometry limits
+
+Local Blender work and MCP transfer have separate limits. Local limits follow measured cost; transport limits keep each message bounded.
+
+| Limit | Value |
+| --- | --- |
+| Local mesh read, analysis, edit, revision | 2,097,152 vertices, 2,097,152 faces, 6,291,456 edges, 8,388,608 corners |
+| `get_mesh` / `evaluate_mesh` page | 4096 elements, offset up to 6,291,456 |
+| `create_mesh` and selection payload | 262,144 vertices, 262,144 faces, 524,288 edges, 1,048,576 corners (transport bound) |
+| Request / response / stdio input | 32 MiB / 16 MiB / 32 MiB |
+| Bevel, inset, extrude input | 1,500,000 vertices or faces; Solidify evaluation input 1,200,000 |
+| Bisect / subdivide input | 2,097,152 / 500,000 (result at most 2,097,152 faces) |
+| Exact Boolean operand | 40,000 faces, 80,000 vertices (measured solver time) |
+| Evaluation growth | 4,194,304 estimated elements; Subdivision up to level 6, limit surface up to 32,768 loops |
+| Modeling preview | 128 meshes; solid 8,388,608 corners, wire modes 1,048,576 corners |
+| Preview image | up to 2048 px per side, 4,194,304 pixels, 4 MB |
+
+Blender runs synchronously. The command timeout only limits how long the client waits; a running Blender operation cannot be interrupted.
 
 ## Modifier settings
 
@@ -111,7 +130,7 @@ Generic shader writes are not provided by these tools.
 - Names: maximum 128 characters, exact match required.
 - Scene summary: `include_hidden=false`, `max_objects=100`, maximum 500.
 - Material slots returned: maximum 32.
-- Preview: `width=512`, `height=512`, `samples=16`, `format=jpeg`, `quality=85`; dimensions 64-1024, maximum 1,048,576 pixels, maximum 64 samples, target encoded payload under 2 MB.
+- Preview: `width=512`, `height=512`, `samples=16`, `format=jpeg`, `quality=85`; dimensions 64-2048, maximum 4,194,304 pixels, maximum 64 samples, encoded payload under 4 MB.
 - Delete: 1-50 distinct, explicit names of 1–128 Unicode code points. Metacharacters are literal. The bridge validates the full list and resolves all targets before deleting any object.
 - Save copy: relative `.blend` path only, no overwrite, `compress=true`, `create_directories=false`.
 

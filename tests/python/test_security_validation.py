@@ -37,7 +37,7 @@ class SecurityValidationTests(unittest.TestCase):
 
     def test_render_and_save_validation(self) -> None:
         with self.assertRaises(BridgeError):
-            validate_operation_args("render_preview", {"width": 1024, "height": 1025})
+            validate_operation_args("render_preview", {"width": 2048, "height": 2049})
         with self.assertRaises(BridgeError):
             validate_operation_args("save_copy", {"relative_path": "../scene.blend"})
         self.assertEqual(validate_operation_args("save_copy", {"relative_path": "scene.blend"})["relative_path"], "scene.blend")

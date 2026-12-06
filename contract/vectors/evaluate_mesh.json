@@ -19,11 +19,11 @@
     {"id": "evaluate_mesh/limit/evaluate_mesh.name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.name.maxLength/at", "changed": ["name"], "args": {"name": {"$chars": ["x", 129]}, "domain": "edges", "offset": 1, "limit": 2}},
     {"id": "evaluate_mesh/limit/evaluate_mesh.offset.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "domain": "edges", "offset": 0, "limit": 2}},
     {"id": "evaluate_mesh/limit/evaluate_mesh.offset.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.offset.minimum/at", "changed": ["offset"], "args": {"name": "A", "domain": "edges", "offset": -1, "limit": 2}},
-    {"id": "evaluate_mesh/limit/evaluate_mesh.offset.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "domain": "edges", "offset": 16384, "limit": 2}},
-    {"id": "evaluate_mesh/limit/evaluate_mesh.offset.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.offset.maximum/at", "changed": ["offset"], "args": {"name": "A", "domain": "edges", "offset": 16385, "limit": 2}},
+    {"id": "evaluate_mesh/limit/evaluate_mesh.offset.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "domain": "edges", "offset": 6291456, "limit": 2}},
+    {"id": "evaluate_mesh/limit/evaluate_mesh.offset.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.offset.maximum/at", "changed": ["offset"], "args": {"name": "A", "domain": "edges", "offset": 6291457, "limit": 2}},
     {"id": "evaluate_mesh/limit/evaluate_mesh.limit.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "domain": "edges", "offset": 1, "limit": 1}},
     {"id": "evaluate_mesh/limit/evaluate_mesh.limit.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.limit.minimum/at", "changed": ["limit"], "args": {"name": "A", "domain": "edges", "offset": 1, "limit": 0}},
-    {"id": "evaluate_mesh/limit/evaluate_mesh.limit.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "domain": "edges", "offset": 1, "limit": 512}},
-    {"id": "evaluate_mesh/limit/evaluate_mesh.limit.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.limit.maximum/at", "changed": ["limit"], "args": {"name": "A", "domain": "edges", "offset": 1, "limit": 513}}
+    {"id": "evaluate_mesh/limit/evaluate_mesh.limit.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "domain": "edges", "offset": 1, "limit": 4096}},
+    {"id": "evaluate_mesh/limit/evaluate_mesh.limit.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "evaluate_mesh/limit/evaluate_mesh.limit.maximum/at", "changed": ["limit"], "args": {"name": "A", "domain": "edges", "offset": 1, "limit": 4097}}
   ]
 }

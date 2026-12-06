@@ -47,23 +47,62 @@ def _bounds(mesh):
         _fail("Mesh exceeds experimental resource bounds.")
 
 
+def _np():
+    import numpy
+    return numpy
+
+
+def _get(sequence, prop, dtype, width=1):
+    np = _np()
+    out = np.empty(len(sequence) * width, dtype=dtype)
+    if len(out):
+        sequence.foreach_get(prop, out)
+    return out
+
+
+class _Rows:
+    """Read-only row view over flat numpy data; converts only the requested rows to Python lists."""
+    def __init__(self, flat, starts, ends=None, width=None):
+        self.flat, self.starts, self.ends, self.width = flat, starts, ends, width
+
+    def __len__(self):
+        return len(self.starts)
+
+    def __getitem__(self, index):
+        if self.width is not None:
+            row = self.flat[index * self.width:(index + 1) * self.width]
+        else:
+            row = self.flat[self.starts[index]:self.ends[index]]
+        return row.tolist()
+
+
 def _snapshot(mesh):
+    """Return (revision, vertices, edges, faces, smooth) without per-element Python work.
+
+    Revision is a SHA-256 over the raw little-endian arrays (base_mesh_local_v2)."""
     _bounds(mesh)
-    vertices = [[float(c) for c in v.co] for v in mesh.vertices]
-    if any(not math.isfinite(c) or abs(c) > 1_000_000 for v in vertices for c in v):
+    np = _np()
+    co = _get(mesh.vertices, "co", "float32", 3)
+    if co.size and (not np.isfinite(co).all() or float(np.abs(co).max()) > 1_000_000):
         _fail("Mesh coordinates outside allowed range.")
-    edges = [list(e.vertices) for e in mesh.edges]
-    faces = [list(p.vertices) for p in mesh.polygons]
-    smooth = [bool(p.use_smooth) for p in mesh.polygons]
-    revision = hashlib.sha256(json.dumps([vertices, edges, faces, smooth], separators=(',', ':'), allow_nan=False).encode()).hexdigest()
-    return revision, vertices, edges, faces, smooth
+    edges = _get(mesh.edges, "vertices", "int32", 2)
+    totals = _get(mesh.polygons, "loop_total", "int32")
+    loops = _get(mesh.loops, "vertex_index", "int32")
+    smooth = _get(mesh.polygons, "use_smooth", "bool")
+    digest = hashlib.sha256(b"base_mesh_local_v2")
+    for label, array in (("v", co), ("e", edges), ("t", totals), ("l", loops), ("s", smooth)):
+        digest.update(label.encode() + len(array).to_bytes(8, "big") + array.tobytes())
+    ends = np.cumsum(totals, dtype=np.int64)
+    starts = ends - totals
+    return (digest.hexdigest(), _Rows(co, range(len(co) // 3), width=3), _Rows(edges, range(len(edges) // 2), width=2),
+            _Rows(loops, starts, ends), smooth)
 
 
 def _summary(obj):
     revision, vertices, edges, faces, smooth = _snapshot(obj.data)
-    return {"name": obj.name, "revision": revision, "revision_kind": "base_mesh_local_v1", "coordinate_space": "object_local", "geometry": "base_mesh",
+    return {"name": obj.name, "revision": revision, "revision_kind": "base_mesh_local_v2", "coordinate_space": "object_local", "geometry": "base_mesh",
             "counts": {"vertices": len(vertices), "edges": len(edges), "faces": len(faces)},
-            "smooth_faces": sum(smooth), "modifier_count": len(obj.modifiers)}
+            "smooth_faces": int(smooth.sum()), "modifier_count": len(obj.modifiers)}
 
 
 def get_mesh(args, _context):
@@ -88,13 +127,14 @@ def _check_geometry(mesh):
         _fail("Blender detected invalid topology; result discarded.")
     mesh.update()
     if not len(mesh.vertices): _fail("Resulting mesh is empty.")
-    for p in mesh.polygons:
-        if not math.isfinite(p.area) or p.area <= 1e-12:
-            _fail("Degenerate face; result discarded.")
-    for e in mesh.edges:
-        a,b = e.vertices
-        if (mesh.vertices[a].co - mesh.vertices[b].co).length <= 1e-9:
-            _fail("Zero-length edge; result discarded.")
+    np = _np()
+    areas = _get(mesh.polygons, "area", "float32")
+    if areas.size and not (np.isfinite(areas).all() and float(areas.min()) > 1e-12):
+        _fail("Degenerate face; result discarded.")
+    co = _get(mesh.vertices, "co", "float32", 3).reshape(-1, 3).astype("float64")
+    ev = _get(mesh.edges, "vertices", "int32", 2).reshape(-1, 2)
+    if len(ev) and float(np.linalg.norm(co[ev[:, 0]] - co[ev[:, 1]], axis=1).min()) <= 1e-9:
+        _fail("Zero-length edge; result discarded.")
     _snapshot(mesh)
 
 
@@ -130,12 +170,18 @@ def create_mesh(args, _context):
     mesh = bpy.data.meshes.new(name + "Mesh")
     try:
         mesh.from_pydata(args['vertices'], args['edges'], args['faces'])
-        for p in mesh.polygons: p.use_smooth = args['shading'] == 'smooth'
+        _set_smooth(mesh, args['shading'] == 'smooth')
         _check_geometry(mesh)
         return _publish(mesh, name, location=args['location'])
     except Exception:
         if mesh.users == 0: bpy.data.meshes.remove(mesh)
         raise
+
+
+def _set_smooth(mesh, smooth):
+    np = _np()
+    if len(mesh.polygons):
+        mesh.polygons.foreach_set("use_smooth", np.full(len(mesh.polygons), smooth, dtype="bool"))
 
 
 def _copy_source(args):
@@ -154,7 +200,7 @@ def _copy_source(args):
 def set_shading(args, _context):
     bpy = _bpy(); source, mesh = _copy_source(args)
     try:
-        for p in mesh.polygons: p.use_smooth = args['mode'] == 'smooth'
+        _set_smooth(mesh, args['mode'] == 'smooth')
         _check_geometry(mesh)
         return _publish(mesh, args['new_name'], source)
     except Exception:
@@ -174,15 +220,40 @@ def _select(seq, selection):
 
 
 def _verify_bmesh_order(bm, mesh):
-    # Fail closed if BMesh changes the indexing used by the read contract.
+    # Fail closed if BMesh changes the indexing used by the read contract: round-trip through a scratch mesh
+    # and compare the flat arrays (vectorised; a per-element Python walk is the bottleneck at 100k+ elements).
+    bpy = _bpy(); np = _np()
     for seq in (bm.verts, bm.edges, bm.faces):
         seq.ensure_lookup_table(); seq.index_update()
     if (len(bm.verts), len(bm.edges), len(bm.faces)) != (len(mesh.vertices), len(mesh.edges), len(mesh.polygons)):
         _fail("BMesh indexing does not match the read snapshot.")
-    if (any(tuple(v.co) != tuple(mesh.vertices[i].co) for i,v in enumerate(bm.verts)) or
-        any(sorted(v.index for v in e.verts) != sorted(mesh.edges[i].vertices) for i,e in enumerate(bm.edges)) or
-        any(sorted(v.index for v in f.verts) != sorted(mesh.polygons[i].vertices) for i,f in enumerate(bm.faces))):
+    scratch = bpy.data.meshes.new("Bridge Order Check")
+    try:
+        bm.to_mesh(scratch)
+        same = (np.array_equal(_get(scratch.vertices, "co", "float32", 3), _get(mesh.vertices, "co", "float32", 3))
+                and np.array_equal(np.sort(_get(scratch.edges, "vertices", "int32", 2).reshape(-1, 2), axis=1),
+                                   np.sort(_get(mesh.edges, "vertices", "int32", 2).reshape(-1, 2), axis=1))
+                and np.array_equal(_get(scratch.polygons, "loop_total", "int32"), _get(mesh.polygons, "loop_total", "int32"))
+                and np.array_equal(_get(scratch.loops, "vertex_index", "int32"), _get(mesh.loops, "vertex_index", "int32")))
+    finally:
+        bpy.data.meshes.remove(scratch)
+    if not same:
         _fail("BMesh indexing does not match the read snapshot.")
+
+
+# Input budgets for topology-changing operations, sized from measured cost on one thread
+# (bevel/inset/extrude/bisect scale about linearly; subdivision grows output quadratically in cuts).
+TOPOLOGY_LIMITS = {"bevel": 1_500_000, "inset": 1_500_000, "extrude": 1_500_000, "bisect": 2_097_152, "subdivide": 500_000}
+
+
+def _topology_budget(op, bm, args):
+    limit = TOPOLOGY_LIMITS.get(op)
+    if limit is None:
+        return
+    if len(bm.verts) > limit or len(bm.faces) > limit or len(bm.edges) > 3 * limit:
+        _fail(f"{op} input exceeds the topology budget ({limit} vertices or faces, {3 * limit} edges).")
+    if op == 'subdivide' and len(bm.faces) * (args['cuts'] + 1) ** 2 > MAX_FACES:
+        _fail("Subdivision result would exceed the face bound.")
 
 
 def edit_mesh(args, _context):
@@ -195,8 +266,7 @@ def edit_mesh(args, _context):
         _verify_bmesh_order(bm, mesh)
         op = args['operation']
         # Bound potentially expensive topology operations before allocation.
-        if op in {'bevel','subdivide','extrude','inset','bisect'} and (len(bm.verts)>2048 or len(bm.edges)>4096 or len(bm.faces)>2048):
-            _fail("Topology operation input exceeds conservative experimental limit (2048 vertices/faces, 4096 edges).")
+        _topology_budget(op, bm, args)
         if op == 'translate':
             bmesh.ops.translate(bm, verts=_select(bm.verts,args['selection']), vec=Vector(args['delta']))
         elif op == 'bevel':

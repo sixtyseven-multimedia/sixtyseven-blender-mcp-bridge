@@ -11,7 +11,7 @@ import { createProtocolStream } from "./stdout-stream.js";
 import { effectiveTools } from "./tools/register-tools.js";
 
 /** PK5: Grenze für den gesamten Eingabepuffer. */
-export const MAX_INPUT_BYTES = 4 * 1024 * 1024;
+export const MAX_INPUT_BYTES = 32 * 1024 * 1024;
 /** LZ5: Spätestens 2 s nach dem Auslöser ist der Prozess beendet; die Frist liegt mit Abstand darunter. */
 export const FORCE_AFTER_MS = 1500;
 

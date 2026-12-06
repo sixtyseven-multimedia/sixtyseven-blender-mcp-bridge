@@ -4,6 +4,12 @@ from . import mesh
 from ..protocol import BridgeError
 from ..revision import MODIFIER_TYPES, evaluation_revision
 
+# Evaluated-geometry growth budget (estimated output elements) and exact-Boolean input budget per operand.
+# The Boolean figures come from measured exact-solver time (about 7 s for 32k-face operands on one thread).
+EVALUATION_GROWTH=4_194_304
+BOOLEAN_FACES=40_000
+BOOLEAN_VERTICES=80_000
+
 def sweep_custom_profile(a,c):
     from mathutils import Vector
     from .curves import loft_geometry
@@ -38,7 +44,7 @@ def _preflight(obj):
         raise BridgeError("GEOMETRY_REJECTED", "Modifier stack is outside the evaluation allowlist.", status=409)
     base = obj.data
     if len(active) == 1 and active[0].type == "SOLIDIFY" and active[0].solidify_mode == "EXTRUDE":
-        if len(base.vertices) > 2048 or len(base.edges) > 4096 or len(base.polygons) > 2048:
+        if len(base.vertices) > 1_200_000 or len(base.edges) > 3_600_000 or len(base.polygons) > 1_200_000:
             mesh._fail("Solidify input exceeds budget.")
         return
 
@@ -47,14 +53,16 @@ def _preflight(obj):
         if modifier.type == "MIRROR":
             growth *= 2 ** sum(modifier.use_axis)
         elif modifier.type == "SUBSURF":
-            if modifier.levels > 3 or modifier.use_limit_surface and len(base.loops) > 2048:
+            # Limit-surface evaluation is superlinear around high-valence poles (a UV sphere with 64k corners took about 6 s,
+            # one with 400k corners about 150 s, measured), so it keeps a much smaller budget than plain subdivision.
+            if modifier.levels > 6 or modifier.use_limit_surface and len(base.loops) > 32_768:
                 raise BridgeError("BUDGET_EXCEEDED", "Subdivision exceeds evaluation budget.", status=409)
             growth *= 4 ** modifier.levels
         elif modifier.type == "SOLIDIFY":
             growth *= 8
         elif modifier.type == "BEVEL":
             growth *= 8 * (modifier.segments + 1) ** 2
-        if growth > 65_536:
+        if growth > EVALUATION_GROWTH:
             raise BridgeError("BUDGET_EXCEEDED", "Estimated modifier growth exceeds evaluation budget.", status=409)
 
 
@@ -115,7 +123,7 @@ def boolean(a,c):
     bpy=mesh._bpy(); src=mesh._source(a['name']); cutter=mesh._source(a['operand_name']); mesh._name_available(a['new_name']); bpy.context.view_layer.update()
     for obj,key in ((src,'expected_revision'),(cutter,'operand_revision')):
         if len(obj.modifiers) or obj.data.shape_keys or len(obj.constraints) or obj.animation_data or len(obj.vertex_groups): mesh._fail('Boolean requires static base meshes without modifiers.')
-        if len(obj.data.polygons)>512 or len(obj.data.vertices)>1024: mesh._fail('Boolean input exceeds experimental budget.')
+        if len(obj.data.polygons)>BOOLEAN_FACES or len(obj.data.vertices)>BOOLEAN_VERTICES: mesh._fail('Boolean input exceeds experimental budget.')
         if abs(obj.matrix_world.determinant())<1e-9: mesh._fail('Singular object transform.')
         if _revision(obj,obj.data)!=a[key]: mesh._fail('Stale geometry/transform revision.',409)
         if not _diagnostic(obj.data)['closed_oriented']: mesh._fail('Boolean requires closed oriented topology.')

@@ -246,9 +246,9 @@ describe("rule isolation", () => {
   });
 
   it("checks the Zod behaviour that part (b) relies on: field defects are not hidden behind each other or behind refinements", () => {
-    expect(issuesOf("render_preview", { width: 1, height: 2000 }).map((i) => i.path)).toEqual(["width", "height"]);
+    expect(issuesOf("render_preview", { width: 1, height: 3000 }).map((i) => i.path)).toEqual(["width", "height"]);
     expect(issuesOf("create_or_update_camera", { camera_name: "C", clip_start: 20000, clip_end: 5 }).map((i) => i.code)).toContain("too_big");
-    expect(issuesOf("create_mesh", { name: "A", vertices: [[0, 0, 0]], faces: [[0, 1, 16384]] }).map((i) => i.code)).toContain("too_big");
+    expect(issuesOf("create_mesh", { name: "A", vertices: [[0, 0, 0]], faces: [[0, 1, 6291456]] }).map((i) => i.code)).toContain("too_big");
   });
 });
 

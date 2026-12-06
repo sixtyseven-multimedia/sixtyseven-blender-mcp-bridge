@@ -11,7 +11,14 @@ DIRECTIONS = {
 MATCAP = "clay_brown.exr"
 
 
-def _sources(bpy, names):
+MAX_OBJECTS = 128
+# (corners, edges, vertices) summed over all drawn meshes. Measured with Workbench in background mode:
+# 1M quads render in about 1 s, the wireframe modifier needs about 12 s at the same size, so wire modes get less.
+MESH_BUDGET_SOLID = (8_388_608, 6_291_456, 2_097_152)
+MESH_BUDGET_WIRE = (1_048_576, 1_572_864, 524_288)
+
+
+def _sources(bpy, names, mode):
     layer = bpy.context.view_layer
     if names is not None:
         objects = [layer.objects.get(name) for name in names]
@@ -22,16 +29,17 @@ def _sources(bpy, names):
         for obj in layer.objects:
             if obj.type == "MESH" and obj.visible_get(view_layer=layer):
                 objects.append(obj)
-                if len(objects) > 32:
+                if len(objects) > MAX_OBJECTS:
                     break
-    if not objects or len(objects) > 32:
-        raise BridgeError("VALIDATION_ERROR", "Select one to 32 visible meshes for the modeling view.")
+    if not objects or len(objects) > MAX_OBJECTS:
+        raise BridgeError("VALIDATION_ERROR", f"Select one to {MAX_OBJECTS} visible meshes for the modeling view.")
     for obj in objects:
         if obj.mode != "OBJECT" or obj.data.shape_keys or any(mod.show_viewport for mod in obj.modifiers):
             raise BridgeError("VALIDATION_ERROR", "Modeling views require base meshes without active modifiers.")
-    if (sum(len(obj.data.loops) for obj in objects) > 32_768
-        or sum(len(obj.data.edges) for obj in objects) > 8192
-        or sum(len(obj.data.vertices) for obj in objects) > 8192):
+    corners, edges, vertices = MESH_BUDGET_SOLID if mode in {"solid", "matcap"} else MESH_BUDGET_WIRE
+    if (sum(len(obj.data.loops) for obj in objects) > corners
+        or sum(len(obj.data.edges) for obj in objects) > edges
+        or sum(len(obj.data.vertices) for obj in objects) > vertices):
         raise BridgeError("VALIDATION_ERROR", "Modeling view exceeds the mesh budget.")
     return objects
 
@@ -40,7 +48,7 @@ def _sources(bpy, names):
 def modeling_scene(bpy, mode, view, names, samples):
     from mathutils import Vector
 
-    sources = _sources(bpy, names)
+    sources = _sources(bpy, names, mode)
     corners = [obj.matrix_world @ Vector(corner) for obj in sources for corner in obj.bound_box]
     if not all(math.isfinite(value) and abs(value) <= 1_000_000 for corner in corners for value in corner):
         raise BridgeError("VALIDATION_ERROR", "Modeling view requires bounded finite coordinates.")
@@ -76,12 +84,8 @@ def modeling_scene(bpy, mode, view, names, samples):
             shading.studio_light = MATCAP
 
         for source in sources:
-            vertices = [tuple(vertex.co) for vertex in source.data.vertices]
-            edges = [tuple(edge.vertices) for edge in source.data.edges]
-            faces = [tuple(face.vertices) for face in source.data.polygons]
-            mesh = own(bpy.data.meshes, bpy.data.meshes.new("Bridge Preview Mesh"))
-            mesh.from_pydata(vertices, edges, faces)
-            mesh.update()
+            mesh = own(bpy.data.meshes, source.data.copy())
+            mesh.name = "Bridge Preview Mesh"
             body = own(bpy.data.objects, bpy.data.objects.new("Bridge Preview Body", mesh))
             scene.collection.objects.link(body)
             body.matrix_world = source.matrix_world.copy()

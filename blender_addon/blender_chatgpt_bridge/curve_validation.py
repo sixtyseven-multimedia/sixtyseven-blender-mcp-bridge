@@ -19,7 +19,7 @@ def validate_curve_args(op, a):
     def definition(a):
         kind=enum(a.get('kind'),{'bezier','poly','nurbs'})
         pts=[]
-        for p in seq(a.get('points'),2,128):
+        for p in seq(a.get('points'),2,1024):
             if not isinstance(p,dict): fail('Point must be object.')
             _allowed(p,{'co','radius','tilt'}|({'weight'} if kind=='nurbs' else set()))
             x={'co':_vec3(p.get('co'),'co'),'radius':_number(p.get('radius'),'radius',.0001,100,1),'tilt':_number(p.get('tilt'),'tilt',-100,100,0)}
@@ -37,7 +37,7 @@ def validate_curve_args(op, a):
         _allowed(a,{'name'}); return {'name':_name(a.get('name'))}
     if op=='loft_profiles':
         _allowed(a,{'name','profiles','closed','shading','location'})
-        profiles=[[_vec3(p,'point') for p in seq(row,2,64)] for row in seq(a.get('profiles'),2,128)]
+        profiles=[[_vec3(p,'point') for p in seq(row,2,1024)] for row in seq(a.get('profiles'),2,2048)]
         closed=_bool(a.get('closed'),False); n=len(profiles[0])
         if any(len(row)!=n for row in profiles) or (closed and n<3): fail('Profiles require equal point counts (closed: >=3).')
         return dict(name=name(a.get('name')),profiles=profiles,closed=closed,shading=enum(a.get('shading','smooth'),{'flat','smooth'}),location=_vec3(a.get('location'),'location',[0,0,0]))

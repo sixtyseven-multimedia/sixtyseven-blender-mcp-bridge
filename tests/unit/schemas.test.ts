@@ -23,8 +23,8 @@ describe("tool schemas", () => {
   });
 
   it("enforces render preview limits", () => {
-    expect(renderPreviewSchema.safeParse({ width: 1024, height: 1024 }).success).toBe(true);
-    expect(renderPreviewSchema.safeParse({ width: 1024, height: 1025 }).success).toBe(false);
+    expect(renderPreviewSchema.safeParse({ width: 2048, height: 2048 }).success).toBe(true);
+    expect(renderPreviewSchema.safeParse({ width: 2048, height: 2049 }).success).toBe(false);
     expect(renderPreviewSchema.safeParse({ width: 1024, height: 1024, samples: 65 }).success).toBe(false);
   });
 

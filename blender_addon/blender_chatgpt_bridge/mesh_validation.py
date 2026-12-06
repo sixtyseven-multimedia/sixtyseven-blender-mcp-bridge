@@ -4,10 +4,19 @@ from __future__ import annotations
 import re
 from .protocol import BridgeError
 
-MAX_VERTICES = 8192
-MAX_EDGES = 16384
-MAX_FACES = 8192
-MAX_CORNERS = 65536
+# Local Blender-side bounds for one mesh (any source: created, edited, evaluated). Transport size is bounded
+# separately by the request/response byte limits, which is what actually limits mesh data sent through MCP.
+MAX_VERTICES = 2_097_152
+MAX_EDGES = 6_291_456
+MAX_FACES = 2_097_152
+MAX_CORNERS = 8_388_608
+MAX_PAGE = 4096
+# Request-side caps for mesh data sent through the bridge (transport-bound), below the local bounds above.
+MAX_CREATE_VERTICES = 262_144
+MAX_CREATE_EDGES = 524_288
+MAX_CREATE_FACES = 262_144
+MAX_CREATE_CORNERS = 1_048_576
+MAX_SELECTION = 262_144
 
 
 def validate_mesh_args(operation, args):
@@ -42,15 +51,15 @@ def validate_mesh_args(operation, args):
     if operation == "get_mesh":
         _allowed(args, {"name", "domain", "offset", "limit"})
         return {"name": _name(args.get("name")), "domain": enum(args.get("domain", "vertices"), {"vertices", "edges", "faces"}, "domain"),
-                "offset": _int(args.get("offset"), "offset", 0, MAX_EDGES, 0), "limit": _int(args.get("limit"), "limit", 1, 512, 128)}
+                "offset": _int(args.get("offset"), "offset", 0, MAX_EDGES, 0), "limit": _int(args.get("limit"), "limit", 1, MAX_PAGE, 128)}
     if operation == "create_mesh":
         _allowed(args, {"name", "vertices", "edges", "faces", "location", "shading"})
-        vertices = [_vec3(v, "vertex") for v in sequence(args.get("vertices"), 1, MAX_VERTICES, "vertices")]
-        edges = [indices(e, 2, 2, len(vertices)-1, "edge") for e in sequence(args.get("edges", []), 0, MAX_EDGES, "edges")]
-        faces = [indices(f, 3, 64, len(vertices)-1, "face") for f in sequence(args.get("faces", []), 0, MAX_FACES, "faces")]
+        vertices = [_vec3(v, "vertex") for v in sequence(args.get("vertices"), 1, MAX_CREATE_VERTICES, "vertices")]
+        edges = [indices(e, 2, 2, len(vertices)-1, "edge") for e in sequence(args.get("edges", []), 0, MAX_CREATE_EDGES, "edges")]
+        faces = [indices(f, 3, 64, len(vertices)-1, "face") for f in sequence(args.get("faces", []), 0, MAX_CREATE_FACES, "faces")]
         if len({tuple(sorted(e)) for e in edges}) != len(edges) or len({tuple(sorted(f)) for f in faces}) != len(faces):
             fail("Duplicate edge or face.")
-        if sum(map(len, faces)) > MAX_CORNERS:
+        if sum(map(len, faces)) > MAX_CREATE_CORNERS:
             fail("Too many face corners.")
         return {"name": new_name(args.get("name")), "vertices": vertices, "edges": edges, "faces": faces,
                 "location": _vec3(args.get("location"), "location", [0,0,0]), "shading": enum(args.get("shading", "flat"), {"flat","smooth"}, "shading")}
@@ -80,7 +89,7 @@ def validate_mesh_args(operation, args):
             _allowed(selection, {"mode"})
             result["selection"] = {"mode": "all"}
         else:
-            result["selection"] = {"mode": "indices", "indices": indices(selection.get("indices"), 1, MAX_EDGES, MAX_EDGES-1, "selection")}
+            result["selection"] = {"mode": "indices", "indices": indices(selection.get("indices"), 1, MAX_SELECTION, MAX_EDGES-1, "selection")}
     elif "selection" in args:
         fail("This operation applies to the whole mesh; selection not supported.")
     if op in {"translate", "extrude"}:

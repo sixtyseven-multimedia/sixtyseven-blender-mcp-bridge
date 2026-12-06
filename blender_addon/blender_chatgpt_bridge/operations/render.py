@@ -113,7 +113,7 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
                 if len(data) <= MAX_PREVIEW_BYTES:
                     break
         if len(data) > MAX_PREVIEW_BYTES:
-            raise BridgeError("RENDER_FAILED", "Preview image exceeded the 2 MB output limit.", status=500)
+            raise BridgeError("RENDER_FAILED", "Preview image exceeded the 4 MB output limit.", status=500)
         mime_type = "image/jpeg" if args["format"] == "jpeg" else "image/png"
         return {
             "mime_type": mime_type,

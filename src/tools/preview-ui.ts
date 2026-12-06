@@ -48,9 +48,9 @@ const WARNING = "Bridge warnings were withheld.";
 const uuid = z.string().uuid();
 const metadata = z.object({
   mime_type: z.enum(["image/png", "image/jpeg"]),
-  width: z.number().int().min(64).max(1024),
-  height: z.number().int().min(64).max(1024),
-  byte_size: z.number().int().min(1).max(2 * 1024 * 1024),
+  width: z.number().int().min(64).max(2048),
+  height: z.number().int().min(64).max(2048),
+  byte_size: z.number().int().min(1).max(4 * 1024 * 1024),
   render_duration_ms: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 }).strict();
 export const previewOutputSchema = z.object({
@@ -98,7 +98,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       const raw = z.object({
         mime_type: metadata.shape.mime_type, width: metadata.shape.width, height: metadata.shape.height,
         byte_size: metadata.shape.byte_size, render_duration_ms: metadata.shape.render_duration_ms,
-        image_base64: z.string().min(4).max(4 * Math.ceil(2 * 1024 * 1024 / 3))
+        image_base64: z.string().min(4).max(4 * Math.ceil(4 * 1024 * 1024 / 3))
       }).safeParse(bridge.result);
       if (!raw.success) return previewFailure("RENDER_FAILED", id);
       const r = raw.data;

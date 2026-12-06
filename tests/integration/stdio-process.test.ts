@@ -287,13 +287,13 @@ describe("stdio protocol channel", BLOCK, () => {
     check(broken);
   });
 
-  it("T08 processes input below the limit and ends above 4 MiB", async () => {
+  it("T08 processes input below the limit and ends above 32 MiB", async () => {
     const child = await ready(start());
-    child.call(1, "blender_get_object", { name: "a".repeat(4 * 1024 * 1024 - 2048) });
+    child.call(1, "blender_get_object", { name: "a".repeat(32 * 1024 * 1024 - 2048) });
     expect(await child.reply(1)).toBeDefined();
     child.call(2, "blender_get_status");
     expect((await child.reply(2))?.result?.structuredContent?.ok).toBe(true);
-    child.write("a".repeat(4 * 1024 * 1024 + 4096));
+    child.write("a".repeat(32 * 1024 * 1024 + 4096));
     expect(await child.exited(5000)).toBe(1);
     expect(eventsOf(child, "protocol_error").map((e) => e.kind)).toContain("input_limit");
     expect(eventsOf(child, "shutdown_complete")[0]?.reason).toBe("input_limit");

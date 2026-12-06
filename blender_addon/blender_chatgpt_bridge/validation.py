@@ -246,7 +246,7 @@ def _scene_summary(args: dict[str, Any]) -> dict[str, Any]:
     return {
         "include_hidden": _bool(args.get("include_hidden"), False),
         "object_types": object_types,
-        "max_objects": _int(args.get("max_objects"), "max_objects", 1, 500, 100),
+        "max_objects": _int(args.get("max_objects"), "max_objects", 1, 5000, 100),
     }
 
 
@@ -473,9 +473,9 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name",
                     "transparent_background", "view_mode", "view", "focus_names"})
-    width = _int(args.get("width"), "width", 64, 1024, 512)
-    height = _int(args.get("height"), "height", 64, 1024, 512)
-    if width * height > 1_048_576:
+    width = _int(args.get("width"), "width", 64, 2048, 512)
+    height = _int(args.get("height"), "height", 64, 2048, 512)
+    if width * height > 4_194_304:
         raise BridgeError("VALIDATION_ERROR", "Preview pixel count is too high.", status=400)
     result = {"width": width, "height": height, "samples": _int(args.get("samples"), "samples", 1, 64, 16), "format": _enum(args.get("format"), "format", {"jpeg", "png"}, "jpeg"), "quality": _int(args.get("quality"), "quality", 30, 95, 85), "transparent_background": _bool(args.get("transparent_background"), False)}
     if "camera_name" in args:

@@ -19,15 +19,15 @@ def validate_form_args(op,a):
         return x
     if op=='sweep_custom_profile':
         _allowed(a,{'name','path','profile','up','closed_profile','caps','location'})
-        n=name('name'); path=[_vec3(p,'path') for p in seq(a.get('path'),2,128)]
-        profile=[[_number(x,'profile',-1000,1000) for x in seq(p,2,2)] for p in seq(a.get('profile'),2,64)]
+        n=name('name'); path=[_vec3(p,'path') for p in seq(a.get('path'),2,2048)]
+        profile=[[_number(x,'profile',-1000,1000) for x in seq(p,2,2)] for p in seq(a.get('profile'),2,1000)]
         closed=_bool(a.get('closed_profile'),True); caps=_bool(a.get('caps'),False)
         if (closed and len(profile)<3) or (caps and not closed) or len(set(map(tuple,profile)))!=len(profile) or any(p==q for p,q in zip(path,path[1:])): fail('Invalid path/profile topology.')
         if len(n.encode())>63: fail('Name too long.')
         return dict(name=n,path=path,profile=profile,up=_vec3(a.get('up'),'up',[0,0,1]),closed_profile=closed,caps=caps,location=_vec3(a.get('location'),'location',[0,0,0]))
     if op=='evaluate_mesh':
         _allowed(a,{'name','domain','offset','limit'})
-        return dict(name=name('name'),domain=enum('domain',{'vertices','edges','faces'},'vertices'),offset=_int(a.get('offset'),'offset',0,16384,0),limit=_int(a.get('limit'),'limit',1,512,128))
+        return dict(name=name('name'),domain=enum('domain',{'vertices','edges','faces'},'vertices'),offset=_int(a.get('offset'),'offset',0,6_291_456,0),limit=_int(a.get('limit'),'limit',1,4096,128))
     if op=='analyze_geometry':
         _allowed(a,{'name','evaluated'}); return dict(name=name('name'),evaluated=_bool(a.get('evaluated'),False))
     if op=='boolean':

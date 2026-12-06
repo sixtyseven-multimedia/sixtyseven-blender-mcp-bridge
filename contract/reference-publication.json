@@ -36,7 +36,7 @@
         "required": ["mode"],
         "properties": {
           "mode": { "type": "string", "enum": ["all", "indices"] },
-          "indices": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 16383 }, "minItems": 1, "maxItems": 16384, "description": "Variants(mode): {\"indices\":\"required\"}" }
+          "indices": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 6291455 }, "minItems": 1, "maxItems": 262144, "description": "Variants(mode): {\"indices\":\"required\"}" }
         },
         "description": "Variants(operation): {\"translate\":\"required\",\"bevel\":\"required\",\"subdivide\":\"required\",\"extrude\":\"required\",\"inset\":\"required\",\"smooth\":\"required\"}"
       },

@@ -24,11 +24,11 @@ class MeshValidationTests(unittest.TestCase):
     def test_create_valid(self):
         self.assertEqual(validate_operation_args('create_mesh',CREATE)['faces'],[[0,1,2]])
     def test_create_negative(self):
-        for bad in ({'faces':[[0,1,3]]},{'faces':[[0,1,1]]},{'faces':[[0,1,2],[2,1,0]]}, {'edges':[[0,1],[1,0]]}, {'vertices':[[True,0,0]]}, {'vertices':[[float('nan'),0,0]]}, {'name':'ä'*32}, {'code':'print(1)'}, {'vertices':[[0,0,0]]*8193}):
+        for bad in ({'faces':[[0,1,3]]},{'faces':[[0,1,1]]},{'faces':[[0,1,2],[2,1,0]]}, {'edges':[[0,1],[1,0]]}, {'vertices':[[True,0,0]]}, {'vertices':[[float('nan'),0,0]]}, {'name':'ä'*32}, {'code':'print(1)'}, {'vertices':[[0,0,0]]*262145}):
             with self.subTest(bad=str(bad)[:80]): self.reject('create_mesh',{**CREATE,**bad})
     def test_read_bounds(self):
         self.assertEqual(validate_operation_args('get_mesh',{'name':'Cube'})['limit'],128)
-        for bad in ({'limit':513},{'offset':-1},{'domain':'normals'},{'offset':True}):
+        for bad in ({'limit':4097},{'offset':-1},{'domain':'normals'},{'offset':True}):
             with self.subTest(bad=bad): self.reject('get_mesh',{'name':'Cube',**bad})
     def test_all_edit_operations_valid(self):
         cases={'translate':{'delta':[1,0,0]},'bevel':{'offset':0.1},'subdivide':{'cuts':2},'extrude':{'delta':[0,0,1]},'inset':{'thickness':0.1},'smooth':{},'recalculate_normals':{},'bisect':{'plane_point':[0,0,0],'plane_normal':[1,0,0]}}

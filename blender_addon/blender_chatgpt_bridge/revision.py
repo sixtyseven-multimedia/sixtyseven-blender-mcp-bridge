@@ -17,7 +17,7 @@ TRANSIENT_ATTRIBUTES = {
     ".pn_vert", ".pn_edge", ".pn_poly",
 }
 MODIFIER_TYPES = {"BEVEL", "SUBSURF", "SOLIDIFY", "MIRROR"}
-MAX_DIGEST_BYTES = 16 * 1024 * 1024
+MAX_DIGEST_BYTES = 1024 * 1024 * 1024
 MAX_ATTRIBUTES = 128
 
 
@@ -45,8 +45,38 @@ class _Digest:
         self.hash.update(len(raw).to_bytes(8, "big"))
         self.hash.update(raw)
 
+    def add_array(self, label, array):
+        """Hash a numpy array as raw little-endian bytes; vectorised, no per-element Python work."""
+        raw = array.tobytes()
+        self.size += len(raw) + 16
+        if self.size > MAX_DIGEST_BYTES:
+            raise BridgeError("BUDGET_EXCEEDED", "Revision data exceeds the digest budget.", status=409)
+        self.add((label, str(array.dtype), tuple(array.shape)))
+        self.hash.update(len(raw).to_bytes(8, "big"))
+        self.hash.update(raw)
+
     def hex(self):
         return self.hash.hexdigest()
+
+
+def _np():
+    import numpy
+    return numpy
+
+
+def _foreach(sequence, prop, dtype, width=1):
+    np = _np()
+    out = np.empty(len(sequence) * width, dtype=dtype)
+    if len(out):
+        sequence.foreach_get(prop, out)
+    return out
+
+
+_ATTRIBUTE_DTYPE = {"FLOAT": "float32", "INT": "int32", "BOOLEAN": "bool", "INT8": "int8", "FLOAT_VECTOR": "float32",
+                    "FLOAT2": "float32", "INT32_2D": "int32", "INT16_2D": "int16", "FLOAT_COLOR": "float32", "BYTE_COLOR": "float32",
+                    "QUATERNION": "float32", "FLOAT4X4": "float32"}
+_ATTRIBUTE_WIDTH = {"FLOAT_VECTOR": 3, "FLOAT2": 2, "INT32_2D": 2, "INT16_2D": 2, "FLOAT_COLOR": 4, "BYTE_COLOR": 4,
+                    "QUATERNION": 4, "FLOAT4X4": 16}
 
 
 def _attribute(digest, attribute):
@@ -54,28 +84,38 @@ def _attribute(digest, attribute):
     if field is None:
         raise BridgeError("GEOMETRY_REJECTED", "Unsupported durable geometry attribute type.", status=409)
     digest.add((attribute.name, attribute.domain, attribute.data_type, len(attribute.data)))
-    for datum in attribute.data:
-        digest.add(getattr(datum, field))
+    if attribute.data_type == "STRING":
+        for datum in attribute.data:
+            digest.add(getattr(datum, field))
+        return
+    digest.add_array("attribute", _foreach(attribute.data, field, _ATTRIBUTE_DTYPE[attribute.data_type],
+                                           _ATTRIBUTE_WIDTH.get(attribute.data_type, 1)))
+
+
+def _has_vertex_groups(mesh):
+    import bpy
+    return any(obj.data is mesh and len(obj.vertex_groups) for obj in bpy.data.objects)
 
 
 def mesh_revision(mesh):
     if len(mesh.attributes) > MAX_ATTRIBUTES:
         raise BridgeError("BUDGET_EXCEEDED", "Too many mesh attributes for revision.", status=409)
-    digest = _Digest("mesh/v2")
+    digest = _Digest("mesh/v3")
     digest.add((len(mesh.vertices), len(mesh.edges), len(mesh.polygons), len(mesh.loops)))
-    for vert in mesh.vertices:
-        digest.add((vert.co, sorted((group.group, group.weight) for group in vert.groups)))
-    for edge in mesh.edges:
-        digest.add(edge.vertices)
-    for face in mesh.polygons:
-        digest.add((face.vertices, face.use_smooth, face.material_index))
+    digest.add_array("vertices", _foreach(mesh.vertices, "co", "float32", 3))
+    if _has_vertex_groups(mesh):
+        digest.add([sorted((group.group, group.weight) for group in vert.groups) for vert in mesh.vertices])
+    digest.add_array("edges", _foreach(mesh.edges, "vertices", "int32", 2))
+    digest.add_array("loop_total", _foreach(mesh.polygons, "loop_total", "int32"))
+    digest.add_array("loop_vertex", _foreach(mesh.loops, "vertex_index", "int32"))
+    digest.add_array("smooth", _foreach(mesh.polygons, "use_smooth", "bool"))
+    digest.add_array("material", _foreach(mesh.polygons, "material_index", "int32"))
     for attribute in sorted(mesh.attributes, key=lambda a: a.name):
         if attribute.name not in TRANSIENT_ATTRIBUTES and not attribute.name.startswith("mcp_tag_"):
             _attribute(digest, attribute)
     digest.add(mesh.has_custom_normals)
     if mesh.has_custom_normals:
-        for normal in mesh.corner_normals:
-            digest.add(normal.vector)
+        digest.add_array("corner_normals", _foreach(mesh.corner_normals, "vector", "float32", 3))
     return digest.hex()
 
 

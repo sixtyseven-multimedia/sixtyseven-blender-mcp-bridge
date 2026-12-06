@@ -20,7 +20,7 @@ def _summary(obj):
         if kind=='bezier': row.update(handle_left=list(p.handle_left),handle_right=list(p.handle_right),handle_left_type=p.handle_left_type,handle_right_type=p.handle_right_type)
         if kind=='nurbs': row['weight']=p.co[3]
         points.append(row)
-    if not 2<=len(points)<=128: mesh._fail('Unsupported point count.')
+    if not 2<=len(points)<=1024: mesh._fail('Unsupported point count.')
     value=dict(kind=kind,points=points,cyclic=s.use_cyclic_u,resolution=d.resolution_u,render_resolution=d.render_resolution_u,spline_resolution=s.resolution_u,radius_interpolation=s.radius_interpolation,tilt_interpolation=s.tilt_interpolation,order=s.order_u,endpoint=s.use_endpoint_u,bezier=s.use_bezier_u,bevel_depth=d.bevel_depth,bevel_resolution=d.bevel_resolution,caps=d.use_fill_caps,twist_mode=d.twist_mode,twist_smooth=d.twist_smooth,matrix_world=[list(r) for r in obj.matrix_world])
     rev=hashlib.sha256(json.dumps(value,sort_keys=True,allow_nan=False).encode()).hexdigest()
     return dict(name=obj.name,revision=rev,**value)
@@ -92,7 +92,7 @@ def loft_profiles(a,c):
 def convert_to_mesh(a,c):
     bpy=mesh._bpy(); source=_checked(a)
     # Bound native evaluation before allocating mesh: conservative upper bound.
-    if len(_summary(source)['points'])*max(1, source.data.resolution_u, source.data.splines[0].resolution_u, source.data.render_resolution_u)*(4*source.data.bevel_resolution+8)>8192: mesh._fail('Curve exceeds conversion budget.')
+    if len(_summary(source)['points'])*max(1, source.data.resolution_u, source.data.splines[0].resolution_u, source.data.render_resolution_u)*(4*source.data.bevel_resolution+8)>262144: mesh._fail('Curve exceeds conversion budget.')
     if source.data.bevel_depth<=0: mesh._fail('Conversion requires a swept curve.')
     evaluated=source.evaluated_get(bpy.context.evaluated_depsgraph_get()); d=bpy.data.meshes.new_from_object(evaluated)
     try:

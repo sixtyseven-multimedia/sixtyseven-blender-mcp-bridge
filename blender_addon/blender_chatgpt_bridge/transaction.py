@@ -9,7 +9,7 @@ from uuid import uuid4
 from .protocol import BridgeError
 
 CHECKPOINT_COUNT = 10
-CHECKPOINT_BYTES = 16 * 1024 * 1024
+CHECKPOINT_BYTES = 256 * 1024 * 1024
 
 
 @dataclass(frozen=True)

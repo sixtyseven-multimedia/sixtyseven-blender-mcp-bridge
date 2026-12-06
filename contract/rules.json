@@ -26,7 +26,7 @@
     {"id": "R-MESH-INDEX-RANGE", "publishable": false, "tool": "create_mesh", "source": "src/bridge/mesh-schemas.ts:20", "text": "Every index is below the vertex count."},
     {"id": "R-MESH-UNIQUE-INDICES", "publishable": false, "tool": "create_mesh", "source": "src/bridge/mesh-schemas.ts:9", "text": "No repeated index within an edge or face."},
     {"id": "R-MESH-UNIQUE-ELEMENTS", "publishable": false, "tool": "create_mesh", "source": "src/bridge/mesh-schemas.ts:22", "text": "No duplicate edge or face."},
-    {"id": "R-MESH-CORNERS", "publishable": false, "tool": "create_mesh", "source": "src/bridge/mesh-schemas.ts:21", "text": "At most 65536 face corners in total."},
+    {"id": "R-MESH-CORNERS", "publishable": false, "tool": "create_mesh", "source": "src/bridge/mesh-schemas.ts:21", "text": "At most 1048576 face corners in total."},
     {"id": "R-NEW-NAME-DIFFERS", "publishable": false, "tool": "*", "source": "src/bridge/mesh-schemas.ts:24,35; src/bridge/curve-schemas.ts:10-12", "text": "new_name differs from the source name."},
     {"id": "R-EDIT-NONZERO-DELTA", "publishable": false, "tool": "edit_mesh", "source": "src/bridge/mesh-schemas.ts:11,27,30", "text": "delta is not the zero vector."},
     {"id": "R-EDIT-NONZERO-NORMAL", "publishable": false, "tool": "edit_mesh", "source": "src/bridge/mesh-schemas.ts:11,34", "text": "plane_normal is not the zero vector."},

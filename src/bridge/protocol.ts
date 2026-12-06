@@ -2,8 +2,8 @@ import { z } from "zod";
 import { ERROR_CODES } from "../errors.js";
 
 export const PROTOCOL_VERSION = "1.1.0";
-export const MAX_BRIDGE_RESPONSE_BYTES = 5 * 1024 * 1024;
-export const MAX_BRIDGE_REQUEST_BYTES = 1024 * 1024;
+export const MAX_BRIDGE_RESPONSE_BYTES = 16 * 1024 * 1024;
+export const MAX_BRIDGE_REQUEST_BYTES = 32 * 1024 * 1024;
 
 export const bridgeErrorSchema = z.object({
   code: z.enum(ERROR_CODES),

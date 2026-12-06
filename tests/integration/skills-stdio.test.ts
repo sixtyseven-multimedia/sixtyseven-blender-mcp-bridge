@@ -25,9 +25,9 @@ it("publishes 41 tools and serves skill bytes without contacting the bridge", as
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
-    // Digest of the actual 1b67b09 raw tools array with preview disabled.
+    // Digest of the actual 1b67b09 raw tools array with preview disabled (re-pinned for the raised geometry limits).
     expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
-      .toBe("5ca6f4ce1131959ab5bd0ad40ed706e99b9cf854c586df8287fd24fba1e75a82");
+      .toBe("973cd21e05b52736207f80aef979a7f29e5a694fb8583326287396dc6b6a7d88");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
@@ -69,7 +69,7 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   const catalog = (await child.reply("catalog")).result?.tools as unknown[];
   expect(catalog).toHaveLength(42);
   expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
-    .toBe("85211453df2436f7043feffc825c9df0e03bb56c30fed6499db19402035d7078");
+    .toBe("9a796f04e3cd5fadfa58f79aa7da41bdbbad6a899b67328fa1a18aaa8fdbf64a");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });

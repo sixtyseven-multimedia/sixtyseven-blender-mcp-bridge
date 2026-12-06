@@ -56,7 +56,7 @@ export const getSceneSummarySchema = z
   .object({
     include_hidden: z.boolean().default(false),
     object_types: z.array(z.enum(objectTypes)).max(objectTypes.length).optional(),
-    max_objects: z.number().int().min(1).max(500).default(100)
+    max_objects: z.number().int().min(1).max(5000).default(100)
   })
   .strict();
 
@@ -325,8 +325,8 @@ export const deleteObjectsSchema = z
 
 export const renderPreviewSchema = z
   .object({
-    width: z.number().int().min(64).max(1024).default(512),
-    height: z.number().int().min(64).max(1024).default(512),
+    width: z.number().int().min(64).max(2048).default(512),
+    height: z.number().int().min(64).max(2048).default(512),
     samples: z.number().int().min(1).max(64).default(16),
     format: z.enum(["jpeg", "png"]).default("jpeg"),
     quality: z.number().int().min(30).max(95).default(85),
@@ -346,8 +346,8 @@ export const renderPreviewSchema = z
     if (value.focus_names && new Set(value.focus_names).size !== value.focus_names.length) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["focus_names"], message: "Focus names must be distinct." });
     }
-    if (value.width * value.height > 1_048_576) {
-      context.addIssue({ code: z.ZodIssueCode.custom, message: "Preview pixel count must not exceed 1,048,576." });
+    if (value.width * value.height > 4_194_304) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Preview pixel count must not exceed 4,194,304." });
     }
   });
 

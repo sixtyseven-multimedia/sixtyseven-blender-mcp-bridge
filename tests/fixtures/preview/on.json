@@ -112,7 +112,7 @@
             "default": 100,
             "type": "integer",
             "minimum": 1,
-            "maximum": 500
+            "maximum": 5000
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1044,7 +1044,7 @@
     {
       "name": "blender_get_mesh",
       "title": "Read Blender Mesh",
-      "description": "Read paginated base mesh topology in object-local coordinates with a geometry/shading SHA-256 revision. Use this revision before editing. Indices are valid only for this revision. Up to 512 elements per page.",
+      "description": "Read paginated base mesh topology in object-local coordinates with a geometry/shading SHA-256 revision. Use this revision before editing. Indices are valid only for this revision. Up to 4096 elements per page.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1067,13 +1067,13 @@
             "default": 0,
             "type": "integer",
             "minimum": 0,
-            "maximum": 16384
+            "maximum": 6291456
           },
           "limit": {
             "default": 128,
             "type": "integer",
             "minimum": 1,
-            "maximum": 512
+            "maximum": 4096
           }
         },
         "required": [
@@ -1153,7 +1153,7 @@
           },
           "vertices": {
             "minItems": 1,
-            "maxItems": 8192,
+            "maxItems": 262144,
             "type": "array",
             "items": {
               "minItems": 3,
@@ -1168,7 +1168,7 @@
           },
           "edges": {
             "default": [],
-            "maxItems": 16384,
+            "maxItems": 524288,
             "type": "array",
             "items": {
               "minItems": 2,
@@ -1177,13 +1177,13 @@
               "items": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 16383
+                "maximum": 6291455
               }
             }
           },
           "faces": {
             "default": [],
-            "maxItems": 8192,
+            "maxItems": 262144,
             "type": "array",
             "items": {
               "minItems": 3,
@@ -1192,7 +1192,7 @@
               "items": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 16383
+                "maximum": 6291455
               }
             }
           },
@@ -1478,7 +1478,7 @@
           },
           "points": {
             "minItems": 2,
-            "maxItems": 128,
+            "maxItems": 1024,
             "type": "array",
             "items": {
               "type": "object",
@@ -1700,7 +1700,7 @@
           },
           "points": {
             "minItems": 2,
-            "maxItems": 128,
+            "maxItems": 1024,
             "type": "array",
             "items": {
               "type": "object",
@@ -1933,11 +1933,11 @@
           },
           "profiles": {
             "minItems": 2,
-            "maxItems": 128,
+            "maxItems": 2048,
             "type": "array",
             "items": {
               "minItems": 2,
-              "maxItems": 64,
+              "maxItems": 1024,
               "type": "array",
               "items": {
                 "minItems": 3,
@@ -2143,7 +2143,7 @@
           },
           "path": {
             "minItems": 2,
-            "maxItems": 128,
+            "maxItems": 2048,
             "type": "array",
             "items": {
               "minItems": 3,
@@ -2158,7 +2158,7 @@
           },
           "profile": {
             "minItems": 2,
-            "maxItems": 64,
+            "maxItems": 1000,
             "type": "array",
             "items": {
               "minItems": 2,
@@ -2299,13 +2299,13 @@
             "default": 0,
             "type": "integer",
             "minimum": 0,
-            "maximum": 16384
+            "maximum": 6291456
           },
           "limit": {
             "default": 128,
             "type": "integer",
             "minimum": 1,
-            "maximum": 512
+            "maximum": 4096
           }
         },
         "required": [
@@ -4600,13 +4600,13 @@
             "default": 512,
             "type": "integer",
             "minimum": 64,
-            "maximum": 1024
+            "maximum": 2048
           },
           "height": {
             "default": 512,
             "type": "integer",
             "minimum": 64,
-            "maximum": 1024
+            "maximum": 2048
           },
           "samples": {
             "default": 16,
@@ -4791,13 +4791,13 @@
             "default": 512,
             "type": "integer",
             "minimum": 64,
-            "maximum": 1024
+            "maximum": 2048
           },
           "height": {
             "default": 512,
             "type": "integer",
             "minimum": 64,
-            "maximum": 1024
+            "maximum": 2048
           },
           "samples": {
             "default": 16,
@@ -4853,17 +4853,17 @@
               "width": {
                 "type": "integer",
                 "minimum": 64,
-                "maximum": 1024
+                "maximum": 2048
               },
               "height": {
                 "type": "integer",
                 "minimum": 64,
-                "maximum": 1024
+                "maximum": 2048
               },
               "byte_size": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 2097152
+                "maximum": 4194304
               },
               "render_duration_ms": {
                 "type": "integer",

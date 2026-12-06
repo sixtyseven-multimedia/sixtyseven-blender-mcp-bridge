@@ -89,7 +89,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
     violated: (a) =>
       [a.edges, a.faces].some((group) => hasDuplicates(list(group).map((e) => [...list(e)].sort((x, y) => Number(x) - Number(y)))))
   },
-  "R-MESH-CORNERS": { tools: ["create_mesh"], violated: (a) => list(a.faces).reduce<number>((n, f) => n + list(f).length, 0) > 65536 },
+  "R-MESH-CORNERS": { tools: ["create_mesh"], violated: (a) => list(a.faces).reduce<number>((n, f) => n + list(f).length, 0) > 1048576 },
   "R-NEW-NAME-DIFFERS": { tools: RENAMING_TOOLS, violated: (a) => a.name !== undefined && a.name === a.new_name },
   "R-EDIT-NONZERO-DELTA": { tools: ["edit_mesh"], violated: (a) => zeroVector(a.delta) },
   "R-EDIT-NONZERO-NORMAL": { tools: ["edit_mesh"], violated: (a) => zeroVector(a.plane_normal) },
