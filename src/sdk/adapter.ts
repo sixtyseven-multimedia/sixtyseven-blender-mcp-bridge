@@ -27,9 +27,9 @@ interface SdkServer extends McpStdioServer, ToolRegistrar {
   registerPreview(uri: string, mimeType: string, html: string): void;
 }
 
-export const createSdkServer = (version: string, description: string): SdkServer => {
+export const createSdkServer = (version: string, description: string, instructions: string): SdkServer => {
   const server = new McpServer(
-    { name: "blender-chatgpt-mcp", version, description }, { capabilities: { logging: {} } }
+    { name: "blender-chatgpt-mcp", version, description }, { capabilities: { logging: {} }, instructions }
   );
   return {
     registerTool: (name, config, handler) => {

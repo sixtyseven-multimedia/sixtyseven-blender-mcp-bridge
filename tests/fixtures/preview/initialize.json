@@ -9,6 +9,7 @@
   "serverInfo": {
     "name": "blender-chatgpt-mcp",
     "version": "0.1.0",
-    "description": "Inspect the Blender scene before making changes. Use exact Blender object names returned by inspection tools. Prefer bounded tools and typed fields over broad edits. Render previews after meaningful visual changes when useful. Save only when explicitly asked by the user. Never infer that a change succeeded without a successful tool result. Avoid deletion unless the user clearly asks for it."
-  }
+    "description": "Connects MCP clients to Blender through a local bridge."
+  },
+  "instructions": "Inspect the Blender scene before making changes. Use exact Blender object names returned by inspection tools. Prefer bounded tools and typed fields over broad edits. Render previews after meaningful visual changes when useful. Save only when explicitly asked by the user. Never infer that a change succeeded without a successful tool result. Avoid deletion unless the user clearly asks for it."
 }

@@ -18,7 +18,7 @@ export const SERVER_INSTRUCTIONS = [
 ].join(" ");
 
 export const createMcpServer = (client: BlenderBridgeClient, config: AppConfig): McpStdioServer => {
-  const server = createSdkServer(getPackageVersion(), SERVER_INSTRUCTIONS);
+  const server = createSdkServer(getPackageVersion(), "Connects MCP clients to Blender through a local bridge.", SERVER_INSTRUCTIONS);
   registerTools(server, client, config);
   if (config.previewUi) {
     let html: string;
