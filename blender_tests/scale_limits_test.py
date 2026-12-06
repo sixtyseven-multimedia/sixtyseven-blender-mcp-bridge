@@ -145,6 +145,35 @@ for size in SIZES:
     for m in [m for m in bpy.data.meshes if m.users == 0]:
         bpy.data.meshes.remove(m)
 
+# Revision tokens: base mesh tokens moved from base_mesh_local_v1 to v2 (raw-array digest). A token from before the
+# change, or any foreign token, must be refused as stale (409) without side effects; there is no migration.
+print("== revision tokens", flush=True)
+rev_obj = sphere("RevToken", 3000)
+bpy.context.view_layer.update()
+first = call("get_mesh", name="RevToken", limit=1)
+check(first["revision_kind"] == "base_mesh_local_v2", "get_mesh reports base_mesh_local_v2")
+check(len(first["revision"]) == 64 and set(first["revision"]) <= set("0123456789abcdef"), "revision is a SHA-256 hex digest")
+check(call("get_mesh", name="RevToken", limit=1)["revision"] == first["revision"], "token is stable for unchanged data")
+legacy = __import__("hashlib").sha256(json.dumps([[list(v.co) for v in rev_obj.data.vertices[:8]]]).encode()).hexdigest()
+for stale in (legacy, "0" * 64):
+    objects = set(bpy.data.objects.keys())
+    try:
+        call("edit_mesh", name="RevToken", new_name="RevTokenEdit", expected_revision=stale, operation="translate", selection={"mode": "all"}, delta=[0.0, 0.0, 1.0])
+    except BridgeError as exc:
+        check(exc.status == 409 and "Stale" in exc.message, f"old token refused as stale: {exc.status} {exc.message}")
+    else:
+        raise AssertionError("old token was accepted")
+    check(set(bpy.data.objects.keys()) == objects, "refused old token created nothing")
+ok = call("edit_mesh", name="RevToken", new_name="RevTokenEdit", expected_revision=first["revision"], operation="translate", selection={"mode": "all"}, delta=[0.0, 0.0, 1.0])
+check(ok["revision_kind"] == "base_mesh_local_v2" and ok["revision"] != first["revision"], "current token accepted; result carries a new v2 token")
+rev_obj.data.vertices[0].co.x += 0.5
+rev_obj.data.update()
+check(call("get_mesh", name="RevToken", limit=1)["revision"] != first["revision"], "token changes with the data")
+for n in ("RevToken", "RevTokenEdit"):
+    bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+for m in [m for m in bpy.data.meshes if m.users == 0]:
+    bpy.data.meshes.remove(m)
+
 # Boolean: exact solver at its new per-operand budget (measured), plus the rejection above it.
 print("== boolean", flush=True)
 table = results["boolean"] = {}

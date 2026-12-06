@@ -23,9 +23,9 @@ Parameters that do not belong to the type are rejected. `name_conflict: "unique"
 
 ## Geometry limits
 
-- `blender_create_mesh`: ≤ 8192 vertices, ≤ 16384 edges, ≤ 8192 faces, 3–64 corners per face; degenerate or duplicate geometry is rejected. Whole request ≤ 1 MiB.
-- `blender_edit_mesh`: bevel, subdivide, extrude, inset, bisect need input ≤ 2048 vertices and faces, ≤ 4096 edges. Selection domain is fixed: vertices (translate, smooth), edges (bevel, subdivide), faces (extrude, inset). Bevel needs manifold edges. Bisect adds a cut and keeps both sides. Indices are valid only for the revision they were read from.
-- `blender_boolean`: both inputs static, no modifiers, shape keys, constraints, animation or vertex groups; ≤ 512 faces and ≤ 1024 vertices each; closed and consistently oriented; result must be too.
+- `blender_create_mesh`: ≤ 262,144 vertices, ≤ 524,288 edges, ≤ 262,144 faces, ≤ 1,048,576 corners in total, 3–64 corners per face; degenerate or duplicate geometry is rejected. Whole request ≤ 32 MiB. These are transfer limits; meshes already in Blender can be much larger (up to 2,097,152 vertices and faces).
+- `blender_edit_mesh`: bevel, extrude, inset need input ≤ 1,500,000 vertices and faces; bisect ≤ 2,097,152; subdivide ≤ 500,000 and the result must stay ≤ 2,097,152 faces. Large inputs take seconds per call. Selection domain is fixed: vertices (translate, smooth), edges (bevel, subdivide), faces (extrude, inset). Bevel needs manifold edges. Bisect adds a cut and keeps both sides. Indices are valid only for the revision they were read from.
+- `blender_boolean`: both inputs static, no modifiers, shape keys, constraints, animation or vertex groups; ≤ 40,000 faces and ≤ 80,000 vertices each; closed and consistently oriented; result must be too.
 - `blender_loft_profiles`: equal point counts, linear connections, no end caps, default shading `smooth`.
 - `blender_sweep_custom_profile`: no spline interpolation, no self-intersection check, `up` must not be parallel to the first segment, `caps` need a closed profile, output is shaded smooth.
 - `blender_convert_to_mesh`: only curves with a sweep (bevel depth > 0).
@@ -45,9 +45,9 @@ Parameters that do not belong to the type are rejected. `name_conflict: "unique"
 
 ## Preview (`blender_render_preview`)
 
-- 64–1024 px per side, ≤ 1,048,576 pixels, 1–64 samples, jpeg or png.
+- 64–2048 px per side, ≤ 4,194,304 pixels, 1–64 samples, jpeg or png.
 - `view_mode: scene` (default) uses a scene camera (optionally `camera_name`); `focus_names` not allowed.
-- `solid`, `matcap`, `wireframe`, `solid_wire` with `view` front/back/left/right/top/iso: automatic orthographic framing, one uniform colour, **no materials or lights**, base meshes only (no curves), 1–32 visible meshes, ≤ 8192 vertices and edges and ≤ 32768 face corners in total. Without `focus_names` all visible meshes are used.
+- `solid`, `matcap`, `wireframe`, `solid_wire` with `view` front/back/left/right/top/iso: automatic orthographic framing, one uniform colour, **no materials or lights**, base meshes only (no curves), 1–128 visible meshes; solid and matcap up to 2,097,152 vertices, 6,291,456 edges and 8,388,608 face corners in total, wireframe and solid_wire up to 524,288 vertices, 1,572,864 edges and 1,048,576 face corners. Without `focus_names` all visible meshes are used.
 - Framing follows the focused objects, so scale differs between images with different focus sets.
 - If your client cannot receive the image, do not claim visual checks. `blender_show_preview` (when present) shows the image to the user; it reaches the model only after the user shares it.
 

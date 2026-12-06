@@ -51,6 +51,9 @@ export const startMockBridge = async (): Promise<MockBridge> => {
       );
     });
   });
+  // Node closes idle keep-alive sockets after 5 s. The large boundary vectors make gaps between calls longer than that
+  // under load, and a reused dead socket surfaces as BRIDGE_UNAVAILABLE. Keep idle sockets open for the whole run.
+  server.keepAliveTimeout = 10 * 60 * 1000;
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
   if (LIVE_PORTS.has(port)) throw new Error(`Refusing to run on live port ${port}.`);

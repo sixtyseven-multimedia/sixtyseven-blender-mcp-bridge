@@ -1,6 +1,6 @@
 // Proves that the contract is satisfiable and that its checks are not vacuous, BEFORE the projection exists.
 // Uses a hand-written reference publication for the projected tools; it is not produced by projection code.
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { classifyDiff } from "./classify.js";
 import { expand, hashReferenceFiles, loadReferencePublication, loadSelftest, type Vector } from "./data.js";
@@ -11,6 +11,10 @@ import { checkFailClosed, probeName, SUPPORTED, UNSUPPORTED, unsupportedProbes, 
 import { startStdioServer } from "../../src/stdio-server.js";
 import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 import { judge, REPORT_PREFIX, type Report } from "./oracle.js";
+
+// Every case re-evaluates all rules over the full vector set, including the multi-megabyte boundary vectors of the raised
+// mesh limits. That is about 5 s of CPU per case alone and more under parallel load, so the default 10 s is too tight.
+vi.setConfig({ testTimeout: 120000 });
 
 type Node = Record<string, unknown> & { properties: Record<string, Node>; required: string[]; enum: string[]; items: Node };
 

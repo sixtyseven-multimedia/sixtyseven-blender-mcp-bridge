@@ -52,6 +52,8 @@ Both preview tools accept `view_mode`: `scene` (default), `solid`, `matcap`, `wi
 
 Compare revision tokens only within the same `revision_kind` in clients, skills, and pilots. The same geometry and world transform can yield identical base and evaluated hashes. Curve and material inspection revisions use their existing contracts and do not carry the mesh `revision_kind` field.
 
+Base mesh tokens changed from `base_mesh_local_v1` to `base_mesh_local_v2`, and `mesh_revision` from `mesh/v2` to `mesh/v3`. The new tokens are SHA-256 digests over the raw mesh arrays (coordinates, topology, attributes) instead of per-element Python values, which is what makes meshes of millions of elements readable. A token issued before the change, or any foreign token, is refused by `edit_mesh`, `set_shading` and the other write tools as a stale revision (`VALIDATION_ERROR`, HTTP 409, "Stale mesh revision; read source again.") and nothing is created. Old tokens are not migrated: read the mesh again with `get_mesh` and use the fresh token. A response without `revision_kind` still means an older add-on. `blender_tests/scale_limits_test.py` covers the v2 kind, token stability, token change on edit and refusal of old tokens.
+
 Use the `get_mesh` token for `edit_mesh` and `set_shading`. Use the base-mesh `analyze_geometry` tokens for both inputs to `boolean`.
 
 The viewport evaluation allowlist covers Bevel, Subdivision Surface, simple Solidify and Mirror, subject to conservative geometry-growth limits. Viewport-disabled unsupported modifiers are accepted and have no evaluated geometry effect. Active unsupported modifiers keep the existing validation refusal. Modeling preview views have a separate, narrower base-mesh scope described in [Visual preview](PREVIEW_UI.md).

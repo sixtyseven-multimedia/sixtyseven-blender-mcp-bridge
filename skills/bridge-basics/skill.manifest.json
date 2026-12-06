@@ -45,13 +45,13 @@
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 6870,
-      "sha256": "1a33975a083373658826edc90be28c137947436be60dcfd34b29f83a3b2cd519"
+      "bytes": 7001,
+      "sha256": "aa622e13c7166b9da54b9d9dbbf4cf191400c68ac0ca0db3458c1ff94474ff53"
     },
     {
       "path": "references/tool-facts.md",
-      "bytes": 5652,
-      "sha256": "0cce90ab4d1168bbaa17248ce20e91a711b26a2a108ae16bd223a3c21527c4a8"
+      "bytes": 6029,
+      "sha256": "b4bc635747a56b3d78c074caf61f694d68ba3fbbc533f739959f68a8af824296"
     }
   ]
 }

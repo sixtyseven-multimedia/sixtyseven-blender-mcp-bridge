@@ -45,7 +45,7 @@ describe("skill packages", () => {
     expect(packageDigest(new Map([["SKILL.md", Buffer.from("x\n")], ["skill.manifest.json", Buffer.from("{}\n")]])))
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
-      "0ce5befa42d2de8fcbeccdaea915ea9d7288632cdf73be885726b7a32f3d85e9",
+      "6b001c7f783b9f3be9b556b613494d934573a736344e04fc88580300b265fb81",
       "6b63c36987a765ee6a7d241e46d6122ca6e8c070cb6aa772533b232055a56b7a",
       "eb8af45eeea4a8d3fa7869ac9b9f061f6136f06b22d8b3713def1ce0c05d51eb"
     ]);

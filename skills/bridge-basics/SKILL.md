@@ -43,16 +43,16 @@ Several different values are all called `revision`. Take each from the tool in t
 
 | Write tool | Take the value from | Expected `revision_kind` |
 |---|---|---|
-| `blender_edit_mesh`, `blender_set_shading` | `blender_get_mesh` → `revision` | `base_mesh_local_v1` |
+| `blender_edit_mesh`, `blender_set_shading` | `blender_get_mesh` → `revision` | `base_mesh_local_v2` |
 | `blender_boolean` (`expected_revision`, `operand_revision`) | `blender_analyze_geometry` with `evaluated: false` → `revision` | `base_mesh_world_bound_v1` |
 | `blender_edit_curve`, `blender_sweep_profile`, `blender_convert_to_mesh` | `blender_get_curve` → `revision` | none (curve revisions carry no kind) |
 
-Mesh responses that carry a `revision` also carry `revision_kind`, which names where the token comes from. The three kinds are `base_mesh_local_v1` (mesh data only, unchanged by moving, rotating or scaling the object), `base_mesh_world_bound_v1` (base mesh plus world transform) and `evaluated_mesh_world_bound_v1` (evaluated with modifiers, plus world transform; from `blender_evaluate_mesh` and `blender_analyze_geometry` with `evaluated: true`). Rules:
+Mesh responses that carry a `revision` also carry `revision_kind`, which names where the token comes from. The three kinds are `base_mesh_local_v2` (mesh data only, unchanged by moving, rotating or scaling the object), `base_mesh_world_bound_v1` (base mesh plus world transform) and `evaluated_mesh_world_bound_v1` (evaluated with modifiers, plus world transform; from `blender_evaluate_mesh` and `blender_analyze_geometry` with `evaluated: true`). Rules:
 
 - Compare tokens only when `revision_kind` is equal. The same geometry can produce the same hash under two kinds, so equal text does not prove the same kind.
 - Never pass an evaluated token to a write tool.
-- Moving or scaling an object changes the world-bound tokens, not the `base_mesh_local_v1` token. Re-read before a Boolean after any transform.
-- If a response has no `revision_kind`, the add-on is older: use the table above and nothing else.
+- Moving or scaling an object changes the world-bound tokens, not the `base_mesh_local_v2` token. Re-read before a Boolean after any transform.
+- If a response has no `revision_kind`, the add-on is older: use the table above and nothing else. A token captured before the add-on moved to `base_mesh_local_v2` is refused as stale; read the mesh again with `blender_get_mesh`.
 - Do not use `mesh_revision`, `object_revision`, `evaluation_revision` or material revisions for these writes. On a "Stale ... revision" error, read again from the correct tool; if it fails twice, you are reading from the wrong source.
 
 ## Errors and retries
