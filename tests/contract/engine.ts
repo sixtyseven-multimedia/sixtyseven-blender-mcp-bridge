@@ -172,7 +172,7 @@ const measure = (limit: Limit, args: unknown): number | undefined => {
   for (const part of limit.path.split(".")) node = (node as Record<string, unknown> | undefined)?.[part];
   // "minItems.row"/"maxItems.row": the bound applies to each row of a two-dimensional array.
   if (limit.kind.endsWith(".row")) node = Array.isArray(node) ? (node[0] as unknown) : undefined;
-  if (limit.kind.includes("Length")) return typeof node === "string" ? node.length : undefined;
+  if (limit.kind.includes("Length")) return typeof node === "string" ? [...node].length : undefined;
   if (limit.kind.includes("Items")) return Array.isArray(node) ? node.length : undefined;
   return typeof node === "number" ? node : undefined;
 };

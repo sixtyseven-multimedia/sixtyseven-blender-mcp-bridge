@@ -27,11 +27,13 @@ class SecurityValidationTests(unittest.TestCase):
             validate_request_envelope({"request_id": str(uuid.uuid4()), "operation": "execute_python", "args": {}})
         self.assertEqual(ctx.exception.code, "UNSUPPORTED_OPERATION")
 
-    def test_rejects_nan_and_bad_delete_selectors(self) -> None:
+    def test_rejects_nan_and_validates_exact_delete_names(self) -> None:
         with self.assertRaises(BridgeError):
             validate_request_envelope({"request_id": str(uuid.uuid4()), "operation": "set_transform", "args": {"name": "Cube", "location": [math.nan, 0, 0]}})
-        with self.assertRaises(BridgeError):
-            validate_operation_args("delete_objects", {"names": ["Cube*"]})
+        self.assertEqual(validate_operation_args("delete_objects", {"names": ["Cube*"]}), {"names": ["Cube*"]})
+        with self.assertRaises(BridgeError) as ctx:
+            validate_operation_args("delete_objects", {"names": [{}]})
+        self.assertEqual(ctx.exception.code, "VALIDATION_ERROR")
 
     def test_render_and_save_validation(self) -> None:
         with self.assertRaises(BridgeError):

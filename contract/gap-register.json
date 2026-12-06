@@ -48,7 +48,6 @@
     {"vector": "add_modifier/foreign/mirror+thickness", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
     {"vector": "add_modifier/foreign/mirror+offset", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
     {"vector": "delete_objects/rule/R-DELETE-UNIQUE", "rule": "R-DELETE-UNIQUE"},
-    {"vector": "delete_objects/rule/R-DELETE-NO-WILDCARD", "rule": "R-DELETE-NO-WILDCARD"},
     {"vector": "delete_objects/rule/R-DELETE-NULL-BYTE", "rule": "R-DELETE-NULL-BYTE"},
     {"vector": "create_mesh/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
     {"vector": "create_mesh/rule/R-MESH-INDEX-RANGE", "rule": "R-MESH-INDEX-RANGE"},

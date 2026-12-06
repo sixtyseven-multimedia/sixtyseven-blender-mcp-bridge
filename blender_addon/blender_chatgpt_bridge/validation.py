@@ -463,12 +463,10 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
     names = args.get("names")
     if not isinstance(names, list) or not 1 <= len(names) <= 50:
         raise BridgeError("VALIDATION_ERROR", "names must contain one to fifty exact names.", status=400)
-    if len(set(names)) != len(names):
-        raise BridgeError("VALIDATION_ERROR", "Duplicate names are not allowed.", status=400)
     for name in names:
         _name(name)
-        if re.search(r"[*?\[\]{}()|\\^$+]", name):
-            raise BridgeError("VALIDATION_ERROR", "Wildcard, glob, and regex selectors are not allowed.", status=400)
+    if len(set(names)) != len(names):
+        raise BridgeError("VALIDATION_ERROR", "Duplicate names are not allowed.", status=400)
     return {"names": names}
 
 

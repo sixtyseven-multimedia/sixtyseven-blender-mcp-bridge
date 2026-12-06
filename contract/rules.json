@@ -17,7 +17,6 @@
     {"id": "R-CAMERA-CLIP-ORDER", "publishable": false, "tool": "create_or_update_camera", "source": "src/bridge/schemas.ts:235-239", "text": "clip_start below clip_end when both are sent."},
     {"id": "R-WORLD-AT-LEAST-ONE", "publishable": false, "tool": "set_world", "source": "src/bridge/schemas.ts:247-251", "text": "At least one world field."},
     {"id": "R-DELETE-UNIQUE", "publishable": false, "tool": "delete_objects", "source": "src/bridge/schemas.ts:310-316", "text": "No duplicate names."},
-    {"id": "R-DELETE-NO-WILDCARD", "publishable": false, "tool": "delete_objects", "source": "src/bridge/schemas.ts:317-319", "text": "No wildcard or regex characters."},
     {"id": "R-DELETE-NULL-BYTE", "publishable": false, "tool": "delete_objects", "source": "src/bridge/schemas.ts:8-12", "text": "No null byte in a listed name."},
     {"id": "R-PATH-RELATIVE", "publishable": false, "tool": "save_copy", "source": "src/bridge/schemas.ts:23", "text": "Path must be relative."},
     {"id": "R-PATH-NO-TRAVERSAL", "publishable": false, "tool": "save_copy", "source": "src/bridge/schemas.ts:24", "text": "No parent traversal."},

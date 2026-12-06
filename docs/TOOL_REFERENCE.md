@@ -24,7 +24,7 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_evaluate_mesh` | read-only | exact `name`, `domain`, `offset`, `limit` |
 | `blender_analyze_geometry` | read-only | exact `name`, optional `evaluated` |
 | `blender_edit_mesh` | write | source `name`, unused `new_name`, `expected_revision`, `operation`, and [operation settings](#mesh-edit-settings) |
-| `blender_delete_objects` | destructive | 1-50 exact names; no wildcards |
+| `blender_delete_objects` | destructive | 1-50 exact names; literal matching |
 | `blender_render_preview` | read-only | 64-1024 width/height, max 1,048,576 pixels, max 64 samples |
 | `blender_show_preview` | read-only | Same view inputs and limits, with interactive image sharing in compatible clients |
 | `blender_get_operation_status` | read-only | Exactly one operation ID or request UUID in the current bridge session |
@@ -98,7 +98,7 @@ Generic shader writes are not provided by these tools.
 - Scene summary: `include_hidden=false`, `max_objects=100`, maximum 500.
 - Material slots returned: maximum 32.
 - Preview: `width=512`, `height=512`, `samples=16`, `format=jpeg`, `quality=85`; dimensions 64-1024, maximum 1,048,576 pixels, maximum 64 samples, target encoded payload under 2 MB.
-- Delete: 1-50 explicit names; duplicates, wildcards, globs, regex syntax, and empty lists are rejected.
+- Delete: 1-50 distinct, explicit names of 1–128 Unicode code points. Metacharacters are literal. The bridge validates the full list and resolves all targets before deleting any object.
 - Save copy: relative `.blend` path only, no overwrite, `compress=true`, `create_directories=false`.
 
 ## Side Effects

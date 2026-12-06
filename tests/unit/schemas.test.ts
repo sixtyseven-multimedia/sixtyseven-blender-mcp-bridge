@@ -28,10 +28,10 @@ describe("tool schemas", () => {
     expect(renderPreviewSchema.safeParse({ width: 1024, height: 1024, samples: 65 }).success).toBe(false);
   });
 
-  it("rejects unsafe delete selectors", () => {
+  it("validates exact delete names", () => {
     expect(deleteObjectsSchema.safeParse({ names: [] }).success).toBe(false);
     expect(deleteObjectsSchema.safeParse({ names: ["Cube", "Cube"] }).success).toBe(false);
-    expect(deleteObjectsSchema.safeParse({ names: ["Cube*"] }).success).toBe(false);
+    expect(deleteObjectsSchema.safeParse({ names: ["Cube*"] }).success).toBe(true);
     expect(deleteObjectsSchema.safeParse({ names: ["Cube"] }).success).toBe(true);
   });
 

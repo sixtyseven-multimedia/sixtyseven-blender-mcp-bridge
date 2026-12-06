@@ -104,7 +104,7 @@ export const objectTools: ToolDefinition[] = [
   {
     name: "blender_delete_objects",
     title: "Delete Blender Objects",
-    description: "Delete one to fifty exact Blender object names after an undo checkpoint; wildcards and generic selectors are rejected.",
+    description: "Delete one to fifty exact Blender object names after an undo checkpoint. Metacharacters are literal; no pattern matching.",
     operation: "delete_objects",
     inputSchema: deleteObjectsSchema,
     outputSchema: commonOutputSchema,

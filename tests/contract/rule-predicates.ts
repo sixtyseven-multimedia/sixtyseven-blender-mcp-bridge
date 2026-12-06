@@ -70,7 +70,6 @@ export const PREDICATES: Record<string, RulePredicate> = {
   },
   "R-WORLD-AT-LEAST-ONE": { tools: ["set_world"], violated: (a) => absent(a, "color", "strength") },
   "R-DELETE-UNIQUE": { tools: ["delete_objects"], violated: (a) => hasDuplicates(list(a.names)) },
-  "R-DELETE-NO-WILDCARD": { tools: ["delete_objects"], violated: (a) => list(a.names).some((n) => /[*?[\]{}()|\\^$+]/.test(text(n) ?? "")) },
   "R-DELETE-NULL-BYTE": { tools: ["delete_objects"], violated: (a) => list(a.names).some((n) => text(n)?.includes("\0") === true) },
   "R-PATH-RELATIVE": { tools: ["save_copy"], violated: (a) => /^([\\/]|[A-Za-z]:)/.test(path(a) ?? "") },
   "R-PATH-NO-TRAVERSAL": { tools: ["save_copy"], violated: (a) => (path(a) ?? "").split(/[\\/]/).includes("..") },

@@ -74,7 +74,6 @@
     {"vector": "create_or_update_camera/unhashable/camera_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "create_or_update_material/unhashable/blend_method", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "create_primitive/unhashable/primitive_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
-    {"vector": "delete_objects/unhashable/names", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "render_preview/unhashable/format", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"}
   ]
 }

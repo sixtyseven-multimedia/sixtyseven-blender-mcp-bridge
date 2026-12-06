@@ -305,7 +305,10 @@ export const removeModifierSchema = z
 export const deleteObjectsSchema = z
   .object({
     names: z
-      .array(objectNameSchema)
+      .array(z.string().min(1)
+      .refine((name) => [...name].length <= MAX_NAME_LENGTH, "Name must contain at most 128 Unicode code points.")
+      .refine((name) => !name.includes("\0"), "Names must not contain null bytes.")
+      .meta({ description: "Exact Blender object name.", maxLength: MAX_NAME_LENGTH }))
       .min(1)
       .max(50)
       .superRefine((names, context) => {
@@ -315,9 +318,6 @@ export const deleteObjectsSchema = z
             context.addIssue({ code: z.ZodIssueCode.custom, message: "Duplicate object names are not allowed.", path: [index] });
           }
           seen.add(name);
-          if (/[*?[\]{}()|\\^$+]/.test(name)) {
-            context.addIssue({ code: z.ZodIssueCode.custom, message: "Wildcards, globs, and regex syntax are not allowed.", path: [index] });
-          }
         }
       })
   })
