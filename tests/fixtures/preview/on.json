@@ -1285,7 +1285,7 @@
     {
       "name": "blender_edit_mesh",
       "title": "Create Edited Mesh Variant",
-      "description": "Create a NEW mesh-only object from a source base mesh, never modify the source. Requires its current geometry revision and unused new_name. Selection domain is implicit: vertices for translate/smooth; edges for bevel/subdivide; faces for extrude/inset. Bisect and recalculate_normals affect whole mesh. Preserves mesh materials and world transform, not modifiers, parents, animation or constraints. Object Mode only.",
+      "description": "Create a NEW mesh-only object from a source base mesh, never modify the source. Requires its current base_mesh_local_v1 revision from get_mesh and unused new_name. Selection domain is implicit: vertices for translate/smooth; edges for bevel/subdivide; faces for extrude/inset. Bisect and recalculate_normals affect whole mesh. Preserves mesh materials and world transform, not modifiers, parents, animation or constraints. Object Mode only.",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -1348,7 +1348,7 @@
     {
       "name": "blender_set_shading",
       "title": "Create Mesh Shading Variant",
-      "description": "Create a NEW mesh-only object with flat or smooth polygon shading; keep original unchanged. Requires source geometry revision and unused name. Does not copy modifiers, parents, animation or constraints.",
+      "description": "Create a NEW mesh-only object with flat or smooth polygon shading; keep original unchanged. Requires the source base_mesh_local_v1 revision from get_mesh and an unused name. Does not copy modifiers, parents, animation or constraints.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2453,7 +2453,7 @@
     {
       "name": "blender_boolean",
       "title": "Exact Boolean variant",
-      "description": "New mesh from two small closed static base meshes using Exact solver. Requires both transform-inclusive revisions from analyze_geometry. Empty results rejected. Inputs unchanged.",
+      "description": "New mesh from two small closed static base meshes using Exact solver. Requires both base_mesh_world_bound_v1 revisions from analyze_geometry with evaluated=false. Empty results rejected. Inputs unchanged.",
       "inputSchema": {
         "type": "object",
         "properties": {

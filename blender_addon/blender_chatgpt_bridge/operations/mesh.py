@@ -61,7 +61,7 @@ def _snapshot(mesh):
 
 def _summary(obj):
     revision, vertices, edges, faces, smooth = _snapshot(obj.data)
-    return {"name": obj.name, "revision": revision, "coordinate_space": "object_local", "geometry": "base_mesh",
+    return {"name": obj.name, "revision": revision, "revision_kind": "base_mesh_local_v1", "coordinate_space": "object_local", "geometry": "base_mesh",
             "counts": {"vertices": len(vertices), "edges": len(edges), "faces": len(faces)},
             "smooth_faces": sum(smooth), "modifier_count": len(obj.modifiers)}
 

@@ -79,7 +79,7 @@ def evaluate_mesh(a,c):
         _,v,ed,f,s=mesh._snapshot(d); values={'vertices':v,'edges':ed,'faces':f}[a['domain']]; start=a['offset']
         if start>len(values): mesh._fail('Offset exceeds element count.')
         end=min(start+a['limit'],len(values))
-        return dict(name=obj.name,revision=_revision(obj,d),object_revision=own,evaluation_revision=evaluation,geometry='evaluated_mesh',coordinate_space='object_local',counts=dict(vertices=len(v),edges=len(ed),faces=len(f)),domain=a['domain'],offset=start,next_offset=end if end<len(values) else None,elements=[dict(index=i,value=values[i]) for i in range(start,end)])
+        return dict(name=obj.name,revision=_revision(obj,d),revision_kind="evaluated_mesh_world_bound_v1",object_revision=own,evaluation_revision=evaluation,geometry='evaluated_mesh',coordinate_space='object_local',counts=dict(vertices=len(v),edges=len(ed),faces=len(f)),domain=a['domain'],offset=start,next_offset=end if end<len(values) else None,elements=[dict(index=i,value=values[i]) for i in range(start,end)])
     finally: e.to_mesh_clear()
 
 def _diagnostic(d):
@@ -103,6 +103,7 @@ def analyze_geometry(a,c):
         revisions = dict(object_revision=own, evaluation_revision=evaluation)
     try:
         return dict(name=obj.name, revision=_revision(obj, data),
+                    revision_kind="evaluated_mesh_world_bound_v1" if evaluated else "base_mesh_world_bound_v1",
                     geometry="evaluated_mesh" if evaluated else "base_mesh",
                     coordinate_space="object_local", **revisions, **_diagnostic(data))
     finally:
