@@ -1,0 +1,167 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { canonicalJson, packageDigest, type Manifest } from "../../src/skill-package/format.js";
+import { assertReleaseSource, planSkillBuild } from "../../src/skill-package/build.js";
+import { loadSkillRegistry } from "../../src/skill-package/loader.js";
+import { resolveStatuses } from "../../src/skill-package/status.js";
+import { parseSkillBlocklist } from "../../src/skill-package/blocklist.js";
+import { inventory, restoreServerTree, swapServerTree } from "../../src/skill-package/deployment.js";
+import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
+
+const directories: string[] = [];
+const tools = new Set(TOOL_DEFINITIONS.map(({ name }) => name).concat("blender_show_preview"));
+const commit = "1b67b09c5406969c024ceb3d9b82e52d92487fe9";
+const workspace = () => {
+  const path = mkdtempSync(join(tmpdir(), "blender-skill-test-"));
+  directories.push(path);
+  return path;
+};
+afterEach(() => {
+  for (const dir of directories.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+const planned = (path = "skills") => planSkillBuild(path, "0.1.0", commit, tools);
+function fixture() {
+  const root = workspace();
+  const build = planned();
+  for (const pkg of build.checked) {
+    for (const [path, content] of pkg.files) {
+      const prefix = join(root, pkg.manifest.name);
+      mkdirSync(join(prefix, "references"), { recursive: true });
+      writeFileSync(join(prefix, path), content);
+    }
+  }
+  writeFileSync(join(root, "index.json"), canonicalJson(build.index));
+  return root;
+}
+const load = (root: string, rules: readonly string[] = []) =>
+  loadSkillRegistry(new Set([...tools].filter((tool) => tool !== "blender_show_preview")), "1.1.0", rules, undefined, root);
+
+describe("skill packages", () => {
+  it("reproduces V-0 and every approved manifest from its checked-in bytes", () => {
+    expect(packageDigest(new Map([["SKILL.md", Buffer.from("x\n")], ["skill.manifest.json", Buffer.from("{}\n")]])))
+      .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
+    expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
+      "0ce5befa42d2de8fcbeccdaea915ea9d7288632cdf73be885726b7a32f3d85e9",
+      "6b63c36987a765ee6a7d241e46d6122ca6e8c070cb6aa772533b232055a56b7a",
+      "eb8af45eeea4a8d3fa7869ac9b9f061f6136f06b22d8b3713def1ce0c05d51eb"
+    ]);
+    expect(canonicalJson(planned().index)).toBe(canonicalJson(planned().index));
+  });
+
+  it.each(["missing", "wrong", "duplicate", "incomplete"] as const)("refuses %s approval data", (defect) => {
+    const source = join(workspace(), "skills");
+    cpSync("skills", source, { recursive: true });
+    const target = join(source, "approvals.json");
+    const { approvals } = JSON.parse(readFileSync(target, "utf8")) as { approvals: Record<string, string>[] };
+    const first = approvals[0]!;
+    if (defect === "missing") approvals.shift();
+    if (defect === "wrong") first.package_sha256 = "0".repeat(64);
+    if (defect === "duplicate") approvals.push({ ...first });
+    if (defect === "incomplete") delete first.approved_by;
+    writeFileSync(target, canonicalJson({ approvals }));
+    expect(() => planned(source)).toThrow();
+  });
+
+  it("keeps all three packages ready without preview and never rereads retrieved bytes", () => {
+    const root = fixture();
+    const registry = load(root);
+    expect(registry.listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready"]);
+    const file = registry.files.get("bridge-basics")?.get("SKILL.md");
+    expect(file).toBeDefined();
+    writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");
+    expect(registry.files.get("bridge-basics")?.get("SKILL.md")).toEqual(file);
+    expect(load(root).listing.skills[0]).toMatchObject({ status: "unavailable", reason: "digest_mismatch" });
+    expect(load(root, ["bridge-basics@0.3.0-draft"]).listing.skills[0]).toMatchObject({ status: "blocked" });
+  });
+
+  it.each(["missing", "invalid", "duplicate", "oversize"] as const)("reports a globally invalid %s index", (defect) => {
+    const root = fixture();
+    const path = join(root, "index.json");
+    if (defect === "missing") rmSync(path);
+    else if (defect === "invalid") writeFileSync(path, "not json\n");
+    else if (defect === "oversize") writeFileSync(path, "x".repeat(256 * 1024 + 1));
+    else writeFileSync(path, readFileSync(path, "utf8").replace('"release": "0.1.0",', '"release": "old", "release": "0.1.0",'));
+    expect(load(root).listing).toEqual({ catalog_status: "index_invalid", reason: "index_invalid", skills: [] });
+  });
+
+  it("refuses a linked root and isolates a linked intermediate component", () => {
+    const root = fixture();
+    const base = workspace();
+    const type = process.platform === "win32" ? "junction" : "dir";
+    symlinkSync(root, join(base, "linked"), type);
+    expect(load(join(base, "linked")).listing.catalog_status).toBe("index_invalid");
+    const referenceDir = join(root, "precision-and-spatial-planning", "references");
+    cpSync(referenceDir, join(base, "external"), { recursive: true });
+    rmSync(referenceDir, { recursive: true });
+    symlinkSync(join(base, "external"), referenceDir, type);
+    const catalog = load(root).listing;
+    expect(catalog.skills).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "bridge-basics", status: "ready" }),
+      expect.objectContaining({ name: "precision-and-spatial-planning", status: "unavailable", reason: "link_not_allowed" })
+    ]));
+  });
+
+  it("locates every member of intertwined cycles and applies explicit block first", () => {
+    const manifest = (skills: string[]): Pick<Manifest, "requires"> => ({ requires: { skills, tools: [], optional_tools: [], min_bridge_protocol: "1.1.0" } });
+    const graph = new Map([["aaa", manifest(["bbb", "ccc"])], ["bbb", manifest(["aaa"])], ["ccc", manifest(["bbb"])],
+      ["self", manifest(["self"])], ["later", manifest(["ccc", "bbb"])]]);
+    const statuses = resolveStatuses([...graph.keys()], graph, new Map([["self", "integrity"]]), new Set(["self"]), new Set(), "1.1.0");
+    for (const key of ["aaa", "bbb", "ccc"]) expect(statuses.get(key)).toEqual({ status: "unavailable", reason: "cycle" });
+    expect(statuses.get("self")).toEqual({ status: "blocked", reason: "blocklist" });
+    expect(statuses.get("later")).toEqual({ status: "unavailable", reason: "dependency:bbb" });
+  });
+
+  it.each([
+    [" ", "empty_entry"], ["ok-skill,", "empty_entry"], ["bad@!", "syntax"], ["same,same", "duplicate"],
+    [Array.from({ length: 65 }, (_, i) => "skill" + i).join(","), "too_many"],
+    ["x".repeat(121), "too_long"], [" ".repeat(4097), "too_long"]
+  ])("rejects invalid blocklist data with %s", (source, reason) => {
+    expect(() => parseSkillBlocklist(source)).toThrow(expect.objectContaining({ reason: "skills_blocklist_" + reason }));
+  });
+
+  it("recognizes all revocation match forms and allows unknown entries", () => {
+    expect(parseSkillBlocklist("")).toEqual([]);
+    const digest = planned().index.packages[0]!.package_sha256;
+    expect(parseSkillBlocklist(" unknown , bridge-basics@0.3.0-draft, sha256:" + digest)).toHaveLength(3);
+    const root = fixture();
+    for (const rule of ["bridge-basics", "bridge-basics@0.3.0-draft", "sha256:" + digest]) {
+      expect(load(root, [rule]).listing.skills[0]?.status).toBe("blocked");
+    }
+  });
+
+  it("refuses a dirty checkout or mismatched release commit", () => {
+    const cwd = workspace();
+    const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+    git("init", "--quiet");
+    writeFileSync(join(cwd, "format.json"), "{}\n");
+    git("add", "format.json");
+    git("-c", "user.name=Skill Test", "-c", "user.email=skill@example.invalid", "commit", "--quiet", "-m", "fixture");
+    const head = git("rev-parse", "HEAD");
+    expect(assertReleaseSource(cwd, head)).toBe(git("rev-parse", "HEAD^{tree}"));
+    expect(() => assertReleaseSource(cwd, "0".repeat(40))).toThrow("differs from HEAD");
+    writeFileSync(join(cwd, "format.json"), "{} ");
+    expect(() => assertReleaseSource(cwd, head)).toThrow("checkout must be clean");
+  });
+
+  it("restores the original server tree including absence of newly introduced data", () => {
+    const root = workspace();
+    const current = join(root, "dist");
+    const staged = join(root, "staged");
+    const rollback = join(root, "rollback");
+    mkdirSync(current);
+    writeFileSync(join(current, "stdio.js"), "old");
+    mkdirSync(join(staged, "skills"), { recursive: true });
+    writeFileSync(join(staged, "stdio.js"), "new");
+    writeFileSync(join(staged, "skills", "index.json"), "new");
+    const before = inventory(current);
+    expect(swapServerTree(current, staged, rollback)).toContainEqual(
+      expect.objectContaining({ path: "skills/index.json", previouslyPresent: false }));
+    restoreServerTree(current, rollback, join(root, "retired"));
+    expect(inventory(current)).toEqual(before);
+    expect(existsSync(join(current, "skills"))).toBe(false);
+  });
+});

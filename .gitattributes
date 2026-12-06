@@ -2,3 +2,5 @@
 tests/fixtures/preview/*.json text eol=lf
 tests/fixtures/preview/*.sha256 text eol=lf
 ui/preview/licenses/*.txt -text
+
+skills/** text eol=lf

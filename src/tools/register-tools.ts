@@ -12,6 +12,9 @@ import { objectTools } from "./objects.js";
 import { renderTools } from "./render.js";
 import { sceneTools } from "./scene.js";
 import { makeToolHandler, type ToolDefinition } from "./common.js";
+import { skillTools } from "./skills.js";
+import { emptyRegistry, type SkillRegistry } from "../skill-package/loader.js";
+import type { Logger } from "../logger.js";
 import { statusTools } from "./status.js";
 import { inputForRegistration } from "./input-publication.js";
 import { makePreviewUiHandler, previewUiTool } from "./preview-ui.js";
@@ -30,18 +33,16 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...fileTools
 ];
 
-export const effectiveTools = (config: AppConfig): ToolDefinition[] => [
-  ...TOOL_DEFINITIONS, ...(config.previewUi ? [previewUiTool] : [])
+export const effectiveTools = (config: AppConfig) => [
+  ...TOOL_DEFINITIONS, ...(config.previewUi ? [previewUiTool] : []), ...skillTools
 ];
 
-export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient, config: AppConfig): void => {
+export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient, config: AppConfig,
+  registry: SkillRegistry = emptyRegistry(), logger?: Logger): void => {
   for (const definition of effectiveTools(config)) {
-    const factory = definition.name === previewUiTool.name ? makePreviewUiHandler.bind(null, client) :
-      makeToolHandler.bind(null, definition, client);
-    const handler = factory({
-      commandTimeoutMs: config.commandTimeoutMs,
-      renderTimeoutMs: config.renderTimeoutMs
-    });
+    const options = { commandTimeoutMs: config.commandTimeoutMs, renderTimeoutMs: config.renderTimeoutMs };
+    const handler = "bind" in definition ? definition.bind(registry, logger) :
+      definition.name === previewUiTool.name ? makePreviewUiHandler(client, options) : makeToolHandler(definition, client, options);
     server.registerTool(
       definition.name,
       {

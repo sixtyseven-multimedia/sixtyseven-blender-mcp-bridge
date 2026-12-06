@@ -1,0 +1,31 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "product-design-and-construction",
+  "version": "0.3.0-draft",
+  "description": "Design a convincing physical product or object before and while modeling it - brief, form hierarchy, proportions, construction logic, part plan, edge treatment, colour and material intent, and staged review. Use when asked to create, redesign or improve an object, device, furniture, appliance or prop, especially when \"looks good\" or \"realistic\" matters.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "original text; no third-party content",
+  "bridge_reference": "1b67b09c5406969c024ceb3d9b82e52d92487fe9",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [],
+    "optional_tools": [],
+    "skills": [
+      "bridge-basics",
+      "precision-and-spatial-planning"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 5534,
+      "sha256": "d10b07cd4f83bdd890fd7a0e2e52123fe10859cf09bfb94dbdcdb29422b1e819"
+    },
+    {
+      "path": "references/design-review.md",
+      "bytes": 1525,
+      "sha256": "a9b7d20b757f013f0b7ceef104b7f2d0746707b520bd30f25e80063936519b45"
+    }
+  ]
+}

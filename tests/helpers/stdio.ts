@@ -185,9 +185,9 @@ const parse = (line: string): RpcMessage | undefined => {
 
 export const startChild = (
   env: Record<string, string>,
-  options: { cwd?: string; nodeArgs?: string[]; readStdout?: boolean } = {}
+  options: { cwd?: string; nodeArgs?: string[]; readStdout?: boolean; entry?: string } = {}
 ): Child => {
-  const proc = spawn(process.execPath, [...(options.nodeArgs ?? []), ENTRY], {
+  const proc = spawn(process.execPath, [...(options.nodeArgs ?? []), options.entry ?? ENTRY], {
     env,
     cwd: options.cwd ?? ROOT,
     stdio: ["pipe", "pipe", "pipe"],

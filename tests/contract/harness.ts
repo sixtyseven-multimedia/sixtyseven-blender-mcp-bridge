@@ -116,7 +116,10 @@ export const openSession = async (): Promise<Session> => {
   const prototype = McpServer.prototype as unknown as Registrar;
   const original = prototype.registerTool;
   prototype.registerTool = function (this: unknown, name, config, handler) {
-    registered.set(name.replace(/^blender_/, ""), config.inputSchema as SafeParser);
+    // This historical harness covers operations dispatched to the Blender bridge.
+    if (name !== "blender_list_skills" && name !== "blender_get_skill") {
+      registered.set(name.replace(/^blender_/, ""), config.inputSchema as SafeParser);
+    }
     return original.call(this, name, config, handler);
   };
   let mcp: ReturnType<typeof createMcpServer>;
@@ -134,7 +137,7 @@ export const openSession = async (): Promise<Session> => {
   const listed = await client.request({ method: "tools/list", params: {} }, ListToolsResultSchema);
 
   return {
-    tools: listed.tools as unknown as PublishedTool[],
+    tools: listed.tools.filter(({ name }) => name !== "blender_list_skills" && name !== "blender_get_skill") as unknown as PublishedTool[],
     registered,
     runtimeSchemas: Object.fromEntries(
       TOOL_DEFINITIONS.map((d) => [d.operation, z.toJSONSchema(d.inputSchema, { io: "input", target: "draft-7" })])

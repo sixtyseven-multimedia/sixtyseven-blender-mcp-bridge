@@ -93,7 +93,7 @@ export const startStdioServer = async (
   assertCatalog(config);
   let server: ReturnType<typeof createMcpServer>;
   try {
-    server = createMcpServer(client, config);
+    server = createMcpServer(client, config, logger);
   } catch (error) {
     if (error instanceof ConfigError) throw error;
     const text = error instanceof Error ? error.message : "";

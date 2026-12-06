@@ -56,6 +56,11 @@ export const CONFIG_REASONS = [
   "env_proxy",
   "unsafe_override",
   "catalog_invalid",
+  "skills_blocklist_empty_entry",
+  "skills_blocklist_syntax",
+  "skills_blocklist_duplicate",
+  "skills_blocklist_too_many",
+  "skills_blocklist_too_long",
   "config_invalid"
 ] as const;
 
@@ -63,6 +68,7 @@ export type ConfigReason = (typeof CONFIG_REASONS)[number];
 
 export const CONFIG_SETTINGS = [
   "BLENDER_PREVIEW_UI",
+  "BLENDER_SKILLS_BLOCKLIST",
   "BLENDER_BRIDGE_TOKEN",
   "BLENDER_BRIDGE_TOKEN_FILE",
   "BLENDER_BRIDGE_URL",

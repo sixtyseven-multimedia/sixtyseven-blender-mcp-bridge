@@ -1,0 +1,101 @@
+import { createHash } from "node:crypto";
+import { afterEach, expect, it } from "vitest";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { baseEnv, startChild, startMockBridge, TOKEN, type Child } from "../helpers/stdio.js";
+
+let child: Child | undefined;
+let scratch: string | undefined;
+afterEach(async () => {
+  child?.kill();
+  await child?.exited(3000);
+  if (scratch) rmSync(scratch, { recursive: true, force: true });
+  scratch = undefined;
+});
+
+it("publishes 41 tools and serves skill bytes without contacting the bridge", async () => {
+  const bridge = await startMockBridge();
+  try {
+    child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
+    const init = await child.initialize();
+    expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
+    child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
+    const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
+    expect(catalog).toHaveLength(41);
+    // Preserve field and tool order on the raw MCP result.
+    const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
+    expect(catalog.slice(-2)).toStrictEqual(added);
+    // Digest of the actual 1b67b09 raw tools array with preview disabled.
+    expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
+      .toBe("5ca6f4ce1131959ab5bd0ad40ed706e99b9cf854c586df8287fd24fba1e75a82");
+
+    child.call("list", "blender_list_skills", {});
+    const listed = (await child.reply("list")).result!;
+    const listing = listed.structuredContent?.result as { skills: { name: string; status: string; package_sha256: string }[] };
+    expect(listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready"]);
+    expect(listed.content).toEqual([{ type: "text", text: JSON.stringify(listing) }]);
+
+    const skill = listing.skills[0]!;
+    child.call("get", "blender_get_skill", { name: skill.name, expected_package_sha256: skill.package_sha256 });
+    const result = (await child.reply("get")).result!;
+    const content = readFileSync("skills/bridge-basics/SKILL.md", "utf8");
+    expect(result.structuredContent?.result).toMatchObject({ name: skill.name, path: "SKILL.md", content });
+    expect(result.content).toEqual([{ type: "text", text: content }]);
+
+    child.call("sdk", "blender_get_skill", { name: 7 });
+    child.call("form", "blender_get_skill", { name: skill.name, path: "../AUDIT-MARKER-472" });
+    child.call("wrong", "blender_get_skill", { name: skill.name, expected_package_sha256: "0".repeat(64) });
+    const sdkError = (await child.reply("sdk")).result;
+    expect(sdkError).toMatchObject({ isError: true });
+    expect(sdkError?.structuredContent).toBeUndefined();
+    expect((await child.reply("form")).result?.structuredContent).toMatchObject({ ok: false, error: { code: "VALIDATION_ERROR" } });
+    expect((await child.reply("wrong")).result?.structuredContent).toMatchObject({ ok: false, error: { code: "SKILL_VERSION_MISMATCH" } });
+    expect(bridge.requests).toHaveLength(0);
+    expect(child.stderrText()).toContain("skill_get");
+    expect(child.stderrText()).not.toContain("AUDIT-MARKER-472");
+    expect(child.stderrText()).not.toContain("Operate the Blender MCP bridge safely");
+  } finally {
+    child?.kill();
+    await bridge.close();
+  }
+});
+
+it("omits the hint and keeps the catalog when a local block disables all skills", async () => {
+  child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "on",
+    BLENDER_SKILLS_BLOCKLIST: "bridge-basics" }));
+  const init = await child.initialize();
+  expect(String(init.result?.instructions)).toHaveLength(393);
+  child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
+  const catalog = (await child.reply("catalog")).result?.tools as unknown[];
+  expect(catalog).toHaveLength(42);
+  expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
+    .toBe("85211453df2436f7043feffc825c9df0e03bb56c30fed6499db19402035d7078");
+  child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
+  expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
+});
+
+it("returns the global index error over STDIO without opening a bridge", async () => {
+  mkdirSync(".tmp", { recursive: true });
+  scratch = mkdtempSync(join(".tmp", "stdio-no-skill-index-"));
+  cpSync("dist", join(scratch, "dist"), { recursive: true, filter: (source) => !source.endsWith("index.json") });
+  cpSync("package.json", join(scratch, "package.json"));
+  child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "off",
+    BLENDER_BRIDGE_URL: "http://127.0.0.1:1" }), { entry: join(scratch, "dist", "stdio.js") });
+  expect(String((await child.initialize()).result?.instructions)).toHaveLength(393);
+  child.call("list", "blender_list_skills");
+  expect((await child.reply("list")).result?.structuredContent?.result).toEqual({
+    catalog_status: "index_invalid", reason: "index_invalid", skills: []
+  });
+  child.call("get", "blender_get_skill", { name: "bridge-basics" });
+  expect((await child.reply("get")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_UNAVAILABLE" } });
+});
+
+it("refuses malformed blocklist config before protocol stdout without logging raw values", async () => {
+  const marker = "RAW-MARKER-472";
+  child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_SKILLS_BLOCKLIST: marker }));
+  expect(await child.exited(6000)).toBe(1);
+  expect(child.stdoutText()).toBe("");
+  expect(child.logs()).toContainEqual(expect.objectContaining({ event: "config_refused",
+    reason: "skills_blocklist_syntax", setting: "BLENDER_SKILLS_BLOCKLIST" }));
+  expect(child.stderrText()).not.toContain(marker);
+});

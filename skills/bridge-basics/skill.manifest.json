@@ -1,0 +1,57 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "bridge-basics",
+  "version": "0.3.0-draft",
+  "description": "Operate the Blender MCP bridge safely with its typed tools - inspect before writing, pick the right revision value and check its revision_kind, create variants without leaving overlapping leftovers, delete by exact name, handle errors without double execution, and report limits honestly. Use for any task that reads or changes a Blender scene through blender_* tools.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "original text; no third-party content",
+  "bridge_reference": "1b67b09c5406969c024ceb3d9b82e52d92487fe9",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_add_modifier",
+      "blender_analyze_geometry",
+      "blender_boolean",
+      "blender_convert_to_mesh",
+      "blender_create_mesh",
+      "blender_create_or_update_camera",
+      "blender_create_primitive",
+      "blender_delete_objects",
+      "blender_duplicate_object",
+      "blender_edit_curve",
+      "blender_edit_mesh",
+      "blender_evaluate_mesh",
+      "blender_get_curve",
+      "blender_get_mesh",
+      "blender_get_object",
+      "blender_get_operation_status",
+      "blender_get_scene_summary",
+      "blender_get_status",
+      "blender_loft_profiles",
+      "blender_render_preview",
+      "blender_save_copy",
+      "blender_set_shading",
+      "blender_set_transform",
+      "blender_set_visibility",
+      "blender_sweep_custom_profile",
+      "blender_sweep_profile"
+    ],
+    "optional_tools": [
+      "blender_show_preview"
+    ],
+    "skills": []
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 6870,
+      "sha256": "1a33975a083373658826edc90be28c137947436be60dcfd34b29f83a3b2cd519"
+    },
+    {
+      "path": "references/tool-facts.md",
+      "bytes": 5652,
+      "sha256": "0cce90ab4d1168bbaa17248ce20e91a711b26a2a108ae16bd223a3c21527c4a8"
+    }
+  ]
+}

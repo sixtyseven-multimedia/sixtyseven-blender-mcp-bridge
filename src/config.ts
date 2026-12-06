@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseSkillBlocklist } from "./skill-package/blocklist.js";
 import { ConfigError } from "./errors.js";
 import type { LogLevel } from "./logger.js";
 
@@ -17,6 +18,7 @@ export interface AppConfig {
   logLevel: LogLevel;
   unsafeBridgeUrlOverride: boolean;
   previewUi?: boolean;
+  skillBlocklist?: readonly string[];
 }
 
 const logLevelSchema = z.enum(["debug", "info", "warn", "error"]);
@@ -105,6 +107,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
     renderTimeoutMs,
     logLevel,
     unsafeBridgeUrlOverride: false,
-    previewUi: previewUi === "on"
+    previewUi: previewUi === "on",
+    ...(env.BLENDER_SKILLS_BLOCKLIST ? { skillBlocklist: parseSkillBlocklist(env.BLENDER_SKILLS_BLOCKLIST) } : {})
   };
 };

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { BlenderBridgeClient } from "../../src/bridge/client.js";
 import { customSweep } from "../../src/bridge/form-schemas.js";
 import type { AppConfig } from "../../src/config.js";
-import { registerTools, TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
+import { effectiveTools, registerTools } from "../../src/tools/register-tools.js";
 
 const base = {
   name: "Regression",
@@ -86,7 +86,7 @@ describe("custom sweep publication", () => {
 
       expect(nextCursor).toBeUndefined();
       expect(new Set(names).size).toBe(names.length);
-      expect([...names].sort()).toEqual(TOOL_DEFINITIONS.map((tool) => tool.name).sort());
+      expect([...names].sort()).toEqual(effectiveTools(config).map((tool) => tool.name).sort());
       expect(names).toEqual(
         expect.arrayContaining([
           "blender_sweep_custom_profile",

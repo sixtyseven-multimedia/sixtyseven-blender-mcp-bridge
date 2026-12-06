@@ -1,0 +1,39 @@
+name: Skill package reproducibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node node_modules/vitest/vitest.mjs run tests/unit/skill-package.test.ts
+      - run: node scripts/check-skill-mutations.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-package-${{ matrix.os }}
+          path: dist/skills
+          if-no-files-found: error
+  compare:
+    runs-on: ubuntu-latest
+    needs: package
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+      - run: diff -r packages/skill-package-windows-latest packages/skill-package-ubuntu-latest

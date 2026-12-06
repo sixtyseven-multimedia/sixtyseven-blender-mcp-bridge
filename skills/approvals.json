@@ -1,0 +1,25 @@
+{
+  "approvals": [
+    {
+      "name": "bridge-basics",
+      "version": "0.3.0-draft",
+      "package_sha256": "0ce5befa42d2de8fcbeccdaea915ea9d7288632cdf73be885726b7a32f3d85e9",
+      "approved_by": "owner",
+      "approved_on": "2026-12-06"
+    },
+    {
+      "name": "precision-and-spatial-planning",
+      "version": "0.3.0-draft",
+      "package_sha256": "6b63c36987a765ee6a7d241e46d6122ca6e8c070cb6aa772533b232055a56b7a",
+      "approved_by": "owner",
+      "approved_on": "2026-12-06"
+    },
+    {
+      "name": "product-design-and-construction",
+      "version": "0.3.0-draft",
+      "package_sha256": "eb8af45eeea4a8d3fa7869ac9b9f061f6136f06b22d8b3713def1ce0c05d51eb",
+      "approved_by": "owner",
+      "approved_on": "2026-12-06"
+    }
+  ]
+}

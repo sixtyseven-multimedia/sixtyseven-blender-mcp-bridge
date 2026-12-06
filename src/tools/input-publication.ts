@@ -155,7 +155,7 @@ export const inputForRegistration = (schema: z.ZodType, tool: string): z.ZodType
   const registered = projectedInputs.get(tool);
   if (registered === undefined) {
     if (!(schema instanceof z.ZodObject)) return unsupported(tool);
-    if (Object.keys(schema.shape).length === 0 && tool !== "blender_get_status") return unsupported(tool);
+    if (Object.keys(schema.shape).length === 0 && tool !== "blender_get_status" && tool !== "blender_list_skills") return unsupported(tool);
     return schema;
   }
   if (registered !== schema) return unsupported(tool);

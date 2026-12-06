@@ -81,6 +81,13 @@ export const FATAL_CODES = ["uncaught_exception", "unhandled_rejection", "startu
 
 const shutdownFields = { reason: oneOf(SHUTDOWN_REASONS), aborted: count, forced: bool };
 
+const skillFields = {
+  name: matches(/^[a-z][a-z0-9-]{2,63}$/), version: matches(/^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$/),
+  package_sha256: matches(/^[a-f0-9]{64}$/), status: oneOf(["ready", "unavailable", "blocked"]),
+  reason: matches(/^[a-z0-9_:,-]{1,2048}$/), outcome: oneOf(["ok", "error"]),
+  error_code: matches(/^(?:VALIDATION_ERROR|SKILL_[A-Z_]{1,32})$/)
+};
+
 /** Erlaubnisliste für stderr: Ereignis -> Feld -> Prüfung. Alles andere wird verworfen, nicht bereinigt. */
 export const LOG_ALLOWLIST: Record<string, Record<string, Check>> = {
   startup: {
@@ -110,6 +117,10 @@ export const LOG_ALLOWLIST: Record<string, Record<string, Check>> = {
     outcome: oneOf(OUTCOMES),
     error_code: oneOf(ERROR_CODES)
   },
+  skill_get: skillFields,
+  skill_list: skillFields,
+  skill_catalog: skillFields,
+  skill_unlisted: skillFields,
   protocol_error: { kind: oneOf(["invalid_line", "input_limit", "transport"]) },
   shutdown_started: shutdownFields,
   shutdown_complete: shutdownFields,

@@ -21,7 +21,7 @@ export const scrubEnvironment = (env: NodeJS.ProcessEnv): void => {
   }
 };
 
-const PASSED_TO_CONFIG = ["BLENDER_BRIDGE_URL", "BLENDER_COMMAND_TIMEOUT_MS", "BLENDER_RENDER_TIMEOUT_MS", "LOG_LEVEL", "BLENDER_PREVIEW_UI"] as const;
+const PASSED_TO_CONFIG = ["BLENDER_BRIDGE_URL", "BLENDER_COMMAND_TIMEOUT_MS", "BLENDER_RENDER_TIMEOUT_MS", "LOG_LEVEL", "BLENDER_PREVIEW_UI", "BLENDER_SKILLS_BLOCKLIST"] as const;
 
 export interface ConfigSources {
   token_source: "env" | "file";
