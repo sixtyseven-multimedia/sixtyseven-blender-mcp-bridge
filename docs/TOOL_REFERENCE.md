@@ -50,6 +50,8 @@ Both preview tools accept `view_mode`: `scene` (default), `solid`, `matcap`, `wi
 | `analyze_geometry` with `evaluated: false` | `base_mesh_world_bound_v1` |
 | `analyze_geometry` with `evaluated: true` and `evaluate_mesh` | `evaluated_mesh_world_bound_v1` |
 
+Compare revision tokens only within the same `revision_kind` in clients, skills, and pilots. The same geometry and world transform can yield identical base and evaluated hashes. Curve and material inspection revisions use their existing contracts and do not carry the mesh `revision_kind` field.
+
 Use the `get_mesh` token for `edit_mesh` and `set_shading`. Use the base-mesh `analyze_geometry` tokens for both inputs to `boolean`.
 
 The viewport evaluation allowlist covers Bevel, Subdivision Surface, simple Solidify and Mirror, subject to conservative geometry-growth limits. Viewport-disabled unsupported modifiers are accepted and have no evaluated geometry effect. Active unsupported modifiers keep the existing validation refusal. Modeling preview views have a separate, narrower base-mesh scope described in [Visual preview](PREVIEW_UI.md).

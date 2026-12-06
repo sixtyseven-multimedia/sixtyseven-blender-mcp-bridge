@@ -35,6 +35,14 @@ describe("tool schemas", () => {
     expect(deleteObjectsSchema.safeParse({ names: ["Cube"] }).success).toBe(true);
   });
 
+  it.each([
+    ["lone high surrogate", "\ud800"],
+    ["128 code points exceeding Blender’s byte limit", "\u{1f680}".repeat(128)]
+  ])("passes the exact name to the bridge for %s", (_label, name) => {
+    const payload = { names: ["Cube", name] };
+    expect(deleteObjectsSchema.parse(JSON.parse(JSON.stringify(payload)))).toEqual(payload);
+  });
+
   it("rejects path traversal and absolute save paths", () => {
     expect(saveCopySchema.safeParse({ relative_path: "../x.blend" }).success).toBe(false);
     expect(saveCopySchema.safeParse({ relative_path: "/tmp/x.blend" }).success).toBe(false);
