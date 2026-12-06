@@ -26,7 +26,7 @@ export const relativeBlendPathSchema = z
   .refine((value) => value.toLowerCase().endsWith(".blend"), "Path must end in .blend.");
 
 export const vector3Schema = z.array(boundedNumber(-1_000_000, 1_000_000)).length(3);
-export const positiveVector3Schema = z.array(boundedNumber(-1_000_000, 1_000_000)).length(3);
+export const scaleVector3Schema = z.array(boundedNumber(-1_000_000, 1_000_000)).length(3);
 export const colorRgbSchema = z.array(boundedNumber(0, 1)).length(3);
 export const colorRgbaSchema = z.array(boundedNumber(0, 1)).length(4);
 
@@ -72,7 +72,7 @@ export const createPrimitiveSchema = z
     name: nameSchema,
     location: vector3Schema.default([0, 0, 0]),
     rotation_euler: vector3Schema.default([0, 0, 0]),
-    scale: positiveVector3Schema.default([1, 1, 1]),
+    scale: scaleVector3Schema.default([1, 1, 1]),
     collection_name: collectionNameSchema.optional(),
     name_conflict: z.enum(["error", "unique"]).default("error"),
     vertices: z.number().int().min(3).max(256).optional(),
@@ -122,7 +122,7 @@ export const duplicateObjectSchema = z
     linked_data: z.boolean().default(false),
     location: vector3Schema.optional(),
     rotation_euler: vector3Schema.optional(),
-    scale: positiveVector3Schema.optional()
+    scale: scaleVector3Schema.optional()
   })
   .strict();
 
@@ -138,7 +138,7 @@ export const setTransformSchema = z
     name: objectNameSchema,
     location: vector3Schema.optional(),
     rotation_euler: vector3Schema.optional(),
-    scale: positiveVector3Schema.optional(),
+    scale: scaleVector3Schema.optional(),
     allow_zero_scale: z.boolean().default(false)
   })
   .strict()

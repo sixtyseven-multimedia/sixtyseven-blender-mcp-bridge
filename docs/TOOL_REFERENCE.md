@@ -36,6 +36,10 @@ Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint:
 
 Both preview tools accept `view_mode`: `scene` (default), `solid`, `matcap`, `wireframe` or `solid_wire`. For `scene`, use the current camera or `camera_name` and omit `view` or set it to `camera`. For a modeling view, `view` defaults to `iso` and also accepts `front`, `back`, `left`, `right` or `top`. Supply `focus_names` for one to 32 distinct visible meshes. Omit `camera_name` for modeling views.
 
+## Object scale
+
+`create_primitive`, `duplicate_object` and `set_transform` accept signed scale components. Negative components mirror the object along the corresponding local axes. Zero components are allowed in creation and duplication. For `set_transform`, explicitly pass `allow_zero_scale: true` to set a zero component.
+
 ## Mesh revision and evaluation
 
 `blender_get_mesh` returns the existing `revision` and the additive `mesh_revision` for durable mesh data. A mesh outside the revision budget or with an unreadable attribute can fail revision capture. Evaluated reads add `object_revision` for the object and supported stack state, and `evaluation_revision` for the evaluated state, including identity and world transform of active mirror targets. Revisions include authored custom Bevel profile points and settings for viewport-enabled modifiers. Evaluated reads accept viewport-disabled Bevel modifiers and reject viewport-enabled custom Bevel profiles with `FREE` or `ALIGN` handles with `GEOMETRY_REJECTED` because Blender does not expose their coordinates for revision capture. Base mesh reads remain available. The existing `revision` tokens remain stable. The accompanying `revision_kind` identifies the source:
