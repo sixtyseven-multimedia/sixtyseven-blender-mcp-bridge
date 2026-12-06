@@ -34,7 +34,7 @@ const windowsAttributes = (root: string): Set<string> => {
   const runner = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
   const result = spawnSync(runner, ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand",
     Buffer.from("[Console]::InputEncoding=[Text.Encoding]::UTF8; [Console]::OutputEncoding=[Text.Encoding]::UTF8;\n" + script, "utf16le").toString("base64")],
-  { input: JSON.stringify(root) + "\n", encoding: "utf8", windowsHide: true, timeout: 5000, maxBuffer: 128 * KiB });
+  { input: JSON.stringify(root) + "\n", encoding: "utf8", windowsHide: true, timeout: 10000, maxBuffer: 128 * KiB });
   if (result.status !== 0) throw new PackageError("link_not_allowed");
   const paths: unknown = JSON.parse(result.stdout.replace(/^\uFEFF/, ""));
   if (!Array.isArray(paths) || paths.some((path) => typeof path !== "string")) throw new PackageError("link_not_allowed");
