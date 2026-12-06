@@ -390,7 +390,9 @@ def _update_light(args: dict[str, Any]) -> dict[str, Any]:
 
 def _camera(args: dict[str, Any]) -> dict[str, Any]:
     _allowed(args, {"camera_name", "create_if_missing", "set_active", "location", "rotation_euler", "lens_mm", "sensor_width_mm", "clip_start", "clip_end", "camera_type", "ortho_scale"})
-    result: dict[str, Any] = {"camera_name": _name(args.get("camera_name"), "camera_name"), "create_if_missing": _bool(args.get("create_if_missing"), True), "set_active": _bool(args.get("set_active"), True), "camera_type": _enum(args.get("camera_type"), "camera_type", {"perspective", "orthographic"}, "perspective")}
+    result: dict[str, Any] = {"camera_name": _name(args.get("camera_name"), "camera_name"), "create_if_missing": _bool(args.get("create_if_missing"), True), "set_active": _bool(args.get("set_active"), True)}
+    if "camera_type" in args:
+        result["camera_type"] = _enum(args["camera_type"], "camera_type", {"perspective", "orthographic"})
     for field in ("location", "rotation_euler"):
         if field in args:
             result[field] = _vec3(args[field], field)

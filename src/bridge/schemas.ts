@@ -229,7 +229,7 @@ export const cameraSchema = z
     sensor_width_mm: boundedNumber(1, 100).optional(),
     clip_start: boundedNumber(0.001, 10000).optional(),
     clip_end: boundedNumber(0.01, 1_000_000).optional(),
-    camera_type: z.enum(["perspective", "orthographic"]).default("perspective"),
+    camera_type: z.enum(["perspective", "orthographic"]).optional(),
     ortho_scale: boundedNumber(0.001, 100000).optional()
   })
   .strict()

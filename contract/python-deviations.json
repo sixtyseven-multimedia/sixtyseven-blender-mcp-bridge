@@ -27,7 +27,6 @@
     {"vector": "create_light/null/location", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
     {"vector": "create_light/null/rotation_euler", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
     {"vector": "create_mesh/null/location", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
-    {"vector": "create_or_update_camera/null/camera_type", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
     {"vector": "create_or_update_camera/null/create_if_missing", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
     {"vector": "create_or_update_camera/null/set_active", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
     {"vector": "create_or_update_material/null/create_if_missing", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},

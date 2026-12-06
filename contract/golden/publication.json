@@ -4743,7 +4743,6 @@
       "maximum": 1000000
      },
      "camera_type": {
-      "default": "perspective",
       "type": "string",
       "enum": [
        "perspective",
@@ -7453,7 +7452,6 @@
      "maximum": 1000000
     },
     "camera_type": {
-     "default": "perspective",
      "type": "string",
      "enum": [
       "perspective",

@@ -1,7 +1,7 @@
 {
   "tool": "create_or_update_camera",
   "vectors": [
-    {"id": "create_or_update_camera/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"create_if_missing": true, "set_active": true, "camera_type": "perspective", "camera_name": "C"}, "args": {"camera_name": "C"}},
+    {"id": "create_or_update_camera/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"create_if_missing": true, "set_active": true, "camera_name": "C"}, "args": {"camera_name": "C"}},
     {"id": "create_or_update_camera/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"create_if_missing": false, "set_active": false, "camera_type": "orthographic", "camera_name": "C", "location": [0, 0, 0], "rotation_euler": [0, 0, 0], "lens_mm": 50, "sensor_width_mm": 36, "clip_start": 0.1, "clip_end": 100, "ortho_scale": 2}, "args": {"camera_name": "C", "create_if_missing": false, "set_active": false, "location": [0, 0, 0], "rotation_euler": [0, 0, 0], "lens_mm": 50, "sensor_width_mm": 36, "clip_start": 0.1, "clip_end": 100, "camera_type": "orthographic", "ortho_scale": 2}},
     {"id": "create_or_update_camera/required/camera_name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "create_or_update_camera/positive/min", "changed": ["camera_name"], "args": {}},
     {"id": "create_or_update_camera/type/camera_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "create_or_update_camera/positive/max", "changed": ["camera_name"], "args": {"camera_name": 7, "create_if_missing": false, "set_active": false, "location": [0, 0, 0], "rotation_euler": [0, 0, 0], "lens_mm": 50, "sensor_width_mm": 36, "clip_start": 0.1, "clip_end": 100, "camera_type": "orthographic", "ortho_scale": 2}},

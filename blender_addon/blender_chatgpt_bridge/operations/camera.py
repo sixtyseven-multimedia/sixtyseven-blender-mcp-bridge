@@ -37,7 +37,8 @@ def create_or_update_camera(args: dict[str, Any], _context: Any) -> dict[str, An
         data.clip_start = args["clip_start"]
     if "clip_end" in args:
         data.clip_end = args["clip_end"]
-    data.type = "ORTHO" if args.get("camera_type") == "orthographic" else "PERSP"
+    if created or "camera_type" in args:
+        data.type = "ORTHO" if args.get("camera_type") == "orthographic" else "PERSP"
     if "ortho_scale" in args:
         data.ortho_scale = args["ortho_scale"]
     if args.get("set_active", True):
