@@ -65,6 +65,7 @@ export const operationNames = [
   "create_sweep",
   "mesh_deform",
   "mesh_construct",
+  "mesh_cleanup",
   "apply_transform",
   "boolean",
   "create_curve",

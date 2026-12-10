@@ -110,7 +110,7 @@ def _retire_variant_source(source, journal):
 
 def build_mesh_variant(bpy, source, expected_mesh_revision, change, validate, *, new_name=None,
                        retire_source=False, expected_object_revision=None, after_publish=None, retire_additional=(),
-                       configure_result=None):
+                       configure_result=None, publish_related=None):
     """Create one validated mesh variant. The trusted editor receives only the detached mesh."""
     from .revision import object_revision
 
@@ -152,6 +152,8 @@ def build_mesh_variant(bpy, source, expected_mesh_revision, change, validate, *,
             if configure_result is not None:
                 configure_result(result)
             journal.note_change("created", result.name)
+            if publish_related is not None:
+                publish_related(result, journal)
             if retire_source:
                 _retire_variant_source(source, journal)
                 for additional in retire_additional:

@@ -13,7 +13,7 @@ afterEach(async () => {
   scratch = undefined;
 });
 
-it("publishes 50 tools and serves skill bytes without contacting the bridge", async () => {
+it("publishes 51 tools and serves skill bytes without contacting the bridge", async () => {
   const bridge = await startMockBridge();
   try {
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
@@ -21,13 +21,13 @@ it("publishes 50 tools and serves skill bytes without contacting the bridge", as
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
     const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-    expect(catalog).toHaveLength(50);
+    expect(catalog).toHaveLength(51);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
     // Raw catalog fingerprint with preview disabled and Analyze Geometry checks.
     expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
-      .toBe("be0e470d8490197ee5a384e119326ec3a2c644f5a6a2844cc5f4852503e9b7de");
+      .toBe("f9e6bcd544bdd34075b55ee3d21fe85d772b5a7b3e8a19f4bf52c525dbd78726");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
@@ -67,10 +67,10 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
   const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-  expect(catalog).toHaveLength(51);
+  expect(catalog).toHaveLength(52);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
-    .toBe("97152997e89dc64997572debe96525caf4f0290bbf062435829d803383c54b64");
+    .toBe("c2c5e50f5c4bd0df5e4e4bdd25315401a6cb90e57398715d02447a19212ac226");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });

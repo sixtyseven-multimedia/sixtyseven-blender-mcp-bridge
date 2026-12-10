@@ -1,6 +1,823 @@
 {
  "tools": [
   {
+   "name": "blender_mesh_cleanup",
+   "title": "Clean up or separate a mesh variant",
+   "description": "Apply up to sixteen cleanup steps in one transaction on a detached mesh. Explicitly allow potentially lossy edits. Separation publishes complete connected components as new objects with their revisions.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "expected_mesh_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_object_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_tag_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_selection_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "retire_source": {
+      "default": false,
+      "type": "boolean"
+     },
+     "allow_data_loss": {
+      "default": false,
+      "type": "boolean"
+     },
+     "steps": {
+      "minItems": 1,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "step_id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "selection": {
+         "type": "object",
+         "properties": {
+          "domain": {
+           "type": "string",
+           "enum": [
+            "vertices",
+            "edges",
+            "faces"
+           ]
+          },
+          "space": {
+           "default": "object",
+           "type": "string",
+           "enum": [
+            "object",
+            "world"
+           ]
+          },
+          "combine": {
+           "default": "all",
+           "type": "string",
+           "enum": [
+            "all",
+            "any"
+           ]
+          },
+          "criteria": {
+           "minItems": 1,
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "oneOf": [
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "everything"
+               }
+              },
+              "required": [
+               "by"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "indices"
+               },
+               "indices": {
+                "maxItems": 262144,
+                "type": "array",
+                "items": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 9007199254740991
+                },
+                "uniqueItems": true
+               },
+               "mesh_revision": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+               }
+              },
+              "required": [
+               "by",
+               "indices"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "tag"
+               },
+               "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,32}$"
+               }
+              },
+              "required": [
+               "by",
+               "name"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "box"
+               },
+               "min": {
+                "type": "array",
+                "items": [
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 }
+                ],
+                "additionalItems": false,
+                "minItems": 3,
+                "maxItems": 3
+               },
+               "max": {
+                "type": "array",
+                "items": [
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 }
+                ],
+                "additionalItems": false,
+                "minItems": 3,
+                "maxItems": 3
+               },
+               "anchor": {
+                "default": "center",
+                "type": "string",
+                "enum": [
+                 "center",
+                 "all_vertices",
+                 "any_vertex"
+                ]
+               }
+              },
+              "required": [
+               "by",
+               "min",
+               "max"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "direction"
+               },
+               "axis": {
+                "type": "string",
+                "enum": [
+                 "+x",
+                 "-x",
+                 "+y",
+                 "-y",
+                 "+z",
+                 "-z"
+                ]
+               },
+               "vector": {
+                "type": "array",
+                "items": [
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 }
+                ],
+                "additionalItems": false,
+                "minItems": 3,
+                "maxItems": 3
+               },
+               "within_deg": {
+                "default": 20,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 90
+               },
+               "edge_relation": {
+                "type": "string",
+                "enum": [
+                 "parallel",
+                 "perpendicular"
+                ]
+               }
+              },
+              "required": [
+               "by"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "extreme"
+               },
+               "axis": {
+                "type": "string",
+                "enum": [
+                 "+x",
+                 "-x",
+                 "+y",
+                 "-y",
+                 "+z",
+                 "-z"
+                ]
+               },
+               "side": {
+                "type": "string",
+                "enum": [
+                 "min",
+                 "max"
+                ]
+               },
+               "within": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+               },
+               "within_rel": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+               },
+               "scope": {
+                "default": "object",
+                "type": "string",
+                "enum": [
+                 "object",
+                 "component"
+                ]
+               }
+              },
+              "required": [
+               "by",
+               "axis",
+               "side"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "dihedral"
+               },
+               "min_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+               },
+               "max_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+               },
+               "convexity": {
+                "default": "any",
+                "type": "string",
+                "enum": [
+                 "any",
+                 "convex",
+                 "concave"
+                ]
+               }
+              },
+              "required": [
+               "by",
+               "min_deg",
+               "max_deg"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "rim"
+               },
+               "of": {
+                "oneOf": [
+                 {
+                  "type": "object",
+                  "properties": {
+                   "by": {
+                    "type": "string",
+                    "const": "direction"
+                   },
+                   "axis": {
+                    "type": "string",
+                    "enum": [
+                     "+x",
+                     "-x",
+                     "+y",
+                     "-y",
+                     "+z",
+                     "-z"
+                    ]
+                   },
+                   "vector": {
+                    "type": "array",
+                    "items": [
+                     {
+                      "type": "number",
+                      "minimum": -1000000,
+                      "maximum": 1000000
+                     },
+                     {
+                      "type": "number",
+                      "minimum": -1000000,
+                      "maximum": 1000000
+                     },
+                     {
+                      "type": "number",
+                      "minimum": -1000000,
+                      "maximum": 1000000
+                     }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                   },
+                   "within_deg": {
+                    "default": 20,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 90
+                   }
+                  },
+                  "required": [
+                   "by"
+                  ],
+                  "additionalProperties": false
+                 },
+                 {
+                  "type": "object",
+                  "properties": {
+                   "by": {
+                    "type": "string",
+                    "const": "tag"
+                   },
+                   "name": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]{1,32}$"
+                   }
+                  },
+                  "required": [
+                   "by",
+                   "name"
+                  ],
+                  "additionalProperties": false
+                 }
+                ]
+               },
+               "ring": {
+                "default": "all",
+                "type": "string",
+                "enum": [
+                 "all",
+                 "outer",
+                 "inner"
+                ]
+               }
+              },
+              "required": [
+               "by",
+               "of"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "material"
+               },
+               "slot_index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "by",
+               "slot_index"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "boundary"
+               }
+              },
+              "required": [
+               "by"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "non_manifold"
+               }
+              },
+              "required": [
+               "by"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "valence"
+               },
+               "min": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               },
+               "max": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "by",
+               "min",
+               "max"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "loop"
+               },
+               "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "by",
+               "seed"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "ring"
+               },
+               "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               }
+              },
+              "required": [
+               "by",
+               "seed"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "linked"
+               },
+               "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               },
+               "limit_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+               }
+              },
+              "required": [
+               "by",
+               "seed"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "by": {
+                "type": "string",
+                "const": "radius"
+               },
+               "center": {
+                "type": "array",
+                "items": [
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 },
+                 {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                 }
+                ],
+                "additionalItems": false,
+                "minItems": 3,
+                "maxItems": 3
+               },
+               "radius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+               }
+              },
+              "required": [
+               "by",
+               "center",
+               "radius"
+              ],
+              "additionalProperties": false
+             }
+            ]
+           }
+          },
+          "grow": {
+           "default": 0,
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 32
+          },
+          "invert": {
+           "default": false,
+           "type": "boolean"
+          },
+          "expected_count": {
+           "type": "object",
+           "properties": {
+            "min": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 9007199254740991
+            },
+            "max": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 9007199254740991
+            }
+           },
+           "required": [
+            "min",
+            "max"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "domain",
+          "criteria"
+         ],
+         "additionalProperties": false
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "delete",
+          "dissolve",
+          "merge_by_distance",
+          "merge_to",
+          "split",
+          "separate",
+          "separate_loose",
+          "triangulate",
+          "join_triangles",
+          "recalculate_normals",
+          "flip_normals",
+          "shade",
+          "mark",
+          "assign_material_slot",
+          "remove_degenerate",
+          "remove_loose"
+         ]
+        },
+        "point": {
+         "minItems": 3,
+         "maxItems": 3,
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+         }
+        },
+        "distance": {
+         "type": "number",
+         "minimum": 1e-8,
+         "maximum": 100
+        },
+        "quad_method": {
+         "type": "string",
+         "enum": [
+          "beauty",
+          "fixed",
+          "alternate",
+          "shortest",
+          "longest"
+         ]
+        },
+        "ngon_method": {
+         "type": "string",
+         "enum": [
+          "beauty",
+          "ear_clip"
+         ]
+        },
+        "angle": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 180
+        },
+        "smooth": {
+         "type": "boolean"
+        },
+        "sharp": {
+         "type": "boolean"
+        },
+        "seam": {
+         "type": "boolean"
+        },
+        "slot_index": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 32767
+        }
+       },
+       "required": [
+        "step_id",
+        "selection",
+        "type"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "expected_mesh_revision",
+     "steps"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
    "name": "blender_mesh_construct",
    "title": "Construct mesh topology in an atomic batch",
    "description": "Apply up to sixteen bounded construction steps to a mesh variant. Use face selections for extrusion and inset, edge selections for wire and loop operations, and role selections to reuse geometry made in the current call.",
@@ -10988,6 +11805,764 @@
   }
  ],
  "runtimeSchemas": {
+  "mesh_cleanup": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "expected_mesh_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_object_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_tag_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_selection_digest": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "retire_source": {
+     "default": false,
+     "type": "boolean"
+    },
+    "allow_data_loss": {
+     "default": false,
+     "type": "boolean"
+    },
+    "steps": {
+     "minItems": 1,
+     "maxItems": 16,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "step_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,32}$"
+       },
+       "selection": {
+        "type": "object",
+        "properties": {
+         "domain": {
+          "type": "string",
+          "enum": [
+           "vertices",
+           "edges",
+           "faces"
+          ]
+         },
+         "space": {
+          "default": "object",
+          "type": "string",
+          "enum": [
+           "object",
+           "world"
+          ]
+         },
+         "combine": {
+          "default": "all",
+          "type": "string",
+          "enum": [
+           "all",
+           "any"
+          ]
+         },
+         "criteria": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+           "oneOf": [
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "everything"
+              }
+             },
+             "required": [
+              "by"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "indices"
+              },
+              "indices": {
+               "maxItems": 262144,
+               "type": "array",
+               "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+               },
+               "uniqueItems": true
+              },
+              "mesh_revision": {
+               "type": "string",
+               "pattern": "^[0-9a-f]{64}$"
+              }
+             },
+             "required": [
+              "by",
+              "indices"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "tag"
+              },
+              "name": {
+               "type": "string",
+               "pattern": "^[a-z0-9_]{1,32}$"
+              }
+             },
+             "required": [
+              "by",
+              "name"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "box"
+              },
+              "min": {
+               "type": "array",
+               "items": [
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               ],
+               "additionalItems": false,
+               "minItems": 3,
+               "maxItems": 3
+              },
+              "max": {
+               "type": "array",
+               "items": [
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               ],
+               "additionalItems": false,
+               "minItems": 3,
+               "maxItems": 3
+              },
+              "anchor": {
+               "default": "center",
+               "type": "string",
+               "enum": [
+                "center",
+                "all_vertices",
+                "any_vertex"
+               ]
+              }
+             },
+             "required": [
+              "by",
+              "min",
+              "max"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "direction"
+              },
+              "axis": {
+               "type": "string",
+               "enum": [
+                "+x",
+                "-x",
+                "+y",
+                "-y",
+                "+z",
+                "-z"
+               ]
+              },
+              "vector": {
+               "type": "array",
+               "items": [
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               ],
+               "additionalItems": false,
+               "minItems": 3,
+               "maxItems": 3
+              },
+              "within_deg": {
+               "default": 20,
+               "type": "number",
+               "minimum": 0,
+               "maximum": 90
+              },
+              "edge_relation": {
+               "type": "string",
+               "enum": [
+                "parallel",
+                "perpendicular"
+               ]
+              }
+             },
+             "required": [
+              "by"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "extreme"
+              },
+              "axis": {
+               "type": "string",
+               "enum": [
+                "+x",
+                "-x",
+                "+y",
+                "-y",
+                "+z",
+                "-z"
+               ]
+              },
+              "side": {
+               "type": "string",
+               "enum": [
+                "min",
+                "max"
+               ]
+              },
+              "within": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1000000
+              },
+              "within_rel": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1000000
+              },
+              "scope": {
+               "default": "object",
+               "type": "string",
+               "enum": [
+                "object",
+                "component"
+               ]
+              }
+             },
+             "required": [
+              "by",
+              "axis",
+              "side"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "dihedral"
+              },
+              "min_deg": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 180
+              },
+              "max_deg": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 180
+              },
+              "convexity": {
+               "default": "any",
+               "type": "string",
+               "enum": [
+                "any",
+                "convex",
+                "concave"
+               ]
+              }
+             },
+             "required": [
+              "by",
+              "min_deg",
+              "max_deg"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "rim"
+              },
+              "of": {
+               "oneOf": [
+                {
+                 "type": "object",
+                 "properties": {
+                  "by": {
+                   "type": "string",
+                   "const": "direction"
+                  },
+                  "axis": {
+                   "type": "string",
+                   "enum": [
+                    "+x",
+                    "-x",
+                    "+y",
+                    "-y",
+                    "+z",
+                    "-z"
+                   ]
+                  },
+                  "vector": {
+                   "type": "array",
+                   "items": [
+                    {
+                     "type": "number",
+                     "minimum": -1000000,
+                     "maximum": 1000000
+                    },
+                    {
+                     "type": "number",
+                     "minimum": -1000000,
+                     "maximum": 1000000
+                    },
+                    {
+                     "type": "number",
+                     "minimum": -1000000,
+                     "maximum": 1000000
+                    }
+                   ],
+                   "additionalItems": false,
+                   "minItems": 3,
+                   "maxItems": 3
+                  },
+                  "within_deg": {
+                   "default": 20,
+                   "type": "number",
+                   "minimum": 0,
+                   "maximum": 90
+                  }
+                 },
+                 "required": [
+                  "by"
+                 ],
+                 "additionalProperties": false
+                },
+                {
+                 "type": "object",
+                 "properties": {
+                  "by": {
+                   "type": "string",
+                   "const": "tag"
+                  },
+                  "name": {
+                   "type": "string",
+                   "pattern": "^[a-z0-9_]{1,32}$"
+                  }
+                 },
+                 "required": [
+                  "by",
+                  "name"
+                 ],
+                 "additionalProperties": false
+                }
+               ]
+              },
+              "ring": {
+               "default": "all",
+               "type": "string",
+               "enum": [
+                "all",
+                "outer",
+                "inner"
+               ]
+              }
+             },
+             "required": [
+              "by",
+              "of"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "material"
+              },
+              "slot_index": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              }
+             },
+             "required": [
+              "by",
+              "slot_index"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "boundary"
+              }
+             },
+             "required": [
+              "by"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "non_manifold"
+              }
+             },
+             "required": [
+              "by"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "valence"
+              },
+              "min": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              },
+              "max": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              }
+             },
+             "required": [
+              "by",
+              "min",
+              "max"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "loop"
+              },
+              "seed": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              }
+             },
+             "required": [
+              "by",
+              "seed"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "ring"
+              },
+              "seed": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              }
+             },
+             "required": [
+              "by",
+              "seed"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "linked"
+              },
+              "seed": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 9007199254740991
+              },
+              "limit_deg": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 180
+              }
+             },
+             "required": [
+              "by",
+              "seed"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "by": {
+               "type": "string",
+               "const": "radius"
+              },
+              "center": {
+               "type": "array",
+               "items": [
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               ],
+               "additionalItems": false,
+               "minItems": 3,
+               "maxItems": 3
+              },
+              "radius": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1000000
+              }
+             },
+             "required": [
+              "by",
+              "center",
+              "radius"
+             ],
+             "additionalProperties": false
+            }
+           ]
+          }
+         },
+         "grow": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+         },
+         "invert": {
+          "default": false,
+          "type": "boolean"
+         },
+         "expected_count": {
+          "type": "object",
+          "properties": {
+           "min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+           },
+           "max": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "min",
+           "max"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "domain",
+         "criteria"
+        ],
+        "additionalProperties": false
+       },
+       "type": {
+        "type": "string",
+        "enum": [
+         "delete",
+         "dissolve",
+         "merge_by_distance",
+         "merge_to",
+         "split",
+         "separate",
+         "separate_loose",
+         "triangulate",
+         "join_triangles",
+         "recalculate_normals",
+         "flip_normals",
+         "shade",
+         "mark",
+         "assign_material_slot",
+         "remove_degenerate",
+         "remove_loose"
+        ]
+       },
+       "point": {
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       },
+       "distance": {
+        "type": "number",
+        "minimum": 1e-8,
+        "maximum": 100
+       },
+       "quad_method": {
+        "type": "string",
+        "enum": [
+         "beauty",
+         "fixed",
+         "alternate",
+         "shortest",
+         "longest"
+        ]
+       },
+       "ngon_method": {
+        "type": "string",
+        "enum": [
+         "beauty",
+         "ear_clip"
+        ]
+       },
+       "angle": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 180
+       },
+       "smooth": {
+        "type": "boolean"
+       },
+       "sharp": {
+        "type": "boolean"
+       },
+       "seam": {
+        "type": "boolean"
+       },
+       "slot_index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32767
+       }
+      },
+      "required": [
+       "step_id",
+       "selection",
+       "type"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "name",
+    "expected_mesh_revision",
+    "steps"
+   ],
+   "additionalProperties": false
+  },
   "mesh_construct": {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "type": "object",

@@ -413,7 +413,7 @@ class SelectionMesh:
                     values = self.points[self.element(domain, index), axis] * sign
                     if domain != "edges":
                         values = [float(np.mean(values))]
-                    anchors.append((index, min(values), max(values)))
+                    anchors.append((index, float(min(values)), float(max(values))))
                 if spec["side"] == "max":
                     extreme = max(hi for _, _, hi in anchors)
                     misses = ((index, extreme - lo) for index, lo, _ in anchors)

@@ -25,7 +25,7 @@
 | R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 140.247 / 135.500 Bytes. |
 | R-P4-1 | verifiziert | 13 Topologie-Orakel und 13 Rückrollproben. Atomare Rolle und Ergebnistag, Attributmatrix und Jukebox-Lauf. |
 | R-P4-2 | verifiziert | 11 Blender-Orakel und 11 Rückrollinjektionen. Bitgleichheit außerhalb der Falloff-Maske, lokale Rollen, Weltpivot, UV/Farben/Tags/Materialslots sowie Jukebox-Probe geprüft. |
-| R-P4-3 | offen | |
+| R-P4-3 | verifiziert | 16 analytische Blender-Orakel, 16 Rückrollproben und Fehler bei Veröffentlichung eines zweiten Teils. Attributmatrix und Jukebox-Lauf. |
 | R-P5-1 | verifiziert | Prisma mit Loch und Lochmuster, Bogen, Rotationskörper mit Modulation, Rundbox und Hohlschale. Analytische Blender-Orakel, Vorabgrenzen, Katalog und Vertrag geprüft. |
 | R-P5-2 | verifiziert | Lochprofil, Kurvenpfad und Profilkurve, Rundung, Helix, geschlossener Pfad und Skalierungsstationen im Blender-Test. Grenzmessung und Vertragsgate bestanden. |
 | R-P5-3 | verifiziert | Additives Loft, analytisches Volumen im Blender-Test, negativer Konturfall und 20/20 Vertragsprüfungen. |
