@@ -6,6 +6,10 @@
     "request_edges": 6291456,
     "request_faces": 2097152,
     "request_corners": 8388608,
+    "pair_faces_combined": 100000,
+    "pair_triangles_combined": 200000,
+    "pair_vertices_or_edges_combined": 400000,
+    "pair_seconds_per_request": 9,
     "pair_work_units_per_request": 8000000,
     "warning_seconds": 5,
     "reference_target_seconds": 10

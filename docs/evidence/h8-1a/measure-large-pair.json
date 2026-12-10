@@ -1,11 +1,72 @@
 {
   "blender": "5.3.0",
-  "faces_per_object": 250000,
-  "repetitions": 1,
-  "layout": "parallel open XY grids separated by 2 BU",
-  "results": {
-    "distance": {
-      "seconds": 43.079971,
+  "baseline_commit": "99d9ae5",
+  "reference_original": {
+    "blender": "5.3.0",
+    "faces_per_object": 250000,
+    "repetitions": 1,
+    "layout": "parallel open XY grids separated by 2 BU",
+    "results": {
+      "distance": {
+        "seconds": 43.079971,
+        "response": {
+          "id": "distance",
+          "type": "distance",
+          "ok": false,
+          "error": {
+            "code": "BUDGET_EXCEEDED",
+            "message": "Measure request exceeds its pair work budget."
+          }
+        }
+      },
+      "intersects": {
+        "seconds": 42.995108,
+        "response": {
+          "id": "intersects",
+          "type": "intersects",
+          "ok": false,
+          "error": {
+            "code": "BUDGET_EXCEEDED",
+            "message": "Measure request exceeds its pair work budget."
+          }
+        }
+      }
+    },
+    "scene_fingerprint_unchanged": true
+  },
+  "fixture": "Factory startup, isolated Blender profile, H8.1a reference scene, generated XY quad grids. Planes at z=0 and z=2 BU; coplanar stress uses z=0 for both.",
+  "measurement": "One dispatch per size, query type and layout. Phase arrays have one sample per invocation; surface_distance is nested in _pair_measurement. Grid creation, file load and fingerprinting are outside dispatch timing.",
+  "pair_limits": {
+    "faces": 100000,
+    "triangles": 200000,
+    "vertices_or_edges": 400000,
+    "cooperative_seconds_per_batch": 9
+  },
+  "profiled_baseline": [
+    {
+      "faces_per_object": 50000,
+      "coplanar": false,
+      "seconds": 36.585204,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.183173,
+          0.191572
+        ],
+        "__init__": [
+          0.097877,
+          0.083887
+        ],
+        "_build_tree": [
+          0.088177,
+          0.065765
+        ],
+        "surface_distance": [
+          34.354836
+        ],
+        "_pair_measurement": [
+          36.005752
+        ]
+      },
       "response": {
         "id": "distance",
         "type": "distance",
@@ -14,20 +75,462 @@
           "code": "BUDGET_EXCEEDED",
           "message": "Measure request exceeds its pair work budget."
         }
-      }
+      },
+      "scene_fingerprint_unchanged": true
     },
-    "intersects": {
-      "seconds": 42.995108,
+    {
+      "faces_per_object": 100000,
+      "coplanar": false,
+      "seconds": 38.150266,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.343164,
+          0.371296
+        ],
+        "__init__": [
+          0.180626,
+          0.17212
+        ],
+        "_build_tree": [
+          0.151265,
+          0.134495
+        ],
+        "surface_distance": [
+          34.052712
+        ],
+        "_pair_measurement": [
+          37.03008
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair work budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 250000,
+      "coplanar": false,
+      "seconds": 43.289361,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.915154,
+          0.802773
+        ],
+        "__init__": [
+          0.417133,
+          0.450576
+        ],
+        "_build_tree": [
+          0.356411,
+          0.352876
+        ],
+        "surface_distance": [
+          33.556228
+        ],
+        "_pair_measurement": [
+          40.57737
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair work budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 10000,
+      "coplanar": true,
+      "seconds": 6.565013,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.036186,
+          0.033488
+        ],
+        "__init__": [
+          0.024823,
+          0.020368
+        ],
+        "_build_tree": [
+          0.013705,
+          0.0111
+        ],
+        "surface_distance": [
+          0.009787
+        ],
+        "_pair_measurement": [
+          6.449544
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": true,
+        "result": {
+          "distance": 0,
+          "a_point": [
+            0,
+            0,
+            0
+          ],
+          "b_point": [
+            0,
+            0,
+            0
+          ],
+          "relation": "contact",
+          "notes": [
+            "No transversal crossing found; volume overlap is not excluded."
+          ]
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 20000,
+      "coplanar": true,
+      "seconds": 13.929945,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.072121,
+          0.07059
+        ],
+        "__init__": [
+          0.042634,
+          0.109779
+        ],
+        "_build_tree": [
+          0.022076,
+          0.034315
+        ],
+        "surface_distance": [
+          0.01765
+        ],
+        "_pair_measurement": [
+          13.634252
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": true,
+        "result": {
+          "distance": 0,
+          "a_point": [
+            0,
+            0,
+            0
+          ],
+          "b_point": [
+            0,
+            0,
+            0
+          ],
+          "relation": "contact",
+          "notes": [
+            "No transversal crossing found; volume overlap is not excluded."
+          ]
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 50000,
+      "coplanar": true,
+      "seconds": 26.160335,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.228511,
+          0.302
+        ],
+        "__init__": [
+          0.1058,
+          0.208877
+        ],
+        "_pair_measurement": [
+          25.305345
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair work budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    }
+  ],
+  "candidate": [
+    {
+      "faces_per_object": 50000,
+      "coplanar": false,
+      "seconds": 3.565664,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.188608,
+          0.183626
+        ],
+        "__init__": [
+          0.107897,
+          0.085344
+        ],
+        "_build_tree": [
+          0.065368,
+          0.073588
+        ],
+        "surface_distance": [
+          0.1229
+        ],
+        "_pair_measurement": [
+          2.995939
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": true,
+        "result": {
+          "distance": 2,
+          "a_point": [
+            0,
+            0,
+            0
+          ],
+          "b_point": [
+            0,
+            0,
+            2
+          ],
+          "relation": "disjoint_surfaces_containment_undecided",
+          "notes": [
+            "Surface separation proven; enclosure is undecided for open, unoriented or mixed components."
+          ]
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 50000,
+      "coplanar": false,
+      "seconds": 3.704419,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.275176,
+          0.165428
+        ],
+        "__init__": [
+          0.09057,
+          0.086235
+        ],
+        "_build_tree": [
+          0.062901,
+          0.060498
+        ],
+        "surface_distance": [
+          0.103758
+        ],
+        "_pair_measurement": [
+          3.085978
+        ]
+      },
+      "response": {
+        "id": "intersects",
+        "type": "intersects",
+        "ok": true,
+        "result": {
+          "relation": "disjoint_surfaces_containment_undecided",
+          "surfaces_cross": false,
+          "volume_overlap": "not_excluded",
+          "crossing_triangle_pairs": 0,
+          "gap": 2,
+          "both_closed_oriented": false,
+          "notes": [
+            "Surface separation proven; enclosure is undecided for open, unoriented or mixed components."
+          ]
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 100000,
+      "coplanar": false,
+      "seconds": 0.000133,
+      "phase_seconds": {},
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Source meshes exceed the combined measure pair size budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 100000,
+      "coplanar": false,
+      "seconds": 0.000135,
+      "phase_seconds": {},
       "response": {
         "id": "intersects",
         "type": "intersects",
         "ok": false,
         "error": {
           "code": "BUDGET_EXCEEDED",
-          "message": "Measure request exceeds its pair work budget."
+          "message": "Source meshes exceed the combined measure pair size budget."
         }
-      }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 250000,
+      "coplanar": false,
+      "seconds": 0.000144,
+      "phase_seconds": {},
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Source meshes exceed the combined measure pair size budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 250000,
+      "coplanar": false,
+      "seconds": 0.000128,
+      "phase_seconds": {},
+      "response": {
+        "id": "intersects",
+        "type": "intersects",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Source meshes exceed the combined measure pair size budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 10000,
+      "coplanar": true,
+      "seconds": 6.294328,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.032845,
+          0.03496
+        ],
+        "__init__": [
+          0.021603,
+          0.024442
+        ],
+        "_build_tree": [
+          0.008978,
+          0.010523
+        ],
+        "surface_distance": [
+          0.009845
+        ],
+        "_pair_measurement": [
+          6.179869
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": true,
+        "result": {
+          "distance": 0,
+          "a_point": [
+            0,
+            0,
+            0
+          ],
+          "b_point": [
+            0,
+            0,
+            0
+          ],
+          "relation": "contact",
+          "notes": [
+            "No transversal crossing found; volume overlap is not excluded."
+          ]
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 20000,
+      "coplanar": true,
+      "seconds": 9.004851,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.072033,
+          0.07486
+        ],
+        "__init__": [
+          0.042689,
+          0.042146
+        ],
+        "_pair_measurement": [
+          8.767949
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair time budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
+    },
+    {
+      "faces_per_object": 50000,
+      "coplanar": true,
+      "seconds": 9.01293,
+      "phase_seconds": {
+        "evaluation_and_revisions": [
+          0.165405,
+          0.16881
+        ],
+        "__init__": [
+          0.079695,
+          0.099127
+        ],
+        "_pair_measurement": [
+          8.486661
+        ]
+      },
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair time budget."
+        }
+      },
+      "scene_fingerprint_unchanged": true
     }
-  },
-  "scene_fingerprint_unchanged": true
+  ]
 }

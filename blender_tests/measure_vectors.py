@@ -275,6 +275,40 @@ if STAGE >= 4:
     ray_limit_checks()
 
 if STAGE >= 5:
+    def pair_limit_checks():
+        from unittest.mock import patch
+
+        reset()
+        cube("a")
+        cube("b", loc=(0, 0, 5))
+        upd()
+        pair = IQ("a", "b")
+        scalar = dict(id="point", type="distance", a=P(0, 0, 0), b=P(0, 0, 1))
+        with patch.object(M, "PAIR_FACE_LIMIT", 11), patch.object(M, "_chosen_mesh",
+                                                                  side_effect=AssertionError):
+            rows = run(dict(queries=[pair, scalar]))["results"]
+            assert rows[0]["error"]["code"] == "BUDGET_EXCEEDED"
+            assert rows[0]["error"]["message"].startswith("Source meshes")
+            assert rows[1]["result"]["distance"] == 1
+
+        # Evaluated growth must be checked even if the source meshes fit.
+        bpy.data.objects["a"].modifiers.new("Shell", "SOLIDIFY")
+        upd()
+        with patch.object(M, "PAIR_FACE_LIMIT", 12):
+            rows = run(dict(queries=[pair, scalar]))["results"]
+            assert rows[0]["error"]["code"] == "BUDGET_EXCEEDED"
+            assert rows[0]["error"]["message"].startswith("Snapshot meshes")
+            assert rows[1]["ok"]
+
+        with patch.object(M, "PAIR_SECONDS", 0), patch.object(M, "_chosen_mesh",
+                                                              side_effect=AssertionError):
+            rows = run(dict(queries=[pair, scalar]))["results"]
+            assert rows[0]["error"]["code"] == "BUDGET_EXCEEDED"
+            assert "time budget" in rows[0]["error"]["message"]
+            assert rows[1]["ok"]
+
+    pair_limit_checks()
+
     def open_multishell_fixture():
         reset()
         vertices, faces = [], []

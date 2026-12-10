@@ -44,7 +44,7 @@ def preflight_evaluation(obj):
             raise BridgeError("BUDGET_EXCEEDED", "Estimated modifier growth exceeds evaluation budget.", status=409)
 
 
-def evaluated_mesh(obj):
+def evaluated_mesh(obj, check_time=None):
     """Return the evaluated object, temporary mesh and revisions.
 
     The caller must release the temporary mesh with `to_mesh_clear()`.
@@ -52,8 +52,14 @@ def evaluated_mesh(obj):
     preflight_evaluation(obj)
     bpy = mesh._bpy()
     bpy.context.view_layer.update()
+    if check_time is not None:
+        check_time()
     own, revision = evaluation_revision(obj, bpy.context.scene)
+    if check_time is not None:
+        check_time()
     evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    if check_time is not None:
+        check_time()
     data = evaluated.to_mesh()
     if data is None:
         mesh._fail("Evaluation yielded no mesh.")

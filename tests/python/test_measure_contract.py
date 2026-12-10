@@ -1,13 +1,16 @@
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'blender_addon'))
 
 from blender_chatgpt_bridge.dispatcher import is_mutating
-from blender_chatgpt_bridge.geometry_pairs import PAIR_WORK_LIMIT
-from blender_chatgpt_bridge.operations.measure import BVH_FACE_LIMIT, BVH_TRIANGLE_LIMIT, MESH_LIMITS
+from blender_chatgpt_bridge.geometry_pairs import PAIR_WORK_LIMIT, PairBudget
+from blender_chatgpt_bridge.operations.measure import (
+    BVH_FACE_LIMIT, BVH_TRIANGLE_LIMIT, MESH_LIMITS, PAIR_FACE_LIMIT, PAIR_SECONDS,
+)
 from blender_chatgpt_bridge.protocol import BridgeError
 from blender_chatgpt_bridge.validation import validate_operation_args
 
@@ -19,9 +22,23 @@ class MeasureContractTests(unittest.TestCase):
         limits = configuration["measureRuntimeBudgets"]
         self.assertEqual(limits["bvh_faces_per_object"], BVH_FACE_LIMIT)
         self.assertEqual(limits["bvh_triangles_per_object"], BVH_TRIANGLE_LIMIT)
+        self.assertEqual(limits["pair_faces_combined"], PAIR_FACE_LIMIT)
+        self.assertEqual(limits["pair_triangles_combined"], 2 * PAIR_FACE_LIMIT)
+        self.assertEqual(limits["pair_vertices_or_edges_combined"], 4 * PAIR_FACE_LIMIT)
+        self.assertEqual(limits["pair_seconds_per_request"], PAIR_SECONDS)
         self.assertEqual(limits["pair_work_units_per_request"], PAIR_WORK_LIMIT)
         self.assertEqual(tuple(limits[f"request_{kind}"] for kind in ("vertices", "edges", "faces", "corners")),
                          MESH_LIMITS)
+
+    def test_pair_work_charge_honors_monotonic_deadline(self):
+        budget = PairBudget(remaining=10, deadline=3.0)
+        with patch("blender_chatgpt_bridge.geometry_pairs.monotonic", side_effect=[2.5, 3.0]):
+            budget.consume(2)
+            with self.assertRaises(BridgeError) as raised:
+                budget.consume(2)
+        self.assertEqual(raised.exception.code, "BUDGET_EXCEEDED")
+        self.assertIn("time budget", str(raised.exception))
+        self.assertEqual(budget.remaining, 8)
 
     def test_batch_is_read_only_and_normalizes_wire_defaults(self):
         queries = [

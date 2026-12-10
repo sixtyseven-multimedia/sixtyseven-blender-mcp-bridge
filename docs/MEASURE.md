@@ -4,7 +4,7 @@
 
 ## Ressourcenbudgets
 
-[limits.json](../contract/limits.json) dokumentiert die Laufzeitkonfiguration. Der BVH-Pfad prüft pro Objekt 250.000 Flächen und höchstens 500.000 Dreiecke. Für einen Batch gelten zusätzlich kumulierte Quell- und Snapshot-Grenzen von 2.097.152 Vertices, 6.291.456 Kanten, 2.097.152 Flächen und 8.388.608 Ecken. Paarabfragen teilen sich 8.000.000 Arbeitseinheiten für Kandidaten und geometrische Prüfungen. Die Grenzwerte sind Betriebskonfiguration. Die Kosten einer Paarabfrage hängen auch von der Überlappung und räumlichen Verteilung ab. Die Prüfung des kumulierten Quellbudgets erfolgt vor der ersten Geometrieabfrage.
+[limits.json](../contract/limits.json) dokumentiert die Laufzeitkonfiguration. Der BVH-Pfad prüft pro Objekt 250.000 Flächen und höchstens 500.000 Dreiecke. Für einen Batch gelten zusätzlich kumulierte Quell- und Snapshot-Grenzen von 2.097.152 Vertices, 6.291.456 Kanten, 2.097.152 Flächen und 8.388.608 Ecken. Für Paarabfragen mit zwei Netzobjekten gelten zusammen 100.000 Flächen, 200.000 Dreiecke und je 400.000 Vertices und Kanten. Quellnetze werden vor der Auswertung und Snapshots vor dem Kopieren geprüft. Paarabfragen teilen sich pro Batch 8.000.000 Arbeitseinheiten und neun Sekunden aktive Paarzeit. Die monotone Frist wird beim Aufbau und während der Kandidaten- und Geometrieprüfung geprüft. Einzelne Blender- oder NumPy-Aufrufe bleiben während ihrer Ausführung ununterbrechbar. Die Grenzwerte sind Betriebskonfiguration. Die Kosten einer Paarabfrage hängen auch von der Überlappung und räumlichen Verteilung ab. Die Prüfung des kumulierten Quellbudgets erfolgt vor der ersten Geometrieabfrage.
 
 ## Messung
 
@@ -16,7 +16,7 @@ Blender 5.3.0 im Hintergrund, isoliertes Profil, fünf Durchläufe pro Probe. Ge
 | Synthetisches Raster, 250.000 Quads, fünf Einzelnetzabfragen | 6,198 s | 7,960 s |
 | Synthetisches Raster, 2.100.000 Quads, Vorab-Ablehnung mit `BUDGET_EXCEEDED` | 0,041 ms | 0,249 ms |
 
-Das Raster überschritt die Warnschwelle von 5 s. Eine zusätzliche Kombination aus dem 250.000-Quad-Raster und einer Einzelfläche wurde nach mehr als 10 s ohne abgeschlossenen Fünferlauf beendet. Damit ist der Nachweis für Netzpaarabfragen an dieser Größenklasse offen. Der Hauptthread besitzt derzeit keinen verbindlichen 10-s-Abbruch. Die Einzelmessungen und Fingerabdrücke stehen in [measure-budget.json](evidence/h8-1a/measure-budget.json).
+Das Einzelnetz überschritt die Warnschwelle von 5 s. Eine frühere Kombination aus dem 250.000-Quad-Raster und einer Einzelfläche wurde nach mehr als 10 s ohne abgeschlossenen Fünferlauf beendet. Ein solches Paar liegt inzwischen über der kombinierten Flächengrenze. Die Einzelmessungen und Fingerabdrücke stehen in [measure-budget.json](evidence/h8-1a/measure-budget.json).
 
 ## Reinheit und Vertrag
 
@@ -48,4 +48,14 @@ Die Prüfungen teilen sich ein Kandidatenbudget und eine kooperative Zeitschrank
 
 Die QS-Textkorrekturen berühren weder die S2-Projektion von `blender_edit_mesh` und `blender_add_modifier` noch deren gepinnte Quellen oder Zod-Version. Der S2-Pin bleibt bestehen. Die Fingerabdrücke des veröffentlichten Katalogs werden für beide Widgetprofile aktualisiert.
 
-Die ergänzende [Paarprobe](evidence/h8-1a/measure-large-pair.json) mit zwei parallelen offenen Rastern à 250.000 Quads im Abstand von 2 BU dauerte 43,080 s für `distance` und 42,995 s für `intersects`. Beide Einzelaufrufe endeten mit `BUDGET_EXCEEDED`. Die eine Messung pro Abfrage belegt eine Überschreitung des 10-s-Ziels für diese Geometrie, auch beim Abbruch durch das Arbeitsbudget.
+## Paarabfragen nach QS #479
+
+Die Ausgangsmessung mit 2 × 250.000 getrennten Quads dauerte 43,289 s. Davon entfielen 1,718 s auf Auswertung und Revisionen, 0,868 s auf Geometriekopien im Weltraum und 0,709 s auf die beiden Blender-BVHs. Die Abstandssuche beanspruchte 33,556 s. Ein Oberflächen-Zeugenpaar, das die positive Untergrenze der Welt-AABBs erreicht, schließt eine kürzere Distanz aus und beendet die Suche frühzeitig.
+
+| Quads je Netz | Distance | Intersects | Ergebnis |
+| ---: | ---: | ---: | --- |
+| 250.000 | 0,144 ms | 0,128 ms | Vorab BUDGET_EXCEEDED |
+| 100.000 | 0,133 ms | 0,135 ms | Vorab BUDGET_EXCEEDED |
+| 50.000 | 3,566 s | 3,704 s | 2 BU Abstand |
+
+Für die Grundlast wurde die größte erfolgreiche getrennte Paarprobe als Grenze gewählt. Die koplanare Belastungsprobe bei derselben Grenze lief bis 9,013 s und endete an der kooperativen Zeitgrenze. Das 10-s-Ziel wurde in diesen Proben eingehalten. Dateihash und Szenenfingerabdruck blieben unverändert. [Rohmessungen und Phasen](evidence/h8-1a/measure-large-pair.json).

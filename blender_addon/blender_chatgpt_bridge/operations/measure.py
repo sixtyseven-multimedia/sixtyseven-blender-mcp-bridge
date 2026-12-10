@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from functools import cached_property
 import math
 import re
+from time import monotonic
 
 from ..geometry_common import evaluated_mesh
 from ..geometry_pairs import PairBudget, surface_distance, transversal_pairs
@@ -21,6 +22,8 @@ QUERY_LIMIT = 16
 # Provisional BVH configuration; measured again in H8.1a step 8.
 BVH_FACE_LIMIT = 250_000
 BVH_TRIANGLE_LIMIT = 2 * BVH_FACE_LIMIT
+PAIR_FACE_LIMIT = 100000
+PAIR_SECONDS = 9
 MESH_LIMITS = (MAX_VERTICES, MAX_EDGES, MAX_FACES, MAX_CORNERS)
 LARGE_COORDINATES = "Input mesh coordinates above 10,000 Blender units may have reduced Float32 precision."
 
@@ -46,7 +49,7 @@ def _mesh_size(data):
 
 
 @contextmanager
-def _chosen_mesh(obj, geometry, view_layer):
+def _chosen_mesh(obj, geometry, view_layer, check_time):
     if geometry == "base":
         try:
             revision = object_revision(obj)
@@ -59,7 +62,7 @@ def _chosen_mesh(obj, geometry, view_layer):
     if obj.hide_viewport or view_layer.objects.get(obj.name) != obj:
         raise MeasureError("EVALUATION_UNAVAILABLE", "Object is unavailable for evaluation in the active view layer.")
     try:
-        evaluated, data, own, revision = evaluated_mesh(obj)
+        evaluated, data, own, revision = evaluated_mesh(obj, check_time)
     except BridgeError as error:
         if error.code == "VALIDATION_ERROR":
             raise BridgeError("GEOMETRY_REJECTED", str(error), status=409) from error
@@ -73,10 +76,11 @@ def _chosen_mesh(obj, geometry, view_layer):
 class _Geometry:
     """Copied double-precision geometry, independent of Blender's temporary mesh."""
 
-    def __init__(self, obj, data, revisions, np):
+    def __init__(self, obj, data, revisions, np, budget):
         self.name = obj.name
         self.revisions = revisions
         self.np = np
+        self.budget = budget
         self.matrix = np.asarray(obj.matrix_world, dtype=np.float64)
         determinant = np.linalg.det(self.matrix[:3, :3]) if np.isfinite(self.matrix).all() else math.nan
         if not np.isfinite(determinant) or determinant == 0:
@@ -95,7 +99,9 @@ class _Geometry:
         data.edges.foreach_get("vertices", self.edges)
         self.edges = self.edges.reshape(-1, 2)
 
+        budget.check_time()
         data.calc_loop_triangles()
+        budget.check_time()
         self.triangles = np.empty(len(data.loop_triangles) * 3, dtype=np.int32)
         data.loop_triangles.foreach_get("vertices", self.triangles)
         self.triangles = self.triangles.reshape(-1, 3)
@@ -104,7 +110,8 @@ class _Geometry:
         self.triangle_faces = np.empty(len(data.loop_triangles), dtype=np.int32)
         data.loop_triangles.foreach_get("polygon_index", self.triangle_faces)
 
-        self.face_count = len(data.polygons)
+        self.size = _mesh_size(data)
+        self.face_count = self.size[2]
         self.loop_vertices = np.empty(len(data.loops), dtype=np.int32)
         data.loops.foreach_get("vertex_index", self.loop_vertices)
         self.loop_starts = np.empty(self.face_count, dtype=np.int32)
@@ -123,7 +130,13 @@ class _Geometry:
             return None
         if len(self.triangles) > BVH_TRIANGLE_LIMIT:
             raise BridgeError("BUDGET_EXCEEDED", "Mesh exceeds the measure BVH triangle budget.", status=409)
-        return BVHTree.FromPolygons((self.world - origin).tolist(), self.triangles.tolist(), all_triangles=True)
+        self.budget.check_time()
+        vertices = (self.world - origin).tolist()
+        triangles = self.triangles.tolist()
+        self.budget.check_time()
+        tree = BVHTree.FromPolygons(vertices, triangles, all_triangles=True)
+        self.budget.check_time()
+        return tree
 
     @cached_property
     def tree(self):
@@ -144,9 +157,13 @@ class _Geometry:
     def topology(self):
         counts = {}
         winding = {}
-        for start, size in zip(self.loop_starts, self.loop_sizes):
+        for index, (start, size) in enumerate(zip(self.loop_starts, self.loop_sizes)):
+            if index % 256 == 0:
+                self.budget.check_time()
             face = self.loop_vertices[start:start + size]
             for i, a in enumerate(face):
+                if i and i % 256 == 0:
+                    self.budget.check_time()
                 b = face[(i + 1) % size]
                 key = (min(a, b), max(a, b))
                 counts[key] = counts.get(key, 0) + 1
@@ -179,12 +196,16 @@ class _Geometry:
                 index = parent[index]
             return index
 
-        for a, b in self.edges:
+        for index, (a, b) in enumerate(self.edges):
+            if index % 256 == 0:
+                self.budget.check_time()
             ia, ib = root(int(a)), root(int(b))
             if ia != ib:
                 parent[max(ia, ib)] = min(ia, ib)
         witnesses = {}
-        for index in self.np.unique(self.loop_vertices):
+        for offset, index in enumerate(self.np.unique(self.loop_vertices)):
+            if offset % 256 == 0:
+                self.budget.check_time()
             value = int(index)
             witnesses.setdefault(root(value), value)
         return list(witnesses.values())
@@ -337,6 +358,7 @@ def _pair_measurement(first, second, tolerance, budget, np):
     b = second.world - origin
     crossing = sum(len(indices) for indices, _ in transversal_pairs(
         a[first.triangles], b[second.triangles], tolerance, budget, np))
+    budget.check_time()
     if crossing:
         return "surfaces_intersect", 0.0, None, None, crossing, []
 
@@ -373,12 +395,6 @@ def _pair_measurement(first, second, tolerance, budget, np):
     return "disjoint_surfaces_containment_undecided", distance, pa, pb, 0, [note]
 
 
-def _pair_arguments(a, b, get_geometry):
-    if a == b:
-        raise MeasureError("INVALID_ARGUMENT", "Measure pair requires distinct objects.")
-    return get_geometry(a), get_geometry(b)
-
-
 def _distance(query, get_geometry, np, budget):
     a, b = query["a"], query["b"]
     if "point" in a and "point" in b:
@@ -394,7 +410,7 @@ def _distance(query, get_geometry, np, budget):
         relations = {"inside": "point_inside", "outside": "point_outside", "unknown": "point_side_unknown"}
         return dict(distance=answer["distance"], point_on_object=answer["point"], relation=relations[answer["side"]])
 
-    first, second = _pair_arguments(a["object"], b["object"], get_geometry)
+    first, second = get_geometry(a["object"]), get_geometry(b["object"])
     relation, distance, pa, pb, _, notes = _pair_measurement(
         first, second, query.get("tolerance", 1e-5), budget, np)
     result = dict(distance=_rounded(distance), a_point=_vector(pa) if pa is not None else None,
@@ -405,7 +421,7 @@ def _distance(query, get_geometry, np, budget):
 
 
 def _intersects(query, get_geometry, np, budget):
-    first, second = _pair_arguments(query["a"], query["b"], get_geometry)
+    first, second = get_geometry(query["a"]), get_geometry(query["b"])
     relation, distance, _, _, pairs, notes = _pair_measurement(
         first, second, query.get("tolerance", 1e-5), budget, np)
     both = first.outward_solid and second.outward_solid
@@ -458,6 +474,27 @@ def _query_targets(query):
     return (query["target"],)
 
 
+def _mesh_object(scene, name):
+    obj = scene.objects.get(name)
+    if obj is None:
+        raise BridgeError("OBJECT_NOT_FOUND", "Measure target is absent from the scene.", status=409)
+    if obj.type != "MESH":
+        raise MeasureError("UNSUPPORTED_OBJECT_TYPE", "Measure target must be a mesh.")
+    return obj
+
+
+def _check_pair_size(sizes, phase):
+    vertices, edges, faces, corners = map(sum, zip(*sizes))
+    if (faces > PAIR_FACE_LIMIT or corners - 2 * faces > 2 * PAIR_FACE_LIMIT
+            or max(vertices, edges) > 4 * PAIR_FACE_LIMIT):
+        raise BridgeError("BUDGET_EXCEEDED", f"{phase} meshes exceed the combined measure pair size budget.", status=409)
+
+
+def _account_pair_mesh(sizes, size):
+    sizes.append(size)
+    _check_pair_size(sizes, "Snapshot")
+
+
 def _check_request_size(queries, scene):
     # Bound distinct source geometry before any query runs. Actual evaluated
     # snapshots are accounted for separately before copying their arrays.
@@ -482,40 +519,58 @@ def measure(request, _context=None):
     cache, revisions, results = {}, {}, []
     used_size = (0, 0, 0, 0)
     budget = PairBudget()
+    pair_seconds_left = PAIR_SECONDS
 
     for query in queries:
         standard = dict(id=query["id"], type=query["type"])
         geometry_kind = query.get("geometry", "evaluated")
         needs_bvh = query["type"] in _BVH_QUERIES
         used = {}
+        targets = _query_targets(query)
+        is_pair = query["type"] in {"distance", "intersects"} and len(targets) == 2
+        pair_sizes = []
+        pair_started = None
 
         def get_geometry(name):
             nonlocal used_size
             key = (name, geometry_kind)
             if key not in cache:
-                obj = scene.objects.get(name)
-                if obj is None:
-                    raise BridgeError("OBJECT_NOT_FOUND", "Measure target is absent from the scene.", status=409)
-                if obj.type != "MESH":
-                    raise MeasureError("UNSUPPORTED_OBJECT_TYPE", "Measure target must be a mesh.")
+                obj = _mesh_object(scene, name)
                 if needs_bvh and len(obj.data.polygons) > BVH_FACE_LIMIT:
                     raise BridgeError("BUDGET_EXCEEDED", "Source mesh exceeds the measure BVH face budget.", status=409)
-                with _chosen_mesh(obj, geometry_kind, view_layer) as (data, own, evaluation):
+                budget.check_time()
+                with _chosen_mesh(obj, geometry_kind, view_layer, budget.check_time) as (data, own, evaluation):
+                    budget.check_time()
+                    if is_pair:
+                        _account_pair_mesh(pair_sizes, _mesh_size(data))
                     if needs_bvh and len(data.polygons) > BVH_FACE_LIMIT:
                         raise BridgeError("BUDGET_EXCEEDED", "Evaluated mesh exceeds the measure BVH face budget.", status=409)
                     size = tuple(total + count for total, count in zip(used_size, _mesh_size(data)))
                     if any(count > limit for count, limit in zip(size, MESH_LIMITS)):
                         raise BridgeError("BUDGET_EXCEEDED", "Measure request exceeds its evaluated mesh budget.", status=409)
-                    cache[key] = _Geometry(obj, data, dict(object_revision=own, evaluation_revision=evaluation), np)
+                    snapshot = _Geometry(obj, data, dict(object_revision=own, evaluation_revision=evaluation), np, budget)
+                    budget.check_time()
+                    cache[key] = snapshot
                     used_size = size
+            elif is_pair:
+                _account_pair_mesh(pair_sizes, cache[key].size)
             if needs_bvh and cache[key].face_count > BVH_FACE_LIMIT:
                 raise BridgeError("BUDGET_EXCEEDED", "Mesh exceeds the measure BVH face budget.", status=409)
             used[name] = cache[key]
             return used[name]
 
         try:
+            if is_pair:
+                if targets[0] == targets[1]:
+                    raise MeasureError("INVALID_ARGUMENT", "Measure pair requires distinct objects.")
+                _check_pair_size(tuple(_mesh_size(_mesh_object(scene, name).data) for name in targets), "Source")
+                pair_started = monotonic()
+                budget.deadline = pair_started + pair_seconds_left
+                budget.check_time()
             view_layer.update()
+            budget.check_time()
             result = _QUERY_TYPES[query["type"]](query, get_geometry, np, budget)
+            budget.check_time()
         except BridgeError as error:
             results.append(dict(**standard, ok=False, error=dict(code=error.code, message=str(error))))
         except Exception:
@@ -528,6 +583,10 @@ def measure(request, _context=None):
                 if name not in revisions or geometry.revisions["evaluation_revision"] is not None:
                     revisions[name] = geometry.revisions
             results.append(dict(**standard, ok=True, result=result))
+        finally:
+            if pair_started is not None:
+                pair_seconds_left = max(0, pair_seconds_left - (monotonic() - pair_started))
+                budget.deadline = None
 
     return dict(space="world", unit_scale=float(scene.unit_settings.scale_length), decimals=DECIMALS,
                 revisions=revisions, results=results)

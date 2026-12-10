@@ -1,6 +1,7 @@
 """Bounded surface-pair geometry for measure and future intersection checks."""
 
 from dataclasses import dataclass
+from time import monotonic
 
 from .protocol import BridgeError
 
@@ -13,8 +14,14 @@ LEAF_SIZE = 16
 @dataclass
 class PairBudget:
     remaining: int = PAIR_WORK_LIMIT
+    deadline: float | None = None
 
-    def consume(self, count):
+    def check_time(self):
+        if self.deadline is not None and monotonic() >= self.deadline:
+            raise BridgeError("BUDGET_EXCEEDED", "Measure request exceeds its pair time budget.", status=409)
+
+    def consume(self, count=0):
+        self.check_time()
         self.remaining -= count
         if self.remaining < 0:
             raise BridgeError("BUDGET_EXCEEDED", "Measure request exceeds its pair work budget.", status=409)
@@ -28,10 +35,11 @@ class _BoundsNode:
     children: tuple = ()
 
 
-def _tree(lows, highs, np):
+def _tree(lows, highs, budget, np):
     centers = (lows + highs) * 0.5
 
     def build(indices):
+        budget.check_time()
         lo = lows[indices].min(axis=0)
         hi = highs[indices].max(axis=0)
         if len(indices) <= LEAF_SIZE:
@@ -51,7 +59,7 @@ def _box_distance_sq(a_lo, a_hi, b_lo, b_hi, np):
 
 def _candidate_batches(a_lows, a_highs, b_lows, b_highs, limit_sq, budget, np):
     """Stream spatially feasible pairs without constructing an all-pairs array."""
-    stack = [(_tree(a_lows, a_highs, np), _tree(b_lows, b_highs, np))]
+    stack = [(_tree(a_lows, a_highs, budget, np), _tree(b_lows, b_highs, budget, np))]
     while stack:
         first, second = stack.pop()
         budget.consume(1)
@@ -159,7 +167,9 @@ def _nearest_on_triangle(point, triangle, np):
 
 def surface_distance(a_vertices, a_triangles, a_tree, b_vertices, b_triangles, b_tree, budget, np, tolerance):
     """Return double-precision surface witnesses via vertex/triangle and edge/edge refinement."""
+    budget.check_time()
     a_points = a_vertices[np.unique(a_triangles)]
+    budget.check_time()
     b_points = b_vertices[np.unique(b_triangles)]
     a_faces, b_faces = a_vertices[a_triangles], b_vertices[b_triangles]
     best_sq, pa, pb = float("inf"), None, None
@@ -184,14 +194,24 @@ def surface_distance(a_vertices, a_triangles, a_tree, b_vertices, b_triangles, b
     if pa is None:
         raise BridgeError("GEOMETRY_REJECTED", "No usable triangle surfaces for distance.", status=409)
 
+    # A surface witness at the global AABB lower bound is already optimal.
+    # A positive bound also excludes crossings skipped by the plane filter.
+    lower_bound = _box_distance_sq(a_faces.min(axis=(0, 1)), a_faces.max(axis=(0, 1)),
+                                   b_faces.min(axis=(0, 1)), b_faces.max(axis=(0, 1)), np)
+    if lower_bound > 0 and best_sq <= lower_bound:
+        return pa, pb
+
     def edges(vertices, triangles):
         indices = np.concatenate((triangles[:, [0, 1]], triangles[:, [1, 2]], triangles[:, [2, 0]]))
         indices.sort(axis=1)
         indices = np.unique(indices, axis=0)
         return vertices[indices[:, 0]], vertices[indices[:, 1]]
 
+    budget.check_time()
     a0, a1 = edges(a_vertices, a_triangles)
+    budget.check_time()
     b0, b1 = edges(b_vertices, b_triangles)
+    budget.check_time()
     for ia, ib in _candidate_batches(np.minimum(a0, a1), np.maximum(a0, a1),
                                      np.minimum(b0, b1), np.maximum(b0, b1), lambda: best_sq, budget, np):
         distances, x, y = _edge_pairs(a0[ia], a1[ia], b0[ib], b1[ib], np)

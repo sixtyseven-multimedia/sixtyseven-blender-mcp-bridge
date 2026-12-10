@@ -16,10 +16,9 @@ class _Budget(PairBudget):
         super().__init__()
         self.deadline = monotonic() + CHECK_SECONDS
 
-    def consume(self, count=0):
+    def check_time(self):
         if monotonic() >= self.deadline:
             raise BridgeError("BUDGET_EXCEEDED", "Geometry checks exceeded their time budget.", status=409)
-        super().consume(count)
 
 
 class _Snapshot:
