@@ -8,3 +8,4 @@
 - H8-D06. Loft resampelt nach Bogenlänge. Die Ausrichtung minimiert die quadrierte Distanz zu den zentrierten Punkten des Vorgängerprofils. Glatte Interpolation verwendet vier Teilabschnitte je Eingabeabschnitt.
 - H8-D07. Das Körperwerkzeug unterscheidet die drei Modellierverfahren unter solid.kind. Extrusion nutzt beschränkte Konturpunkte und Zwangskanten; die Wand der Rundbox verwendet eine separat orientierte innere Schale.
 - H8-D08. Organisieren führt pro Aufruf eine typisierte Aktion aus. Join verbindet lokale Meshes mit nachvollziehbarer Ursprungsrevision und kompatiblen UV-Layern. Collections mit externen Benutzern können nicht gelöscht werden.
+- H8-D09. Sweep übernimmt Punkte und Helix direkt sowie POLY-/BEZIER-Einzelsplines. NURBS und modifizierte Kurven werden vor der Veröffentlichung abgelehnt. Das vermeidet einen unbelegten Abtastpfad.

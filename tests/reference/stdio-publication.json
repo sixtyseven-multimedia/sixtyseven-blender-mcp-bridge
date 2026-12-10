@@ -16,6 +16,447 @@
   },
   "tools": [
    {
+    "name": "blender_create_sweep",
+    "title": "Sweep a modeled profile along a path",
+    "description": "Transport a circle, rounded rectangle, outline with holes or planar curve along points, a helix or a poly/Bezier curve. Supports miter or round joins, scale and twist stations, and end caps. Limits bound path sampling and geometry; check tight turns for overlap.",
+    "inputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "operation_id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "expected_session_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "path": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "curve_object"
+          },
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          }
+         },
+         "required": [
+          "kind",
+          "name"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "points"
+          },
+          "points": {
+           "minItems": 2,
+           "maxItems": 2048,
+           "type": "array",
+           "items": {
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+             "type": "number",
+             "minimum": -1000000,
+             "maximum": 1000000
+            }
+           }
+          }
+         },
+         "required": [
+          "kind",
+          "points"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "helix"
+          },
+          "radius": {
+           "type": "number",
+           "minimum": 0.00001,
+           "maximum": 1000000
+          },
+          "pitch": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+          },
+          "turns": {
+           "type": "number",
+           "minimum": 0.001,
+           "maximum": 100
+          }
+         },
+         "required": [
+          "kind",
+          "radius",
+          "pitch",
+          "turns"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "profile": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "curve_object"
+          },
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          }
+         },
+         "required": [
+          "kind",
+          "name"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "circle"
+          },
+          "radius": {
+           "type": "number",
+           "minimum": 0.00001,
+           "maximum": 1000000
+          }
+         },
+         "required": [
+          "kind",
+          "radius"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "rounded_rect"
+          },
+          "size": {
+           "type": "array",
+           "items": [
+            {
+             "type": "number",
+             "minimum": 0.00001,
+             "maximum": 1000000
+            },
+            {
+             "type": "number",
+             "minimum": 0.00001,
+             "maximum": 1000000
+            }
+           ],
+           "additionalItems": false,
+           "minItems": 2,
+           "maxItems": 2
+          },
+          "radius": {
+           "default": 0,
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000000
+          }
+         },
+         "required": [
+          "kind",
+          "size"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "polygon"
+          },
+          "outline": {
+           "minItems": 3,
+           "maxItems": 256,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "point": {
+              "type": "array",
+              "items": [
+               {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               },
+               {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+             },
+             "arc_deg": {
+              "default": 0,
+              "type": "number",
+              "minimum": -179,
+              "maximum": 179
+             }
+            },
+            "required": [
+             "point"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "holes": {
+           "default": [],
+           "maxItems": 16,
+           "type": "array",
+           "items": {
+            "minItems": 3,
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "point": {
+               "type": "array",
+               "items": [
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               ],
+               "additionalItems": false,
+               "minItems": 2,
+               "maxItems": 2
+              },
+              "arc_deg": {
+               "default": 0,
+               "type": "number",
+               "minimum": -179,
+               "maximum": 179
+              }
+             },
+             "required": [
+              "point"
+             ],
+             "additionalProperties": false
+            }
+           }
+          }
+         },
+         "required": [
+          "kind",
+          "outline"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      },
+      "max_chord_error": {
+       "default": 0.001,
+       "type": "number",
+       "minimum": 0.00001,
+       "maximum": 1
+      },
+      "closed": {
+       "default": false,
+       "type": "boolean"
+      },
+      "caps": {
+       "type": "boolean"
+      },
+      "join": {
+       "default": "miter",
+       "type": "string",
+       "enum": [
+        "miter",
+        "round"
+       ]
+      },
+      "round_radius": {
+       "type": "number",
+       "minimum": 0.00001,
+       "maximum": 1000000
+      },
+      "miter_limit": {
+       "default": 4,
+       "type": "number",
+       "minimum": 1,
+       "maximum": 10
+      },
+      "stations": {
+       "minItems": 1,
+       "maxItems": 16,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "scale": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0.0001,
+          "maximum": 100
+         },
+         "twist_deg": {
+          "default": 0,
+          "type": "number",
+          "minimum": -3600,
+          "maximum": 3600
+         }
+        },
+        "required": [
+         "at"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "up": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      },
+      "location": {
+       "default": [
+        0,
+        0,
+        0
+       ],
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      },
+      "shading": {
+       "default": "smooth",
+       "type": "string",
+       "enum": [
+        "flat",
+        "smooth"
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "operation_id",
+      "expected_session_id",
+      "path",
+      "profile"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    },
+    "outputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {
+      "ok": {
+       "type": "boolean"
+      },
+      "request_id": {
+       "type": "string"
+      },
+      "result": {},
+      "warnings": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "error": {
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "details": {
+         "type": "object",
+         "propertyNames": {
+          "type": "string"
+         },
+         "additionalProperties": {}
+        }
+       },
+       "required": [
+        "code",
+        "message"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "ok"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
     "name": "blender_organize_objects",
     "title": "Organize Blender objects",
     "description": "Join local meshes into a new object, adjust parenting while preserving world transforms, manage scene collections, or create a collection instance. Requires current revisions for object inputs. Deletion is limited to empty, unreferenced collections.",

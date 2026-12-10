@@ -62,6 +62,7 @@ export const operationNames = [
   "tag_elements",
   "create_solid",
   "organize_objects",
+  "create_sweep",
   "boolean",
   "create_curve",
   "get_curve",

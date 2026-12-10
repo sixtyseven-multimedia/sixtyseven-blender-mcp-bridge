@@ -13,7 +13,7 @@
 | R-P1-6 | verifiziert | Vorhandene Revisionen wiederverwendet. Rücknahme, Tags gegenüber Mesh-Revision und Fehler bei falscher Revision geprüft. |
 | R-P1-7 | umgesetzt | Typisiertes Auswahlschema. Bestandskatalog und S2-Pins im Gate geprüft. Neues Katalogmuster greift mit Werkzeugregistrierung. |
 | R-P2-1 | verifiziert | Öffentlicher Leseaufruf, Blender-P1/P2-Probe, Katalog und Vertragstests. |
-| R-P2-2 | offen | |
+| R-P2-2 | zurückgestellt | S2-Konflikt aus #485 blieb nach der vorgesehenen Wartezeit offen. Legacy all/indices bleibt bytegleich. |
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
 | R-P3-1 | offen | |
 | R-P3-2 | offen | |
@@ -27,7 +27,7 @@
 | R-P4-2 | offen | |
 | R-P4-3 | offen | |
 | R-P5-1 | verifiziert | Prisma mit Loch und Lochmuster, Bogen, Rotationskörper mit Modulation, Rundbox und Hohlschale. Analytische Blender-Orakel, Vorabgrenzen, Katalog und Vertrag geprüft. |
-| R-P5-2 | offen | |
+| R-P5-2 | verifiziert | Lochprofil, Kurvenpfad und Profilkurve, Rundung, Helix, geschlossener Pfad und Skalierungsstationen im Blender-Test. Grenzmessung und Vertragsgate bestanden. |
 | R-P5-3 | verifiziert | Additives Loft, analytisches Volumen im Blender-Test, negativer Konturfall und 20/20 Vertragsprüfungen. |
 | R-P6-1 | verifiziert | Blender-Sonde für lokale Mesh-Objekte, Parent-Rollback, Collections, Join, Material- und UV-Werte. Verlinkte Daten und nicht nachweisbar erhaltbare Attributlagen werden abgelehnt. |
 | R-P7-1 | offen | |

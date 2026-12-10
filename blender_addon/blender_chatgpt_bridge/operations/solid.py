@@ -6,13 +6,17 @@ from . import mesh
 
 
 def create_solid(args, _context):
+    return publish_modeled_mesh(args, lambda: solid_geometry(args["solid"]))
+
+
+def publish_modeled_mesh(args, build):
     from ..protocol import BridgeError
 
     bpy = mesh._bpy()
     if bpy.context.mode != "OBJECT":
         raise BridgeError("BLENDER_CONTEXT_ERROR", "Solid creation requires Object Mode.", status=409)
     mesh._name_available(args["name"])
-    vertices, faces, closed = solid_geometry(args["solid"])
+    vertices, faces, closed = build()
     with Journal() as journal:
         data = bpy.data.meshes.new(args["name"])
         journal.rollback_with(data.name, lambda: _discard(bpy.data.meshes, data))

@@ -44,5 +44,21 @@
       "cooperative_seconds": 9,
       "vertices": 100000
     }
+  },
+  "create_sweep": {
+    "900": {
+      "vertices": 63900,
+      "seconds": 0.4624168999725953
+    },
+    "950": {
+      "error": "BUDGET_EXCEEDED",
+      "seconds": 0.012848000042140484
+    },
+    "output_limits": {
+      "vertices": 65536,
+      "outline_points": 1024,
+      "path_samples": 2048,
+      "faces": 65536
+    }
   }
 }

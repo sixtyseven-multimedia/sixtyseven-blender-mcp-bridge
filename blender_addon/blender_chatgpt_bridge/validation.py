@@ -19,6 +19,7 @@ OPERATION_NAMES = {
     "tag_elements",
     "create_solid",
     "organize_objects",
+    "create_sweep",
     "boolean",
     "create_curve",
     "get_curve",
@@ -128,6 +129,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     if operation == "organize_objects":
         from .organize_validation import validate_organization
         return validate_organization(args)
+    if operation == "create_sweep":
+        from .sweep_validation import validate_sweep
+        return validate_sweep(args)
     if operation == "measure":
         from .measure_validation import validate_measure
         return validate_measure(args)
