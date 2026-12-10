@@ -116,7 +116,7 @@ try:
 
     baseline = snapshot(material)
 
-    check(len(OPERATIONS) == 43, "operation count")
+    check(len(OPERATIONS) == 44, "operation count")
     for op in (
         "list_shader_capabilities",
         "get_shader_capabilities"

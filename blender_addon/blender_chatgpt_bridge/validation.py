@@ -18,6 +18,7 @@ OPERATION_NAMES = {
     "select_elements",
     "tag_elements",
     "create_solid",
+    "organize_objects",
     "boolean",
     "create_curve",
     "get_curve",
@@ -124,6 +125,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     if operation == "create_solid":
         from .solid_validation import validate_solid
         return validate_solid(args)
+    if operation == "organize_objects":
+        from .organize_validation import validate_organization
+        return validate_organization(args)
     if operation == "measure":
         from .measure_validation import validate_measure
         return validate_measure(args)

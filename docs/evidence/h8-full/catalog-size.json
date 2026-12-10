@@ -3,22 +3,23 @@
   "added": [
     "blender_select_elements",
     "blender_tag_elements",
-    "blender_create_solid"
+    "blender_create_solid",
+    "blender_organize_objects"
   ],
   "profiles": {
     "on": {
-      "tools": 46,
-      "bytes": 109313,
-      "sha256": "c48acd778b87f34eadebcbd2af94f08737eafafc10395ba49055c5f8bcc67d6f",
-      "solidSchemaBytes": 4094,
-      "skillTestDigest": "9960ee4e111d67d69844444e4e5a78bba18fa3b89e3676e80dca30ef959a8981"
+      "tools": 47,
+      "bytes": 114150,
+      "sha256": "d9eee935dbaef50f6f5eca83bd2ae06c54d80b651aef391b84ce276b3d0f4a1c",
+      "organizeSchemaBytes": 3854,
+      "skillTestDigest": "bcdf5fa4c268cc6123bbbc89336f89edf0804dc36a01c3a63a20c5724c2fa5d2"
     },
     "off": {
-      "tools": 45,
-      "bytes": 104566,
-      "sha256": "82acf67c5cb02be28d48658d2414e4894d5eeb232d4c8b15a94ba0778e0a0431",
-      "solidSchemaBytes": 4094,
-      "skillTestDigest": "9a92a7247901ed00252b53c104de495917e2151941ca8df2edd2b036937168ed"
+      "tools": 46,
+      "bytes": 109403,
+      "sha256": "c758e6af2d324a47dc0dc8134793c5ff42104e0af8a749e0096e1175ae7dceb6",
+      "organizeSchemaBytes": 3854,
+      "skillTestDigest": "169da9f82e501d5fbcfc33331adae0b2c25597e008150f5b7f0053233aed5089"
     }
   },
   "milestones": [
@@ -95,6 +96,25 @@
           "sha256": "82acf67c5cb02be28d48658d2414e4894d5eeb232d4c8b15a94ba0778e0a0431",
           "solidSchemaBytes": 4094,
           "skillTestDigest": "9a92a7247901ed00252b53c104de495917e2151941ca8df2edd2b036937168ed"
+        }
+      }
+    },
+    {
+      "operation": "organize_objects",
+      "profiles": {
+        "on": {
+          "tools": 47,
+          "bytes": 114150,
+          "sha256": "d9eee935dbaef50f6f5eca83bd2ae06c54d80b651aef391b84ce276b3d0f4a1c",
+          "organizeSchemaBytes": 3854,
+          "skillTestDigest": "bcdf5fa4c268cc6123bbbc89336f89edf0804dc36a01c3a63a20c5724c2fa5d2"
+        },
+        "off": {
+          "tools": 46,
+          "bytes": 109403,
+          "sha256": "c758e6af2d324a47dc0dc8134793c5ff42104e0af8a749e0096e1175ae7dceb6",
+          "organizeSchemaBytes": 3854,
+          "skillTestDigest": "169da9f82e501d5fbcfc33331adae0b2c25597e008150f5b7f0053233aed5089"
         }
       }
     }

@@ -99,8 +99,17 @@ def _edit_variant_error(phase, error):
                        details={"failed_step": phase, "step_id": phase, "reason": "execution_failed"})
 
 
+def _retire_variant_source(source, journal):
+    viewport, render = source.hide_viewport, source.hide_render
+    journal.rollback_with(source.name, lambda: setattr(source, "hide_viewport", viewport))
+    journal.rollback_with(source.name, lambda: setattr(source, "hide_render", render))
+    source.hide_viewport = source.hide_render = True
+    if not viewport or not render:
+        journal.note_change("hidden", source.name)
+
+
 def build_mesh_variant(bpy, source, expected_mesh_revision, change, validate, *, new_name=None,
-                       retire_source=False, expected_object_revision=None, after_publish=None):
+                       retire_source=False, expected_object_revision=None, after_publish=None, retire_additional=()):
     """Create one validated mesh variant. The trusted editor receives only the detached mesh."""
     from .revision import object_revision
 
@@ -141,12 +150,9 @@ def build_mesh_variant(bpy, source, expected_mesh_revision, change, validate, *,
                 collection.objects.link(result)
             journal.note_change("created", result.name)
             if retire_source:
-                viewport, render = source.hide_viewport, source.hide_render
-                journal.rollback_with(source.name, lambda: setattr(source, "hide_viewport", viewport))
-                journal.rollback_with(source.name, lambda: setattr(source, "hide_render", render))
-                source.hide_viewport = source.hide_render = True
-                if not viewport or not render:
-                    journal.note_change("hidden", source.name)
+                _retire_variant_source(source, journal)
+                for additional in retire_additional:
+                    _retire_variant_source(additional, journal)
             if after_publish is not None:
                 after_publish()
         except Exception as error:

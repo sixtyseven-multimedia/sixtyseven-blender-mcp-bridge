@@ -1,0 +1,145 @@
+{
+  "tool": "organize_objects",
+  "vectors": [
+    {
+      "id": "organize_objects/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        },
+        "operation_id": "organize-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "operation_id": "organize-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        }
+      }
+    },
+    {
+      "id": "organize_objects/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": 5,
+        "operation_id": "organize-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "organize_objects/required/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "operation_id": "organize-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "organize_objects/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        },
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "organize_objects/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        },
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "organize_objects/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        },
+        "operation_id": "organize-a",
+        "expected_session_id": 5
+      }
+    },
+    {
+      "id": "organize_objects/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        },
+        "operation_id": "organize-a"
+      }
+    },
+    {
+      "id": "organize_objects/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "organize_objects/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": {
+          "type": "create_collection",
+          "name": "A"
+        },
+        "operation_id": "organize-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "zz_unknown": 5
+      }
+    }
+  ]
+}

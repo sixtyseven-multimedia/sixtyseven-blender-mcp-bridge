@@ -32,5 +32,17 @@
       "outline_points": 1024,
       "faces": 65536
     }
+  },
+  "organize_join": {
+    "input_faces": 96800,
+    "vertices": 97682,
+    "seconds": 1.2767710000043735,
+    "limits": {
+      "faces": 100000,
+      "corners": 400000,
+      "edges": 300000,
+      "cooperative_seconds": 9,
+      "vertices": 100000
+    }
   }
 }

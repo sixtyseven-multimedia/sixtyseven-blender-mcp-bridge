@@ -1,6 +1,7 @@
 import type { ToolRegistrar } from "../sdk/adapter.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { AppConfig } from "../config.js";
+import { organizeTool } from "./organize.js";
 import { solidTool } from "./solid.js";
 import { measureTool } from "./measure.js";
 import { selectElements, tagElements } from "./selection.js";
@@ -37,7 +38,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   measureTool,
   selectElements,
   tagElements,
-  solidTool
+  solidTool,
+  organizeTool
 ];
 
 export const effectiveTools = (config: AppConfig) => [
@@ -58,7 +60,7 @@ export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient
         inputSchema: inputForRegistration(definition.inputSchema, definition.name),
         outputSchema: definition.outputSchema,
         structuredInputDiagnostics: definition.name === "blender_measure" || definition.name === "blender_analyze_geometry" ||
-          definition.name === "blender_select_elements" || definition.name === "blender_tag_elements" || definition.name === "blender_create_solid",
+          definition.name === "blender_select_elements" || definition.name === "blender_tag_elements" || definition.name === "blender_create_solid" || definition.name === "blender_organize_objects",
         annotations: definition.annotations,
         ...(definition.meta ? { _meta: definition.meta } : {})
       },

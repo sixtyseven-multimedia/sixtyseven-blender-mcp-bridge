@@ -7,3 +7,4 @@
 - H8-D05. Tags werden als Boolesche Attribute aus einer getrennten Werteliste veröffentlicht. Das Journal stellt bei einem Fehler die bisherigen Attributwerte wieder her. Mehrfachbenutzer-Meshes werden abgelehnt, damit der Aufruf nur das benannte Objekt betrifft.
 - H8-D06. Loft resampelt nach Bogenlänge. Die Ausrichtung minimiert die quadrierte Distanz zu den zentrierten Punkten des Vorgängerprofils. Glatte Interpolation verwendet vier Teilabschnitte je Eingabeabschnitt.
 - H8-D07. Das Körperwerkzeug unterscheidet die drei Modellierverfahren unter solid.kind. Extrusion nutzt beschränkte Konturpunkte und Zwangskanten; die Wand der Rundbox verwendet eine separat orientierte innere Schale.
+- H8-D08. Organisieren führt pro Aufruf eine typisierte Aktion aus. Join verbindet lokale Meshes mit nachvollziehbarer Ursprungsrevision und kompatiblen UV-Layern. Collections mit externen Benutzern können nicht gelöscht werden.

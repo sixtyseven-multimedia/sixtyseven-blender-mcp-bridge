@@ -1,6 +1,384 @@
 {
  "tools": [
   {
+   "name": "blender_organize_objects",
+   "title": "Organize Blender objects",
+   "description": "Join local meshes into a new object, adjust parenting while preserving world transforms, manage scene collections, or create a collection instance. Requires current revisions for object inputs. Deletion is limited to empty, unreferenced collections.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+     },
+     "expected_session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "action": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "join"
+         },
+         "sources": {
+          "minItems": 2,
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 128
+            },
+            "expected_object_revision": {
+             "type": "string",
+             "pattern": "^[0-9a-f]{64}$"
+            }
+           },
+           "required": [
+            "name",
+            "expected_object_revision"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "new_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "retire_source": {
+          "default": false,
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "type",
+         "sources"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "set_parent"
+         },
+         "object": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "expected_object_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          },
+          "required": [
+           "name",
+           "expected_object_revision"
+          ],
+          "additionalProperties": false
+         },
+         "parent": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "expected_object_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          },
+          "required": [
+           "name",
+           "expected_object_revision"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "type",
+         "object",
+         "parent"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "clear_parent"
+         },
+         "object": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "expected_object_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          },
+          "required": [
+           "name",
+           "expected_object_revision"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "type",
+         "object"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "create_collection"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "parent_collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "type",
+         "name"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "move_collection"
+         },
+         "object": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "expected_object_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          },
+          "required": [
+           "name",
+           "expected_object_revision"
+          ],
+          "additionalProperties": false
+         },
+         "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "type",
+         "object",
+         "collection"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "link_collection"
+         },
+         "object": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "expected_object_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          },
+          "required": [
+           "name",
+           "expected_object_revision"
+          ],
+          "additionalProperties": false
+         },
+         "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "type",
+         "object",
+         "collection"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "instance"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "location": {
+          "default": [
+           0,
+           0,
+           0
+          ],
+          "minItems": 3,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+          }
+         }
+        },
+        "required": [
+         "type",
+         "name",
+         "collection"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "const": "delete_empty_collection"
+         },
+         "collection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "type",
+         "collection"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "operation_id",
+     "expected_session_id",
+     "action"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
    "name": "blender_create_solid",
    "title": "Create a modeled solid",
    "description": "Create a mesh from an extruded outline with holes, a revolved radius-height profile, or a rounded box. Outline arcs and curved surfaces are tessellated. Use caps or a closed profile for a closed revolution. A hollow rounded box has a separate inward-oriented cavity shell.",
@@ -7797,6 +8175,325 @@
   }
  ],
  "runtimeSchemas": {
+  "organize_objects": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "operation_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "expected_session_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "action": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "join"
+        },
+        "sources": {
+         "minItems": 2,
+         "maxItems": 16,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "expected_object_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          },
+          "required": [
+           "name",
+           "expected_object_revision"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "new_name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        },
+        "retire_source": {
+         "default": false,
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "type",
+        "sources"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "set_parent"
+        },
+        "object": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "expected_object_revision": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          }
+         },
+         "required": [
+          "name",
+          "expected_object_revision"
+         ],
+         "additionalProperties": false
+        },
+        "parent": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "expected_object_revision": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          }
+         },
+         "required": [
+          "name",
+          "expected_object_revision"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "type",
+        "object",
+        "parent"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "clear_parent"
+        },
+        "object": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "expected_object_revision": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          }
+         },
+         "required": [
+          "name",
+          "expected_object_revision"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "type",
+        "object"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "create_collection"
+        },
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        },
+        "parent_collection": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        }
+       },
+       "required": [
+        "type",
+        "name"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "move_collection"
+        },
+        "object": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "expected_object_revision": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          }
+         },
+         "required": [
+          "name",
+          "expected_object_revision"
+         ],
+         "additionalProperties": false
+        },
+        "collection": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        }
+       },
+       "required": [
+        "type",
+        "object",
+        "collection"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "link_collection"
+        },
+        "object": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "expected_object_revision": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          }
+         },
+         "required": [
+          "name",
+          "expected_object_revision"
+         ],
+         "additionalProperties": false
+        },
+        "collection": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        }
+       },
+       "required": [
+        "type",
+        "object",
+        "collection"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "instance"
+        },
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        },
+        "collection": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        },
+        "location": {
+         "default": [
+          0,
+          0,
+          0
+         ],
+         "minItems": 3,
+         "maxItems": 3,
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+         }
+        }
+       },
+       "required": [
+        "type",
+        "name",
+        "collection"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "delete_empty_collection"
+        },
+        "collection": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 128
+        }
+       },
+       "required": [
+        "type",
+        "collection"
+       ],
+       "additionalProperties": false
+      }
+     ]
+    }
+   },
+   "required": [
+    "operation_id",
+    "expected_session_id",
+    "action"
+   ],
+   "additionalProperties": false
+  },
   "create_solid": {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "type": "object",
