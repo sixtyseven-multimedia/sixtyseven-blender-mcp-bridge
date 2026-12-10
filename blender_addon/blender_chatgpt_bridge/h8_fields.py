@@ -10,5 +10,5 @@ H8_FIELDS = {
 CAPABILITIES = (
     "operation_status", "preview_views", "mesh_revision_v2", "evaluation_revision",
     "select_elements", "tag_elements", "modifier_readback", "weighted_normal", "boolean_solver",
-    "apply_transform", "mesh_deform", "create_solid", "create_sweep", "loft_options", "organize_objects",
+    "apply_transform", "mesh_deform", "mesh_construct", "mesh_cleanup", "manage_modifiers", "create_solid", "create_sweep", "loft_options", "organize_objects",
 )

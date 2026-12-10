@@ -2,6 +2,7 @@
 from .selection_validation import _enum, _object, _pattern, ROLE_NAMES, validate_revision, validate_selection, validate_tag
 from .validation import _allowed, _bool, _int, _name, _number, _vec3
 from .protocol import BridgeError
+from .modeling_session import FIELDS as BINDING_FIELDS, validate_binding
 
 OPERATIONS = {
     "extrude": ("faces", {"delta":"vector"}),
@@ -75,7 +76,7 @@ def _step(raw):
 
 def validate_construct(args):
     value = _object(args)
-    _allowed(value, {"name", "new_name", "steps", "expected_mesh_revision", "retire_source", *REVISION_FIELDS})
+    _allowed(value, {"name", "new_name", "steps", "expected_mesh_revision", "retire_source", *REVISION_FIELDS} | BINDING_FIELDS)
     steps = value.get("steps")
     if not isinstance(steps, list) or not 1 <= len(steps) <= 16:
         _bad("Construction requires one to sixteen steps.")
@@ -97,4 +98,4 @@ def validate_construct(args):
     for key in REVISION_FIELDS:
         if key in value:
             result[key] = validate_revision(value[key])
-    return result
+    return {**result, **validate_binding(value)}

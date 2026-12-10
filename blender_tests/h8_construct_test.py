@@ -36,7 +36,7 @@ def step(kind, domain, criterion=None, **options):
 
 
 def edit(obj, steps, label, **extra):
-    return dispatch("mesh_construct", {"name": obj.name, "new_name": label, "steps": steps,
+    return dispatch("mesh_construct", {"operation_id": "test", "expected_session_id": "00000000-0000-4000-8000-000000000001", "name": obj.name, "new_name": label, "steps": steps,
         "expected_mesh_revision": mesh_revision(obj.data), **extra}, ctx)
 
 
@@ -101,6 +101,17 @@ for source, action, expected in cases:
     result = edit(source, [action], name)
     target = scene.objects[result["name"]]
     assert sizes(target.data) == expected, (action["type"], sizes(target.data), expected)
+    roles = result["steps"][0]["roles"]
+    if action["type"] == "extrude":
+        assert (roles["cap"], roles["side"], roles["rim_edges"]) == (1, 4, 4), roles
+    if action["type"] == "inset":
+        assert roles["inner"] == 1 and roles["ring"] == 4, roles
+    if action["type"] in {"subdivide", "loop_cut"}:
+        assert roles["new_edges"] > 0 and roles["new_vertices"] > 0, roles
+    if action["type"] in {"fill", "grid_fill", "bridge", "spin"}:
+        assert roles["new_faces"] == expected[2], roles
+    if action["type"] == "spin":
+        assert roles["end"] == 1, roles
     assert mesh_revision(source.data) == original and result["changes"]["created"] == [name]
     counters = {
         "uv": {"source": len(source.data.uv_layers), "variant": len(target.data.uv_layers)},

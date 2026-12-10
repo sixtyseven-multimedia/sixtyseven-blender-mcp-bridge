@@ -3,6 +3,7 @@ from .construct_validation import REVISION_FIELDS
 from .selection_validation import _enum, _object, _pattern, validate_revision, validate_selection
 from .validation import _allowed, _bool, _int, _name, _number, _vec3
 from .protocol import BridgeError
+from .modeling_session import FIELDS as BINDING_FIELDS, validate_binding
 
 OPERATIONS = {
     "delete": ("all", {}),
@@ -68,7 +69,7 @@ def _step(raw):
 def validate_cleanup(args):
     value = _object(args)
     _allowed(value, {"name", "new_name", "steps", "expected_mesh_revision", "retire_source",
-                    "allow_data_loss", *REVISION_FIELDS})
+                    "allow_data_loss", *REVISION_FIELDS} | BINDING_FIELDS)
     steps = value.get("steps")
     if not isinstance(steps, list) or not 1 <= len(steps) <= 16:
         _bad("Cleanup requires one to sixteen steps.")
@@ -90,4 +91,4 @@ def validate_cleanup(args):
     for key in REVISION_FIELDS:
         if key in value:
             result[key] = validate_revision(value[key])
-    return result
+    return {**result, **validate_binding(value)}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { operationBinding } from "../bridge/modeling-session.js";
 import { publicSelectionSchema } from "../bridge/selection.js";
 import { commonOutputSchema, nameSchema, vector3Schema } from "../bridge/schemas.js";
 import { textFromObject, writeAnnotations, type ToolDefinition } from "./common.js";
@@ -48,6 +49,7 @@ const step = z.strictObject({
 });
 
 export const cleanupSchema = z.strictObject({
+  ...operationBinding,
   name: nameSchema, new_name: nameSchema.optional(), expected_mesh_revision: revision,
   expected_object_revision: revision.optional(), expected_tag_revision: revision.optional(),
   expected_selection_digest: revision.optional(), retire_source: z.boolean().default(false),

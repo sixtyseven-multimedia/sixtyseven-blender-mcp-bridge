@@ -208,6 +208,8 @@ def _tag_result(data, indexes, step):
         if attribute is not None and (attribute.domain != domains[domain] or attribute.data_type != "BOOLEAN"):
             _fail("The requested tag has a different domain or type.")
         if attribute is None:
+            if sum(item.name.startswith("mcp_tag_") for item in data.attributes) >= 16:
+                _fail("The mesh exceeds the tag budget.", "BUDGET_EXCEEDED")
             attribute = data.attributes.new(name=name, type="BOOLEAN", domain=domains[domain])
         selected = set(ids)
         attribute.data.foreach_set("value", [i in selected for i in range(len(attribute.data))])

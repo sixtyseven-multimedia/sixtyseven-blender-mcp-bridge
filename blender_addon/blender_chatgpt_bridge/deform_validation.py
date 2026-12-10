@@ -2,6 +2,7 @@
 from .selection_validation import _enum, _object, _pattern, validate_revision, validate_selection
 from .validation import _allowed, _bool, _name, _number, _vec3
 from .protocol import BridgeError
+from .modeling_session import FIELDS as BINDING_FIELDS, validate_binding
 
 STEP_ID = r"[A-Za-z0-9_-]{1,32}"
 FIELDS = {
@@ -64,7 +65,7 @@ def _step(args):
 
 def validate_deform(args):
     value = _object(args)
-    _allowed(value, {"name", "new_name", "steps", "retire_source"} | REVISIONS)
+    _allowed(value, {"name", "new_name", "steps", "retire_source"} | REVISIONS | BINDING_FIELDS)
     steps = value.get("steps")
     if not isinstance(steps, list) or not 1 <= len(steps) <= 16:
         _fail("Deformation requires one to sixteen steps.")
@@ -87,4 +88,4 @@ def validate_deform(args):
             result[key] = validate_revision(value[key])
     if "new_name" in value:
         result["new_name"] = _name(value["new_name"])
-    return result
+    return {**result, **validate_binding(value)}

@@ -35,7 +35,7 @@ def step(kind, domain, criterion=None, **options):
 
 
 def edit(obj, steps, label, **extra):
-    return dispatch("mesh_cleanup", {"name": obj.name, "new_name": label, "steps": steps,
+    return dispatch("mesh_cleanup", {"operation_id": "test", "expected_session_id": "00000000-0000-4000-8000-000000000001", "name": obj.name, "new_name": label, "steps": steps,
         "expected_mesh_revision": mesh_revision(obj.data), **extra}, ctx)
 
 

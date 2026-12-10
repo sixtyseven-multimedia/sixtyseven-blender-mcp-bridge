@@ -16,7 +16,7 @@ before = mesh_revision(source.data)
 selection = {"domain": "faces", "criteria": [{"by": "extreme", "axis": "+z", "side": "max", "within_rel": 0.0005}]}
 action = {"step_id": "copy_top_patch", "type": "duplicate", "delta": [0, 0, 0.02], "selection": selection}
 start = perf_counter()
-result = dispatch("mesh_construct", {"name": source.name, "new_name": "H8 Construction Probe",
+result = dispatch("mesh_construct", {"operation_id": "test", "expected_session_id": "00000000-0000-4000-8000-000000000001", "name": source.name, "new_name": "H8 Construction Probe",
                   "expected_mesh_revision": before, "steps": [action]}, ctx)
 elapsed = round(perf_counter() - start, 6)
 assert mesh_revision(source.data) == before and result["mesh_revision"] != before

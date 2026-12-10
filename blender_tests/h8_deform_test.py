@@ -46,7 +46,7 @@ def step(kind, **kwargs):
 
 
 def edit(source, steps, name, **kwargs):
-    return dispatch("mesh_deform", {"name": source.name, "new_name": name,
+    return dispatch("mesh_deform", {"operation_id": "test", "expected_session_id": "00000000-0000-4000-8000-000000000001", "name": source.name, "new_name": name,
         "expected_mesh_revision": mesh_revision(source.data), "steps": steps, **kwargs}, context)
 
 

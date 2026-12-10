@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { operationBinding } from "../bridge/modeling-session.js";
 import { selectionSchema } from "../bridge/selection.js";
 import { commonOutputSchema, nameSchema } from "../bridge/schemas.js";
 import { textFromObject, writeAnnotations, type ToolDefinition } from "./common.js";
@@ -59,6 +60,7 @@ const step = z.strictObject({
 });
 
 export const deformSchema = z.strictObject({
+  ...operationBinding,
   name: nameSchema,
   new_name: nameSchema.optional(),
   expected_mesh_revision: revision,

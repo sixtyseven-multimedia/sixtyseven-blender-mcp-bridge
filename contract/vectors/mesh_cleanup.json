@@ -22,9 +22,13 @@
               ]
             }
           }
-        ]
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       },
       "wire": {
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
         "name": "A",
         "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
         "retire_source": false,
@@ -74,7 +78,9 @@
               ]
             }
           }
-        ]
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -101,7 +107,9 @@
               ]
             }
           }
-        ]
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -116,7 +124,9 @@
       "args": {
         "name": "A",
         "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
-        "steps": 5
+        "steps": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -130,7 +140,9 @@
       ],
       "args": {
         "name": "A",
-        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000"
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -158,7 +170,9 @@
               ]
             }
           }
-        ]
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -185,7 +199,9 @@
               ]
             }
           }
-        ]
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -214,7 +230,9 @@
             }
           }
         ],
-        "new_name": 5
+        "new_name": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -243,7 +261,9 @@
             }
           }
         ],
-        "expected_object_revision": 5
+        "expected_object_revision": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -272,7 +292,9 @@
             }
           }
         ],
-        "expected_tag_revision": 5
+        "expected_tag_revision": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -301,7 +323,9 @@
             }
           }
         ],
-        "expected_selection_digest": 5
+        "expected_selection_digest": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -330,7 +354,9 @@
             }
           }
         ],
-        "retire_source": 5
+        "retire_source": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -359,7 +385,9 @@
             }
           }
         ],
-        "allow_data_loss": 5
+        "allow_data_loss": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
       }
     },
     {
@@ -388,7 +416,127 @@
             }
           }
         ],
-        "zz_unknown": 5
+        "zz_unknown": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": 5
       }
     }
   ]

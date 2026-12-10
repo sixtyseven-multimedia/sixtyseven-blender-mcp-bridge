@@ -17,7 +17,7 @@ before = mesh_revision(source.data)
 selection = {"domain": "vertices", "criteria": [{"by": "extreme", "axis": "+z", "side": "max", "within_rel": 0.03}]}
 action = {"step_id": "raise_top", "type": "translate", "delta": [0, 0, 0.005], "selection": selection}
 start = perf_counter()
-result = dispatch("mesh_deform", {"name": source.name, "new_name": "H8 Deformation Probe",
+result = dispatch("mesh_deform", {"operation_id": "test", "expected_session_id": "00000000-0000-4000-8000-000000000001", "name": source.name, "new_name": "H8 Deformation Probe",
                   "expected_mesh_revision": before, "steps": [action]}, ctx)
 elapsed = round(perf_counter() - start, 6)
 assert mesh_revision(source.data) == before and result["mesh_revision"] != before

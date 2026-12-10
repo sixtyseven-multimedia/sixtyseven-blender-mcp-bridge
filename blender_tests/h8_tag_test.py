@@ -97,6 +97,29 @@ try:
         response = call("tag_elements", params)
         assert response["ok"] and response["result"]["count"] == count, response
         assert mesh_revision(data) == revision
+    families = {
+        "mesh_deform": {"type": "translate", "delta": [1, 0, 0],
+                        "selection": {"domain": "vertices", "criteria": [{"by": "everything"}]}},
+        "mesh_construct": {"type": "duplicate", "delta": [0, 0, 3],
+                           "selection": {"domain": "faces", "criteria": [{"by": "everything"}]}},
+        "mesh_cleanup": {"type": "delete", "selection": {"domain": "faces",
+                            "criteria": [{"by": "indices", "indices": [0], "mesh_revision": revision}]}},
+    }
+    for operation, action in families.items():
+        name = "Variant " + operation
+        parameters = {"name": obj.name, "new_name": name, "operation_id": operation,
+                      "expected_session_id": args["expected_session_id"], "expected_mesh_revision": revision,
+                      "steps": [{"step_id": "first", **action}]}
+        if operation == "mesh_cleanup":
+            parameters["allow_data_loss"] = True
+        count = len(bpy.data.objects)
+        first = call(operation, parameters)
+        assert first["ok"] and first["result"]["name"] == name, first
+        assert call(operation, parameters)["result"] == first["result"]
+        assert len(bpy.data.objects) == count + 1 and mesh_revision(data) == revision
+        conflict = call(operation, {**parameters, "new_name": name + " conflict"})
+        assert not conflict["ok"] and conflict["error"]["code"] == "OPERATION_CONFLICT", conflict
+    print("PASS: authenticated mesh-family replay, no duplicate variants and conflicting-operation rejection")
     print("PASS: rollback, tag and geometry revisions, authenticated dispatch and operation replay")
 finally:
     bridge_server.stop_bridge()
