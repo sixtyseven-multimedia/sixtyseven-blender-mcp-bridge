@@ -1,0 +1,17 @@
+{
+  "baseCommit": "aca38106e125e685cda7cb723c3a480ca19c03dc",
+  "format": "UTF-8 JSON.stringify of the tools/list result.tools array",
+  "verification": "Byte-for-byte comparison with a separate build of the reference commit",
+  "catalogs": {
+    "on": {
+      "tools": 42,
+      "bytes": 79156,
+      "sha256": "14fea7dae7fc5e10c54d2d097334b838715ea138ae8abf81784eab0156733890"
+    },
+    "off": {
+      "tools": 41,
+      "bytes": 74409,
+      "sha256": "0c13f7f6200989ee715332c2f628c39bc60aed528b4aacb2e99ec6bd5007adf9"
+    }
+  }
+}
