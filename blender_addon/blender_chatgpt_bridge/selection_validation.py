@@ -2,7 +2,7 @@
 import re
 
 from .protocol import BridgeError
-from .validation import _allowed, _bool, _int, _number, _vec3
+from .validation import _allowed, _bool, _int, _name, _number, _vec3
 
 DOMAINS = {"vertices", "edges", "faces"}
 AXES = {sign + axis for axis in "xyz" for sign in "+-"}
@@ -157,3 +157,14 @@ def validate_selection(value):
         _allowed(expected, {"min", "max"})
         result["expected_count"] = _range(expected, "min", "max", _index)
     return result
+
+
+def validate_select_elements(args):
+    _object(args)
+    _allowed(args, {"name", "selection", "offset", "limit"})
+    selection = validate_selection(args.get("selection"))
+    if any(criterion["by"] == "role" for criterion in selection["criteria"]):
+        _fail("Roles are available only inside a modeling operation.")
+    return {"name": _name(args.get("name")), "selection": selection,
+            "offset": _int(args.get("offset"), "offset", 0, MAX_INDEX, 0),
+            "limit": _int(args.get("limit"), "limit", 1, 4096, 4096)}

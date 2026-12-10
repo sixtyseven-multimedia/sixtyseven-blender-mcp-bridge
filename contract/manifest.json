@@ -3,8 +3,8 @@
     "baseline-expectation.json": "67f3ca1cdaf147f7dc0d19c11f852f7359a997a5fa7843a5c3046eb1e3a52ac7",
     "expander-selftest.json": "7e2266eee6c9cdd27c7376d523291f2ca35ad521ad6dd91fafcf2afce1700962",
     "gap-register.json": "a3e62257fa303758d1e3ea339a131d579c6515c35b53cc9648aace719e2b37fc",
-    "golden/publication.json": "2208c41bbe1036e2cc78c07430a13d34105d5a270261810af161eeebcce030ca",
-    "inventory.json": "0ccc2449f25c856643137d573671dffed15e8da0e8c8096255a957c296d8b47b",
+    "golden/publication.json": "5351d54f19786b657c999d6c748f7822c2e73b22030b751da1986c275fa30ba9",
+    "inventory.json": "7c554b5a5e099807986a3a936306628ea61812643c7618ba328efd83c2f0953a",
     "limits.json": "34b78d728463806dae2fde9e5089f99cde8e3656aca796d68441d8819d838325",
     "python-deviations.json": "654ea888724c3ac9fb48628af3102a545055ae80a927886abc7501987f660db6",
     "reference-publication.json": "776915f6a30b4140e8d1a1d4d2954d8a5dfda71ca70a06c2325395e0f22cf82a",
@@ -26,8 +26,8 @@
     "vectors/edit_mesh.json": "554314a4ddde015b9fd89a97b1c5610346c7741d1670838a59c816f76c463e98",
     "vectors/evaluate_mesh.json": "ec2257cd0103163d8398ebb9c65606568a77395a25550a9360f57e6b6f201cf5",
     "vectors/get_curve.json": "29f954e2f11c69b63efe494536656fc078004fe9f2f52e4dac8303f783896c44",
-    "vectors/get_material.json": "ad38f6efddfa0ca98b4a0eb800a30d84a426d103828c329b2655bab5d24e1fd4",
     "vectors/get_material_graph.json": "848f829eb40451ba6e8736b4441170405f9c5f1bbe2b2c1daaf4462337f8f56f",
+    "vectors/get_material.json": "ad38f6efddfa0ca98b4a0eb800a30d84a426d103828c329b2655bab5d24e1fd4",
     "vectors/get_mesh.json": "7b9b7eabd661becec851b893e7dd5a340819b92a7cb87c617b42216ea6e4022c",
     "vectors/get_object.json": "2c3f673c598b0625a9220ee1892ce905af71ca92c0a733051c99f4c57a5ec145",
     "vectors/get_operation_status.json": "db3215d59989ac8a3cac65af956ff459140830938d982e2f37a9fcc8c0935d64",
@@ -42,6 +42,7 @@
     "vectors/rename_object.json": "3f7366a5561ff23e871c23e27f963ea357f4f43d2ae90f3ae29d084ae821f3e3",
     "vectors/render_preview.json": "a088ac85ab37ae49f6602364a05c7042a6dfef74117e36bd3a12dec150aa79cd",
     "vectors/save_copy.json": "ac389d88c217282b57ff6a2c84537c214f933b8182905fa91c1c9944af25199b",
+    "vectors/select_elements.json": "4d77e610f04d30f0373afc1714924a78b9c9a97cd4d4022093f3702c8b7d156e",
     "vectors/set_shading.json": "da2c3b70bc6781478f1876942d50e8884e083e1dfa3be1b4ee76226aeb90775b",
     "vectors/set_transform.json": "aee5cc8070b4764d3db8187a521a13657ca915a39bc0fec1f55f8048c6122ce8",
     "vectors/set_visibility.json": "30864a1b64a059e49629e433ea0a026de1f31d16768f93201855d19a8de46daa",
@@ -90,6 +91,7 @@
     "sweep_custom_profile": 35,
     "sweep_profile": 26,
     "update_light": 64,
-    "get_operation_status": 5
+    "get_operation_status": 5,
+    "select_elements": 9
   }
 }

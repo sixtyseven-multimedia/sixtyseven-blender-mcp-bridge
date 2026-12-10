@@ -1,0 +1,22 @@
+{
+  "before": "h8-1a-ref",
+  "added": [
+    "blender_select_elements"
+  ],
+  "profiles": {
+    "on": {
+      "tools": 44,
+      "bytes": 95947,
+      "sha256": "cea0f0f7cb56e66f44bbb5fccd4790271339f91514ae4b3fb421e21a2b7f53a7",
+      "selectionSchemaBytes": 6440,
+      "skillTestDigest": "727047613bf4169b6ec8002be89e642cbce9def48b109278b46fd2af05a36a3b"
+    },
+    "off": {
+      "tools": 43,
+      "bytes": 91200,
+      "sha256": "8600fced13300a410a4c9dcb0908d0e50c8fcf3f5306636f615401d59e0a9b31",
+      "selectionSchemaBytes": 6440,
+      "skillTestDigest": "750323d807d867dd6445507c404a5104435af1e0df72be3a3b715698e9ee3274"
+    }
+  }
+}

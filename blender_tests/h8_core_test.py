@@ -71,7 +71,7 @@ source.data.vertices[0].co = source.data.vertices[1].co
 findings = dispatch("analyze_geometry", {"name": source.name, "checks": [{"type": "duplicate_vertices"}]},
                     BridgeContext())
 finding = findings["findings"][0]
-assert resolve_selection(source, finding["selection_hint"])["indices"] == finding["indices"]
+assert dispatch("select_elements", {"name": source.name, "selection": finding["selection_hint"]}, BridgeContext())["indices"] == finding["indices"]
 revision = mesh_revision(source.data)
 parent = bpy.data.objects.new("H8 parent", None)
 bpy.context.scene.collection.objects.link(parent)

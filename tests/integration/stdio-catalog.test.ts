@@ -56,14 +56,14 @@ describe("STDIO catalog publication", () => {
     expect(bridge.requests).toHaveLength(0);
   });
 
-  it("defaults to 43 tools without MCP Apps declarations and only reaches Blender for an explicit normal call", async () => {
+  it("defaults to 44 tools without MCP Apps declarations and only reaches Blender for an explicit normal call", async () => {
     bridge = await startMockBridge();
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url }));
     const initialize = await child.initialize();
     expect(initialize.error).toBeUndefined();
     child.send({ jsonrpc: "2.0", id: "list", method: "tools/list", params: {} });
     const listed = (await child.reply("list")).result as { tools: Tool[] };
-    expect(listed.tools).toHaveLength(43);
+    expect(listed.tools).toHaveLength(44);
     expect(listed.tools.filter(({ name }) => name === "blender_show_preview")).toHaveLength(1);
     expect(names(listed.tools.filter(({ name }) => name !== "blender_show_preview"))).toEqual([...names(reference.tools), "blender_get_skill", "blender_list_skills"].sort());
     expect(bridge.requests).toHaveLength(0);

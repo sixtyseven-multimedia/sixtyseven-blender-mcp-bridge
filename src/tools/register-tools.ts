@@ -2,6 +2,7 @@ import type { ToolRegistrar } from "../sdk/adapter.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { AppConfig } from "../config.js";
 import { measureTool } from "./measure.js";
+import { selectElements } from "./selection.js";
 import { cameraTools } from "./camera.js";
 import { fileTools } from "./files.js";
 import { lightTools } from "./lights.js";
@@ -32,7 +33,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...sceneTools,
   ...renderTools,
   ...fileTools,
-  measureTool
+  measureTool,
+  selectElements
 ];
 
 export const effectiveTools = (config: AppConfig) => [
@@ -52,7 +54,8 @@ export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient
         description: definition.description,
         inputSchema: inputForRegistration(definition.inputSchema, definition.name),
         outputSchema: definition.outputSchema,
-        structuredInputDiagnostics: definition.name === "blender_measure" || definition.name === "blender_analyze_geometry",
+        structuredInputDiagnostics: definition.name === "blender_measure" || definition.name === "blender_analyze_geometry" ||
+          definition.name === "blender_select_elements",
         annotations: definition.annotations,
         ...(definition.meta ? { _meta: definition.meta } : {})
       },

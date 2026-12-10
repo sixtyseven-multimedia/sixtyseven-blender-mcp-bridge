@@ -22,7 +22,7 @@ const region = z.discriminatedUnion("by", [
   z.strictObject({ by: z.literal("tag"), name: tagName })
 ]);
 
-export const criterionSchema = z.discriminatedUnion("by", [
+const publicCriteria = [
   z.strictObject({ by: z.literal("everything") }),
   z.strictObject({ by: z.literal("indices"), indices: z.array(index).max(262144).meta({ uniqueItems: true }),
     mesh_revision: revision.optional() }).refine(value => new Set(value.indices).size === value.indices.length),
@@ -47,7 +47,11 @@ export const criterionSchema = z.discriminatedUnion("by", [
   z.strictObject({ by: z.literal("loop"), seed: index }),
   z.strictObject({ by: z.literal("ring"), seed: index }),
   z.strictObject({ by: z.literal("linked"), seed: index, limit_deg: z.number().min(0).max(180).optional() }),
-  z.strictObject({ by: z.literal("radius"), center: vector, radius: z.number().min(0).max(1_000_000) }),
+  z.strictObject({ by: z.literal("radius"), center: vector, radius: z.number().min(0).max(1_000_000) })
+] as const;
+
+export const criterionSchema = z.discriminatedUnion("by", [
+  ...publicCriteria,
   z.strictObject({ by: z.literal("role"), step_id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
     role: z.enum(["cap", "side", "rim_edges", "inner", "ring", "new_faces", "boundary_edges",
       "new_edges", "new_vertices", "end", "affected"]) })
@@ -61,4 +65,8 @@ export const selectionSchema = z.strictObject({
   grow: z.number().int().min(0).max(32).default(0),
   invert: z.boolean().default(false),
   expected_count: z.strictObject({ min: index, max: index }).refine(value => value.min <= value.max).optional()
+});
+
+export const publicSelectionSchema = selectionSchema.extend({
+  criteria: z.array(z.discriminatedUnion("by", publicCriteria)).min(1).max(8)
 });

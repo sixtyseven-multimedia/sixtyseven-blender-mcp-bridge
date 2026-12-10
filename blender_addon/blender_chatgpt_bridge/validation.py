@@ -15,6 +15,7 @@ OPERATION_NAMES = {
     "evaluate_mesh",
     "analyze_geometry",
     "measure",
+    "select_elements",
     "boolean",
     "create_curve",
     "get_curve",
@@ -112,6 +113,9 @@ def reject_bad_scalars(value: Any) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation == "select_elements":
+        from .selection_validation import validate_select_elements
+        return validate_select_elements(args)
     if operation == "measure":
         from .measure_validation import validate_measure
         return validate_measure(args)
