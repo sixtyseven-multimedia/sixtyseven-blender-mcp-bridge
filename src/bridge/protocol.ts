@@ -59,6 +59,7 @@ export const operationNames = [
   "analyze_geometry",
   "measure",
   "select_elements",
+  "tag_elements",
   "boolean",
   "create_curve",
   "get_curve",

@@ -16,6 +16,7 @@ OPERATION_NAMES = {
     "analyze_geometry",
     "measure",
     "select_elements",
+    "tag_elements",
     "boolean",
     "create_curve",
     "get_curve",
@@ -116,6 +117,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     if operation == "select_elements":
         from .selection_validation import validate_select_elements
         return validate_select_elements(args)
+    if operation == "tag_elements":
+        from .selection_validation import validate_tag_elements
+        return validate_tag_elements(args)
     if operation == "measure":
         from .measure_validation import validate_measure
         return validate_measure(args)

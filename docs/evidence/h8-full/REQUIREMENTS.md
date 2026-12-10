@@ -14,7 +14,7 @@
 | R-P1-7 | umgesetzt | Typisiertes Auswahlschema. Bestandskatalog und S2-Pins im Gate geprüft. Neues Katalogmuster greift mit Werkzeugregistrierung. |
 | R-P2-1 | verifiziert | Öffentlicher Leseaufruf, Blender-P1/P2-Probe, Katalog und Vertragstests. |
 | R-P2-2 | offen | |
-| R-P2-3 | offen | |
+| R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
 | R-P3-1 | offen | |
 | R-P3-2 | offen | |
 | R-P3-3 | offen | |

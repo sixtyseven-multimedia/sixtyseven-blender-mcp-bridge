@@ -1,6 +1,7 @@
 """Strict, Blender-independent validation for H8 selections."""
 import re
 
+from .h8_fields import H8_FIELDS
 from .protocol import BridgeError
 from .validation import _allowed, _bool, _int, _name, _number, _vec3
 
@@ -168,3 +169,30 @@ def validate_select_elements(args):
     return {"name": _name(args.get("name")), "selection": selection,
             "offset": _int(args.get("offset"), "offset", 0, MAX_INDEX, 0),
             "limit": _int(args.get("limit"), "limit", 1, 4096, 4096)}
+
+
+def validate_tag_elements(args):
+    _object(args)
+    _allowed(args, {"name", "selection", "tag", "tag_action", "expected_mesh_revision",
+                    "expected_tag_revision", "expected_object_revision", "expected_selection_digest",
+                    "operation_id", "expected_session_id"})
+    selection = validate_selection(args.get("selection"))
+    if any(criterion["by"] == "role" for criterion in selection["criteria"]):
+        _fail("Roles are available only inside a modeling operation.")
+    operation_id = _pattern(args.get("operation_id"),
+                            r"[A-Za-z0-9_-]{1," + str(H8_FIELDS["MAX_OPERATION_ID"]) + r"}",
+                            "Invalid operation ID.")
+    session = _pattern(args.get("expected_session_id"),
+                       r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+                       "Invalid expected session ID.")
+    result = {
+        "name": _name(args.get("name")), "selection": selection, "tag": validate_tag(args.get("tag")),
+        "tag_action": _enum(args.get("tag_action"), "tag_action", {"set", "add", "remove"}),
+        "expected_mesh_revision": validate_revision(args.get("expected_mesh_revision")),
+        "expected_tag_revision": validate_revision(args.get("expected_tag_revision")),
+        "operation_id": operation_id, "expected_session_id": session
+    }
+    for key in ("expected_object_revision", "expected_selection_digest"):
+        if key in args:
+            result[key] = validate_revision(args[key])
+    return result

@@ -1,0 +1,543 @@
+{
+  "tool": "tag_elements",
+  "vectors": [
+    {
+      "id": "tag_elements/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "space": "object",
+          "combine": "all",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ],
+          "grow": 0,
+          "invert": false
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/selection",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "selection"
+      ],
+      "args": {
+        "name": "A",
+        "selection": 5,
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/selection",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "selection"
+      ],
+      "args": {
+        "name": "A",
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/tag",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "tag"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": 5,
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/tag",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "tag"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/tag_action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "tag_action"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": 5,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/tag_action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "tag_action"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": 5,
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/expected_tag_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": 5,
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/expected_tag_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "expected_object_revision": 5
+      }
+    },
+    {
+      "id": "tag_elements/type/expected_selection_digest",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_selection_digest"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "expected_selection_digest": 5
+      }
+    },
+    {
+      "id": "tag_elements/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "tag_elements/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": 5
+      }
+    },
+    {
+      "id": "tag_elements/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel"
+      }
+    },
+    {
+      "id": "tag_elements/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "tag_elements/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag": "panel",
+        "tag_action": "set",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_tag_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_id": "tag-panel",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "zz_unknown": 5
+      }
+    }
+  ]
+}

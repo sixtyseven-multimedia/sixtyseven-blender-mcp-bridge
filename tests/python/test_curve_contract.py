@@ -13,7 +13,7 @@ CASES={'create_curve':{'name':'Path',**DEF},'get_curve':{'name':'Path'},'edit_cu
 def validate(op,args): return validate_request_envelope({'request_id':str(uuid4()),'operation':op,'args':args})[2]
 class TestCurveContract(unittest.TestCase):
     def test_registered(self):
-        self.assertEqual(len(OPERATIONS),41)
+        self.assertEqual(len(OPERATIONS),42)
         for op,a in CASES.items():
             with self.subTest(op=op):
                 self.assertTrue(validate(op,a)); self.assertEqual(is_mutating(op),op!='get_curve')

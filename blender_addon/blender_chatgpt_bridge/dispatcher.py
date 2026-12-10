@@ -25,6 +25,7 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "evaluate_mesh": (forms.evaluate_mesh, False),
     "measure": (measure.measure, False),
     "select_elements": (selection_tools.select_elements, False),
+    "tag_elements": (selection_tools.tag_elements, True),
     "analyze_geometry": (forms.analyze_geometry, False),
     "boolean": (forms.boolean, True),
     "create_curve": (curves.create_curve, True),
