@@ -53,7 +53,7 @@ export const measureTool: ToolDefinition = {
   name: "blender_measure",
   operation: "measure",
   title: "Measure mesh geometry",
-  description: "Run up to 16 read-only mesh queries in world space. Query types: bounds, distance, raycast, closest_point, intersects, element_stats. Uses evaluated geometry by default. Each query reports its own result or error.",
+  description: "Run up to 16 read-only mesh queries in world space. Query types: bounds, distance, raycast, closest_point, intersects, element_stats. Uses evaluated geometry by default. Each query reports its own result or error. Use geometry: evaluated (default) or base. Lengths use Blender units; unit_scale states the scene scale. Open or unsupported multi-shell meshes cannot establish inside/outside or volume_overlap: no. volume_overlap: no is proven for the supported mesh cases; not_excluded/contact does not prove freedom from overlap. Coplanar overlap and touching can be reported as contact.",
   inputSchema: z.strictObject({ queries }),
   outputSchema: commonOutputSchema.extend({ result: measurement.optional() }),
   annotations: readOnlyAnnotations,

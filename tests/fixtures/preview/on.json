@@ -2373,7 +2373,7 @@
     {
       "name": "blender_analyze_geometry",
       "title": "Analyze mesh topology",
-      "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Does not check self intersections. Revision includes world transform.",
+      "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Optional checks report indexed findings in object space, including transverse self intersections. Revision includes world transform. Self-intersection checks detect transverse triangle crossings; coplanar overlap and touching fall outside this check. Thickness is heuristic and based on samples. Interpret counts and indices against the requested tolerances.",
       "inputSchema": {
         "type": "object",
         "properties": {

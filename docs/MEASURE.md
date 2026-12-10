@@ -20,7 +20,7 @@ Das Raster überschritt die Warnschwelle von 5 s. Eine zusätzliche Kombination 
 
 ## Reinheit und Vertrag
 
-Wiederholte Antworten einschließlich Revisionen waren gleich. Szenengeometrie, Auswahl, Modus, Datenblockzähler, Dirty-Status und Dateihash der lokalen Jukebox-Kopie blieben gleich. Blender meldete im Hintergrund vor und nach den Aufrufen dieselbe Undo-Verfügbarkeit. Die Länge des Undo-Stacks wurde dabei nicht gemessen.
+Wiederholte Antworten einschließlich Revisionen waren gleich. Szenengeometrie, Auswahl, Modus, Datenblockzähler, Dirty-Status und Dateihash der lokalen Jukebox-Kopie blieben gleich. Im Hintergrund war Undo vor und nach den Aufrufen nicht verfügbar (`undo_available_before_and_after: false`). Damit blieb die Undo-Stack-Länge in diesem Lauf nicht messbar und ist für die Abnahme offen.
 
 Die elf Geometriemutanten wurden über vorbereitete analytische Prüffälle erkannt. [Mutationsergebnisse](evidence/h8-1a/measure-mutants.json).
 
@@ -39,3 +39,11 @@ Die Orientierungsprüfung wertet lokale Kantenkonsistenz und die Volumenrichtung
 Die Prüfungen teilen sich ein Kandidatenbudget und eine kooperative Zeitschranke von zehn Sekunden. Quell- und ausgewertete Netze unterliegen den Flächen- und Dreiecksgrenzen von Measure. Blender-Operationen wie BVH-Aufbau lassen sich während eines einzelnen Aufrufs nicht unterbrechen.
 
 [Der Katalogdiff nach Schritt 9](evidence/h8-1a/catalog-checks.json) dokumentiert die Änderungen gegenüber `aca3810`.
+
+## Auswertung und Überlappung
+
+`geometry: evaluated` ist die Vorgabe. Für die zulässigen Modifier gilt dieselbe Allowlist wie bei `evaluate_mesh`. Vertragsvektor B5 weicht vom ursprünglichen Vertrag 02 §1 ab: `ARRAY` wird im ausgewerteten Modus mit `GEOMETRY_REJECTED` abgelehnt. Die Basisgeometrie bleibt mit Basisrevision messbar, wenn der Modifier-Stack keinen Fingerabdruck zulässt. G2 verwendet eine Probe des konfigurierbaren BVH-Budgets anstelle des ursprünglichen 8.000-Flächen-Werts.
+
+`volume_overlap: no` weist für den unterstützten Fall Überlappungsfreiheit nach. `not_excluded` und `contact` lassen Überlappung offen. Koplanare Überdeckung und reine Berührung können beide als `contact` erscheinen. Offene und nicht unterstützte mehrschalige Netze erlauben keine verlässliche Innen-/Außen-Aussage. Zentrierung vor Float32-BVH reduziert Rundungsfehler. Bei Weltkoordinaten über 10.000 Blender-Einheiten meldet Measure eine Genauigkeitsnotiz.
+
+Die QS-Textkorrekturen berühren weder die S2-Projektion von `blender_edit_mesh` und `blender_add_modifier` noch deren gepinnte Quellen oder Zod-Version. Der S2-Pin bleibt bestehen. Die Fingerabdrücke des veröffentlichten Katalogs werden für beide Widgetprofile aktualisiert.

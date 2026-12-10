@@ -3,7 +3,7 @@
   {
    "name": "blender_measure",
    "title": "Measure mesh geometry",
-   "description": "Run up to 16 read-only mesh queries in world space. Query types: bounds, distance, raycast, closest_point, intersects, element_stats. Uses evaluated geometry by default. Each query reports its own result or error.",
+   "description": "Run up to 16 read-only mesh queries in world space. Query types: bounds, distance, raycast, closest_point, intersects, element_stats. Uses evaluated geometry by default. Each query reports its own result or error. Use geometry: evaluated (default) or base. Lengths use Blender units; unit_scale states the scene scale. Open or unsupported multi-shell meshes cannot establish inside/outside or volume_overlap: no. volume_overlap: no is proven for the supported mesh cases; not_excluded/contact does not prove freedom from overlap. Coplanar overlap and touching can be reported as contact.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -3277,7 +3277,7 @@
   {
    "name": "blender_analyze_geometry",
    "title": "Analyze mesh topology",
-   "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Optional checks report indexed findings in object space, including transverse self intersections. Revision includes world transform.",
+   "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Optional checks report indexed findings in object space, including transverse self intersections. Revision includes world transform. Self-intersection checks detect transverse triangle crossings; coplanar overlap and touching fall outside this check. Thickness is heuristic and based on samples. Interpret counts and indices against the requested tolerances.",
    "inputSchema": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
