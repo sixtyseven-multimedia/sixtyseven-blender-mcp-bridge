@@ -258,6 +258,22 @@ ok(len(M.measure(dict(queries=many(16)))["results"]) == 16, "G1 16 queries ok")
 try: M.measure(dict(queries=[many(1)[0], many(1)[0]])); ok(False, "G1 duplicate ID")
 except M.MeasureError as e: ok(e.code == "INVALID_ARGUMENT", "G1 duplicate code")
 
+if STAGE >= 4:
+    def ray_limit_checks():
+        reset()
+        cube("c")
+        ray = dict(id="r", type="raycast", targets=["c"], origin=[5,0,0], direction=[-1,0,0], mode="all")
+        short = run(dict(queries=[dict(ray, max_hits=1)]))["results"][0]["result"]
+        full = run(dict(queries=[dict(ray, max_hits=2)]))["results"][0]["result"]
+        assert short["truncated"] and len(short["hits"]) == 1
+        assert not full["truncated"] and len(full["hits"]) == 2
+        from unittest.mock import patch
+        with patch.object(M, "BVH_FACE_LIMIT", 5):
+            out = run(dict(queries=[dict(id="b", type="bounds", targets=["c"]), ray]))
+            assert out["results"][0]["ok"]
+            assert out["results"][1]["error"]["code"] == "BUDGET_EXCEEDED"
+    ray_limit_checks()
+
 summary = dict(blender=bpy.app.version_string, stage=STAGE, total=len(RESULTS),
                passed=sum(result["passed"] for result in RESULTS), failures=FAILS, extra=RESULTS_EXTRA)
 OUT.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")

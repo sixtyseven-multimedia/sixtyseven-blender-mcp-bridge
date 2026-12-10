@@ -17,6 +17,8 @@ from .mesh import _bpy
 
 DECIMALS = 6
 QUERY_LIMIT = 16
+# Provisional BVH configuration; measured again in H8.1a step 8.
+BVH_FACE_LIMIT = 250_000
 MESH_LIMITS = (MAX_VERTICES, MAX_EDGES, MAX_FACES, MAX_CORNERS)
 LARGE_COORDINATES = "Input mesh coordinates above 10,000 Blender units may have reduced Float32 precision."
 
@@ -112,6 +114,28 @@ class _Geometry:
     @cached_property
     def origin(self):
         return self.world.mean(axis=0)
+
+    def _build_tree(self, origin):
+        from mathutils.bvhtree import BVHTree
+
+        if not len(self.triangles):
+            return None
+        return BVHTree.FromPolygons((self.world - origin).tolist(), self.triangles.tolist(), all_triangles=True)
+
+    @cached_property
+    def tree(self):
+        return self._build_tree(self.origin)
+
+    @cached_property
+    def outward_solid(self):
+        return self.closed_oriented and self.signed_volume > 0
+
+    def normal(self, triangle):
+        np = self.np
+        a, b, c = self.world[self.triangles[triangle]]
+        normal = np.cross(b - a, c - a)
+        length = np.linalg.norm(normal)
+        return normal / length if length else np.zeros(3)
 
     @cached_property
     def topology(self):
@@ -213,7 +237,97 @@ def _element_stats(query, get_geometry, np):
     )
 
 
-_QUERY_TYPES = {"bounds": _bounds, "element_stats": _element_stats}
+def _winding_number(geometry, point):
+    """Generalized winding number at a world-space point, in double precision."""
+    np = geometry.np
+    a, b, c = np.moveaxis((geometry.world - point)[geometry.triangles], 1, 0)
+    la, lb, lc = (np.linalg.norm(v, axis=1) for v in (a, b, c))
+    numerator = np.einsum("ij,ij->i", a, np.cross(b, c))
+    denominator = (
+        la * lb * lc
+        + np.einsum("ij,ij->i", a, b) * lc
+        + np.einsum("ij,ij->i", b, c) * la
+        + np.einsum("ij,ij->i", c, a) * lb
+    )
+    return float(np.arctan2(numerator, denominator).sum() / (2 * math.pi))
+
+
+def _closest_point(query, get_geometry, np):
+    geometry = get_geometry(query["target"])
+    point = np.asarray(query["point"], dtype=np.float64)
+    if not np.isfinite(point).all():
+        raise MeasureError("INVALID_ARGUMENT", "Closest-point coordinates must be finite.")
+    if geometry.tree is None:
+        return {"found": False}
+    location, _, index, _ = geometry.tree.find_nearest(tuple(point - geometry.origin))
+    if location is None:
+        return {"found": False}
+    world = np.asarray(location, dtype=np.float64) + geometry.origin
+    distance = float(np.linalg.norm(world - point))
+    if distance > query.get("max_distance", math.inf):
+        return {"found": False}
+    side = "unknown"
+    if geometry.outward_solid:
+        side = "inside" if _winding_number(geometry, point) > 0.5 else "outside"
+    return dict(found=True, point=_vector(world), distance=_rounded(distance),
+                normal=_vector(geometry.normal(index)), face_index=int(geometry.triangle_faces[index]), side=side)
+
+
+def _raycast(query, get_geometry, np):
+    origin = np.asarray(query["origin"], dtype=np.float64)
+    direction = np.asarray(query["direction"], dtype=np.float64)
+    length = np.linalg.norm(direction)
+    if not np.isfinite(origin).all() or not np.isfinite(length) or length == 0:
+        raise MeasureError("INVALID_ARGUMENT", "Ray origin and direction must be finite, and direction nonzero.")
+    direction /= length
+    ray = tuple(direction)
+    mode = query.get("mode", "first")
+    cap = 1 if mode == "first" else query.get("max_hits", 16)
+    maximum = query.get("max_distance", 1e30)
+    hits = []
+    for name in query["targets"]:
+        geometry = get_geometry(name)
+        if geometry.tree is None:
+            continue
+        start = origin - geometry.origin
+        cursor, travelled = start, 0.0
+        step = max(1e-6, 1e-5 * float(np.ptp(geometry.world, axis=0).max()))
+        for _ in range(cap + (mode == "all")):
+            remaining = maximum - travelled
+            if remaining <= 0:
+                break
+            location, _, index, _ = geometry.tree.ray_cast(tuple(cursor), ray, remaining)
+            if location is None:
+                break
+            centered = np.asarray(location, dtype=np.float64)
+            distance = float(np.dot(centered - start, direction))
+            if distance > maximum:
+                break
+            normal = geometry.normal(index)
+            hits.append((distance, name, int(geometry.triangle_faces[index]), centered + geometry.origin, normal))
+            cursor = centered + step * direction
+            progressed = float(np.dot(cursor - start, direction))
+            if progressed <= travelled:
+                break
+            travelled = progressed
+
+    # Compare distances at the precision of the ray direction, then break ties
+    # by the stable public identifiers. Keep an extra hit to prove truncation.
+    hits.sort(key=lambda hit: (round(hit[0], 9), hit[1], hit[2]))
+    return dict(
+        direction=_vector(direction, 9),
+        hits=[dict(object=name, distance=_rounded(distance), point=_vector(point), normal=_vector(normal),
+                   face_index=face, side="front" if np.dot(normal, direction) < 0 else "back")
+              for distance, name, face, point, normal in hits[:cap]],
+        truncated=mode == "all" and len(hits) > cap,
+    )
+
+
+_QUERY_TYPES = {
+    "bounds": _bounds, "element_stats": _element_stats,
+    "raycast": _raycast, "closest_point": _closest_point,
+}
+_BVH_QUERIES = {"raycast", "closest_point"}
 _ID = re.compile(r"[A-Za-z0-9_-]{1,32}")
 
 
@@ -235,7 +349,7 @@ def _request_queries(request):
 
 
 def _query_targets(query):
-    if query["type"] == "bounds":
+    if query["type"] in {"bounds", "raycast"}:
         return query["targets"]
     return (query["target"],)
 
@@ -267,6 +381,7 @@ def measure(request, _context=None):
     for query in queries:
         standard = dict(id=query["id"], type=query["type"])
         geometry_kind = query.get("geometry", "evaluated")
+        needs_bvh = query["type"] in _BVH_QUERIES
         used = {}
 
         def get_geometry(name):
@@ -278,12 +393,18 @@ def measure(request, _context=None):
                     raise BridgeError("OBJECT_NOT_FOUND", "Measure target is absent from the scene.", status=409)
                 if obj.type != "MESH":
                     raise MeasureError("UNSUPPORTED_OBJECT_TYPE", "Measure target must be a mesh.")
+                if needs_bvh and len(obj.data.polygons) > BVH_FACE_LIMIT:
+                    raise BridgeError("BUDGET_EXCEEDED", "Source mesh exceeds the measure BVH face budget.", status=409)
                 with _chosen_mesh(obj, geometry_kind, view_layer) as (data, own, evaluation):
+                    if needs_bvh and len(data.polygons) > BVH_FACE_LIMIT:
+                        raise BridgeError("BUDGET_EXCEEDED", "Evaluated mesh exceeds the measure BVH face budget.", status=409)
                     size = tuple(total + count for total, count in zip(used_size, _mesh_size(data)))
                     if any(count > limit for count, limit in zip(size, MESH_LIMITS)):
                         raise BridgeError("BUDGET_EXCEEDED", "Measure request exceeds its evaluated mesh budget.", status=409)
                     cache[key] = _Geometry(obj, data, dict(object_revision=own, evaluation_revision=evaluation), np)
                     used_size = size
+            if needs_bvh and cache[key].face_count > BVH_FACE_LIMIT:
+                raise BridgeError("BUDGET_EXCEEDED", "Mesh exceeds the measure BVH face budget.", status=409)
             used[name] = cache[key]
             return used[name]
 
