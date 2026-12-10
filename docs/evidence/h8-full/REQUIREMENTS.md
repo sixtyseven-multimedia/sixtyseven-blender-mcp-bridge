@@ -1,0 +1,35 @@
+# H8 Anforderungen
+
+| Anforderung | Stand | Nachweis |
+| --- | --- | --- |
+| R-P0-1 | verifiziert | h8-1a-ref (9a40ef5), Abnahmeakte H8.1a und Claudes #484 |
+| R-P0-2 | verifiziert | h8-1a-ref (9a40ef5), Abnahmeakte H8.1a und Claudes #484 |
+| R-P0-3 | verifiziert | h8-1a-ref (9a40ef5), Abnahmeakte H8.1a und Claudes #484 |
+| R-P1-1 | umgesetzt | Auswahlkern, Blender-P1-Test und Messung. Öffentliche Auswahl und Grenzfälle folgen mit P2. |
+| R-P1-2 | umgesetzt | Abgetrennte Mesh-Kopie und Journal. Veröffentlichungsfehler testet Rücknahme. Operationsregister folgt mit erstem neuen Schreibwerkzeug. |
+| R-P1-3 | verifiziert | Blender-P1-Test. Parent, Collections, Modifier, Material und Sichtbarkeit geprüft. |
+| R-P1-4 | umgesetzt | Journal führt created, modified, hidden und deleted. Pflichtfeld für neue öffentliche Schreibantworten folgt bei deren Registrierung. |
+| R-P1-5 | umgesetzt | Rollenauflösung ist intern und domänentypisiert. Rollenrezepte werden mit den jeweiligen Operationen geprüft. |
+| R-P1-6 | verifiziert | Vorhandene Revisionen wiederverwendet. Rücknahme, Tags gegenüber Mesh-Revision und Fehler bei falscher Revision geprüft. |
+| R-P1-7 | umgesetzt | Typisiertes Auswahlschema. Bestandskatalog und S2-Pins im Gate geprüft. Neues Katalogmuster greift mit Werkzeugregistrierung. |
+| R-P2-1 | offen | |
+| R-P2-2 | offen | |
+| R-P2-3 | offen | |
+| R-P3-1 | offen | |
+| R-P3-2 | offen | |
+| R-P3-3 | offen | |
+| R-P3-4 | offen | |
+| R-P3-5 | offen | |
+| R-P3-6 | offen | |
+| R-P3-7 | offen | |
+| R-P3-8 | offen | |
+| R-P4-1 | offen | |
+| R-P4-2 | offen | |
+| R-P4-3 | offen | |
+| R-P5-1 | offen | |
+| R-P5-2 | offen | |
+| R-P5-3 | offen | |
+| R-P6-1 | offen | |
+| R-P7-1 | offen | |
+| R-P7-2 | offen | |
+| P8 | offen | Gesamtregression, Doku, Skill-Entwürfe und Bericht |

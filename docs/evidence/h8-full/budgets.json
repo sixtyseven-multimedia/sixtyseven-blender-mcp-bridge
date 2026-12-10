@@ -1,0 +1,21 @@
+{
+  "selection": {
+    "max_elements": 400000,
+    "cooperative_seconds": 9,
+    "layout": "flat connected quad grid",
+    "runs": [
+      {
+        "quads": 48400,
+        "elements": 388081,
+        "seconds": 1.875953,
+        "count": 48400
+      },
+      {
+        "quads": 52900,
+        "elements": 424121,
+        "seconds": 7e-05,
+        "error": "BUDGET_EXCEEDED"
+      }
+    ]
+  }
+}

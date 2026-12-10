@@ -1,0 +1,6 @@
+# Entscheidungen
+
+- H8-D01. Der neue Schreibpfad nutzt Journal und eine abgetrennte Mesh-Kopie. Der vorhandene Checkpoint-Pfad bleibt außerhalb des neuen Werkzeugs. Damit behält der Basisvertrag sein Verhalten.
+- H8-D02. Die Blender-Prüfungen verwenden eine eigene Jukebox-Kopie und ein separates Benutzerprofil im Worktree.
+- H8-D03. Die Auswahl gibt bei Indexkriterien Anzahl und Hash der sortierten Eingabe an. Das begrenzt die Rückgabe bei großen Indexlisten.
+- H8-D04. Die Richtungs-, Ausdehnungs- und Budgetproben verwenden einheitlich eine kooperative Neun-Sekunden-Grenze. Das Budget umfasst Vertices, Kanten, Flächen und Ecken. Die synthetische Probe nahe der Grenze ist in budgets.json beschrieben.

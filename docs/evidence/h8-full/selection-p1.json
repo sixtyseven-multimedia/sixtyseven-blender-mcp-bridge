@@ -1,0 +1,42 @@
+[
+  {
+    "selection": {
+      "domain": "edges",
+      "criteria": [
+        {
+          "by": "direction",
+          "axis": "+z",
+          "within_deg": 5
+        }
+      ]
+    },
+    "faces": 18950,
+    "count": 1394,
+    "seconds": [
+      0.13808,
+      0.128884,
+      0.142606
+    ],
+    "digest": "5cdb1abcc4e6a369d1a40c51c94ed7d6ffeab5120081f5e17d4c4c82c36bcac2"
+  },
+  {
+    "selection": {
+      "domain": "faces",
+      "criteria": [
+        {
+          "by": "extreme",
+          "axis": "+z",
+          "side": "max"
+        }
+      ]
+    },
+    "faces": 18950,
+    "count": 1,
+    "seconds": [
+      0.5806,
+      0.673694,
+      0.688996
+    ],
+    "digest": "be592a175fd62fc4e4703ef2da66d2384e1e9779ea884a300e5f16f0d0ede881"
+  }
+]

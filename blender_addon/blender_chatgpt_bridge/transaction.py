@@ -57,8 +57,15 @@ class Journal:
     def __init__(self):
         self._undo: list[_Undo] = []
         self._cleanup: list[_Undo] = []
+        self._changes = {kind: set() for kind in ("created", "modified", "hidden", "deleted")}
         self._published = False
         self._finished = False
+
+    def note_change(self, kind, name):
+        self._changes[kind].add(name)
+
+    def changes(self):
+        return {kind: sorted(names) for kind, names in self._changes.items()}
 
     def rollback_with(self, name: str, callback: Callable[[], None]) -> None:
         self._undo.append(_Undo(name, callback))
