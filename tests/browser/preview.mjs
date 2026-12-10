@@ -17,7 +17,7 @@ const noHash=altered('if (await hash(bytesFrom(displayed.slice(displayed.indexOf
 const falseSuccess=altered('show(persist("shared", [fileId]) ? "shared" : "pending");','persist("shared", [fileId]); show("shared");');
 const host=buildSync({absWorkingDir:root,entryPoints:["tests/browser/preview-host.js"],bundle:true,format:"iife",platform:"browser",target:"es2022",write:false}).outputFiles[0].text.replace(/<\/script/gi,"<\\/script");
 const encode=x=>JSON.stringify(x).replace(/</g,"\\u003c");
-const page=`<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="results">pending</pre><script>window.__html=${encode(html)};window.__noHash=${encode(noHash)};window.__falseSuccess=${encode(falseSuccess)};</script><script>${host}</script></body></html>`;
+const page=`<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="results">pending</pre><script>window.__limitsOnly=${process.argv.includes("--limits-only")};window.__html=${encode(html)};window.__noHash=${encode(noHash)};window.__falseSuccess=${encode(falseSuccess)};</script><script>${host}</script></body></html>`;
 const file=join(tmp,"host.html");writeFileSync(file,page);
 const edge=["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe","C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
 if(!edge)throw new Error("Edge unavailable");

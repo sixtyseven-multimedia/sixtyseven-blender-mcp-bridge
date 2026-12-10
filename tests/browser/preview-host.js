@@ -59,8 +59,69 @@ function pendingOracle(m,uploads=1) {
   check(!m.win.openai.widgetState.imageIds.length,"false success");
 }
 async function run(name,fn) { try {await fn();findings.push({name,ok:true});}catch(e){findings.push({name,ok:false,reason:e.message});} }
+async function limitImage(format, side, targetBytes) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = side;
+  canvas.getContext("2d").fillRect(0, 0, side, side);
+  let bytes = Uint8Array.from(atob(canvas.toDataURL(format).split(",")[1]), character => character.charCodeAt(0));
+  if (targetBytes !== undefined) {
+    // Insert a valid private ancillary PNG chunk before IEND without changing decoded pixels.
+    const expanded = new Uint8Array(targetBytes);
+    const start = bytes.length - 12;
+    const length = targetBytes - bytes.length - 12;
+    expanded.set(bytes.subarray(0, start));
+    expanded.set([97, 112, 78, 103], start + 4);
+    const view = new DataView(expanded.buffer);
+    view.setUint32(start, length);
+    let crc = -1;
+    for (let i = start + 4; i < start + 8 + length; i++) {
+      crc ^= expanded[i];
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    view.setUint32(start + 8 + length, crc ^ -1);
+    expanded.set(bytes.subarray(start), targetBytes - 12);
+    bytes = expanded;
+  }
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += 32768) {
+    chunks.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
+  }
+  const base64 = btoa(chunks.join(""));
+  const sha256 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+    .map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return { base64, mimeType: format, sha256, width: side, height: side };
+}
+
+async function widgetLimits() {
+  const jpeg = await limitImage("image/jpeg", 2048);
+  const png = await limitImage("image/png", 2048, 4 * 1024 ** 2);
+  for (const data of [jpeg, png]) await run(`accept 2048² ${data.mimeType}`, async () => {
+    const m = await mount(data);
+    try {
+      check(m.state() === "ready" && m.win.__uploads.length === 0, "decode or pre-click state");
+      check(m.doc.querySelector("#preview").naturalWidth === 2048, "width");
+      m.click();
+      await wait(() => m.state() === "shared");
+      sharedOracle(m);
+    } finally { await m.close(); }
+  });
+  for (const [name, data] of [
+    ["2049 px", { ...jpeg, width: 2049 }],
+    ["base64 cap + 4", { ...png, base64: png.base64 + "AAAA" }],
+    ["decoded cap + 1 within base64 cap", await limitImage("image/png", 2048, 4 * 1024 ** 2 + 1)]
+  ]) await run(`reject ${name}`, async () => {
+    const m = await mount(data);
+    try {
+      check(m.state() === "invalid" && m.doc.querySelector("#share").disabled, "guard failed");
+      m.click();
+      check(m.win.__uploads.length === 0, "unexpected upload");
+    } finally { await m.close(); }
+  });
+}
 async function main() {
 try {
+  if (window.__limitsOnly) await widgetLimits();
+  else {
   const png=await image(),jpeg=await image("image/jpeg");
   for(const data of [png,jpeg]) await run(`Q5 display/share ${data.mimeType}`,async()=>{
     const m=await mount(data);try{
@@ -136,6 +197,7 @@ try {
       let rejected=false;try{check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"hash gate");}catch{rejected=true;}check(rejected,"criterion ineffective");
     }finally{await m.close();}
   });
+  }
 } catch(e) {findings.push({name:"browser setup",ok:false,reason:e.message});}
 document.querySelector("#results").textContent=JSON.stringify(findings);
 document.body.dataset.complete="true";

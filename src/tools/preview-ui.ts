@@ -5,6 +5,7 @@ import { renderPreviewSchema } from "../bridge/schemas.js";
 import { ERROR_CODES, normalizeErrorCode, type ErrorCode } from "../errors.js";
 import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolRequestContext, type ToolResult } from "./common.js";
 import { renderPreview } from "./render-core.js";
+import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, MAX_IMAGE_EDGE } from "./preview-limits.js";
 
 export const PREVIEW_URI = "ui://blender-bridge/preview-v1.html";
 export const PREVIEW_MIME = "text/html;profile=mcp-app";
@@ -48,9 +49,9 @@ const WARNING = "Bridge warnings were withheld.";
 const uuid = z.string().uuid();
 const metadata = z.object({
   mime_type: z.enum(["image/png", "image/jpeg"]),
-  width: z.number().int().min(64).max(2048),
-  height: z.number().int().min(64).max(2048),
-  byte_size: z.number().int().min(1).max(4 * 1024 * 1024),
+  width: z.number().int().min(64).max(MAX_IMAGE_EDGE),
+  height: z.number().int().min(64).max(MAX_IMAGE_EDGE),
+  byte_size: z.number().int().min(1).max(MAX_IMAGE_BYTES),
   render_duration_ms: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 }).strict();
 export const previewOutputSchema = z.object({
@@ -98,11 +99,12 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       const raw = z.object({
         mime_type: metadata.shape.mime_type, width: metadata.shape.width, height: metadata.shape.height,
         byte_size: metadata.shape.byte_size, render_duration_ms: metadata.shape.render_duration_ms,
-        image_base64: z.string().min(4).max(4 * Math.ceil(4 * 1024 * 1024 / 3))
+        image_base64: z.string().min(4).max(MAX_IMAGE_BASE64)
       }).safeParse(bridge.result);
       if (!raw.success) return previewFailure("RENDER_FAILED", id);
       const r = raw.data;
-      if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(r.image_base64)) {
+      // Scan without a repeated group. The canonical round trip below checks padding.
+      if (r.image_base64.length % 4 !== 0 || /[^A-Za-z0-9+/=]/.test(r.image_base64)) {
         return previewFailure("RENDER_FAILED", id);
       }
       const bytes = Buffer.from(r.image_base64, "base64");

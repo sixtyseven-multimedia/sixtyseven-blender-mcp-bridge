@@ -1,3 +1,4 @@
+import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, MAX_IMAGE_EDGE } from "../../src/tools/preview-limits.js";
 import "./ohne-eval.js";
 import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 
@@ -12,6 +13,7 @@ interface Host {
   setWidgetState?: (state: State) => void;
 }
 declare global { interface Window { openai?: Host } }
+
 
 const image = document.querySelector<HTMLImageElement>("#preview")!;
 const button = document.querySelector<HTMLButtonElement>("#share")!;
@@ -85,11 +87,11 @@ function find(data: unknown): ImageData | undefined {
   const r = data as Record<string, unknown>;
   const m = (r._meta ?? r) as Record<string, unknown>;
   const v = m["blenderBridge/image"] as Partial<ImageData> | undefined;
-  if (v && typeof v.base64 === "string" && v.base64.length <= 2796204 &&
+  if (v && typeof v.base64 === "string" && v.base64.length <= MAX_IMAGE_BASE64 &&
       (v.mimeType === "image/png" || v.mimeType === "image/jpeg") &&
       typeof v.sha256 === "string" && /^[0-9a-f]{64}$/.test(v.sha256) &&
       Number.isInteger(v.width) && Number.isInteger(v.height) &&
-      v.width! >= 64 && v.width! <= 1024 && v.height! >= 64 && v.height! <= 1024) return v as ImageData;
+      v.width! >= 64 && v.width! <= MAX_IMAGE_EDGE && v.height! >= 64 && v.height! <= MAX_IMAGE_EDGE) return v as ImageData;
 }
 async function receive(value: unknown) {
   const data = find(value);
@@ -103,6 +105,7 @@ async function receive(value: unknown) {
   current = data;
   try {
     const bytes = bytesFrom(data.base64);
+    if (bytes.byteLength > MAX_IMAGE_BYTES) throw new Error();
     file = new File([bytes], data.mimeType === "image/png" ? "preview.png" : "preview.jpg", { type: data.mimeType });
     const url = `data:${data.mimeType};base64,${data.base64}`;
     await new Promise<void>((resolve, reject) => {
