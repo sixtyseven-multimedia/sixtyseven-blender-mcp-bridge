@@ -14,11 +14,11 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from blender_chatgpt_bridge.operations import measure as M
-from blender_chatgpt_bridge.protocol import BridgeError
 
 assert bpy.app.background and not bpy.data.filepath
-STAGE = int(sys.argv[sys.argv.index("--") + 1])
-OUT = Path(sys.argv[sys.argv.index("--") + 2])
+options = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+STAGE = int(options[0]) if options else 5
+OUT = Path(options[1]) if len(options) > 1 else None
 QUERY_STAGE = dict(bounds=3, element_stats=3, raycast=4, closest_point=4, distance=5, intersects=5)
 
 CUBE_V = lambda h=1.0: [(-h,-h,-h),(h,-h,-h),(h,h,-h),(-h,h,-h),(-h,-h,h),(h,-h,h),(h,h,h),(-h,h,h)]
@@ -198,7 +198,7 @@ def c5_check(o):
         best = min(((p - Vector(G.closest_point_on_tri(p, *(mw @ me.vertices[i].co for i in t.vertices)))).length) for t in me.loop_triangles)
         r = M.measure(dict(queries=[dict(id="p", type="closest_point", target="n", point=list(p))]))["results"][0]["result"]
         worst = max(worst, abs(r["distance"] - best))
-    ok(worst <= 1e-5, "C5 oracle disagreement", worst)
+    ok(worst <= 1e-6, "C5 oracle disagreement", worst)
     RESULTS_EXTRA["C5_worst_error"] = worst
 RESULTS_EXTRA = {}
 case("C5", "rotated + non-uniformly scaled box vs exhaustive float64 oracle (20 random points)", lambda: box("n", 2,2,2, scale=(1,3,.5), rot=(.3,.2,.1), loc=(1,2,3)), [dict(id="p", target="n", **CP([0,0,0]))], c5_check)
@@ -274,9 +274,67 @@ if STAGE >= 4:
             assert out["results"][1]["error"]["code"] == "BUDGET_EXCEEDED"
     ray_limit_checks()
 
+if STAGE >= 5:
+    def open_multishell_fixture():
+        reset()
+        vertices, faces = [], []
+        # 500 disconnected open strips, 38 triangles and 40 boundary edges each.
+        for strip in range(500):
+            offset = len(vertices)
+            x, y = 22 * (strip % 25), 3 * (strip // 25)
+            for column in range(20):
+                vertices.extend(((x + column, y, 0), (x + column, y + 1, 0)))
+            for column in range(19):
+                a = offset + 2 * column
+                faces.extend(((a, a + 2, a + 3), (a, a + 3, a + 1)))
+        mk("Open strips", vertices, faces)
+        cube("Crossing", 0.21, loc=(0.37, 0.39, 0.06))
+        cube("Separated", 0.21, loc=(0.37, 0.39, 3.0))
+        upd()
+        queries = [
+            dict(id="bounds", type="bounds", targets=["Open strips"]),
+            ES("Open strips"),
+            rq("ray", targets=["Open strips"], **R([.4,.4,2], [0,0,-1])),
+            dict(id="near", target="Open strips", **CP([.4,.4,2])),
+            dict(id="distance", type="distance", a=P(.4,.4,2), b=O("Open strips")),
+            IQ("Open strips", "Crossing") | {"id": "cross"},
+            IQ("Open strips", "Separated") | {"id": "apart"},
+        ]
+        before = fingerprint()
+        first = run(dict(queries=queries))
+        assert first == run(dict(queries=queries)) and fingerprint() == before
+        assert all(row["ok"] for row in first["results"]), first["results"]
+        bounds, stats, ray, nearest, distance, crossing, apart = [row["result"] for row in first["results"]]
+        assert bounds["objects"][0]["min"] == [0, 0, 0]
+        assert stats["counts"]["triangles"] == 19_000 and stats["boundary_edges"] == 20_000
+        assert stats["loose_parts"] == 500 and not stats["closed_oriented"]
+        assert near(ray["hits"][0]["distance"], 2, TOL)
+        assert nearest["side"] == "unknown" and near(nearest["distance"], 2, TOL)
+        assert distance["relation"] == "point_side_unknown" and near(distance["distance"], 2, TOL)
+        assert crossing["surfaces_cross"] and crossing["volume_overlap"] == "not_applicable", crossing
+        assert apart["relation"] == "disjoint_surfaces_containment_undecided", apart
+        assert apart["volume_overlap"] == "not_excluded" and near(apart["gap"], 2.79, TOL), apart
+        RESULTS_EXTRA["open_multishell"] = {
+            "triangles": stats["counts"]["triangles"], "boundary_edges": stats["boundary_edges"],
+            "shells": stats["loose_parts"], "queries": len(queries),
+            "crossing": crossing["volume_overlap"], "separated": apart["volume_overlap"],
+        }
+    open_multishell_fixture()
+
+    # A one-point containment test would classify the whole mesh by its first shell.
+    reset()
+    inner = CUBE_V(.25)
+    outer = [(x + 3, y, z) for x, y, z in inner]
+    mk("Mixed shells", inner + outer, CUBE_F + [tuple(index + 8 for index in face) for face in CUBE_F])
+    cube("Container")
+    out = run(dict(queries=[IQ("Mixed shells", "Container")]))["results"][0]["result"]
+    assert out["relation"] == "disjoint_surfaces_containment_undecided", out
+    assert out["volume_overlap"] == "not_excluded", out
+
 summary = dict(blender=bpy.app.version_string, stage=STAGE, total=len(RESULTS),
                passed=sum(result["passed"] for result in RESULTS), failures=FAILS, extra=RESULTS_EXTRA)
-OUT.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+if OUT is not None:
+    OUT.write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
 print("SUMMARY", summary["passed"], "/", summary["total"], "failures:", len(FAILS))
 if FAILS:
     for failure in FAILS:

@@ -10,6 +10,7 @@ import math
 import re
 
 from ..geometry_common import evaluated_mesh
+from ..geometry_pairs import PairBudget, surface_distance, transversal_pairs
 from ..mesh_validation import MAX_CORNERS, MAX_EDGES, MAX_FACES, MAX_VERTICES
 from ..protocol import BridgeError
 from ..revision import base_geometry_revision, object_revision
@@ -19,6 +20,7 @@ DECIMALS = 6
 QUERY_LIMIT = 16
 # Provisional BVH configuration; measured again in H8.1a step 8.
 BVH_FACE_LIMIT = 250_000
+BVH_TRIANGLE_LIMIT = 2 * BVH_FACE_LIMIT
 MESH_LIMITS = (MAX_VERTICES, MAX_EDGES, MAX_FACES, MAX_CORNERS)
 LARGE_COORDINATES = "Input mesh coordinates above 10,000 Blender units may have reduced Float32 precision."
 
@@ -77,8 +79,8 @@ class _Geometry:
         self.revisions = revisions
         self.np = np
         self.matrix = np.asarray(obj.matrix_world, dtype=np.float64)
-        determinant = np.linalg.det(self.matrix[:3, :3])
-        if not np.isfinite(self.matrix).all() or not np.isfinite(determinant) or determinant == 0:
+        determinant = np.linalg.det(self.matrix[:3, :3]) if np.isfinite(self.matrix).all() else math.nan
+        if not np.isfinite(determinant) or determinant == 0:
             raise BridgeError("GEOMETRY_REJECTED", "Object transform is singular or non-finite.", status=409)
 
         self.local = np.empty(len(data.vertices) * 3, dtype=np.float64)
@@ -120,6 +122,8 @@ class _Geometry:
 
         if not len(self.triangles):
             return None
+        if len(self.triangles) > BVH_TRIANGLE_LIMIT:
+            raise BridgeError("BUDGET_EXCEEDED", "Mesh exceeds the measure BVH triangle budget.", status=409)
         return BVHTree.FromPolygons((self.world - origin).tolist(), self.triangles.tolist(), all_triangles=True)
 
     @cached_property
@@ -191,7 +195,7 @@ def _box(low, high):
     return dict(min=_vector(low), max=_vector(high), size=_vector(high - low), center=_vector((low + high) / 2))
 
 
-def _bounds(query, get_geometry, np):
+def _bounds(query, get_geometry, np, _budget):
     frame = query.get("frame", "world")
     objects, lows, highs = [], [], []
     for name in query["targets"]:
@@ -214,7 +218,7 @@ def _bounds(query, get_geometry, np):
     return result
 
 
-def _element_stats(query, get_geometry, np):
+def _element_stats(query, get_geometry, np, _budget):
     geometry = get_geometry(query["target"])
     edges = geometry.edges
     a, b, c = np.moveaxis(geometry.world[geometry.triangles], 1, 0)
@@ -252,7 +256,7 @@ def _winding_number(geometry, point):
     return float(np.arctan2(numerator, denominator).sum() / (2 * math.pi))
 
 
-def _closest_point(query, get_geometry, np):
+def _closest_point(query, get_geometry, np, budget):
     geometry = get_geometry(query["target"])
     point = np.asarray(query["point"], dtype=np.float64)
     if not np.isfinite(point).all():
@@ -268,12 +272,13 @@ def _closest_point(query, get_geometry, np):
         return {"found": False}
     side = "unknown"
     if geometry.outward_solid:
+        budget.consume(len(geometry.triangles))
         side = "inside" if _winding_number(geometry, point) > 0.5 else "outside"
     return dict(found=True, point=_vector(world), distance=_rounded(distance),
                 normal=_vector(geometry.normal(index)), face_index=int(geometry.triangle_faces[index]), side=side)
 
 
-def _raycast(query, get_geometry, np):
+def _raycast(query, get_geometry, np, _budget):
     origin = np.asarray(query["origin"], dtype=np.float64)
     direction = np.asarray(query["direction"], dtype=np.float64)
     length = np.linalg.norm(direction)
@@ -323,11 +328,107 @@ def _raycast(query, get_geometry, np):
     )
 
 
+def _pair_measurement(first, second, tolerance, budget, np):
+    if not len(first.triangles) or not len(second.triangles):
+        raise BridgeError("GEOMETRY_REJECTED", "Measure pair requires two triangle surfaces.", status=409)
+    if max(len(first.triangles), len(second.triangles)) > BVH_TRIANGLE_LIMIT:
+        raise BridgeError("BUDGET_EXCEEDED", "Mesh exceeds the measure BVH triangle budget.", status=409)
+    origin = (first.origin + second.origin) * 0.5
+    a = first.world - origin
+    b = second.world - origin
+    crossing = sum(len(indices) for indices, _ in transversal_pairs(
+        a[first.triangles], b[second.triangles], tolerance, budget, np))
+    if crossing:
+        return "surfaces_intersect", 0.0, None, None, crossing, []
+
+    pa, pb = surface_distance(a, first.triangles, first._build_tree(origin),
+                              b, second.triangles, second._build_tree(origin), budget, np, tolerance)
+    distance = float(np.linalg.norm(pa - pb))
+    pa, pb = pa + origin, pb + origin
+    if distance <= tolerance:
+        return ("contact", distance, pa, pb, 0,
+                ["No transversal crossing found; volume overlap is not excluded."])
+
+    mixed = False
+    # Test every connected face component: a single witness cannot establish
+    # containment for a mesh whose disconnected shells straddle the container.
+    for inner, outer, label in ((first, second, "a_inside_b"), (second, first, "b_inside_a")):
+        if not outer.outward_solid:
+            continue
+        inside = False
+        outside = False
+        for index in inner.component_witnesses:
+            budget.consume(len(outer.triangles))
+            if _winding_number(outer, inner.world[index]) > 0.5:
+                inside = True
+            else:
+                outside = True
+            if inside and outside:
+                mixed = True
+                break
+        if inside and not outside:
+            return label, distance, pa, pb, 0, []
+    if not mixed and first.outward_solid and second.outward_solid:
+        return "disjoint", distance, pa, pb, 0, []
+    note = "Surface separation proven; enclosure is undecided for open, unoriented or mixed components."
+    return "disjoint_surfaces_containment_undecided", distance, pa, pb, 0, [note]
+
+
+def _pair_arguments(a, b, get_geometry):
+    if a == b:
+        raise MeasureError("INVALID_ARGUMENT", "Measure pair requires distinct objects.")
+    return get_geometry(a), get_geometry(b)
+
+
+def _distance(query, get_geometry, np, budget):
+    a, b = query["a"], query["b"]
+    if "point" in a and "point" in b:
+        delta = np.asarray(a["point"], dtype=np.float64) - np.asarray(b["point"], dtype=np.float64)
+        if not np.isfinite(delta).all():
+            raise MeasureError("INVALID_ARGUMENT", "Distance points must be finite.")
+        return dict(distance=_rounded(np.linalg.norm(delta)), relation="points")
+    if "point" in a or "point" in b:
+        point, target = (a["point"], b["object"]) if "point" in a else (b["point"], a["object"])
+        answer = _closest_point(dict(target=target, point=point), get_geometry, np, budget)
+        if not answer["found"]:
+            raise BridgeError("GEOMETRY_REJECTED", "Target has no usable triangle surface.", status=409)
+        relations = {"inside": "point_inside", "outside": "point_outside", "unknown": "point_side_unknown"}
+        return dict(distance=answer["distance"], point_on_object=answer["point"], relation=relations[answer["side"]])
+
+    first, second = _pair_arguments(a["object"], b["object"], get_geometry)
+    relation, distance, pa, pb, _, notes = _pair_measurement(
+        first, second, query.get("tolerance", 1e-5), budget, np)
+    result = dict(distance=_rounded(distance), a_point=_vector(pa) if pa is not None else None,
+                  b_point=_vector(pb) if pb is not None else None, relation=relation)
+    if notes:
+        result["notes"] = notes
+    return result
+
+
+def _intersects(query, get_geometry, np, budget):
+    first, second = _pair_arguments(query["a"], query["b"], get_geometry)
+    relation, distance, _, _, pairs, notes = _pair_measurement(
+        first, second, query.get("tolerance", 1e-5), budget, np)
+    both = first.outward_solid and second.outward_solid
+    if not both:
+        overlap = "not_applicable" if pairs else "not_excluded"
+    elif relation in {"surfaces_intersect", "a_inside_b", "b_inside_a"}:
+        overlap = "yes"
+    elif relation == "disjoint":
+        overlap = "no"
+    else:
+        overlap = "not_excluded"
+    return dict(relation=relation, surfaces_cross=bool(pairs), volume_overlap=overlap,
+                crossing_triangle_pairs=pairs, gap=None if pairs else _rounded(distance),
+                both_closed_oriented=both, notes=notes)
+
+
 _QUERY_TYPES = {
     "bounds": _bounds, "element_stats": _element_stats,
     "raycast": _raycast, "closest_point": _closest_point,
+    "distance": _distance, "intersects": _intersects,
 }
-_BVH_QUERIES = {"raycast", "closest_point"}
+_BVH_QUERIES = {"raycast", "closest_point", "distance", "intersects"}
 _ID = re.compile(r"[A-Za-z0-9_-]{1,32}")
 
 
@@ -343,7 +444,7 @@ def _request_queries(request):
         if not isinstance(identifier, str) or not _ID.fullmatch(identifier) or identifier in identifiers:
             raise MeasureError("INVALID_ARGUMENT", "Measure query IDs must be valid and unique.")
         identifiers.add(identifier)
-        if query.get("type") not in _QUERY_TYPES:
+        if not isinstance(query.get("type"), str) or query["type"] not in _QUERY_TYPES:
             raise MeasureError("INVALID_ARGUMENT", "Unsupported measure query type.")
     return queries
 
@@ -351,6 +452,10 @@ def _request_queries(request):
 def _query_targets(query):
     if query["type"] in {"bounds", "raycast"}:
         return query["targets"]
+    if query["type"] == "intersects":
+        return query["a"], query["b"]
+    if query["type"] == "distance":
+        return tuple(endpoint["object"] for endpoint in (query["a"], query["b"]) if "object" in endpoint)
     return (query["target"],)
 
 
@@ -377,6 +482,7 @@ def measure(request, _context=None):
     _check_request_size(queries, scene)
     cache, revisions, results = {}, {}, []
     used_size = (0, 0, 0, 0)
+    budget = PairBudget()
 
     for query in queries:
         standard = dict(id=query["id"], type=query["type"])
@@ -410,7 +516,7 @@ def measure(request, _context=None):
 
         try:
             view_layer.update()
-            result = _QUERY_TYPES[query["type"]](query, get_geometry, np)
+            result = _QUERY_TYPES[query["type"]](query, get_geometry, np, budget)
         except (BridgeError, MeasureError) as error:
             results.append(dict(**standard, ok=False, error=dict(code=error.code, message=str(error))))
         except Exception:
