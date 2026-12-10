@@ -37,6 +37,7 @@
       "tag": null,
       "variants": {
         "_": {
+          "modifiers": "optional",
           "name": "required"
         }
       }

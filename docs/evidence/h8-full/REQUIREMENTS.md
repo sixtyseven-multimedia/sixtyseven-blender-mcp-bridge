@@ -16,7 +16,7 @@
 | R-P2-2 | zurückgestellt | S2-Konflikt aus #485 blieb nach der vorgesehenen Wartezeit offen. Legacy all/indices bleibt bytegleich. |
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
 | R-P3-1 | offen | |
-| R-P3-2 | offen | |
+| R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
 | R-P3-3 | offen | |
 | R-P3-4 | offen | |
 | R-P3-5 | offen | |

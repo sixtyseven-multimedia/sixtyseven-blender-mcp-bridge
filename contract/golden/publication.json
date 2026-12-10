@@ -3530,6 +3530,7 @@
    "title": "Get Blender Object",
    "description": "Return a detailed bounded summary for one exact Blender object name.",
    "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "name": {
@@ -3537,15 +3538,31 @@
       "minLength": 1,
       "maxLength": 128,
       "description": "Exact Blender object name."
+     },
+     "modifiers": {
+      "type": "string",
+      "enum": [
+       "summary",
+       "full"
+      ]
      }
     },
     "required": [
      "name"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
    },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "idempotentHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   },
    "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "ok": {
@@ -3588,17 +3605,7 @@
     "required": [
      "ok"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
-   },
-   "annotations": {
-    "readOnlyHint": true,
-    "destructiveHint": false,
-    "idempotentHint": true,
-    "openWorldHint": false
-   },
-   "execution": {
-    "taskSupport": "forbidden"
    }
   },
   {
@@ -11454,6 +11461,13 @@
      "minLength": 1,
      "maxLength": 128,
      "description": "Exact Blender object name."
+    },
+    "modifiers": {
+     "type": "string",
+     "enum": [
+      "summary",
+      "full"
+     ]
     }
    },
    "required": [

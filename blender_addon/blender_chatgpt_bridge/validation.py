@@ -275,8 +275,14 @@ def _scene_summary(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _get_object(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"name"})
-    return {"name": _name(args.get("name"))}
+    _allowed(args, {"name", "modifiers"})
+    result = {"name": _name(args.get("name"))}
+    if "modifiers" in args:
+        value = args["modifiers"]
+        if not isinstance(value, str) or value not in {"summary", "full"}:
+            raise BridgeError("VALIDATION_ERROR", "Modifiers must be summary or full.")
+        result["modifiers"] = value
+    return result
 
 
 def _create_primitive(args: dict[str, Any]) -> dict[str, Any]:

@@ -49,7 +49,23 @@ def _collection(name: str | None) -> Any:
 
 
 def get_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
-    return object_summary(_get_object(args["name"]))
+    obj = _get_object(args["name"])
+    if "modifiers" not in args:
+        return object_summary(obj)
+    from ..modifier_details import describe_modifiers
+    from ..revision import object_revision
+
+    if len(obj.modifiers) > 64:
+        raise BridgeError("BUDGET_EXCEEDED", "Modifier stack exceeds the inspection budget.", status=409)
+    result = object_summary(obj, include_modifiers=False)
+    result["modifiers"] = describe_modifiers(obj, args["modifiers"] == "full")
+    if obj.type == "MESH":
+        try:
+            result["object_revision"] = object_revision(obj)
+        except BridgeError as error:
+            if error.code != "GEOMETRY_REJECTED":
+                raise
+    return result
 
 
 def create_primitive(args: dict[str, Any], _context: Any) -> dict[str, Any]:

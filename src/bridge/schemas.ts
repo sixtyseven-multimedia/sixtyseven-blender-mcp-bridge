@@ -63,7 +63,8 @@ export const getSceneSummarySchema = z
 
 export const getObjectSchema = z
   .object({
-    name: objectNameSchema
+    name: objectNameSchema,
+    modifiers: z.enum(["summary", "full"]).optional()
   })
   .strict();
 

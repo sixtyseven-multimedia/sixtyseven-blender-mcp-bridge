@@ -3541,80 +3541,87 @@
       }
     },
     {
-      "name": "blender_get_object",
-      "title": "Get Blender Object",
-      "description": "Return a detailed bounded summary for one exact Blender object name.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
+     "name": "blender_get_object",
+     "title": "Get Blender Object",
+     "description": "Return a detailed bounded summary for one exact Blender object name.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact Blender object name."
+       },
+       "modifiers": {
+        "type": "string",
+        "enum": [
+         "summary",
+         "full"
+        ]
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "additionalProperties": false
+     },
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+     },
+     "execution": {
+      "taskSupport": "forbidden"
+     },
+     "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "ok": {
+        "type": "boolean"
+       },
+       "request_id": {
+        "type": "string"
+       },
+       "result": {},
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "error": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Exact Blender object name."
-          }
+         "code": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "details": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {}
+         }
         },
         "required": [
-          "name"
+         "code",
+         "message"
         ],
         "additionalProperties": false
+       }
       },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false,
-        "idempotentHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
-      "outputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "request_id": {
-            "type": "string"
-          },
-          "result": {},
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "message": {
-                "type": "string"
-              },
-              "details": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
-              }
-            },
-            "required": [
-              "code",
-              "message"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "ok"
-        ],
-        "additionalProperties": false
-      }
+      "required": [
+       "ok"
+      ],
+      "additionalProperties": false
+     }
     },
     {
       "name": "blender_create_primitive",
