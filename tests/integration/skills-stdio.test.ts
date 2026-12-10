@@ -68,8 +68,9 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
   const catalog = (await child.reply("catalog")).result?.tools as unknown[];
   expect(catalog).toHaveLength(42);
+  // aca3810: the widget-only profile change updates this preview-enabled digest.
   expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
-    .toBe("9a796f04e3cd5fadfa58f79aa7da41bdbbad6a899b67328fa1a18aaa8fdbf64a");
+    .toBe("fbcb7faf59b388ecb2edacd089cb8d9f9e93db2663c20be86f09cc19a1aec2dc");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });
