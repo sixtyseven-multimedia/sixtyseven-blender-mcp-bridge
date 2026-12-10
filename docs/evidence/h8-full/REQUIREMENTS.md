@@ -30,6 +30,6 @@
 | R-P5-2 | verifiziert | Lochprofil, Kurvenpfad und Profilkurve, Rundung, Helix, geschlossener Pfad und Skalierungsstationen im Blender-Test. Grenzmessung und Vertragsgate bestanden. |
 | R-P5-3 | verifiziert | Additives Loft, analytisches Volumen im Blender-Test, negativer Konturfall und 20/20 Vertragsprüfungen. |
 | R-P6-1 | verifiziert | Blender-Sonde für lokale Mesh-Objekte, Parent-Rollback, Collections, Join, Material- und UV-Werte. Verlinkte Daten und nicht nachweisbar erhaltbare Attributlagen werden abgelehnt. |
-| R-P7-1 | offen | |
-| R-P7-2 | offen | |
-| P8 | offen | Gesamtregression, Doku, Skill-Entwürfe und Bericht |
+| R-P7-1 | optional, Gate offen | Schnittabfragen setzen die lokalen Gates P1–P6 voraus. |
+| R-P7-2 | optional, Gate offen | Kontaktabfragen setzen die lokalen Gates P1–P6 voraus. |
+| P8 | teilweise verifiziert | Windows-Regression, beide Versionsrichtungen, Werkzeugabgleich, Doku und Bericht sind vorhanden. Linux-Vergleich und Gesamtgate stehen aus. |

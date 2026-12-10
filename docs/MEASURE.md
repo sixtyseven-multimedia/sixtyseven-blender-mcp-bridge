@@ -59,3 +59,7 @@ Die Ausgangsmessung mit 2 × 250.000 getrennten Quads dauerte 43,289 s. Davon en
 | 50.000 | 3,566 s | 3,704 s | 2 BU Abstand |
 
 Für die Grundlast wurde die größte erfolgreiche getrennte Paarprobe als Grenze gewählt. Die koplanare Belastungsprobe bei derselben Grenze lief bis 9,013 s und endete an der kooperativen Zeitgrenze. Das 10-s-Ziel wurde in diesen Proben eingehalten. Dateihash und Szenenfingerabdruck blieben unverändert. [Rohmessungen und Phasen](evidence/h8-1a/measure-large-pair.json).
+
+## Auswahlhinweise im H8-Katalog
+
+Wo ein Analysebefund einen `selection_hint` liefert, kann `blender_select_elements` den Hinweis bei passender Mesh-Revision auflösen. Das Ergebnis gehört zur angefragten Geometrie. Verwende Hinweise aus einer Auswertung nur für eine Auswahl, deren Geometrie und Revision dazu passen.

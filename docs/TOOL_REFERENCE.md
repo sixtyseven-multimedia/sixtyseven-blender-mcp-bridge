@@ -179,3 +179,7 @@ Save a copy:
 ### H8.1a input diagnostics
 
 For Measure and Analyze Geometry, invalid input returns `VALIDATION_ERROR` with `details.issues`. Issues retain `path` and `message`. String enums can add the `allowed` values and at most one `closest` suggestion within the edit-distance threshold. Range issues can add the violated `bounds.min` or `bounds.max`. The structured result excludes the supplied invalid values.
+
+## Lokaler H8-Katalog
+
+Die Felder für die im lokalen H8-Stand angebotenen Auswahlen, Varianten und Körper stehen in [Auswahl](SELECTION.md) und [Modellieren](MODELING.md). `blender_get_status` nennt die angebotenen Fähigkeiten und geladenen Operationen. Die bestehenden Aufrufe für Modifier, Boolean und Loft behalten ihre bisherigen Vorgaben, wenn die neuen Felder fehlen.
