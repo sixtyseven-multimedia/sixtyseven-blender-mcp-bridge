@@ -15,14 +15,14 @@
 | R-P2-1 | verifiziert | Öffentlicher Leseaufruf, Blender-P1/P2-Probe, Katalog und Vertragstests. |
 | R-P2-2 | zurückgestellt | S2-Konflikt aus #485 blieb nach der vorgesehenen Wartezeit offen. Legacy all/indices bleibt bytegleich. |
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
-| R-P3-1 | offen | |
+| R-P3-1 | teilweise verifiziert | Weighted Normal im Blender-Hartflächenfall mit 56 Vertices und 54 Flächen. Übrige Erweiterungen offen. |
 | R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
 | R-P3-3 | offen | |
 | R-P3-4 | offen | |
 | R-P3-5 | offen | |
 | R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |
-| R-P3-7 | offen | |
-| R-P3-8 | offen | |
+| R-P3-7 | teilweise verifiziert | Weighted Normal in der Positivliste und analytische Probe bestanden. |
+| R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 120.556 / 115.809 Bytes. |
 | R-P4-1 | offen | |
 | R-P4-2 | offen | |
 | R-P4-3 | offen | |

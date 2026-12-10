@@ -1,129 +1,2363 @@
 {
   "tool": "add_modifier",
   "vectors": [
-    {"id": "add_modifier/positive/bevel.min", "expect": "accept", "kind": "positive", "variant": "bevel", "wire": {"width": 0.1, "segments": 1, "limit_method": "none", "object_name": "A", "modifier_type": "bevel"}, "args": {"object_name": "A", "modifier_type": "bevel"}},
-    {"id": "add_modifier/positive/bevel.max", "expect": "accept", "kind": "positive", "variant": "bevel", "wire": {"width": 0.2, "segments": 4, "limit_method": "angle", "object_name": "A", "modifier_type": "bevel", "modifier_name": "M"}, "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/positive/subdivision_surface.min", "expect": "accept", "kind": "positive", "variant": "subdivision_surface", "wire": {"levels_viewport": 1, "levels_render": 1, "subdivision_type": "catmull_clark", "object_name": "A", "modifier_type": "subdivision_surface"}, "args": {"object_name": "A", "modifier_type": "subdivision_surface"}},
-    {"id": "add_modifier/positive/subdivision_surface.max", "expect": "accept", "kind": "positive", "variant": "subdivision_surface", "wire": {"levels_viewport": 2, "levels_render": 3, "subdivision_type": "simple", "object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M"}, "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/positive/solidify.min", "expect": "accept", "kind": "positive", "variant": "solidify", "wire": {"thickness": 0.1, "offset": 0, "object_name": "A", "modifier_type": "solidify"}, "args": {"object_name": "A", "modifier_type": "solidify"}},
-    {"id": "add_modifier/positive/solidify.max", "expect": "accept", "kind": "positive", "variant": "solidify", "wire": {"thickness": -0.5, "offset": -1, "object_name": "A", "modifier_type": "solidify", "modifier_name": "M"}, "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -0.5, "offset": -1}},
-    {"id": "add_modifier/positive/mirror.min", "expect": "accept", "kind": "positive", "variant": "mirror", "wire": {"use_axis": [true, false, false], "merge": true, "merge_threshold": 0.001, "object_name": "A", "modifier_type": "mirror"}, "args": {"object_name": "A", "modifier_type": "mirror"}},
-    {"id": "add_modifier/positive/mirror.max", "expect": "accept", "kind": "positive", "variant": "mirror", "wire": {"use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "mirror_object_name": "B"}, "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/required/modifier_type", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "add_modifier/positive/bevel.min", "changed": ["modifier_type"], "args": {"object_name": "A"}},
-    {"id": "add_modifier/required/object_name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "add_modifier/positive/bevel.min", "changed": ["object_name"], "args": {"modifier_type": "bevel"}},
-    {"id": "add_modifier/type/levels_render", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": "1", "subdivision_type": "simple"}},
-    {"id": "add_modifier/null/levels_render", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": null, "subdivision_type": "simple"}},
-    {"id": "add_modifier/type/levels_viewport", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": "1", "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/null/levels_viewport", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": null, "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/type/limit_method", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["limit_method"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": 7}},
-    {"id": "add_modifier/enum/limit_method", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "add_modifier/positive/bevel.max", "changed": ["limit_method"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": "zz"}},
-    {"id": "add_modifier/null/limit_method", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/bevel.max", "changed": ["limit_method"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": null}},
-    {"id": "add_modifier/type/merge", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/mirror.max", "changed": ["merge"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": "true", "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/null/merge", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/mirror.max", "changed": ["merge"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": null, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/type/merge_threshold", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/mirror.max", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": "1", "mirror_object_name": "B"}},
-    {"id": "add_modifier/null/merge_threshold", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/mirror.max", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": null, "mirror_object_name": "B"}},
-    {"id": "add_modifier/type/mirror_object_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/mirror.max", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": 7}},
-    {"id": "add_modifier/null/mirror_object_name", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/mirror.max", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": null}},
-    {"id": "add_modifier/type/modifier_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": 7, "width": 0.2, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/null/modifier_name", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/bevel.max", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": null, "width": 0.2, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/type/modifier_type", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["modifier_type"], "args": {"object_name": "A", "modifier_type": 7, "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/enum/modifier_type", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "add_modifier/positive/bevel.max", "changed": ["modifier_type"], "args": {"object_name": "A", "modifier_type": "zz", "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/type/object_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["object_name"], "args": {"object_name": 7, "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/solidify.max", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -0.5, "offset": "1"}},
-    {"id": "add_modifier/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/solidify.max", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -0.5, "offset": null}},
-    {"id": "add_modifier/type/segments", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": "1", "limit_method": "angle"}},
-    {"id": "add_modifier/null/segments", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/bevel.max", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": null, "limit_method": "angle"}},
-    {"id": "add_modifier/type/subdivision_type", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["subdivision_type"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 3, "subdivision_type": 7}},
-    {"id": "add_modifier/enum/subdivision_type", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["subdivision_type"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 3, "subdivision_type": "zz"}},
-    {"id": "add_modifier/null/subdivision_type", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/subdivision_surface.max", "changed": ["subdivision_type"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 3, "subdivision_type": null}},
-    {"id": "add_modifier/type/thickness", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/solidify.max", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": "1", "offset": -1}},
-    {"id": "add_modifier/null/thickness", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/solidify.max", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": null, "offset": -1}},
-    {"id": "add_modifier/type/use_axis", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/mirror.max", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": "x", "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/null/use_axis", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/mirror.max", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": null, "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/type/width", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": "1", "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/null/width", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "add_modifier/positive/bevel.max", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": null, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/unknown/bevel", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "add_modifier/positive/bevel.min", "changed": ["zz_unknown"], "args": {"object_name": "A", "modifier_type": "bevel", "zz_unknown": 1}},
-    {"id": "add_modifier/unknown/subdivision_surface", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["zz_unknown"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "zz_unknown": 1}},
-    {"id": "add_modifier/unknown/solidify", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "add_modifier/positive/solidify.min", "changed": ["zz_unknown"], "args": {"object_name": "A", "modifier_type": "solidify", "zz_unknown": 1}},
-    {"id": "add_modifier/unknown/mirror", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "add_modifier/positive/mirror.min", "changed": ["zz_unknown"], "args": {"object_name": "A", "modifier_type": "mirror", "zz_unknown": 1}},
-    {"id": "add_modifier/limit/add_modifier.mirror.object_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "x", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.object_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.object_name.minLength/at", "changed": ["object_name"], "args": {"object_name": "", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.object_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": {"$chars": ["x", 128]}, "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.object_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.object_name.maxLength/at", "changed": ["object_name"], "args": {"object_name": {"$chars": ["x", 129]}, "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.modifier_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "x", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.modifier_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.modifier_name.minLength/at", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.modifier_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": {"$chars": ["x", 128]}, "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.modifier_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.modifier_name.maxLength/at", "changed": ["modifier_name"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": {"$chars": ["x", 129]}, "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "x"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.mirror_object_name.minLength/at", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": ""}},
-    {"id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": {"$chars": ["x", 128]}}},
-    {"id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.mirror_object_name.maxLength/at", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0.01, "mirror_object_name": {"$chars": ["x", 129]}}},
-    {"id": "add_modifier/limit/add_modifier.bevel.width.minimum/at", "expect": "accept", "kind": "boundary", "variant": "bevel", "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.width.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.bevel.width.minimum/at", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": -0.001, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.width.maximum/at", "expect": "accept", "kind": "boundary", "variant": "bevel", "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 10000, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.width.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.bevel.width.maximum/at", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 10000.001, "segments": 4, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.segments.minimum/at", "expect": "accept", "kind": "boundary", "variant": "bevel", "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 1, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.segments.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.bevel.segments.minimum/at", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 0, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.segments.maximum/at", "expect": "accept", "kind": "boundary", "variant": "bevel", "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 64, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.bevel.segments.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.bevel.segments.maximum/at", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "bevel", "modifier_name": "M", "width": 0.2, "segments": 65, "limit_method": "angle"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.minimum/at", "expect": "accept", "kind": "boundary", "variant": "subdivision_surface", "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 0, "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.minimum/at", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": -1, "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.maximum/at", "expect": "accept", "kind": "boundary", "variant": "subdivision_surface", "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 6, "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.maximum/at", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 7, "levels_render": 3, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.minimum/at", "expect": "accept", "kind": "boundary", "variant": "subdivision_surface", "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 0, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.minimum/at", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": -1, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.maximum/at", "expect": "accept", "kind": "boundary", "variant": "subdivision_surface", "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 6, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.maximum/at", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "modifier_name": "M", "levels_viewport": 2, "levels_render": 7, "subdivision_type": "simple"}},
-    {"id": "add_modifier/limit/add_modifier.solidify.thickness.minimum/at", "expect": "accept", "kind": "boundary", "variant": "solidify", "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -10000, "offset": -1}},
-    {"id": "add_modifier/limit/add_modifier.solidify.thickness.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.solidify.thickness.minimum/at", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -10000.001, "offset": -1}},
-    {"id": "add_modifier/limit/add_modifier.solidify.thickness.maximum/at", "expect": "accept", "kind": "boundary", "variant": "solidify", "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": 10000, "offset": -1}},
-    {"id": "add_modifier/limit/add_modifier.solidify.thickness.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.solidify.thickness.maximum/at", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": 10000.001, "offset": -1}},
-    {"id": "add_modifier/limit/add_modifier.solidify.offset.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/positive/solidify.max", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -0.5, "offset": -1.001}},
-    {"id": "add_modifier/limit/add_modifier.solidify.offset.maximum/at", "expect": "accept", "kind": "boundary", "variant": "solidify", "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -0.5, "offset": 1}},
-    {"id": "add_modifier/limit/add_modifier.solidify.offset.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.solidify.offset.maximum/at", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "solidify", "modifier_name": "M", "thickness": -0.5, "offset": 1.001}},
-    {"id": "add_modifier/limit/add_modifier.mirror.merge_threshold.minimum/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 0, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.merge_threshold.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.merge_threshold.minimum/at", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": -0.001, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.merge_threshold.maximum/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 100, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.merge_threshold.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.merge_threshold.maximum/at", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, false], "merge": false, "merge_threshold": 100.001, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/at", "expect": "accept", "kind": "boundary", "variant": "mirror", "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, true], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/at", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/limit/add_modifier.mirror.use_axis.maxItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/at", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "mirror", "modifier_name": "M", "use_axis": [true, true, true, true], "merge": false, "merge_threshold": 0.01, "mirror_object_name": "B"}},
-    {"id": "add_modifier/foreign/bevel+levels_viewport", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "bevel", "levels_viewport": 2}},
-    {"id": "add_modifier/foreign/bevel+levels_render", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "bevel", "levels_render": 3}},
-    {"id": "add_modifier/foreign/bevel+subdivision_type", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["subdivision_type"], "args": {"object_name": "A", "modifier_type": "bevel", "subdivision_type": "simple"}},
-    {"id": "add_modifier/foreign/bevel+thickness", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "bevel", "thickness": -0.5}},
-    {"id": "add_modifier/foreign/bevel+offset", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "bevel", "offset": -1}},
-    {"id": "add_modifier/foreign/bevel+use_axis", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "bevel", "use_axis": [true, true, false]}},
-    {"id": "add_modifier/foreign/bevel+merge", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["merge"], "args": {"object_name": "A", "modifier_type": "bevel", "merge": false}},
-    {"id": "add_modifier/foreign/bevel+merge_threshold", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "bevel", "merge_threshold": 0.01}},
-    {"id": "add_modifier/foreign/bevel+mirror_object_name", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/bevel.min", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "bevel", "mirror_object_name": "B"}},
-    {"id": "add_modifier/foreign/subdivision_surface+width", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "width": 0.2}},
-    {"id": "add_modifier/foreign/subdivision_surface+segments", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "segments": 4}},
-    {"id": "add_modifier/foreign/subdivision_surface+limit_method", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["limit_method"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "limit_method": "angle"}},
-    {"id": "add_modifier/foreign/subdivision_surface+thickness", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "thickness": -0.5}},
-    {"id": "add_modifier/foreign/subdivision_surface+offset", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "offset": -1}},
-    {"id": "add_modifier/foreign/subdivision_surface+use_axis", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "use_axis": [true, true, false]}},
-    {"id": "add_modifier/foreign/subdivision_surface+merge", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["merge"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "merge": false}},
-    {"id": "add_modifier/foreign/subdivision_surface+merge_threshold", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "merge_threshold": 0.01}},
-    {"id": "add_modifier/foreign/subdivision_surface+mirror_object_name", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/subdivision_surface.min", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "subdivision_surface", "mirror_object_name": "B"}},
-    {"id": "add_modifier/foreign/solidify+width", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "solidify", "width": 0.2}},
-    {"id": "add_modifier/foreign/solidify+segments", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "solidify", "segments": 4}},
-    {"id": "add_modifier/foreign/solidify+limit_method", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["limit_method"], "args": {"object_name": "A", "modifier_type": "solidify", "limit_method": "angle"}},
-    {"id": "add_modifier/foreign/solidify+levels_viewport", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "solidify", "levels_viewport": 2}},
-    {"id": "add_modifier/foreign/solidify+levels_render", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "solidify", "levels_render": 3}},
-    {"id": "add_modifier/foreign/solidify+subdivision_type", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["subdivision_type"], "args": {"object_name": "A", "modifier_type": "solidify", "subdivision_type": "simple"}},
-    {"id": "add_modifier/foreign/solidify+use_axis", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["use_axis"], "args": {"object_name": "A", "modifier_type": "solidify", "use_axis": [true, true, false]}},
-    {"id": "add_modifier/foreign/solidify+merge", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["merge"], "args": {"object_name": "A", "modifier_type": "solidify", "merge": false}},
-    {"id": "add_modifier/foreign/solidify+merge_threshold", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["merge_threshold"], "args": {"object_name": "A", "modifier_type": "solidify", "merge_threshold": 0.01}},
-    {"id": "add_modifier/foreign/solidify+mirror_object_name", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/solidify.min", "changed": ["mirror_object_name"], "args": {"object_name": "A", "modifier_type": "solidify", "mirror_object_name": "B"}},
-    {"id": "add_modifier/foreign/mirror+width", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["width"], "args": {"object_name": "A", "modifier_type": "mirror", "width": 0.2}},
-    {"id": "add_modifier/foreign/mirror+segments", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["segments"], "args": {"object_name": "A", "modifier_type": "mirror", "segments": 4}},
-    {"id": "add_modifier/foreign/mirror+limit_method", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["limit_method"], "args": {"object_name": "A", "modifier_type": "mirror", "limit_method": "angle"}},
-    {"id": "add_modifier/foreign/mirror+levels_viewport", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["levels_viewport"], "args": {"object_name": "A", "modifier_type": "mirror", "levels_viewport": 2}},
-    {"id": "add_modifier/foreign/mirror+levels_render", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["levels_render"], "args": {"object_name": "A", "modifier_type": "mirror", "levels_render": 3}},
-    {"id": "add_modifier/foreign/mirror+subdivision_type", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["subdivision_type"], "args": {"object_name": "A", "modifier_type": "mirror", "subdivision_type": "simple"}},
-    {"id": "add_modifier/foreign/mirror+thickness", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["thickness"], "args": {"object_name": "A", "modifier_type": "mirror", "thickness": -0.5}},
-    {"id": "add_modifier/foreign/mirror+offset", "expect": "reject", "kind": "rule", "rule": "R-UNION-FOREIGN-FIELD-add_modifier", "base": "add_modifier/positive/mirror.min", "changed": ["offset"], "args": {"object_name": "A", "modifier_type": "mirror", "offset": -1}},
-    {"id": "add_modifier/unhashable/modifier_type", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "add_modifier/positive/bevel.max", "changed": ["modifier_type"], "args": {"object_name": "A", "modifier_type": [], "modifier_name": "M", "width": 0.2, "segments": 4, "limit_method": "angle"}}
+    {
+      "id": "add_modifier/positive/bevel.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "bevel",
+      "wire": {
+        "width": 0.1,
+        "segments": 1,
+        "limit_method": "none",
+        "object_name": "A",
+        "modifier_type": "bevel"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel"
+      }
+    },
+    {
+      "id": "add_modifier/positive/bevel.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "bevel",
+      "wire": {
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle",
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/positive/subdivision_surface.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "subdivision_surface",
+      "wire": {
+        "levels_viewport": 1,
+        "levels_render": 1,
+        "subdivision_type": "catmull_clark",
+        "object_name": "A",
+        "modifier_type": "subdivision_surface"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface"
+      }
+    },
+    {
+      "id": "add_modifier/positive/subdivision_surface.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "subdivision_surface",
+      "wire": {
+        "levels_viewport": 2,
+        "levels_render": 3,
+        "subdivision_type": "simple",
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/positive/solidify.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "solidify",
+      "wire": {
+        "thickness": 0.1,
+        "offset": 0,
+        "object_name": "A",
+        "modifier_type": "solidify"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify"
+      }
+    },
+    {
+      "id": "add_modifier/positive/solidify.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "solidify",
+      "wire": {
+        "thickness": -0.5,
+        "offset": -1,
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -0.5,
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/positive/mirror.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "mirror",
+      "wire": {
+        "use_axis": [
+          true,
+          false,
+          false
+        ],
+        "merge": true,
+        "merge_threshold": 0.001,
+        "object_name": "A",
+        "modifier_type": "mirror"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror"
+      }
+    },
+    {
+      "id": "add_modifier/positive/mirror.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "mirror",
+      "wire": {
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "mirror_object_name": "B"
+      },
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/required/modifier_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "modifier_type"
+      ],
+      "args": {
+        "object_name": "A"
+      }
+    },
+    {
+      "id": "add_modifier/required/object_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "object_name"
+      ],
+      "args": {
+        "modifier_type": "bevel"
+      }
+    },
+    {
+      "id": "add_modifier/type/levels_render",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": "1",
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/null/levels_render",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": null,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/type/levels_viewport",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": "1",
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/null/levels_viewport",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": null,
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/type/limit_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": 7
+      }
+    },
+    {
+      "id": "add_modifier/enum/limit_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-ENUM",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "zz"
+      }
+    },
+    {
+      "id": "add_modifier/null/limit_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": null
+      }
+    },
+    {
+      "id": "add_modifier/type/merge",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "merge"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": "true",
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/null/merge",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "merge"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": null,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/type/merge_threshold",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": "1",
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/null/merge_threshold",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": null,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/type/mirror_object_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": 7
+      }
+    },
+    {
+      "id": "add_modifier/null/mirror_object_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": null
+      }
+    },
+    {
+      "id": "add_modifier/type/modifier_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "modifier_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": 7,
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/null/modifier_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "modifier_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": null,
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/type/modifier_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "modifier_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": 7,
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/enum/modifier_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-ENUM",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "modifier_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "zz",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/type/object_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "object_name"
+      ],
+      "args": {
+        "object_name": 7,
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/type/offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.max",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -0.5,
+        "offset": "1"
+      }
+    },
+    {
+      "id": "add_modifier/null/offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/solidify.max",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -0.5,
+        "offset": null
+      }
+    },
+    {
+      "id": "add_modifier/type/segments",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": "1",
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/null/segments",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": null,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/type/subdivision_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "subdivision_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 3,
+        "subdivision_type": 7
+      }
+    },
+    {
+      "id": "add_modifier/enum/subdivision_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-ENUM",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "subdivision_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 3,
+        "subdivision_type": "zz"
+      }
+    },
+    {
+      "id": "add_modifier/null/subdivision_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/subdivision_surface.max",
+      "changed": [
+        "subdivision_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 3,
+        "subdivision_type": null
+      }
+    },
+    {
+      "id": "add_modifier/type/thickness",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.max",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": "1",
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/null/thickness",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/solidify.max",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": null,
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/type/use_axis",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": "x",
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/null/use_axis",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/mirror.max",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": null,
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/type/width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": "1",
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/null/width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": null,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/unknown/bevel",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "add_modifier/unknown/subdivision_surface",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "add_modifier/unknown/solidify",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "add_modifier/unknown/mirror",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.object_name.minLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "x",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.object_name.minLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.object_name.minLength/at",
+      "changed": [
+        "object_name"
+      ],
+      "args": {
+        "object_name": "",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.object_name.maxLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": {
+          "$chars": [
+            "x",
+            128
+          ]
+        },
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.object_name.maxLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.object_name.maxLength/at",
+      "changed": [
+        "object_name"
+      ],
+      "args": {
+        "object_name": {
+          "$chars": [
+            "x",
+            129
+          ]
+        },
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.modifier_name.minLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "x",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.modifier_name.minLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.modifier_name.minLength/at",
+      "changed": [
+        "modifier_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.modifier_name.maxLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": {
+          "$chars": [
+            "x",
+            128
+          ]
+        },
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.modifier_name.maxLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.modifier_name.maxLength/at",
+      "changed": [
+        "modifier_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": {
+          "$chars": [
+            "x",
+            129
+          ]
+        },
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.minLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "x"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.minLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.mirror_object_name.minLength/at",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": ""
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.maxLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": {
+          "$chars": [
+            "x",
+            128
+          ]
+        }
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.mirror_object_name.maxLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.mirror_object_name.maxLength/at",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": {
+          "$chars": [
+            "x",
+            129
+          ]
+        }
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.width.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "bevel",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.width.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.bevel.width.minimum/at",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": -0.001,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.width.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "bevel",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 10000,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.width.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.bevel.width.maximum/at",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 10000.001,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.segments.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "bevel",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 1,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.segments.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.bevel.segments.minimum/at",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 0,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.segments.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "bevel",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 64,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.bevel.segments.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.bevel.segments.maximum/at",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 65,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "subdivision_surface",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 0,
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.minimum/at",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": -1,
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "subdivision_surface",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 6,
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_viewport.maximum/at",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 7,
+        "levels_render": 3,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "subdivision_surface",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 0,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.minimum/at",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": -1,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "subdivision_surface",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 6,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.subdivision_surface.levels_render.maximum/at",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "modifier_name": "M",
+        "levels_viewport": 2,
+        "levels_render": 7,
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.thickness.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "solidify",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -10000,
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.thickness.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.solidify.thickness.minimum/at",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -10000.001,
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.thickness.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "solidify",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": 10000,
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.thickness.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.solidify.thickness.maximum/at",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": 10000.001,
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.offset.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/positive/solidify.max",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -0.5,
+        "offset": -1.001
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.offset.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "solidify",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -0.5,
+        "offset": 1
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.solidify.offset.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.solidify.offset.maximum/at",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "modifier_name": "M",
+        "thickness": -0.5,
+        "offset": 1.001
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.merge_threshold.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 0,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.merge_threshold.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.merge_threshold.minimum/at",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": -0.001,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.merge_threshold.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 100,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.merge_threshold.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.merge_threshold.maximum/at",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          false
+        ],
+        "merge": false,
+        "merge_threshold": 100.001,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          true
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/at",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/limit/add_modifier.mirror.use_axis.maxItems/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "add_modifier/limit/add_modifier.mirror.use_axis.minItems/at",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "modifier_name": "M",
+        "use_axis": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "merge": false,
+        "merge_threshold": 0.01,
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+levels_viewport",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "levels_viewport": 2
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+levels_render",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "levels_render": 3
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+subdivision_type",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "subdivision_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+thickness",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "thickness": -0.5
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+offset",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+use_axis",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "use_axis": [
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+merge",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "merge"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "merge": false
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+merge_threshold",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "merge_threshold": 0.01
+      }
+    },
+    {
+      "id": "add_modifier/foreign/bevel+mirror_object_name",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/bevel.min",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+width",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "width": 0.2
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+segments",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "segments": 4
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+limit_method",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+thickness",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "thickness": -0.5
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+offset",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+use_axis",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "use_axis": [
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+merge",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "merge"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "merge": false
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+merge_threshold",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "merge_threshold": 0.01
+      }
+    },
+    {
+      "id": "add_modifier/foreign/subdivision_surface+mirror_object_name",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/subdivision_surface.min",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+width",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "width": 0.2
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+segments",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "segments": 4
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+limit_method",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+levels_viewport",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "levels_viewport": 2
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+levels_render",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "levels_render": 3
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+subdivision_type",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "subdivision_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+use_axis",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "use_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "use_axis": [
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+merge",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "merge"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "merge": false
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+merge_threshold",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "merge_threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "merge_threshold": 0.01
+      }
+    },
+    {
+      "id": "add_modifier/foreign/solidify+mirror_object_name",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/solidify.min",
+      "changed": [
+        "mirror_object_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "mirror_object_name": "B"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+width",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "width": 0.2
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+segments",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "segments": 4
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+limit_method",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+levels_viewport",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "levels_viewport"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "levels_viewport": 2
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+levels_render",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "levels_render"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "levels_render": 3
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+subdivision_type",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "subdivision_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "subdivision_type": "simple"
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+thickness",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "thickness"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "thickness": -0.5
+      }
+    },
+    {
+      "id": "add_modifier/foreign/mirror+offset",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier",
+      "base": "add_modifier/positive/mirror.min",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "offset": -1
+      }
+    },
+    {
+      "id": "add_modifier/unhashable/modifier_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.max",
+      "changed": [
+        "modifier_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": [],
+        "modifier_name": "M",
+        "width": 0.2,
+        "segments": 4,
+        "limit_method": "angle"
+      }
+    },
+    {
+      "id": "add_modifier/positive/weighted_normal.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "weighted_normal",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "mode": "face_area",
+        "weight": 50,
+        "threshold": 0.01,
+        "keep_sharp": true,
+        "face_influence": false
+      }
+    },
+    {
+      "id": "add_modifier/positive/weighted_normal.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "weighted_normal",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": "face_area_with_angle",
+        "weight": 100,
+        "threshold": 10,
+        "keep_sharp": false,
+        "face_influence": true
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": "face_area_with_angle",
+        "weight": 100,
+        "threshold": 10,
+        "keep_sharp": false,
+        "face_influence": true
+      }
+    },
+    {
+      "id": "add_modifier/type/mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/weighted_normal.max",
+      "changed": [
+        "mode"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": [
+          0
+        ],
+        "weight": 100,
+        "threshold": 10,
+        "keep_sharp": false,
+        "face_influence": true
+      }
+    },
+    {
+      "id": "add_modifier/type/weight",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/weighted_normal.max",
+      "changed": [
+        "weight"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": "face_area_with_angle",
+        "weight": [
+          0
+        ],
+        "threshold": 10,
+        "keep_sharp": false,
+        "face_influence": true
+      }
+    },
+    {
+      "id": "add_modifier/type/threshold",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/weighted_normal.max",
+      "changed": [
+        "threshold"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": "face_area_with_angle",
+        "weight": 100,
+        "threshold": [
+          0
+        ],
+        "keep_sharp": false,
+        "face_influence": true
+      }
+    },
+    {
+      "id": "add_modifier/type/keep_sharp",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/weighted_normal.max",
+      "changed": [
+        "keep_sharp"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": "face_area_with_angle",
+        "weight": 100,
+        "threshold": 10,
+        "keep_sharp": [
+          0
+        ],
+        "face_influence": true
+      }
+    },
+    {
+      "id": "add_modifier/type/face_influence",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/weighted_normal.max",
+      "changed": [
+        "face_influence"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weighted_normal",
+        "modifier_name": "M",
+        "mode": "face_area_with_angle",
+        "weight": 100,
+        "threshold": 10,
+        "keep_sharp": false,
+        "face_influence": [
+          0
+        ]
+      }
+    }
   ]
 }

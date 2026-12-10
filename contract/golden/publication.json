@@ -4180,115 +4180,154 @@
    "title": "Add Blender Modifier",
    "description": "Add one allowlisted typed modifier to an exact Blender object.",
    "inputSchema": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-       "object_name",
-       "modifier_type"
-     ],
-     "properties": {
-       "object_name": {
-         "type": "string",
-         "minLength": 1,
-         "maxLength": 128,
-         "description": "Exact Blender object name."
-       },
-       "modifier_type": {
-         "type": "string",
-         "enum": [
-           "bevel",
-           "subdivision_surface",
-           "solidify",
-           "mirror"
-         ]
-       },
-       "modifier_name": {
-         "type": "string",
-         "minLength": 1,
-         "maxLength": 128
-       },
-       "width": {
-         "type": "number",
-         "minimum": 0,
-         "maximum": 10000,
-         "description": "bevel: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":0.1}}"
-       },
-       "segments": {
-         "type": "integer",
-         "minimum": 1,
-         "maximum": 64,
-         "description": "bevel: optional, default 1. Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":1}}"
-       },
-       "limit_method": {
-         "type": "string",
-         "enum": [
-           "none",
-           "angle",
-           "weight"
-         ],
-         "description": "bevel: optional, default \"none\". Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":\"none\"}}"
-       },
-       "levels_viewport": {
-         "type": "integer",
-         "minimum": 0,
-         "maximum": 6,
-         "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}"
-       },
-       "levels_render": {
-         "type": "integer",
-         "minimum": 0,
-         "maximum": 6,
-         "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}"
-       },
-       "subdivision_type": {
-         "type": "string",
-         "enum": [
-           "catmull_clark",
-           "simple"
-         ],
-         "description": "subdivision_surface: optional, default \"catmull_clark\". Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":\"catmull_clark\"}}"
-       },
-       "thickness": {
-         "type": "number",
-         "minimum": -10000,
-         "maximum": 10000,
-         "description": "solidify: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0.1}}"
-       },
-       "offset": {
-         "type": "number",
-         "minimum": -1,
-         "maximum": 1,
-         "description": "solidify: optional, default 0. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0}}"
-       },
-       "use_axis": {
-         "type": "array",
-         "items": {
-           "type": "boolean"
-         },
-         "minItems": 3,
-         "maxItems": 3,
-         "description": "mirror: optional, default [true,false,false]. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":[true,false,false]}}"
-       },
-       "merge": {
-         "type": "boolean",
-         "description": "mirror: optional, default true. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":true}}"
-       },
-       "merge_threshold": {
-         "type": "number",
-         "minimum": 0,
-         "maximum": 100,
-         "description": "mirror: optional, default 0.001. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":0.001}}"
-       },
-       "mirror_object_name": {
-         "type": "string",
-         "minLength": 1,
-         "maxLength": 128,
-         "description": "Exact Blender object name. mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}"
-       }
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "object_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Exact Blender object name."
      },
-     "$schema": "http://json-schema.org/draft-07/schema#"
+     "modifier_type": {
+      "type": "string",
+      "enum": [
+       "bevel",
+       "subdivision_surface",
+       "solidify",
+       "weighted_normal",
+       "mirror"
+      ]
+     },
+     "modifier_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "width": {
+      "description": "bevel: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":0.1}}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+     },
+     "segments": {
+      "description": "bevel: optional, default 1. Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":1}}",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+     },
+     "limit_method": {
+      "description": "bevel: optional, default \"none\". Omit for other variants. Variants(modifier_type): {\"bevel\":{\"default\":\"none\"}}",
+      "type": "string",
+      "enum": [
+       "none",
+       "angle",
+       "weight"
+      ]
+     },
+     "levels_viewport": {
+      "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "levels_render": {
+      "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "subdivision_type": {
+      "description": "subdivision_surface: optional, default \"catmull_clark\". Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":\"catmull_clark\"}}",
+      "type": "string",
+      "enum": [
+       "catmull_clark",
+       "simple"
+      ]
+     },
+     "thickness": {
+      "description": "solidify: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0.1}}",
+      "type": "number",
+      "minimum": -10000,
+      "maximum": 10000
+     },
+     "offset": {
+      "description": "solidify: optional, default 0. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0}}",
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+     },
+     "mode": {
+      "description": "weighted_normal: optional, default \"face_area\". Omit for other variants. Variants(modifier_type): {\"weighted_normal\":{\"default\":\"face_area\"}}",
+      "type": "string",
+      "enum": [
+       "face_area",
+       "corner_angle",
+       "face_area_with_angle"
+      ]
+     },
+     "weight": {
+      "description": "weighted_normal: optional, default 50. Omit for other variants. Variants(modifier_type): {\"weighted_normal\":{\"default\":50}}",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "threshold": {
+      "description": "weighted_normal: optional, default 0.01. Omit for other variants. Variants(modifier_type): {\"weighted_normal\":{\"default\":0.01}}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "keep_sharp": {
+      "description": "weighted_normal: optional, default true. Omit for other variants. Variants(modifier_type): {\"weighted_normal\":{\"default\":true}}",
+      "type": "boolean"
+     },
+     "face_influence": {
+      "description": "weighted_normal: optional, default false. Omit for other variants. Variants(modifier_type): {\"weighted_normal\":{\"default\":false}}",
+      "type": "boolean"
+     },
+     "use_axis": {
+      "description": "mirror: optional, default [true,false,false]. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":[true,false,false]}}",
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "boolean"
+      }
+     },
+     "merge": {
+      "description": "mirror: optional, default true. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":true}}",
+      "type": "boolean"
+     },
+     "merge_threshold": {
+      "description": "mirror: optional, default 0.001. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":0.001}}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "mirror_object_name": {
+      "description": "Exact Blender object name. mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     }
+    },
+    "required": [
+     "object_name",
+     "modifier_type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
    },
    "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "ok": {
@@ -4331,16 +4370,7 @@
     "required": [
      "ok"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
-   },
-   "annotations": {
-    "readOnlyHint": false,
-    "destructiveHint": false,
-    "openWorldHint": false
-   },
-   "execution": {
-    "taskSupport": "forbidden"
    }
   },
   {
@@ -11878,6 +11908,60 @@
        "type": "number",
        "minimum": -1,
        "maximum": 1
+      }
+     },
+     "required": [
+      "object_name",
+      "modifier_type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "object_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128,
+       "description": "Exact Blender object name."
+      },
+      "modifier_type": {
+       "type": "string",
+       "const": "weighted_normal"
+      },
+      "modifier_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "mode": {
+       "default": "face_area",
+       "type": "string",
+       "enum": [
+        "face_area",
+        "corner_angle",
+        "face_area_with_angle"
+       ]
+      },
+      "weight": {
+       "default": 50,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      },
+      "threshold": {
+       "default": 0.01,
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10
+      },
+      "keep_sharp": {
+       "default": true,
+       "type": "boolean"
+      },
+      "face_influence": {
+       "default": false,
+       "type": "boolean"
       }
      },
      "required": [

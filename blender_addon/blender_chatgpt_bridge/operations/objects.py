@@ -161,6 +161,10 @@ def set_visibility(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     return {"name": obj.name, "hide_viewport": bool(obj.hide_viewport), "hide_render": bool(obj.hide_render)}
 
 
+def bpy_object_is_linked(obj):
+    return bool(obj.library or obj.override_library or obj.data.library or obj.data.override_library)
+
+
 def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     obj = _get_object(args["object_name"])
     modifier_type = args["modifier_type"]
@@ -169,12 +173,36 @@ def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         "subdivision_surface": "SUBSURF",
         "solidify": "SOLIDIFY",
         "mirror": "MIRROR",
+        "weighted_normal": "WEIGHTED_NORMAL",
     }
     mirror_object_name = args.get("mirror_object_name")
     mirror_object = None
     if modifier_type == "mirror" and mirror_object_name:
         mirror_object = _get_object(mirror_object_name)
     modifier_name = args.get("modifier_name") or modifier_type
+    if modifier_type == "weighted_normal":
+        from .mesh import _bounds
+        from ..modifier_details import describe_modifiers
+        from ..transaction import Journal
+
+        if obj.type != "MESH" or obj.mode != "OBJECT" or bpy_object_is_linked(obj):
+            raise BridgeError("GEOMETRY_REJECTED", "Weighted Normal requires a local mesh in Object Mode.", status=409)
+        _bounds(obj.data)
+        if len(obj.data.loops) > 400_000:
+            raise BridgeError("BUDGET_EXCEEDED", "Weighted Normal exceeds the corner budget.", status=409)
+        with Journal() as journal:
+            modifier = obj.modifiers.new(modifier_name, "WEIGHTED_NORMAL")
+            journal.rollback_with(modifier.name, lambda: obj.modifiers.remove(modifier))
+            modifier.mode = args["mode"].upper()
+            modifier.weight = args["weight"]
+            modifier.thresh = args["threshold"]
+            modifier.keep_sharp = args["keep_sharp"]
+            modifier.use_face_influence = args["face_influence"]
+            result = describe_modifiers(obj, True)[-1]
+            journal.note_change("modified", obj.name)
+            result["changes"] = journal.changes()
+            journal.commit()
+            return result
     modifier = obj.modifiers.new(modifier_name, blender_types[modifier_type])
     if modifier_type == "bevel":
         modifier.width = args["width"]

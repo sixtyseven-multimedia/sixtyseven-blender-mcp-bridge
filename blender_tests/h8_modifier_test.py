@@ -45,3 +45,38 @@ assert "parameters" not in full["modifiers"][1]
 print("PASS: bounded modifier summary/full readback")
 if "--" not in sys.argv:
     print("PASS: original Boolean and all solver choices")
+
+# A bevelled cube has large panels separated by narrow bevel faces. Weighted
+# normals must alter smooth corner normals without altering evaluated topology.
+weighted = first.copy()
+weighted.name = "HardSurface"
+weighted.data = first.data.copy()
+scene.collection.objects.link(weighted)
+weighted.modifiers.clear()
+bevel = weighted.modifiers.new("Edge break", "BEVEL")
+bevel.width = 0.1
+bevel.segments = 2
+for polygon in weighted.data.polygons:
+    polygon.use_smooth = True
+
+def evaluated_snapshot():
+    graph = bpy.context.evaluated_depsgraph_get()
+    proxy = weighted.evaluated_get(graph)
+    data = proxy.to_mesh()
+    try:
+        return (len(data.vertices), len(data.polygons), [tuple(normal.vector) for normal in data.corner_normals])
+    finally:
+        proxy.to_mesh_clear()
+
+before = evaluated_snapshot()
+base = read(weighted.name)["revision"]
+result = dispatch("add_modifier", {"object_name": weighted.name, "modifier_type": "weighted_normal"}, context)
+assert result["changes"]["modified"] == [weighted.name], result
+assert weighted.modifiers[-1].type == "WEIGHTED_NORMAL"
+after = evaluated_snapshot()
+assert before[:2] == after[:2] == (8 * 7, 6 + 12 * 2 + 8 * 3), (before[:2], after[:2])
+assert any(math.dist(a, b) > 0.05 for a, b in zip(before[2], after[2]))
+assert read(weighted.name)["revision"] == base
+stats = dispatch("analyze_geometry", {"name": weighted.name, "evaluated": True}, context)
+assert stats["closed_oriented"], stats
+print("PASS: weighted normal changes corner normals while preserving topology")

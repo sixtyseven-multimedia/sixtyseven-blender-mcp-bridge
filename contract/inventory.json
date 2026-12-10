@@ -373,6 +373,26 @@
             "default": 0.001
           },
           "mirror_object_name": "optional"
+        },
+        "weighted_normal": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "mode": {
+            "default": "face_area"
+          },
+          "weight": {
+            "default": 50
+          },
+          "threshold": {
+            "default": 0.01
+          },
+          "keep_sharp": {
+            "default": true
+          },
+          "face_influence": {
+            "default": false
+          }
         }
       }
     },

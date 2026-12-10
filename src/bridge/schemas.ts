@@ -287,6 +287,18 @@ export const addModifierSchema = z
     z
       .object({
         object_name: objectNameSchema,
+        modifier_type: z.literal("weighted_normal"),
+        modifier_name: nameSchema.optional(),
+        mode: z.enum(["face_area", "corner_angle", "face_area_with_angle"]).default("face_area"),
+        weight: z.number().int().min(1).max(100).default(50),
+        threshold: boundedNumber(0, 10).default(0.01),
+        keep_sharp: z.boolean().default(true),
+        face_influence: z.boolean().default(false)
+      })
+      .strict(),
+    z
+      .object({
+        object_name: objectNameSchema,
         modifier_type: z.literal("mirror"),
         modifier_name: nameSchema.optional(),
         use_axis: z.array(z.boolean()).length(3).default([true, false, false]),

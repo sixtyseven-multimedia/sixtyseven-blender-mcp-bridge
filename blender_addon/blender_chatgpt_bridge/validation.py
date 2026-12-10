@@ -448,13 +448,14 @@ def _world(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
-    modifier_type = _enum(args.get("modifier_type"), "modifier_type", {"bevel", "subdivision_surface", "solidify", "mirror"})
+    modifier_type = _enum(args.get("modifier_type"), "modifier_type", {"bevel", "subdivision_surface", "solidify", "mirror", "weighted_normal"})
     common = {"object_name", "modifier_type", "modifier_name"}
     allowed = {
         "bevel": {"width", "segments", "limit_method"},
         "subdivision_surface": {"levels_viewport", "levels_render", "subdivision_type"},
         "solidify": {"thickness", "offset"},
         "mirror": {"use_axis", "merge", "merge_threshold", "mirror_object_name"},
+        "weighted_normal": {"mode", "weight", "threshold", "keep_sharp", "face_influence"},
     }
     _allowed(args, common | allowed[modifier_type])
     result: dict[str, Any] = {"object_name": _name(args.get("object_name"), "object_name"), "modifier_type": modifier_type}
@@ -471,6 +472,14 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
     elif modifier_type == "solidify":
         result["thickness"] = _number(args.get("thickness"), "thickness", -10000, 10000, 0.1)
         result["offset"] = _number(args.get("offset"), "offset", -1, 1, 0)
+    elif modifier_type == "weighted_normal":
+        result.update(
+            mode=_enum(args.get("mode"), "mode", {"face_area", "corner_angle", "face_area_with_angle"}, "face_area"),
+            weight=_int(args.get("weight"), "weight", 1, 100, 50),
+            threshold=_number(args.get("threshold"), "threshold", 0, 10, 0.01),
+            keep_sharp=_bool(args.get("keep_sharp"), True),
+            face_influence=_bool(args.get("face_influence"), False),
+        )
     else:
         axis = args.get("use_axis", [True, False, False])
         if not isinstance(axis, list) or len(axis) != 3 or not all(isinstance(item, bool) for item in axis):
