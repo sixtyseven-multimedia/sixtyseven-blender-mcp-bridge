@@ -1,0 +1,33 @@
+{
+  "blender": "5.3.0",
+  "faces_per_object": 250000,
+  "repetitions": 1,
+  "layout": "parallel open XY grids separated by 2 BU",
+  "results": {
+    "distance": {
+      "seconds": 43.079971,
+      "response": {
+        "id": "distance",
+        "type": "distance",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair work budget."
+        }
+      }
+    },
+    "intersects": {
+      "seconds": 42.995108,
+      "response": {
+        "id": "intersects",
+        "type": "intersects",
+        "ok": false,
+        "error": {
+          "code": "BUDGET_EXCEEDED",
+          "message": "Measure request exceeds its pair work budget."
+        }
+      }
+    }
+  },
+  "scene_fingerprint_unchanged": true
+}

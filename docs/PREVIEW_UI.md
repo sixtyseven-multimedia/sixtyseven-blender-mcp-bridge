@@ -21,7 +21,7 @@ The tool publishes only bounded numeric metadata, MIME type, a UUID request ID a
 
 Each UI instance has its own image hash, uploaded file ID and state. A successful upload followed by an unconfirmed state update is shown separately. Clicking retry reuses that file ID. Reload restores a readable matching widget state; it never triggers an upload. A session-storage marker is only a warning about a possible previous transfer, not proof of successful sharing. If storage is unavailable and widget state cannot be written/read, the file ID may be lost after reload; the next explicit upload may duplicate a transfer. Missing image data is shown as unavailable, not as a persistence success.
 
-Hosts without the required ChatGPT functions can display the image but cannot share it this way. Use `blender_render_preview` when native MCP image output is appropriate. Model perception of that native output also depends on the client.
+Hosts without the required ChatGPT functions can display the image but cannot share it this way. Use `blender_render_preview` when native MCP image output is appropriate. Model perception of that native output also depends on the client. On 10 December 2026 Chatty received metadata only from a 1024 px native render, while the 2048 px JPEG shared through the widget reached the model.
 
 ## Known compatibility limits
 

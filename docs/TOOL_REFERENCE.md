@@ -22,7 +22,8 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_remove_modifier` | destructive | exact object and modifier name |
 | `blender_get_mesh` | read-only | exact `name`, `domain`, `offset`, `limit` |
 | `blender_evaluate_mesh` | read-only | exact `name`, `domain`, `offset`, `limit` |
-| `blender_analyze_geometry` | read-only | exact `name`, optional `evaluated` |
+| `blender_analyze_geometry` | read-only | exact `name`, optional `evaluated` and up to seven optional `checks` |
+| `blender_measure` | read-only | up to 16 world-space queries in evaluated or base geometry. Each query reports a result or error. See [Measure](MEASURE.md). |
 | `blender_edit_mesh` | write | source `name`, unused `new_name`, `expected_revision`, `operation`, and [operation settings](#mesh-edit-settings) |
 | `blender_delete_objects` | destructive | 1-50 exact names; literal matching |
 | `blender_render_preview` | read-only | 64-2048 width/height, max 4,194,304 pixels, max 64 samples |
@@ -174,3 +175,7 @@ Save a copy:
 ```json
 {"relative_path":"exports/scene-copy.blend","create_directories":true}
 ```
+
+### H8.1a input diagnostics
+
+For Measure and Analyze Geometry, invalid input returns `VALIDATION_ERROR` with `details.issues`. Issues retain `path` and `message`. String enums can add the `allowed` values and at most one `closest` suggestion within the edit-distance threshold. Range issues can add the violated `bounds.min` or `bounds.max`. The structured result excludes the supplied invalid values.
