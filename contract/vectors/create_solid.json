@@ -1,0 +1,419 @@
+{
+  "tool": "create_solid",
+  "vectors": [
+    {
+      "id": "create_solid/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "name": "A",
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "flat",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "radius": 0,
+          "segments": 6,
+          "wall_thickness": 1
+        }
+      }
+    },
+    {
+      "id": "create_solid/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_solid/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_solid/type/solid",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "solid"
+      ],
+      "args": {
+        "name": "A",
+        "solid": 5,
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_solid/required/solid",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "solid"
+      ],
+      "args": {
+        "name": "A",
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_solid/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "location": 5
+      }
+    },
+    {
+      "id": "create_solid/type/shading",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "shading"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "shading": 5
+      }
+    },
+    {
+      "id": "create_solid/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_solid/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_solid/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": 5
+      }
+    },
+    {
+      "id": "create_solid/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a"
+      }
+    },
+    {
+      "id": "create_solid/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "create_solid/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "rounded_box",
+          "size": [
+            4,
+            4,
+            4
+          ],
+          "wall_thickness": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "zz_unknown": 5
+      }
+    },
+    {
+      "id": "create_solid/positive/revolve",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "revolve",
+          "profile": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "name": "A",
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "flat",
+        "solid": {
+          "kind": "revolve",
+          "profile": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "segments": 64,
+          "close_profile": false
+        }
+      }
+    },
+    {
+      "id": "create_solid/positive/extrude_outline",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "solid": {
+          "kind": "extrude_outline",
+          "outline": [
+            {
+              "point": [
+                0,
+                0
+              ]
+            },
+            {
+              "point": [
+                2,
+                0
+              ]
+            },
+            {
+              "point": [
+                2,
+                2
+              ]
+            }
+          ],
+          "height": 1
+        },
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "name": "A",
+        "operation_id": "create-solid-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "flat",
+        "solid": {
+          "kind": "extrude_outline",
+          "outline": [
+            {
+              "point": [
+                0,
+                0
+              ],
+              "arc_deg": 0
+            },
+            {
+              "point": [
+                2,
+                0
+              ],
+              "arc_deg": 0
+            },
+            {
+              "point": [
+                2,
+                2
+              ],
+              "arc_deg": 0
+            }
+          ],
+          "holes": [],
+          "height": 1,
+          "max_chord_error": 0.001
+        }
+      }
+    }
+  ]
+}

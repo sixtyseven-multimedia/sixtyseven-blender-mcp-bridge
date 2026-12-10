@@ -3,8 +3,8 @@
     "baseline-expectation.json": "67f3ca1cdaf147f7dc0d19c11f852f7359a997a5fa7843a5c3046eb1e3a52ac7",
     "expander-selftest.json": "7e2266eee6c9cdd27c7376d523291f2ca35ad521ad6dd91fafcf2afce1700962",
     "gap-register.json": "a3e62257fa303758d1e3ea339a131d579c6515c35b53cc9648aace719e2b37fc",
-    "golden/publication.json": "c628a9f89cf8f55fb11861b5fa992bba4278355fbb7e82487523aee250f6aea1",
-    "inventory.json": "befb31dd4eb7f23cd4c0f93c36f022d3ee4bff4108a74da6a1d11b82164431f4",
+    "golden/publication.json": "9f0ce4524e55e01687839ee785982f6fa693db009c79fa6b93343830616e01ab",
+    "inventory.json": "ad94f214d56b4f03b1a3dd418a81255fa58fc97f7d8efd7ef91b7a6c5f3ba2b2",
     "limits.json": "34b78d728463806dae2fde9e5089f99cde8e3656aca796d68441d8819d838325",
     "python-deviations.json": "654ea888724c3ac9fb48628af3102a545055ae80a927886abc7501987f660db6",
     "reference-publication.json": "776915f6a30b4140e8d1a1d4d2954d8a5dfda71ca70a06c2325395e0f22cf82a",
@@ -50,7 +50,8 @@
     "vectors/sweep_custom_profile.json": "fc9f98154fafbf6bbcb2a767702a80e797376bd92bd2584ba7e00e7cf588c661",
     "vectors/sweep_profile.json": "51c2458bda3c5f2b67e5c93fc1891185d2f48a8c4085efda5c3249c6e67db7cb",
     "vectors/update_light.json": "abd42599ccacb44fb295cfae34cda53570829a5fb3d99568d71f3c6d49387446",
-    "vectors/tag_elements.json": "b4af742d6096a333fa3d40edd29dbc1f8604dceb3824b843f4e4d85d4a26edf2"
+    "vectors/tag_elements.json": "b4af742d6096a333fa3d40edd29dbc1f8604dceb3824b843f4e4d85d4a26edf2",
+    "vectors/create_solid.json": "a49373503db5bd9a97b979210bd69a9fb833080793761da15d64d6ca28ce9f86"
   },
   "vectorCounts": {
     "add_modifier": 124,
@@ -94,6 +95,7 @@
     "update_light": 64,
     "get_operation_status": 5,
     "select_elements": 9,
-    "tag_elements": 20
+    "tag_elements": 20,
+    "create_solid": 14
   }
 }

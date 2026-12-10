@@ -13,9 +13,24 @@
       {
         "quads": 52900,
         "elements": 424121,
-        "seconds": 7e-05,
+        "seconds": 7E-05,
         "error": "BUDGET_EXCEEDED"
       }
     ]
+  },
+  "create_solid": {
+    "dense_shell": {
+      "faces": 52272,
+      "seconds": 1.469451899989508
+    },
+    "oversized_revolution": {
+      "error": "BUDGET_EXCEEDED",
+      "seconds": 0.14201540010981262
+    },
+    "output_limits": {
+      "vertices": 65536,
+      "outline_points": 1024,
+      "faces": 65536
+    }
   }
 }

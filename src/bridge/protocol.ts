@@ -60,6 +60,7 @@ export const operationNames = [
   "measure",
   "select_elements",
   "tag_elements",
+  "create_solid",
   "boolean",
   "create_curve",
   "get_curve",

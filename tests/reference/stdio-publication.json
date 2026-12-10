@@ -16,6 +16,426 @@
   },
   "tools": [
    {
+    "name": "blender_create_solid",
+    "title": "Create a modeled solid",
+    "description": "Create a mesh from an extruded outline with holes, a revolved radius-height profile, or a rounded box. Outline arcs and curved surfaces are tessellated. Use caps or a closed profile for a closed revolution. A hollow rounded box has a separate inward-oriented cavity shell.",
+    "inputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "operation_id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "expected_session_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "location": {
+       "default": [
+        0,
+        0,
+        0
+       ],
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+       }
+      },
+      "shading": {
+       "default": "flat",
+       "type": "string",
+       "enum": [
+        "flat",
+        "smooth"
+       ]
+      },
+      "solid": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "extrude_outline"
+          },
+          "outline": {
+           "minItems": 3,
+           "maxItems": 256,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "point": {
+              "type": "array",
+              "items": [
+               {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               },
+               {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+             },
+             "arc_deg": {
+              "default": 0,
+              "type": "number",
+              "minimum": -179,
+              "maximum": 179
+             }
+            },
+            "required": [
+             "point"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "holes": {
+           "default": [],
+           "maxItems": 16,
+           "type": "array",
+           "items": {
+            "minItems": 3,
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "point": {
+               "type": "array",
+               "items": [
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                },
+                {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               ],
+               "additionalItems": false,
+               "minItems": 2,
+               "maxItems": 2
+              },
+              "arc_deg": {
+               "default": 0,
+               "type": "number",
+               "minimum": -179,
+               "maximum": 179
+              }
+             },
+             "required": [
+              "point"
+             ],
+             "additionalProperties": false
+            }
+           }
+          },
+          "height": {
+           "type": "number",
+           "minimum": 0.00001,
+           "maximum": 1000000
+          },
+          "max_chord_error": {
+           "default": 0.001,
+           "type": "number",
+           "minimum": 0.00001,
+           "maximum": 1
+          },
+          "hole_pattern": {
+           "type": "object",
+           "properties": {
+            "origin": {
+             "type": "array",
+             "items": [
+              {
+               "type": "number",
+               "minimum": -1000000,
+               "maximum": 1000000
+              },
+              {
+               "type": "number",
+               "minimum": -1000000,
+               "maximum": 1000000
+              }
+             ],
+             "additionalItems": false,
+             "minItems": 2,
+             "maxItems": 2
+            },
+            "spacing": {
+             "type": "array",
+             "items": [
+              {
+               "type": "number",
+               "minimum": 0.00001,
+               "maximum": 1000000
+              },
+              {
+               "type": "number",
+               "minimum": 0.00001,
+               "maximum": 1000000
+              }
+             ],
+             "additionalItems": false,
+             "minItems": 2,
+             "maxItems": 2
+            },
+            "rows": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 8
+            },
+            "columns": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 8
+            },
+            "radius": {
+             "type": "number",
+             "minimum": 0.00001,
+             "maximum": 1000000
+            },
+            "segments": {
+             "default": 24,
+             "type": "integer",
+             "minimum": 8,
+             "maximum": 64
+            }
+           },
+           "required": [
+            "origin",
+            "spacing",
+            "rows",
+            "columns",
+            "radius"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "kind",
+          "outline",
+          "height"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "revolve"
+          },
+          "profile": {
+           "minItems": 2,
+           "maxItems": 256,
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": [
+             {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+             },
+             {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+             }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+           }
+          },
+          "segments": {
+           "default": 64,
+           "type": "integer",
+           "minimum": 8,
+           "maximum": 256
+          },
+          "close_profile": {
+           "default": false,
+           "type": "boolean"
+          },
+          "caps": {
+           "type": "boolean"
+          },
+          "radial_modulation": {
+           "type": "object",
+           "properties": {
+            "amplitude": {
+             "type": "number",
+             "minimum": 0,
+             "maximum": 0.9
+            },
+            "cycles": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 32
+            },
+            "phase_deg": {
+             "default": 0,
+             "type": "number",
+             "minimum": -360,
+             "maximum": 360
+            }
+           },
+           "required": [
+            "amplitude",
+            "cycles"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "kind",
+          "profile"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "rounded_box"
+          },
+          "size": {
+           "type": "array",
+           "items": [
+            {
+             "type": "number",
+             "minimum": 0.00001,
+             "maximum": 1000000
+            },
+            {
+             "type": "number",
+             "minimum": 0.00001,
+             "maximum": 1000000
+            },
+            {
+             "type": "number",
+             "minimum": 0.00001,
+             "maximum": 1000000
+            }
+           ],
+           "additionalItems": false,
+           "minItems": 3,
+           "maxItems": 3
+          },
+          "radius": {
+           "default": 0,
+           "type": "number",
+           "minimum": 0,
+           "maximum": 500000
+          },
+          "segments": {
+           "default": 6,
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 32
+          },
+          "wall_thickness": {
+           "type": "number",
+           "minimum": 0.00001,
+           "maximum": 500000
+          }
+         },
+         "required": [
+          "kind",
+          "size"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "operation_id",
+      "expected_session_id",
+      "solid"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    },
+    "outputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {
+      "ok": {
+       "type": "boolean"
+      },
+      "request_id": {
+       "type": "string"
+      },
+      "result": {},
+      "warnings": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "error": {
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "details": {
+         "type": "object",
+         "propertyNames": {
+          "type": "string"
+         },
+         "additionalProperties": {}
+        }
+       },
+       "required": [
+        "code",
+        "message"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "ok"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
     "name": "blender_tag_elements",
     "title": "Tag mesh elements",
     "description": "Set, extend or subtract a named mesh tag using a bounded selection. Requires current geometry and tag revisions plus the bridge session and an operation ID. Tags are boolean attributes and do not change the mesh geometry.",

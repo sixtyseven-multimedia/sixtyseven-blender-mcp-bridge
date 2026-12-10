@@ -26,7 +26,7 @@
 | R-P4-1 | offen | |
 | R-P4-2 | offen | |
 | R-P4-3 | offen | |
-| R-P5-1 | offen | |
+| R-P5-1 | verifiziert | Prisma mit Loch und Lochmuster, Bogen, Rotationskörper mit Modulation, Rundbox und Hohlschale. Analytische Blender-Orakel, Vorabgrenzen, Katalog und Vertrag geprüft. |
 | R-P5-2 | offen | |
 | R-P5-3 | verifiziert | Additives Loft, analytisches Volumen im Blender-Test, negativer Konturfall und 20/20 Vertragsprüfungen. |
 | R-P6-1 | offen | |
