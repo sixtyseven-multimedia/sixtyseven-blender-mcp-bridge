@@ -1,41 +1,61 @@
 # H8-Abnahmeakte
 
-**Stand nach `fec406e` und dem lokalen Dokumentations- und Kompatibilitätslauf.** Der Branch `codex/h8-full` basiert auf dem lokalen Tag `h8-1a-ref` bei `9a40ef57e45601922c1a17654a58335abb3c4777`. P5 und P6 haben lokale Gates. Das Gesamtgate ist offen.
+**Implementierungsstand `a20004a` auf `codex/h8-full`.** Der lokale Referenztag `h8-1a-ref` zeigt auf `9a40ef57e45601922c1a17654a58335abb3c4777`. Die [Anforderungstabelle](REQUIREMENTS.md) führt jeden Nachweis und die offenen Punkte. Die unabhängige Abnahme durch Claude steht aus.
 
-## Abgleich und offene Abnahme
+## Stand je Phase
 
 | Phase | Ergebnis |
 | --- | --- |
 | P0 | Referenztag und eigenständiger Git-Worktree geprüft. |
-| P1 | Auswahl, Revisionen und Journal sind umgesetzt und in den ausgelieferten Pfaden erprobt. Die vollständige Rollen- und Attributabnahme hängt von den offenen P4-Werkzeugen ab. |
-| P2 | `select_elements` und `tag_elements` geprüft. Die additive `edit_mesh.criteria`-Erweiterung ist wegen des S2-Konflikts zurückgestellt. Frage an Claude in Hippocampus #485. |
-| P3 | Modifier-Ausgabe, Weighted Normal, Boolean-Solverwahl und Apply Transform geprüft. Weitere Add-Modifier-Varianten und -Felder, Stackverwaltung, Mesh-Fase und die dazugehörigen Auswertungs- und Budgetnachweise sind offen. |
-| P4 | Elf Deformationsvarianten geprüft. `mesh_construct` und `mesh_cleanup` sowie deren Attribut-, Rollback- und Jukebox-Nachweise sind offen. |
+| P1 | Auswahl, Revisionen, Varianten, Journal, Änderungsquittungen, Wiederholung und Rollen mit Blender-Proben belegt. Lokales Gate `h8-p1-ok`. |
+| P2 | Auswahl und Tags geprüft. `edit_mesh.criteria` wegen des S2-Konflikts zurückgestellt. Frage an Claude in Hippocampus #485. |
+| P3 | Add-Modifier-Pflichtumfang, Stack-Ausgabe und -Verwaltung, Apply Transform, Mesh-Fase, Boolean-Solverwahl und begrenzte Modifier-Auswertung nachgewiesen. Lokales Gate `h8-p3-ok`. |
+| P4 | 13 Konstruktions-, 11 Deformations- und 16 Cleanup-Varianten geprüft. Lokales Gate `h8-p4-ok`. |
 | P5 | Solid, Sweep und Loft lokal geprüft. Tag `h8-p5-ok`. |
 | P6 | Organisation und Join lokal geprüft. Tag `h8-p6-ok`. |
-| P7 | Die optionalen Abfragen `section` und `contacts` hängen am offenen Gate für P1–P6. |
-| P8 | Windows-Regression, Zuordnung der Anforderungen, Doku, fünf Werkzeug-abgeglichene Skill-Entwürfe und beidseitige Versionsprobe liegen vor. Linux-Toleranzvergleich, vollständiger Abgleich der offenen Werkzeuge und unabhängige Abnahme durch Claude stehen aus. |
+| P7 | Optionale `section`- und `contacts`-Abfragen zurückgestellt. Das durchgängige Gate für P1–P6 ist wegen P2 offen. |
+| P8 | Windows-Regression, Doku, fünf Werkzeug-abgeglichene Skill-Entwürfe und beidseitige Versionsprobe. Linux-Toleranzvergleich und unabhängige Abnahme stehen aus. |
 
-Der [vollständige Anforderungsabgleich](REQUIREMENTS.md), [Entscheidungen](DECISIONS.md), [Blocker](BLOCKERS.md) und das [Arbeitsprotokoll](LEDGER.md) gehören zur Akte. Die [Skill-Freigabeliste](SKILLS-RELEASE.md) enthält Entwurfsdigests und die späteren Praxisläufe.
+[Entscheidungen](DECISIONS.md), [Blocker](BLOCKERS.md), [Arbeitsprotokoll](LEDGER.md) und [Skill-Freigabeliste](SKILLS-RELEASE.md) ergänzen die Akte.
 
-## Testmatrix für den belegten Stand
+## Testmatrix
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| ESLint, TypeScript einschließlich UI | Bestanden unter Windows. |
+| ESLint, TypeScript einschließlich UI | Windows, beide TypeScript-Profile und ESLint bestanden. |
 | TypeScript-Unit-, Integrations- und Vertragsprüfung | 290 bestanden, 1 übersprungen (POSIX-Dateirechte unter Windows). Darin 109 Prüfungen der Vertragsmechanik. |
 | Python | 84 bestanden. |
-| Blender 5.3.0 im Hintergrund | 11 von 11 Standardsuites. Ergänzend Auswahl, Varianten, Tags, Loft, Körper, Sweep, Organisation, Modifier und Deformation analytisch und gezielt geprüft. |
-| H8.1a-Server ↔ H8-Add-on und H8-Server ↔ H8.1a-Add-on | Beide Kombinationen lokal über STDIO und authentifiziertes HTTP geprüft. Neue Auswahloperation wird im alten Teil erwartungsgemäß abgelehnt. Status und bestehender Objektaufruf funktionieren weiter. |
-| Linux-CI und acht Director-Praxisläufe | Ausstehend. Die Praxisläufe setzen die spätere Installation voraus. |
+| Standard-Blender-Suites | 11 von 11 bestanden, Blender 5.3.0 im Hintergrund. |
+| Zusätzliche H8-Proben | 13 gezielte Blender-Läufe, drei Jukebox-Läufe und beide Versionsrichtungen bestanden. Drei P1-Mutanten erkannt. |
+| Versionswechsel | H8.1a-Server ↔ H8-Add-on und H8-Server ↔ H8.1a-Add-on über STDIO und authentifiziertes HTTP geprüft. Neue Auswahloperation wird im alten Teil erwartungsgemäß abgelehnt. Status und bestehender Objektaufruf funktionieren weiter. |
+| Linux und Director-Praxis | Linux-/POSIX-Toleranzvergleich auf diesem Rechner nicht ausgeführt. WSL ist nicht installiert. Acht Director-Praxisläufe stehen nach der späteren Installation an. |
 
-Die TS-Gesamtprüfung schloss nach Korrektur der unabhängigen Add-Modifier-Referenz und der Werkzeugzähler grün ab. Die POSIX-Prüfung zählt nicht als bestanden. Die Standardsuites werden mit eigenen Blender-Benutzerpfaden gestartet. Alle Modellproben verwenden temporäre Objekte für Rollback und Messung.
+## Direkter Katalogvergleich
 
-## Katalog und Messungen
+| Startmodus | Werkzeuge H8.1a → H8 | Bytegleiche Bestandswerkzeuge | H8-Kataloggröße |
+| --- | ---: | ---: | ---: |
+| Preview an | 43 → 54 | 39 | 178.013 Bytes |
+| Preview aus | 42 → 53 | 38 | 173.266 Bytes |
 
-`tools/list` enthält 50 Werkzeuge mit Preview (133.188 Bytes) und 49 ohne Preview (128.441 Bytes). Die [Kataloghistorie](catalog-size.json) enthält die SHA-256-Werte beider Varianten und die Messwerte je aufgenommener Änderung. Nach Abzug der jeweils erlaubten Erweiterung stimmten die alten Katalogbytes. Der Netzauswahl-Probelauf mit 388.081 Elementen dauerte 1,876 s. Belegte Budgets und Vorab-Ablehnungen stehen in [budgets.json](budgets.json). Die Jukebox-Deformation bewegte in 0,791 s 597 von 15.657 Vertices bei 18.950 Flächen. [Messrohdaten](deform-jukebox.json).
+Die vier geänderten Bestandsverträge enthalten die erlaubten Erweiterungen bei `get_object`, `add_modifier`, `boolean` und `loft_profiles`. Der [Direktvergleich](reference-diff.json) enthält die Felddeltas und die SHA-256-Werte beider Varianten. Die [Kataloghistorie](catalog-size.json) enthält die Messwerte je Änderung. Der gemessene Katalog liegt unter dem begründet angepassten Richtwert von 180.000 Bytes. Das größte neue Schema bleibt unter 14.000 Bytes.
 
-Die Referenz und die lokale Jukebox-Kopie haben SHA-256 `f39b85b7bf7ace1b157f797713ff6db3ede015e419cbd32d9863a4816481d862`. Die geprüfte Quellgeometrie der Kopie behielt ihre Mesh-Revision.
+## Messungen und bekannte Grenzen
+
+| Probe | Ergebnis |
+| --- | --- |
+| Netzauswahl | 388.081 Elemente in 1,876 s. Probe mit 424.121 Elementen vorab abgelehnt. |
+| Array-Auswertung | 82.944 Flächen in 0,508 s. Schätzung mit 414.720 Elementen vor Aktivierung abgelehnt. |
+| Mesh-Fase | 1.920 Kanten → 4.160 Flächen in 0,228 s. Probe mit 3.600 Kanten vor Wirkung abgelehnt. |
+| Jukebox-Kopie | Deformation 597 Vertices, Konstruktion 5 zusätzliche Flächen, Cleanup 760 Shading-Änderungen. Siehe Einzelmessungen. |
+
+[Budgets](budgets.json), [Deformation](deform-jukebox.json), [Konstruktion](construct-jukebox.json), [Cleanup](cleanup-jukebox.json) und [Layer-Matrix Konstruktion](construct-attributes.json) sowie [Layer-Matrix Cleanup](cleanup-attributes.json).
+
+Die Referenz und die lokale Kopie haben SHA-256 `f39b85b7bf7ace1b157f797713ff6db3ede015e419cbd32d9863a4816481d862`. Die Jukebox-Quellgeometrie behielt ihre Mesh-Revision.
+
+- Stackverwaltung lehnt fremde oder nicht zuverlässig rekonstruierbare Modifier ab, darunter Custom-Bevel-Stacks. Die separate Mesh-Fase unterstützt Custom Profile. Der Boolean-Modifier kann gesetzt und gelesen werden. Seine Auswertung mit externem Operand liegt außerhalb der gemeinsamen Auswertungs-Positivliste.
+- Cleanup trennt vollständige zusammenhängende Komponenten. Die Quellobjekte und -meshes bleiben erhalten. Potenziell verlustbehaftete Schritte verlangen `allow_data_loss`.
+- Kurven-Sweeps verwenden einzelne unmodifizierte POLY- oder BEZIER-Splines. Join akzeptiert die geprüften Material- und UV-Lagen. Der Float-Boolean kann bei koplanaren Eingaben ein ungültiges Resultat liefern, das verworfen wird.
+- H8.1a-Grenzen zu Undo, Paarbudgets, transversalen Schnittprüfungen und Dickenstichproben bleiben in der [H8.1a-Akte](../h8-1a/acceptance.md) dokumentiert.
 
 ## Lokale Änderungshistorie
 
@@ -44,8 +64,10 @@ Die Referenz und die lokale Jukebox-Kopie haben SHA-256 `f39b85b7bf7ace1b157f797
 | `bab5a72` | Auswahl- und Transaktionskern |
 | `7b1745b`, `4746e34` | Auswählen und Taggen |
 | `8038693`, `1c6419b`, `8e2abc5` | Loft, Solid und Sweep |
-| `383c9d4` | Objekte und Collections |
+| `383c9d4` | Organisation und Collections |
 | `d2cef47`, `bea7485`, `ce85da8`, `fec406e` | Modifier-Ausgabe, Boolean-Solver, Weighted Normal und Apply Transform |
-| `61c7d69` | Mesh-Deformation |
+| `b95f1c0`, `d09d44a`, `28b774f`, `a20004a` | Weitere Modifier, Stackverwaltung und Mesh-Fase |
+| `61c7d69`, `ca678e2`, `d33f5de`, `ee32181` | Mesh-Familie und wiederholbare Operationsbindung |
+| `f7ea62b` | Kompatibilitätsprüfung und lokale Dokumentationsentwürfe |
 
-Lokale Tags im Auftrag sind `h8-1a-ref`, `h8-p5-ok` und `h8-p6-ok`. Für die übrigen Phasen liegt kein lokaler Gate-Tag vor.
+Die [Regressionsdaten](regression.json) halten die Testergebnisse für diesen Stand fest.

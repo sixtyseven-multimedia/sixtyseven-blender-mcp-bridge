@@ -1,0 +1,40 @@
+{
+  "candidate": "a20004a",
+  "platform": "Windows",
+  "blender": "5.3.0",
+  "node": "v24.22.3",
+  "lint": "passed",
+  "typescript": {
+    "server": "passed",
+    "previewUI": "passed"
+  },
+  "vitest": {
+    "suites": 54,
+    "passed": 290,
+    "failed": 0,
+    "skipped": [
+      "token file protection with POSIX modes T28 accepts owner-only modes and rejects group access and links"
+    ]
+  },
+  "python": {
+    "passed": 84
+  },
+  "blenderSuites": {
+    "passed": 11,
+    "extended": 13,
+    "jukebox": 3,
+    "crossVersion": 2
+  },
+  "mutation": {
+    "p1_detected": 3,
+    "p1_total": 3
+  },
+  "jukebox": {
+    "reference_sha256": "f39b85b7bf7ace1b157f797713ff6db3ede015e419cbd32d9863a4816481d862",
+    "copy_sha256": "f39b85b7bf7ace1b157f797713ff6db3ede015e419cbd32d9863a4816481d862"
+  },
+  "linux": {
+    "result": "not_run",
+    "reason": "WSL is unavailable on the Windows runner."
+  }
+}

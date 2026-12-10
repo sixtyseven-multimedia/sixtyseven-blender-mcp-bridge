@@ -17,3 +17,13 @@ Eine spätere Deformationsstufe kann mit dem Kriterium `role` und `role: "affect
 - `blender_organize_objects` bearbeitet pro Aufruf eine Aktion. Join prüft Mesh-Revisionen und die unterstützten Datenlagen vor Veröffentlichung. Beim Parenting bleibt die Weltlage erhalten.
 
 Die [Messdaten](evidence/h8-full/budgets.json) und der [Anforderungsabgleich](evidence/h8-full/REQUIREMENTS.md) beschreiben den belegten Umfang. Prüfe den Werkzeugkatalog deiner Bridge-Sitzung.
+
+## Konstruktion, Cleanup und Fase
+
+`blender_mesh_construct` führt bis zu 16 Topologieschritte atomar aus. Eine Folgestufe kann einen zuvor erzeugten Deckel, Rand oder eine andere belegte Rolle auswählen. Mit `tag_result` kannst du eine Rolle zusätzlich als Mesh-Attribut speichern.
+
+`blender_mesh_cleanup` bearbeitet eine abgetrennte Mesh-Kopie. Verlustbehaftete Schritte verlangen `allow_data_loss: true`. Trennen unterstützt vollständige zusammenhängende Komponenten. Das Journal veröffentlicht alle Teile gemeinsam und kann sie bei einem späteren Konflikt zurücknehmen.
+
+`blender_mesh_bevel` nutzt BMesh für gewöhnliche Profile und einen temporären Modifier für Custom Profiles und Kantengewichte. Auf dem BMesh-Pfad können neue Flächen und Randkanten als Tags gespeichert werden. Mesh-Familie und Fase brauchen die aktuelle Sitzung und eine eindeutige Operations-ID.
+
+`blender_manage_modifiers` prüft bis zu 16 Stack-Aktionen an einer Kopie. Ein reines Verschieben, Schalten, Ersetzen oder Entfernen wird am benannten Objekt veröffentlicht. Apply wertet das belegte Präfix in einer neuen Variante aus und übernimmt die verbleibenden Modifier. Externe oder nicht sicher rekonstruierbare Stack-Abhängigkeiten werden abgelehnt.
