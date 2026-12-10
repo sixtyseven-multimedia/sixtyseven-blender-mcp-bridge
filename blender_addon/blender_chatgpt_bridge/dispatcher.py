@@ -5,7 +5,7 @@ from typing import Any, Callable
 
 from .protocol import BridgeError
 from .validation import validate_operation_args
-from .operations import organize, selection_tools, solid, sweep
+from .operations import deform, organize, selection_tools, solid, sweep
 from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection, shader_inspection, measure
 
 
@@ -29,6 +29,7 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "create_solid": (solid.create_solid, True),
     "organize_objects": (organize.organize_objects, True),
     "create_sweep": (sweep.create_sweep, True),
+    "mesh_deform": (deform.mesh_deform, True),
     "analyze_geometry": (forms.analyze_geometry, False),
     "boolean": (forms.boolean, True),
     "create_curve": (curves.create_curve, True),

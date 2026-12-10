@@ -24,7 +24,7 @@
 | R-P3-7 | teilweise verifiziert | Weighted Normal in der Positivliste und analytische Probe bestanden. |
 | R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 120.556 / 115.809 Bytes. |
 | R-P4-1 | offen | |
-| R-P4-2 | offen | |
+| R-P4-2 | verifiziert | 11 Blender-Orakel und 11 Rückrollinjektionen. Bitgleichheit außerhalb der Falloff-Maske, lokale Rollen, Weltpivot, UV/Farben/Tags/Materialslots sowie Jukebox-Probe geprüft. |
 | R-P4-3 | offen | |
 | R-P5-1 | verifiziert | Prisma mit Loch und Lochmuster, Bogen, Rotationskörper mit Modulation, Rundbox und Hohlschale. Analytische Blender-Orakel, Vorabgrenzen, Katalog und Vertrag geprüft. |
 | R-P5-2 | verifiziert | Lochprofil, Kurvenpfad und Profilkurve, Rundung, Helix, geschlossener Pfad und Skalierungsstationen im Blender-Test. Grenzmessung und Vertragsgate bestanden. |

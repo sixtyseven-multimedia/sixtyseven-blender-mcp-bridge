@@ -5,22 +5,23 @@
     "blender_tag_elements",
     "blender_create_solid",
     "blender_organize_objects",
-    "blender_create_sweep"
+    "blender_create_sweep",
+    "blender_mesh_deform"
   ],
   "profiles": {
     "on": {
-      "tools": 48,
-      "bytes": 120556,
-      "sha256": "4eb4af336208ddbe3cdef6f6cdc9a4a6b8606b3eae98740f5a59e3f953e847fe",
-      "schemaBytes": 3856,
-      "skillTestDigest": "9e4dcdf5fc67e42fbaa0a8b3f23c1566057c41109009c17e879ee280a07ef822"
+      "tools": 49,
+      "bytes": 130997,
+      "sha256": "dc810c17e5aaa847113b239e893a63d3d43ba2a04b431639ce8dcdb5e5a71060",
+      "deformSchemaBytes": 9498,
+      "skillTestDigest": "7cd480628624220ef85bcc34f736dd049eff46671eac054a99a9bcfe54f4824e"
     },
     "off": {
-      "tools": 47,
-      "bytes": 115809,
-      "sha256": "7e0f63bae1050bb2a776de19a769f937af1328db0bf55a3b7dffd5f442f61603",
-      "schemaBytes": 3856,
-      "skillTestDigest": "7883c60318f44dc5d9d10d164962656ef5385fb0d4612ba7762f4c42fbc66aea"
+      "tools": 48,
+      "bytes": 126250,
+      "sha256": "811dceac47a5b21504f73583761549b15a89c58ed5a8a1a8fff18c260c1e11dd",
+      "deformSchemaBytes": 9498,
+      "skillTestDigest": "19863584134dcc7792c5d34b51566bc599052a4aa3c0e1eaec7d3d322debc6ff"
     }
   },
   "milestones": [
@@ -192,6 +193,25 @@
           "sha256": "7e0f63bae1050bb2a776de19a769f937af1328db0bf55a3b7dffd5f442f61603",
           "schemaBytes": 3856,
           "skillTestDigest": "7883c60318f44dc5d9d10d164962656ef5385fb0d4612ba7762f4c42fbc66aea"
+        }
+      }
+    },
+    {
+      "operation": "mesh_deform",
+      "profiles": {
+        "on": {
+          "tools": 49,
+          "bytes": 130997,
+          "sha256": "dc810c17e5aaa847113b239e893a63d3d43ba2a04b431639ce8dcdb5e5a71060",
+          "deformSchemaBytes": 9498,
+          "skillTestDigest": "7cd480628624220ef85bcc34f736dd049eff46671eac054a99a9bcfe54f4824e"
+        },
+        "off": {
+          "tools": 48,
+          "bytes": 126250,
+          "sha256": "811dceac47a5b21504f73583761549b15a89c58ed5a8a1a8fff18c260c1e11dd",
+          "deformSchemaBytes": 9498,
+          "skillTestDigest": "19863584134dcc7792c5d34b51566bc599052a4aa3c0e1eaec7d3d322debc6ff"
         }
       }
     }

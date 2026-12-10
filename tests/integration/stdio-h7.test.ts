@@ -11,7 +11,7 @@ it("preserves the modifier and mesh edit contracts through the STDIO child", asy
     const vectors = loadVectors().filter(({ tool, id, expect }) =>
       ["add_modifier", "edit_mesh"].includes(tool) &&
       (expect === "reject" || id.includes("/positive/")));
-    expect(vectors.filter(({ id }) => id.endsWith(".min"))).toHaveLength(12);
+    expect(vectors.filter(({ id }) => id.endsWith(".min"))).toHaveLength(13);
     for (const vector of vectors) {
       const before = bridge.requests.length;
       child.send({

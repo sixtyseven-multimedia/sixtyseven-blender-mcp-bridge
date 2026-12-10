@@ -1,0 +1,10 @@
+{
+  "object": "Mesh",
+  "faces": 18950,
+  "vertices": 15657,
+  "affected": 597,
+  "seconds": 0.791474,
+  "source_revision_preserved": true,
+  "source_revision": "b35ef87571468c1d79c03960be4696d772c076385bcb8022475b965f3909492b",
+  "variant_revision": "15c8807df6831ac3e723cda55ed3a085600efff1405a7dc06a1accef6749df3d"
+}

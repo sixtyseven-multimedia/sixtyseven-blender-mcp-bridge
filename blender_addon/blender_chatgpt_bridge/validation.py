@@ -20,6 +20,7 @@ OPERATION_NAMES = {
     "create_solid",
     "organize_objects",
     "create_sweep",
+    "mesh_deform",
     "boolean",
     "create_curve",
     "get_curve",
@@ -129,6 +130,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     if operation == "organize_objects":
         from .organize_validation import validate_organization
         return validate_organization(args)
+    if operation == "mesh_deform":
+        from .deform_validation import validate_deform
+        return validate_deform(args)
     if operation == "create_sweep":
         from .sweep_validation import validate_sweep
         return validate_sweep(args)
@@ -473,6 +477,8 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
         result["thickness"] = _number(args.get("thickness"), "thickness", -10000, 10000, 0.1)
         result["offset"] = _number(args.get("offset"), "offset", -1, 1, 0)
     elif modifier_type == "weighted_normal":
+        if "mode" in args and not isinstance(args["mode"], str):
+            raise BridgeError("VALIDATION_ERROR", "mode must be a string.", status=400)
         result.update(
             mode=_enum(args.get("mode"), "mode", {"face_area", "corner_angle", "face_area_with_angle"}, "face_area"),
             weight=_int(args.get("weight"), "weight", 1, 100, 50),

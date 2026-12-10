@@ -1,6 +1,7 @@
 import type { ToolRegistrar } from "../sdk/adapter.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { AppConfig } from "../config.js";
+import { deformTool } from "./deform.js";
 import { sweepTool } from "./sweep.js";
 import { organizeTool } from "./organize.js";
 import { solidTool } from "./solid.js";
@@ -41,7 +42,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   tagElements,
   solidTool,
   organizeTool,
-  sweepTool
+  sweepTool,
+  deformTool
 ];
 
 export const effectiveTools = (config: AppConfig) => [
@@ -62,7 +64,7 @@ export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient
         inputSchema: inputForRegistration(definition.inputSchema, definition.name),
         outputSchema: definition.outputSchema,
         structuredInputDiagnostics: definition.name === "blender_measure" || definition.name === "blender_analyze_geometry" ||
-          definition.name === "blender_select_elements" || definition.name === "blender_tag_elements" || definition.name === "blender_create_solid" || definition.name === "blender_organize_objects" || definition.name === "blender_create_sweep",
+          definition.name === "blender_select_elements" || definition.name === "blender_tag_elements" || definition.name === "blender_create_solid" || definition.name === "blender_organize_objects" || definition.name === "blender_create_sweep" || definition.name === "blender_mesh_deform",
         annotations: definition.annotations,
         ...(definition.meta ? { _meta: definition.meta } : {})
       },
