@@ -6,22 +6,23 @@
     "blender_create_solid",
     "blender_organize_objects",
     "blender_create_sweep",
-    "blender_mesh_deform"
+    "blender_mesh_deform",
+    "blender_apply_transform"
   ],
   "profiles": {
     "on": {
-      "tools": 49,
-      "bytes": 130997,
-      "sha256": "dc810c17e5aaa847113b239e893a63d3d43ba2a04b431639ce8dcdb5e5a71060",
-      "deformSchemaBytes": 9498,
-      "skillTestDigest": "7cd480628624220ef85bcc34f736dd049eff46671eac054a99a9bcfe54f4824e"
+      "tools": 50,
+      "bytes": 133188,
+      "sha256": "30092bce05e3cef152eb0a00291349d6deb5fa28b6bb56290eb21baa3c0e8765",
+      "transformSchemaBytes": 1218,
+      "skillTestDigest": "9a191f6284c94eb7b3ed37b1cfdcc9bb929c4c957432e4b51f73ca3b2cf08a5f"
     },
     "off": {
-      "tools": 48,
-      "bytes": 126250,
-      "sha256": "811dceac47a5b21504f73583761549b15a89c58ed5a8a1a8fff18c260c1e11dd",
-      "deformSchemaBytes": 9498,
-      "skillTestDigest": "19863584134dcc7792c5d34b51566bc599052a4aa3c0e1eaec7d3d322debc6ff"
+      "tools": 49,
+      "bytes": 128441,
+      "sha256": "f9768cb4c30aaa82eafdf89755bee2a717862d51545a230a3b56947592b4b78c",
+      "transformSchemaBytes": 1218,
+      "skillTestDigest": "e5ac63c0d201177174a6a88204c752449d357f0b70e89727cc21c299a0440122"
     }
   },
   "milestones": [
@@ -212,6 +213,25 @@
           "sha256": "811dceac47a5b21504f73583761549b15a89c58ed5a8a1a8fff18c260c1e11dd",
           "deformSchemaBytes": 9498,
           "skillTestDigest": "19863584134dcc7792c5d34b51566bc599052a4aa3c0e1eaec7d3d322debc6ff"
+        }
+      }
+    },
+    {
+      "operation": "apply_transform",
+      "profiles": {
+        "on": {
+          "tools": 50,
+          "bytes": 133188,
+          "sha256": "30092bce05e3cef152eb0a00291349d6deb5fa28b6bb56290eb21baa3c0e8765",
+          "transformSchemaBytes": 1218,
+          "skillTestDigest": "9a191f6284c94eb7b3ed37b1cfdcc9bb929c4c957432e4b51f73ca3b2cf08a5f"
+        },
+        "off": {
+          "tools": 49,
+          "bytes": 128441,
+          "sha256": "f9768cb4c30aaa82eafdf89755bee2a717862d51545a230a3b56947592b4b78c",
+          "transformSchemaBytes": 1218,
+          "skillTestDigest": "e5ac63c0d201177174a6a88204c752449d357f0b70e89727cc21c299a0440122"
         }
       }
     }

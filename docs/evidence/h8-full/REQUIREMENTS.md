@@ -18,7 +18,7 @@
 | R-P3-1 | teilweise verifiziert | Weighted Normal im Blender-Hartflächenfall mit 56 Vertices und 54 Flächen. Übrige Erweiterungen offen. |
 | R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
 | R-P3-3 | offen | |
-| R-P3-4 | offen | |
+| R-P3-4 | verifiziert | Neuer Variantentransform mit analytischen Weltpunkten, positiver Orientierung nach Spiegelung, unveränderten Kindern, Rollback und Ablehnung von Mehrfachbenutzer-Meshes. |
 | R-P3-5 | offen | |
 | R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |
 | R-P3-7 | teilweise verifiziert | Weighted Normal in der Positivliste und analytische Probe bestanden. |

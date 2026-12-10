@@ -85,8 +85,8 @@ describe("preview UI contract over real STDIO", () => {
       expect(h7Inputs.size).toBe(2);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");
       expect(status).toHaveLength(1);
-      expect(tools).toHaveLength(setting === "on" ? 49 : 48);
-      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform"].includes(name))
+      expect(tools).toHaveLength(setting === "on" ? 50 : 49);
+      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform"].includes(name))
         .map((tool) => {
           if (tool.name === "blender_loft_profiles") {
             const copy = structuredClone(tool) as typeof ref.tools[number];

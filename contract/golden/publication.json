@@ -1,6 +1,142 @@
 {
  "tools": [
   {
+   "name": "blender_apply_transform",
+   "title": "Bake transforms into a new mesh object",
+   "description": "Apply selected location, rotation and scale components or move the origin to bounds center or a world point. Preserves vertex world positions and leaves source children in place. Requires a single-user mesh without modifiers.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "expected_mesh_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_object_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+     },
+     "expected_session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "apply_location": {
+      "default": false,
+      "type": "boolean"
+     },
+     "apply_rotation": {
+      "default": false,
+      "type": "boolean"
+     },
+     "apply_scale": {
+      "default": false,
+      "type": "boolean"
+     },
+     "origin_mode": {
+      "default": "keep",
+      "type": "string",
+      "enum": [
+       "keep",
+       "bounds_center",
+       "point"
+      ]
+     },
+     "origin_point": {
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": -1000000,
+       "maximum": 1000000
+      }
+     },
+     "write_mode": {
+      "default": "new_object",
+      "type": "string",
+      "const": "new_object"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "expected_mesh_revision",
+     "expected_object_revision",
+     "operation_id",
+     "expected_session_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   },
+   "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
    "name": "blender_mesh_deform",
    "title": "Deform mesh vertices",
    "description": "Apply one to sixteen bounded position edits to a detached mesh variant. Selections may refer to affected vertices from earlier steps in this call. World operations require an object revision. Topology stays unchanged.",
@@ -9643,6 +9779,83 @@
   }
  ],
  "runtimeSchemas": {
+  "apply_transform": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "new_name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128
+    },
+    "expected_mesh_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_object_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "expected_session_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "apply_location": {
+     "default": false,
+     "type": "boolean"
+    },
+    "apply_rotation": {
+     "default": false,
+     "type": "boolean"
+    },
+    "apply_scale": {
+     "default": false,
+     "type": "boolean"
+    },
+    "origin_mode": {
+     "default": "keep",
+     "type": "string",
+     "enum": [
+      "keep",
+      "bounds_center",
+      "point"
+     ]
+    },
+    "origin_point": {
+     "minItems": 3,
+     "maxItems": 3,
+     "type": "array",
+     "items": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+     }
+    },
+    "write_mode": {
+     "default": "new_object",
+     "type": "string",
+     "const": "new_object"
+    }
+   },
+   "required": [
+    "name",
+    "expected_mesh_revision",
+    "expected_object_revision",
+    "operation_id",
+    "expected_session_id"
+   ],
+   "additionalProperties": false
+  },
   "mesh_deform": {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "type": "object",
