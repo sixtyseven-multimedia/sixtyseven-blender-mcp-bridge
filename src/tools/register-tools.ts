@@ -1,6 +1,7 @@
 import type { ToolRegistrar } from "../sdk/adapter.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { AppConfig } from "../config.js";
+import { measureTool } from "./measure.js";
 import { cameraTools } from "./camera.js";
 import { fileTools } from "./files.js";
 import { lightTools } from "./lights.js";
@@ -30,7 +31,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...cameraTools,
   ...sceneTools,
   ...renderTools,
-  ...fileTools
+  ...fileTools,
+  measureTool
 ];
 
 export const effectiveTools = (config: AppConfig) => [

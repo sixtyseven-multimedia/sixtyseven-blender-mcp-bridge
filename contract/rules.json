@@ -1,5 +1,6 @@
 {
   "rules": [
+    {"id":"R-MEASURE-UNIQUE-IDS","publishable":false,"tool":"measure","source":"src/tools/measure.ts","text":"Query IDs within a batch must be unique."},
     {"id": "F-REQUIRED", "publishable": true, "tool": "*", "source": "zod object", "text": "A required field is missing."},
     {"id": "F-TYPE", "publishable": true, "tool": "*", "source": "zod types", "text": "A field has the wrong JSON type."},
     {"id": "F-NULL", "publishable": true, "tool": "*", "source": "zod types", "text": "Explicit null is not the same as omitting the field."},

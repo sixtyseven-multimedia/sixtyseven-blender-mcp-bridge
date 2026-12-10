@@ -25,12 +25,11 @@ MESH_LIMITS = (MAX_VERTICES, MAX_EDGES, MAX_FACES, MAX_CORNERS)
 LARGE_COORDINATES = "Input mesh coordinates above 10,000 Blender units may have reduced Float32 precision."
 
 
-class MeasureError(Exception):
-    """A measure-specific error pending protocol registration."""
+class MeasureError(BridgeError):
+    """A query-specific bridge error."""
 
     def __init__(self, code, message):
-        super().__init__(message)
-        self.code = code
+        super().__init__(code, message, status=400)
 
 
 def _rounded(value, decimals=DECIMALS):
@@ -517,7 +516,7 @@ def measure(request, _context=None):
         try:
             view_layer.update()
             result = _QUERY_TYPES[query["type"]](query, get_geometry, np, budget)
-        except (BridgeError, MeasureError) as error:
+        except BridgeError as error:
             results.append(dict(**standard, ok=False, error=dict(code=error.code, message=str(error))))
         except Exception:
             results.append(dict(**standard, ok=False,

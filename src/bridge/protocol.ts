@@ -57,6 +57,7 @@ export const operationNames = [
   "sweep_custom_profile",
   "evaluate_mesh",
   "analyze_geometry",
+  "measure",
   "boolean",
   "create_curve",
   "get_curve",

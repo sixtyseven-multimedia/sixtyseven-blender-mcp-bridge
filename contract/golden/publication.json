@@ -1,6 +1,602 @@
 {
  "tools": [
   {
+   "name": "blender_measure",
+   "title": "Measure mesh geometry",
+   "description": "Run up to 16 read-only mesh queries in world space. Query types: bounds, distance, raycast, closest_point, intersects, element_stats. Uses evaluated geometry by default. Each query reports its own result or error.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "queries": {
+      "minItems": 1,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "geometry": {
+           "default": "evaluated",
+           "type": "string",
+           "enum": [
+            "evaluated",
+            "base"
+           ]
+          },
+          "type": {
+           "type": "string",
+           "const": "bounds"
+          },
+          "targets": {
+           "minItems": 1,
+           "maxItems": 16,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "uniqueItems": true
+          },
+          "frame": {
+           "default": "world",
+           "type": "string",
+           "enum": [
+            "world",
+            "object_axes"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "type",
+          "targets"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "geometry": {
+           "default": "evaluated",
+           "type": "string",
+           "enum": [
+            "evaluated",
+            "base"
+           ]
+          },
+          "type": {
+           "type": "string",
+           "const": "distance"
+          },
+          "a": {
+           "anyOf": [
+            {
+             "type": "object",
+             "properties": {
+              "object": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 128
+              }
+             },
+             "required": [
+              "object"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "point": {
+               "minItems": 3,
+               "maxItems": 3,
+               "type": "array",
+               "items": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               }
+              }
+             },
+             "required": [
+              "point"
+             ],
+             "additionalProperties": false
+            }
+           ]
+          },
+          "b": {
+           "anyOf": [
+            {
+             "type": "object",
+             "properties": {
+              "object": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 128
+              }
+             },
+             "required": [
+              "object"
+             ],
+             "additionalProperties": false
+            },
+            {
+             "type": "object",
+             "properties": {
+              "point": {
+               "minItems": 3,
+               "maxItems": 3,
+               "type": "array",
+               "items": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               }
+              }
+             },
+             "required": [
+              "point"
+             ],
+             "additionalProperties": false
+            }
+           ]
+          },
+          "tolerance": {
+           "default": 0.00001,
+           "type": "number",
+           "minimum": 0.000001,
+           "maximum": 0.1
+          }
+         },
+         "required": [
+          "id",
+          "type",
+          "a",
+          "b"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "geometry": {
+           "default": "evaluated",
+           "type": "string",
+           "enum": [
+            "evaluated",
+            "base"
+           ]
+          },
+          "type": {
+           "type": "string",
+           "const": "raycast"
+          },
+          "targets": {
+           "minItems": 1,
+           "maxItems": 8,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "uniqueItems": true
+          },
+          "origin": {
+           "minItems": 3,
+           "maxItems": 3,
+           "type": "array",
+           "items": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+           }
+          },
+          "direction": {
+           "minItems": 3,
+           "maxItems": 3,
+           "type": "array",
+           "items": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+           }
+          },
+          "max_distance": {
+           "type": "number",
+           "exclusiveMinimum": 0,
+           "maximum": 2000000
+          },
+          "mode": {
+           "default": "first",
+           "type": "string",
+           "enum": [
+            "first",
+            "all"
+           ]
+          },
+          "max_hits": {
+           "default": 16,
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 16
+          }
+         },
+         "required": [
+          "id",
+          "type",
+          "targets",
+          "origin",
+          "direction"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "geometry": {
+           "default": "evaluated",
+           "type": "string",
+           "enum": [
+            "evaluated",
+            "base"
+           ]
+          },
+          "type": {
+           "type": "string",
+           "const": "closest_point"
+          },
+          "target": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "point": {
+           "minItems": 3,
+           "maxItems": 3,
+           "type": "array",
+           "items": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+           }
+          },
+          "max_distance": {
+           "type": "number",
+           "exclusiveMinimum": 0,
+           "maximum": 2000000
+          }
+         },
+         "required": [
+          "id",
+          "type",
+          "target",
+          "point"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "geometry": {
+           "default": "evaluated",
+           "type": "string",
+           "enum": [
+            "evaluated",
+            "base"
+           ]
+          },
+          "type": {
+           "type": "string",
+           "const": "intersects"
+          },
+          "a": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "b": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "tolerance": {
+           "default": 0.00001,
+           "type": "number",
+           "minimum": 0.000001,
+           "maximum": 0.1
+          }
+         },
+         "required": [
+          "id",
+          "type",
+          "a",
+          "b"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "geometry": {
+           "default": "evaluated",
+           "type": "string",
+           "enum": [
+            "evaluated",
+            "base"
+           ]
+          },
+          "type": {
+           "type": "string",
+           "const": "element_stats"
+          },
+          "target": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          }
+         },
+         "required": [
+          "id",
+          "type",
+          "target"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     }
+    },
+    "required": [
+     "queries"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "space": {
+        "type": "string",
+        "const": "world"
+       },
+       "unit_scale": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "decimals": {
+        "type": "number",
+        "const": 6
+       },
+       "revisions": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {
+         "type": "object",
+         "properties": {
+          "object_revision": {
+           "type": "string",
+           "pattern": "^[a-f0-9]{64}$"
+          },
+          "evaluation_revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "required": [
+          "object_revision",
+          "evaluation_revision"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "results": {
+        "minItems": 1,
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "pattern": "^[A-Za-z0-9_-]{1,32}$"
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "bounds",
+              "distance",
+              "raycast",
+              "closest_point",
+              "intersects",
+              "element_stats"
+             ]
+            },
+            "ok": {
+             "type": "boolean",
+             "const": true
+            },
+            "result": {
+             "type": "object",
+             "propertyNames": {
+              "type": "string"
+             },
+             "additionalProperties": {}
+            }
+           },
+           "required": [
+            "id",
+            "type",
+            "ok",
+            "result"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "pattern": "^[A-Za-z0-9_-]{1,32}$"
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "bounds",
+              "distance",
+              "raycast",
+              "closest_point",
+              "intersects",
+              "element_stats"
+             ]
+            },
+            "ok": {
+             "type": "boolean",
+             "const": false
+            },
+            "error": {
+             "type": "object",
+             "properties": {
+              "code": {
+               "type": "string",
+               "enum": [
+                "OBJECT_NOT_FOUND",
+                "UNSUPPORTED_OBJECT_TYPE",
+                "INVALID_ARGUMENT",
+                "GEOMETRY_REJECTED",
+                "EVALUATION_UNAVAILABLE",
+                "BUDGET_EXCEEDED",
+                "REVISION_CONFLICT",
+                "INTERNAL_ERROR"
+               ]
+              },
+              "message": {
+               "type": "string",
+               "maxLength": 200
+              }
+             },
+             "required": [
+              "code",
+              "message"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "required": [
+            "id",
+            "type",
+            "ok",
+            "error"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        }
+       }
+      },
+      "required": [
+       "space",
+       "unit_scale",
+       "decimals",
+       "revisions",
+       "results"
+      ],
+      "additionalProperties": false
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
    "name": "blender_get_operation_status",
    "title": "Get Blender Operation Status",
    "description": "Read a request or operation state from the current Blender bridge session.",
@@ -5123,6 +5719,382 @@
   }
  ],
  "runtimeSchemas": {
+  "measure": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {
+    "queries": {
+     "minItems": 1,
+     "maxItems": 16,
+     "type": "array",
+     "items": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+         },
+         "geometry": {
+          "default": "evaluated",
+          "type": "string",
+          "enum": [
+           "evaluated",
+           "base"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "const": "bounds"
+         },
+         "targets": {
+          "minItems": 1,
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "uniqueItems": true
+         },
+         "frame": {
+          "default": "world",
+          "type": "string",
+          "enum": [
+           "world",
+           "object_axes"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "type",
+         "targets"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+         },
+         "geometry": {
+          "default": "evaluated",
+          "type": "string",
+          "enum": [
+           "evaluated",
+           "base"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "const": "distance"
+         },
+         "a": {
+          "anyOf": [
+           {
+            "type": "object",
+            "properties": {
+             "object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+             }
+            },
+            "required": [
+             "object"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "point": {
+              "minItems": 3,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+               "type": "number",
+               "minimum": -1000000,
+               "maximum": 1000000
+              }
+             }
+            },
+            "required": [
+             "point"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         },
+         "b": {
+          "anyOf": [
+           {
+            "type": "object",
+            "properties": {
+             "object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+             }
+            },
+            "required": [
+             "object"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "point": {
+              "minItems": 3,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+               "type": "number",
+               "minimum": -1000000,
+               "maximum": 1000000
+              }
+             }
+            },
+            "required": [
+             "point"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         },
+         "tolerance": {
+          "default": 0.00001,
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 0.1
+         }
+        },
+        "required": [
+         "id",
+         "type",
+         "a",
+         "b"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+         },
+         "geometry": {
+          "default": "evaluated",
+          "type": "string",
+          "enum": [
+           "evaluated",
+           "base"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "const": "raycast"
+         },
+         "targets": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 128
+          },
+          "uniqueItems": true
+         },
+         "origin": {
+          "minItems": 3,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+          }
+         },
+         "direction": {
+          "minItems": 3,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+          }
+         },
+         "max_distance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2000000
+         },
+         "mode": {
+          "default": "first",
+          "type": "string",
+          "enum": [
+           "first",
+           "all"
+          ]
+         },
+         "max_hits": {
+          "default": 16,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+         }
+        },
+        "required": [
+         "id",
+         "type",
+         "targets",
+         "origin",
+         "direction"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+         },
+         "geometry": {
+          "default": "evaluated",
+          "type": "string",
+          "enum": [
+           "evaluated",
+           "base"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "const": "closest_point"
+         },
+         "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "point": {
+          "minItems": 3,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+          }
+         },
+         "max_distance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2000000
+         }
+        },
+        "required": [
+         "id",
+         "type",
+         "target",
+         "point"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+         },
+         "geometry": {
+          "default": "evaluated",
+          "type": "string",
+          "enum": [
+           "evaluated",
+           "base"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "const": "intersects"
+         },
+         "a": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "b": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "tolerance": {
+          "default": 0.00001,
+          "type": "number",
+          "minimum": 0.000001,
+          "maximum": 0.1
+         }
+        },
+        "required": [
+         "id",
+         "type",
+         "a",
+         "b"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+         },
+         "geometry": {
+          "default": "evaluated",
+          "type": "string",
+          "enum": [
+           "evaluated",
+           "base"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "const": "element_stats"
+         },
+         "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "id",
+         "type",
+         "target"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "queries"
+   ],
+   "additionalProperties": false
+  },
   "get_operation_status": {
    "$schema": "http://json-schema.org/draft-07/schema#",
    "type": "object",

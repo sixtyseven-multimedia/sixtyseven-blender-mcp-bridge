@@ -1,0 +1,53 @@
+{
+  "blender": "5.3.0",
+  "reference": {
+    "samples_seconds": [
+      3.093154,
+      2.548213,
+      2.524024,
+      2.351868,
+      2.421545
+    ],
+    "median_seconds": 2.524024,
+    "max_seconds": 3.093154,
+    "error_codes": [],
+    "deterministic": true,
+    "mesh": {
+      "vertices": 15657,
+      "edges": 33608,
+      "faces": 18950
+    },
+    "scene_fingerprint": "9e771a60513e0d4386be5c7bebfc77a66bb6fd29d480e1caa4dadcebce3dc450",
+    "blend_sha256": "f39b85b7bf7ace1b157f797713ff6db3ede015e419cbd32d9863a4816481d862",
+    "undo_available_before_and_after": false,
+    "datablock_counts_unchanged": true
+  },
+  "faces_250000": {
+    "samples_seconds": [
+      7.959547,
+      6.074229,
+      6.197966,
+      6.235681,
+      5.847983
+    ],
+    "median_seconds": 6.197966,
+    "max_seconds": 7.959547,
+    "error_codes": [],
+    "deterministic": true
+  },
+  "faces_2100000": {
+    "samples_seconds": [
+      0.000249,
+      0.000065,
+      0.000041,
+      0.000036,
+      0.000035
+    ],
+    "median_seconds": 0.000041,
+    "max_seconds": 0.000249,
+    "error_codes": [
+      "BUDGET_EXCEEDED"
+    ],
+    "deterministic": true
+  }
+}

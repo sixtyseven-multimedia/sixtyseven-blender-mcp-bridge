@@ -121,6 +121,11 @@ export const PREDICATES: Record<string, RulePredicate> = {
   "R-SWEEP-CAPS-NEED-CLOSED": { tools: ["sweep_custom_profile"], violated: (a) => a.caps === true && a.closed_profile === false },
   "R-SWEEP-UNIQUE-PROFILE": { tools: ["sweep_custom_profile"], violated: (a) => hasDuplicates(list(a.profile)) },
   "R-SWEEP-NO-REPEATED-PATH": { tools: ["sweep_custom_profile"], violated: (a) => consecutiveEqual(list(a.path)) },
+  "R-MEASURE-UNIQUE-IDS": {
+    tools: ["measure"],
+    violated: (a) => hasDuplicates(list(a.queries).flatMap(query =>
+      query && typeof query === "object" && !Array.isArray(query) && typeof query.id === "string" ? [query.id] : []))
+  },
   "R-BOOLEAN-DISTINCT": {
     tools: ["boolean"],
     violated: (a) => {

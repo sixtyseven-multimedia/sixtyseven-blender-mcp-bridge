@@ -4,7 +4,7 @@ import { z } from "zod";
 import { assertPreviewCatalog, assertNoPreviewLeak } from "../helpers/preview-contract.js";
 import { effectiveTools, TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 import { previewUiTool, previewFailure } from "../../src/tools/preview-ui.js";
-import { ERROR_CODES } from "../../src/errors.js";
+import { PREVIEW_ERROR_CODES } from "../../src/errors.js";
 import { loadConfig } from "../../src/config.js";
 import { startStdioServer } from "../../src/stdio-server.js";
 import { BlenderBridgeClient } from "../../src/bridge/client.js";
@@ -24,7 +24,7 @@ describe("targeted preview contract controls", () => {
       ROLLBACK_INCOMPLETE: "Blender could not finish rollback.",
       OPERATION_CONFLICT: "Blender operation identifiers conflict."
     });
-    expect(Object.keys(expected).sort()).toEqual([...ERROR_CODES].sort());
+    expect(Object.keys(expected).sort()).toEqual([...PREVIEW_ERROR_CODES].sort());
     expect(new Set(Object.values(expected)).size).toBe(Object.keys(expected).length);
     for (const [code, message] of Object.entries(expected)) {
       const result = previewFailure(code);

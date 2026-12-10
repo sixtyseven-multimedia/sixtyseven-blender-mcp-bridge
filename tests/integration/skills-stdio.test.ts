@@ -13,7 +13,7 @@ afterEach(async () => {
   scratch = undefined;
 });
 
-it("publishes 41 tools and serves skill bytes without contacting the bridge", async () => {
+it("publishes 42 tools and serves skill bytes without contacting the bridge", async () => {
   const bridge = await startMockBridge();
   try {
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
@@ -21,12 +21,12 @@ it("publishes 41 tools and serves skill bytes without contacting the bridge", as
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
     const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-    expect(catalog).toHaveLength(41);
+    expect(catalog).toHaveLength(42);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
     // Digest of the actual 1b67b09 raw tools array with preview disabled (re-pinned for the raised geometry limits).
-    expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
+    expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
       .toBe("973cd21e05b52736207f80aef979a7f29e5a694fb8583326287396dc6b6a7d88");
 
     child.call("list", "blender_list_skills", {});
@@ -66,10 +66,10 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   const init = await child.initialize();
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
-  const catalog = (await child.reply("catalog")).result?.tools as unknown[];
-  expect(catalog).toHaveLength(42);
+  const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
+  expect(catalog).toHaveLength(43);
   // aca3810: the widget-only profile change updates this preview-enabled digest.
-  expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
+  expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
     .toBe("fbcb7faf59b388ecb2edacd089cb8d9f9e93db2663c20be86f09cc19a1aec2dc");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });

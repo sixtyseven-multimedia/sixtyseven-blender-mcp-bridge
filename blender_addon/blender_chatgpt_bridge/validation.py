@@ -14,6 +14,7 @@ OPERATION_NAMES = {
     "sweep_custom_profile",
     "evaluate_mesh",
     "analyze_geometry",
+    "measure",
     "boolean",
     "create_curve",
     "get_curve",
@@ -111,6 +112,9 @@ def reject_bad_scalars(value: Any) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation == "measure":
+        from .measure_validation import validate_measure
+        return validate_measure(args)
     from .shader_validation import OPS as SHADER_OPS, validate_shader_args
     if operation in SHADER_OPS:
         return validate_shader_args(operation, args)

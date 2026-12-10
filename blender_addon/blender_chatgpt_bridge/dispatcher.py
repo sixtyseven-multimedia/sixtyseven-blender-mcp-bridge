@@ -5,7 +5,7 @@ from typing import Any, Callable
 
 from .protocol import BridgeError
 from .validation import validate_operation_args
-from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection, shader_inspection
+from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection, shader_inspection, measure
 
 
 @dataclass
@@ -22,6 +22,7 @@ OperationHandler = Callable[[dict[str, Any], BridgeContext], Any]
 OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "sweep_custom_profile": (forms.sweep_custom_profile, True),
     "evaluate_mesh": (forms.evaluate_mesh, False),
+    "measure": (measure.measure, False),
     "analyze_geometry": (forms.analyze_geometry, False),
     "boolean": (forms.boolean, True),
     "create_curve": (curves.create_curve, True),
