@@ -198,22 +198,22 @@ for handle_type in ('FREE', 'ALIGN'):
         assert call('get_mesh', name=name)['mesh_revision'] == base
 
 # A6 B2: viewport-disabled unsupported modifiers are inert for established read paths.
-inert_name = 'A6 Disabled Array'
+inert_name = 'A6 Disabled Decimate'
 call('create_primitive', name=inert_name, primitive_type='cube')
 inert_obj = bpy.data.objects[inert_name]
 mesh_before = call('evaluate_mesh', name=inert_name)
 analysis_before = call('analyze_geometry', name=inert_name, evaluated=True)
-array = inert_obj.modifiers.new('Viewport Disabled Array', 'ARRAY')
-array.count = 4
-array.show_viewport = False
-assert array.show_render, 'Render visibility must not affect viewport evaluation'
+decimate = inert_obj.modifiers.new('Viewport Disabled Decimate', 'DECIMATE')
+decimate.ratio = 0.5
+decimate.show_viewport = False
+assert decimate.show_render, 'Render visibility must not affect viewport evaluation'
 mesh_after = call('evaluate_mesh', name=inert_name)
 analysis_after = call('analyze_geometry', name=inert_name, evaluated=True)
 for old, new in ((mesh_before, mesh_after), (analysis_before, analysis_after)):
     assert new['revision'] == old['revision']
     assert new['counts'] == old['counts']
     assert len(new['evaluation_revision']) == 64
-array.show_viewport = True
+decimate.show_viewport = True
 for operation, kwargs in (('evaluate_mesh', {}), ('analyze_geometry', {'evaluated': True})):
     try:
         call(operation, name=inert_name, **kwargs)
@@ -222,8 +222,8 @@ for operation, kwargs in (('evaluate_mesh', {}), ('analyze_geometry', {'evaluate
         assert exc.message == 'Only base meshes or one simple Solidify modifier supported.'
     else:
         raise AssertionError('Active unsupported modifier was accepted')
-assert len(inert_obj.modifiers) == 1 and array.show_viewport and array.count == 4
-array.show_viewport = False
+assert len(inert_obj.modifiers) == 1 and decimate.show_viewport and decimate.ratio == 0.5
+decimate.show_viewport = False
 inert_obj.shape_key_add(name="Basis")
 try:
     call('analyze_geometry', name=inert_name, evaluated=True)

@@ -226,6 +226,182 @@
           "MANIFOLD"
         ],
         "description": "Variants(modifier_type): {\"boolean\":{\"default\":\"EXACT\"}}"
+      },
+      "offset_type": {
+        "type": "string",
+        "enum": [
+          "offset",
+          "width",
+          "depth",
+          "percent",
+          "absolute"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "width_pct": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "affect": {
+        "type": "string",
+        "enum": [
+          "vertices",
+          "edges"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "angle_limit_deg": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 180,
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "profile_shape": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "profile_points": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0.000001,
+            "maximum": 0.999999
+          }
+        },
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "clamp_overlap": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "loop_slide": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "miter_outer": {
+        "type": "string",
+        "enum": [
+          "sharp",
+          "patch",
+          "arc"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "miter_inner": {
+        "type": "string",
+        "enum": [
+          "sharp",
+          "arc"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "spread": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10000,
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "intersection_method": {
+        "type": "string",
+        "enum": [
+          "adjacent",
+          "cutoff"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "harden_normals": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "face_strength": {
+        "type": "string",
+        "enum": [
+          "none",
+          "new",
+          "affected",
+          "all"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "material_slot": {
+        "type": "integer",
+        "minimum": -1,
+        "maximum": 32767,
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "mark_sharp": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"bevel\":\"optional\"}"
+      },
+      "use_creases": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"subdivision_surface\":\"optional\"}"
+      },
+      "boundary_smooth": {
+        "type": "string",
+        "enum": [
+          "preserve_corners",
+          "all"
+        ],
+        "description": "Variants(modifier_type): {\"subdivision_surface\":\"optional\"}"
+      },
+      "even_offset": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"solidify\":\"optional\"}"
+      },
+      "fill_rim": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"solidify\":\"optional\"}"
+      },
+      "thickness_clamp": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Variants(modifier_type): {\"solidify\":\"optional\"}"
+      },
+      "material_offset": {
+        "type": "integer",
+        "minimum": -32768,
+        "maximum": 32767,
+        "description": "Variants(modifier_type): {\"solidify\":\"optional\"}"
+      },
+      "rim_material_offset": {
+        "type": "integer",
+        "minimum": -32768,
+        "maximum": 32767,
+        "description": "Variants(modifier_type): {\"solidify\":\"optional\"}"
+      },
+      "bisect_axis": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "boolean"
+        },
+        "description": "Variants(modifier_type): {\"mirror\":\"optional\"}"
+      },
+      "flip_axis": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "boolean"
+        },
+        "description": "Variants(modifier_type): {\"mirror\":\"optional\"}"
+      },
+      "clipping": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"mirror\":\"optional\"}"
       }
     }
   },

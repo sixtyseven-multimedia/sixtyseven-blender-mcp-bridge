@@ -2795,6 +2795,1038 @@
         "object_name": "A",
         "modifier_type": "boolean"
       }
+    },
+    {
+      "id": "add_modifier/positive/bevel.extensions",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "bevel",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "width": 0.1,
+        "segments": 1,
+        "limit_method": "none",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/positive/bevel.superellipse",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "bevel",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true,
+        "profile_shape": 0.65
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "width": 0.1,
+        "segments": 1,
+        "limit_method": "none",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_shape": 0.65,
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/offset_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "offset_type"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": [
+          0
+        ],
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/width_pct",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "width_pct"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": [
+          0
+        ],
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/affect",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "affect"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": [
+          0
+        ],
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/angle_limit_deg",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "angle_limit_deg"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": [
+          0
+        ],
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/profile_shape",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.superellipse",
+      "changed": [
+        "profile_shape"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true,
+        "profile_shape": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/type/profile_points",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "profile_points"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": "invalid",
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/clamp_overlap",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "clamp_overlap"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": [
+          0
+        ],
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/loop_slide",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "loop_slide"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": [
+          0
+        ],
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/miter_outer",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "miter_outer"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": [
+          0
+        ],
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/miter_inner",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "miter_inner"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": [
+          0
+        ],
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/spread",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "spread"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": [
+          0
+        ],
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/intersection_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "intersection_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": [
+          0
+        ],
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/harden_normals",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "harden_normals"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": [
+          0
+        ],
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/face_strength",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "face_strength"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": [
+          0
+        ],
+        "material_slot": 1,
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/material_slot",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "material_slot"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": [
+          0
+        ],
+        "mark_sharp": true
+      }
+    },
+    {
+      "id": "add_modifier/type/mark_sharp",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/bevel.extensions",
+      "changed": [
+        "mark_sharp"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "bevel",
+        "offset_type": "percent",
+        "width_pct": 1,
+        "affect": "vertices",
+        "angle_limit_deg": 1,
+        "profile_points": [
+          [
+            0.7,
+            0.3
+          ],
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "clamp_overlap": true,
+        "loop_slide": true,
+        "miter_outer": "sharp",
+        "miter_inner": "sharp",
+        "spread": 1,
+        "intersection_method": "adjacent",
+        "harden_normals": true,
+        "face_strength": "none",
+        "material_slot": 1,
+        "mark_sharp": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/positive/subdivision_surface.extensions",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "subdivision_surface",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "use_creases": true,
+        "boundary_smooth": "preserve_corners"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "levels_viewport": 1,
+        "levels_render": 1,
+        "subdivision_type": "catmull_clark",
+        "use_creases": true,
+        "boundary_smooth": "preserve_corners"
+      }
+    },
+    {
+      "id": "add_modifier/type/use_creases",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/subdivision_surface.extensions",
+      "changed": [
+        "use_creases"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "use_creases": [
+          0
+        ],
+        "boundary_smooth": "preserve_corners"
+      }
+    },
+    {
+      "id": "add_modifier/type/boundary_smooth",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/subdivision_surface.extensions",
+      "changed": [
+        "boundary_smooth"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "subdivision_surface",
+        "use_creases": true,
+        "boundary_smooth": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/positive/solidify.extensions",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "solidify",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "even_offset": true,
+        "fill_rim": true,
+        "thickness_clamp": 1,
+        "material_offset": 1,
+        "rim_material_offset": 1
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "thickness": 0.1,
+        "offset": 0,
+        "even_offset": true,
+        "fill_rim": true,
+        "thickness_clamp": 1,
+        "material_offset": 1,
+        "rim_material_offset": 1
+      }
+    },
+    {
+      "id": "add_modifier/type/even_offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.extensions",
+      "changed": [
+        "even_offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "even_offset": [
+          0
+        ],
+        "fill_rim": true,
+        "thickness_clamp": 1,
+        "material_offset": 1,
+        "rim_material_offset": 1
+      }
+    },
+    {
+      "id": "add_modifier/type/fill_rim",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.extensions",
+      "changed": [
+        "fill_rim"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "even_offset": true,
+        "fill_rim": [
+          0
+        ],
+        "thickness_clamp": 1,
+        "material_offset": 1,
+        "rim_material_offset": 1
+      }
+    },
+    {
+      "id": "add_modifier/type/thickness_clamp",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.extensions",
+      "changed": [
+        "thickness_clamp"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "even_offset": true,
+        "fill_rim": true,
+        "thickness_clamp": [
+          0
+        ],
+        "material_offset": 1,
+        "rim_material_offset": 1
+      }
+    },
+    {
+      "id": "add_modifier/type/material_offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.extensions",
+      "changed": [
+        "material_offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "even_offset": true,
+        "fill_rim": true,
+        "thickness_clamp": 1,
+        "material_offset": [
+          0
+        ],
+        "rim_material_offset": 1
+      }
+    },
+    {
+      "id": "add_modifier/type/rim_material_offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/solidify.extensions",
+      "changed": [
+        "rim_material_offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "solidify",
+        "even_offset": true,
+        "fill_rim": true,
+        "thickness_clamp": 1,
+        "material_offset": 1,
+        "rim_material_offset": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/positive/mirror.extensions",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "mirror",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "bisect_axis": [
+          true,
+          false,
+          true
+        ],
+        "flip_axis": [
+          true,
+          false,
+          true
+        ],
+        "clipping": true
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "use_axis": [
+          true,
+          false,
+          false
+        ],
+        "merge": true,
+        "merge_threshold": 0.001,
+        "bisect_axis": [
+          true,
+          false,
+          true
+        ],
+        "flip_axis": [
+          true,
+          false,
+          true
+        ],
+        "clipping": true
+      }
+    },
+    {
+      "id": "add_modifier/type/bisect_axis",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.extensions",
+      "changed": [
+        "bisect_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "bisect_axis": "invalid",
+        "flip_axis": [
+          true,
+          false,
+          true
+        ],
+        "clipping": true
+      }
+    },
+    {
+      "id": "add_modifier/type/flip_axis",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.extensions",
+      "changed": [
+        "flip_axis"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "bisect_axis": [
+          true,
+          false,
+          true
+        ],
+        "flip_axis": "invalid",
+        "clipping": true
+      }
+    },
+    {
+      "id": "add_modifier/type/clipping",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/mirror.extensions",
+      "changed": [
+        "clipping"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "mirror",
+        "bisect_axis": [
+          true,
+          false,
+          true
+        ],
+        "flip_axis": [
+          true,
+          false,
+          true
+        ],
+        "clipping": [
+          0
+        ]
+      }
     }
   ]
 }

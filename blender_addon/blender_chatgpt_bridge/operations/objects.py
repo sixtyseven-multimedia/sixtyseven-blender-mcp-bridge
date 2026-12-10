@@ -207,7 +207,36 @@ def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
             result["changes"] = journal.changes()
             journal.commit()
             return result
+    from ..modifier_extensions import EXTENSIONS, configure_modifier_extensions
+
+    if modifier_type in EXTENSIONS and args.keys() & EXTENSIONS[modifier_type].keys():
+        from ..extra_modifiers import _check_data
+        from ..geometry_common import preflight_evaluation
+        from ..modifier_details import describe_modifiers
+        from ..transaction import Journal
+
+        _check_data(obj)
+        if "material_slot" in args and args["material_slot"] >= len(obj.material_slots):
+            raise BridgeError("VALIDATION_ERROR", "Bevel material slot is out of range.", status=400)
+        with Journal() as journal:
+            modifier = obj.modifiers.new(modifier_name, blender_types[modifier_type])
+            journal.rollback_with(modifier.name, lambda: obj.modifiers.remove(modifier))
+            modifier.show_viewport = modifier.show_render = False
+            _set_legacy_modifier(modifier, modifier_type, args, mirror_object)
+            configure_modifier_extensions(modifier, modifier_type, args)
+            preflight_evaluation(obj, pending=modifier)
+            modifier.show_viewport = modifier.show_render = True
+            result = describe_modifiers(obj, True)[-1]
+            journal.note_change("modified", obj.name)
+            result["changes"] = journal.changes()
+            journal.commit()
+            return result
     modifier = obj.modifiers.new(modifier_name, blender_types[modifier_type])
+    _set_legacy_modifier(modifier, modifier_type, args, mirror_object)
+    return modifier_summary(modifier)
+
+
+def _set_legacy_modifier(modifier, modifier_type, args, mirror_object):
     if modifier_type == "bevel":
         modifier.width = args["width"]
         modifier.segments = args["segments"]
@@ -225,7 +254,6 @@ def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         modifier.merge_threshold = args["merge_threshold"]
         if mirror_object is not None:
             modifier.mirror_object = mirror_object
-    return modifier_summary(modifier)
 
 
 def remove_modifier(args: dict[str, Any], _context: Any) -> dict[str, str]:

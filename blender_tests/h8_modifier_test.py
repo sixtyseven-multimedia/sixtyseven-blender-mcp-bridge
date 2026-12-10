@@ -132,3 +132,32 @@ else:
     raise AssertionError("Expected failed candidate")
 assert len(array_source.modifiers) == 1
 print("PASS: array, weld, triangulate and Boolean modifier, with budget rollback")
+
+# The extended legacy variants retain their defaults when no new field is supplied.
+extended = bpy.data.objects.new("ExtendedBevel", first.data.copy())
+scene.collection.objects.link(extended)
+result = dispatch("add_modifier", {"object_name": extended.name, "modifier_type": "bevel", "width": 0.1,
+    "segments": 2, "affect": "edges", "offset_type": "offset", "angle_limit_deg": 45, "clamp_overlap": True,
+    "loop_slide": True, "miter_outer": "patch", "miter_inner": "arc", "spread": 0.2, "mark_sharp": True,
+    "intersection_method": "cutoff", "harden_normals": True, "face_strength": "new", "material_slot": -1,
+    "profile_points": [[0.7, 0.3], [0.35, 0.8]]}, context)
+values = result["parameters"]
+assert values["profile_type"] == "CUSTOM" and len(values["profile_points"]) == 4, values
+assert values["affect"] == "EDGES" and values["mark_sharp"] and values["face_strength_mode"] == "FSTR_NEW", values
+assert dispatch("analyze_geometry", {"name": extended.name, "evaluated": True}, context)["closed_oriented"]
+for modifier_type, settings, expected in (
+    ("subdivision_surface", {"use_creases": False, "boundary_smooth": "all"}, {"use_creases": False, "boundary_smooth": "ALL"}),
+    ("solidify", {"even_offset": True, "fill_rim": False, "thickness_clamp": 0.1,
+                  "material_offset": 1, "rim_material_offset": -1},
+     {"use_even_offset": True, "use_rim": False, "material_offset": 1, "material_offset_rim": -1}),
+    ("mirror", {"bisect_axis": [True, False, False], "flip_axis": [True, False, False], "clipping": True},
+     {"use_bisect_axis": [True, False, False], "use_bisect_flip_axis": [True, False, False], "use_clip": True}),
+    ("bevel", {"offset_type": "percent", "width_pct": 12, "profile_shape": 0.65},
+     {"offset_type": "PERCENT", "width_pct": 12.0}),
+):
+    candidate = bpy.data.objects.new(modifier_type + "Extended", first.data.copy())
+    scene.collection.objects.link(candidate)
+    out = dispatch("add_modifier", {"object_name": candidate.name, "modifier_type": modifier_type, **settings}, context)
+    for field, value in expected.items():
+        assert out["parameters"][field] == value, (field, out)
+print("PASS: optional Bevel, Subdivision, Solidify and Mirror attributes")

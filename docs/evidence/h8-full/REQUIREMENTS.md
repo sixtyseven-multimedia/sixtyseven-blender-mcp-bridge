@@ -15,14 +15,14 @@
 | R-P2-1 | verifiziert | Öffentlicher Leseaufruf, Blender-P1/P2-Probe, Katalog und Vertragstests. |
 | R-P2-2 | zurückgestellt | S2-Konflikt aus #485 blieb nach der vorgesehenen Wartezeit offen. Legacy all/indices bleibt bytegleich. |
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
-| R-P3-1 | teilweise verifiziert | Weighted Normal, Array, Weld, Triangulate und Boolean im Blender-Orakel. Erweiterte Bestandsfelder noch offen. |
+| R-P3-1 | verifiziert | Pflichtvarianten und die additiven Bevel-, Subdivision-, Solidify- und Mirror-Felder im Blender-Orakel. Optionale Modifier bleiben angesichts des Gesamtkatalogbudgets zurückgestellt. |
 | R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
 | R-P3-3 | offen | |
 | R-P3-4 | verifiziert | Neuer Variantentransform mit analytischen Weltpunkten, positiver Orientierung nach Spiegelung, unveränderten Kindern, Rollback und Ablehnung von Mehrfachbenutzer-Meshes. |
 | R-P3-5 | offen | |
 | R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |
-| R-P3-7 | teilweise verifiziert | Weighted Normal, feste Arrays, Weld ohne Gruppe und Triangulate in der Positivliste. Boolean mit externem Operand wird weiterhin abgelehnt. |
-| R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 135.771 / 131.024 Bytes. |
+| R-P3-7 | verifiziert | Weighted Normal, feste Arrays, Weld ohne Gruppe und Triangulate in der Positivliste. Boolean mit externem Operand wird weiterhin abgelehnt. |
+| R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 140.247 / 135.500 Bytes. |
 | R-P4-1 | offen | |
 | R-P4-2 | verifiziert | 11 Blender-Orakel und 11 Rückrollinjektionen. Bitgleichheit außerhalb der Falloff-Maske, lokale Rollen, Weltpivot, UV/Farben/Tags/Materialslots sowie Jukebox-Probe geprüft. |
 | R-P4-3 | offen | |

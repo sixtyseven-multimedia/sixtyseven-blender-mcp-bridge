@@ -477,7 +477,23 @@
           },
           "limit_method": {
             "default": "none"
-          }
+          },
+          "offset_type": "optional",
+          "width_pct": "optional",
+          "affect": "optional",
+          "angle_limit_deg": "optional",
+          "profile_shape": "optional",
+          "profile_points": "optional",
+          "clamp_overlap": "optional",
+          "loop_slide": "optional",
+          "miter_outer": "optional",
+          "miter_inner": "optional",
+          "spread": "optional",
+          "intersection_method": "optional",
+          "harden_normals": "optional",
+          "face_strength": "optional",
+          "material_slot": "optional",
+          "mark_sharp": "optional"
         },
         "subdivision_surface": {
           "object_name": "required",
@@ -491,7 +507,9 @@
           },
           "subdivision_type": {
             "default": "catmull_clark"
-          }
+          },
+          "use_creases": "optional",
+          "boundary_smooth": "optional"
         },
         "solidify": {
           "object_name": "required",
@@ -502,7 +520,12 @@
           },
           "offset": {
             "default": 0
-          }
+          },
+          "even_offset": "optional",
+          "fill_rim": "optional",
+          "thickness_clamp": "optional",
+          "material_offset": "optional",
+          "rim_material_offset": "optional"
         },
         "mirror": {
           "object_name": "required",
@@ -521,7 +544,10 @@
           "merge_threshold": {
             "default": 0.001
           },
-          "mirror_object_name": "optional"
+          "mirror_object_name": "optional",
+          "bisect_axis": "optional",
+          "flip_axis": "optional",
+          "clipping": "optional"
         },
         "weighted_normal": {
           "object_name": "required",

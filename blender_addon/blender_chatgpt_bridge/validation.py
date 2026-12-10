@@ -469,7 +469,9 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
         "triangulate": {"quad_method", "ngon_method", "min_vertices", "keep_custom_normals"},
         "boolean": {"operand_name", "solver", "operation"},
     }
-    _allowed(args, common | allowed[modifier_type])
+    from .modifier_extensions import EXTENSIONS, validate_modifier_extensions
+
+    _allowed(args, common | allowed[modifier_type] | EXTENSIONS.get(modifier_type, {}).keys())
     result: dict[str, Any] = {"object_name": _name(args.get("object_name"), "object_name"), "modifier_type": modifier_type}
     if "modifier_name" in args:
         result["modifier_name"] = _name(args["modifier_name"], "modifier_name")
@@ -507,6 +509,8 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
         result["merge_threshold"] = _number(args.get("merge_threshold"), "merge_threshold", 0, 100, 0.001)
         if "mirror_object_name" in args:
             result["mirror_object_name"] = _name(args["mirror_object_name"], "mirror_object_name")
+    if modifier_type in EXTENSIONS:
+        validate_modifier_extensions(modifier_type, args, result)
     return result
 
 

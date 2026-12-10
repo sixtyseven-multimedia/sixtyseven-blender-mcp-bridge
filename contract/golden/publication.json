@@ -5347,6 +5347,122 @@
        "weight"
       ]
      },
+     "offset_type": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "offset",
+       "width",
+       "depth",
+       "percent",
+       "absolute"
+      ]
+     },
+     "width_pct": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "affect": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "vertices",
+       "edges"
+      ]
+     },
+     "angle_limit_deg": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180
+     },
+     "profile_shape": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "profile_points": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "minItems": 1,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+       "minItems": 2,
+       "maxItems": 2,
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": 0.000001,
+        "maximum": 0.999999
+       }
+      }
+     },
+     "clamp_overlap": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "boolean"
+     },
+     "loop_slide": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "boolean"
+     },
+     "miter_outer": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "sharp",
+       "patch",
+       "arc"
+      ]
+     },
+     "miter_inner": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "sharp",
+       "arc"
+      ]
+     },
+     "spread": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+     },
+     "intersection_method": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "adjacent",
+       "cutoff"
+      ]
+     },
+     "harden_normals": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "boolean"
+     },
+     "face_strength": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "none",
+       "new",
+       "affected",
+       "all"
+      ]
+     },
+     "material_slot": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "integer",
+      "minimum": -1,
+      "maximum": 32767
+     },
+     "mark_sharp": {
+      "description": "bevel: optional. Omit for other variants. Variants(modifier_type): {\"bevel\":\"optional\"}",
+      "type": "boolean"
+     },
      "levels_viewport": {
       "description": "subdivision_surface: optional, default 1. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}",
       "type": "integer",
@@ -5367,6 +5483,18 @@
        "simple"
       ]
      },
+     "use_creases": {
+      "description": "subdivision_surface: optional. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":\"optional\"}",
+      "type": "boolean"
+     },
+     "boundary_smooth": {
+      "description": "subdivision_surface: optional. Omit for other variants. Variants(modifier_type): {\"subdivision_surface\":\"optional\"}",
+      "type": "string",
+      "enum": [
+       "preserve_corners",
+       "all"
+      ]
+     },
      "thickness": {
       "description": "solidify: optional, default 0.1. Omit for other variants. Variants(modifier_type): {\"solidify\":{\"default\":0.1}}",
       "type": "number",
@@ -5378,6 +5506,32 @@
       "type": "number",
       "minimum": -1,
       "maximum": 1
+     },
+     "even_offset": {
+      "description": "solidify: optional. Omit for other variants. Variants(modifier_type): {\"solidify\":\"optional\"}",
+      "type": "boolean"
+     },
+     "fill_rim": {
+      "description": "solidify: optional. Omit for other variants. Variants(modifier_type): {\"solidify\":\"optional\"}",
+      "type": "boolean"
+     },
+     "thickness_clamp": {
+      "description": "solidify: optional. Omit for other variants. Variants(modifier_type): {\"solidify\":\"optional\"}",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "material_offset": {
+      "description": "solidify: optional. Omit for other variants. Variants(modifier_type): {\"solidify\":\"optional\"}",
+      "type": "integer",
+      "minimum": -32768,
+      "maximum": 32767
+     },
+     "rim_material_offset": {
+      "description": "solidify: optional. Omit for other variants. Variants(modifier_type): {\"solidify\":\"optional\"}",
+      "type": "integer",
+      "minimum": -32768,
+      "maximum": 32767
      },
      "count": {
       "description": "array: optional, default 2. Omit for other variants. Variants(modifier_type): {\"array\":{\"default\":2}}",
@@ -5521,6 +5675,28 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+     },
+     "bisect_axis": {
+      "description": "mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}",
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "boolean"
+      }
+     },
+     "flip_axis": {
+      "description": "mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}",
+      "minItems": 3,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "boolean"
+      }
+     },
+     "clipping": {
+      "description": "mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}",
+      "type": "boolean"
      }
     },
     "required": [
@@ -14037,6 +14213,106 @@
         "angle",
         "weight"
        ]
+      },
+      "offset_type": {
+       "type": "string",
+       "enum": [
+        "offset",
+        "width",
+        "depth",
+        "percent",
+        "absolute"
+       ]
+      },
+      "width_pct": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "affect": {
+       "type": "string",
+       "enum": [
+        "vertices",
+        "edges"
+       ]
+      },
+      "angle_limit_deg": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 180
+      },
+      "profile_shape": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "profile_points": {
+       "minItems": 1,
+       "maxItems": 16,
+       "type": "array",
+       "items": {
+        "minItems": 2,
+        "maxItems": 2,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": 0.000001,
+         "maximum": 0.999999
+        }
+       }
+      },
+      "clamp_overlap": {
+       "type": "boolean"
+      },
+      "loop_slide": {
+       "type": "boolean"
+      },
+      "miter_outer": {
+       "type": "string",
+       "enum": [
+        "sharp",
+        "patch",
+        "arc"
+       ]
+      },
+      "miter_inner": {
+       "type": "string",
+       "enum": [
+        "sharp",
+        "arc"
+       ]
+      },
+      "spread": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10000
+      },
+      "intersection_method": {
+       "type": "string",
+       "enum": [
+        "adjacent",
+        "cutoff"
+       ]
+      },
+      "harden_normals": {
+       "type": "boolean"
+      },
+      "face_strength": {
+       "type": "string",
+       "enum": [
+        "none",
+        "new",
+        "affected",
+        "all"
+       ]
+      },
+      "material_slot": {
+       "type": "integer",
+       "minimum": -1,
+       "maximum": 32767
+      },
+      "mark_sharp": {
+       "type": "boolean"
       }
      },
      "required": [
@@ -14082,6 +14358,16 @@
         "catmull_clark",
         "simple"
        ]
+      },
+      "use_creases": {
+       "type": "boolean"
+      },
+      "boundary_smooth": {
+       "type": "string",
+       "enum": [
+        "preserve_corners",
+        "all"
+       ]
       }
      },
      "required": [
@@ -14119,6 +14405,27 @@
        "type": "number",
        "minimum": -1,
        "maximum": 1
+      },
+      "even_offset": {
+       "type": "boolean"
+      },
+      "fill_rim": {
+       "type": "boolean"
+      },
+      "thickness_clamp": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "material_offset": {
+       "type": "integer",
+       "minimum": -32768,
+       "maximum": 32767
+      },
+      "rim_material_offset": {
+       "type": "integer",
+       "minimum": -32768,
+       "maximum": 32767
       }
      },
      "required": [
@@ -14436,6 +14743,25 @@
        "minLength": 1,
        "maxLength": 128,
        "description": "Exact Blender object name."
+      },
+      "bisect_axis": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "boolean"
+       }
+      },
+      "flip_axis": {
+       "minItems": 3,
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "boolean"
+       }
+      },
+      "clipping": {
+       "type": "boolean"
       }
      },
      "required": [

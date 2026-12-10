@@ -262,9 +262,35 @@ export const addModifierSchema = z
         modifier_name: nameSchema.optional(),
         width: boundedNumber(0, 10000).default(0.1),
         segments: z.number().int().min(1).max(64).default(1),
-        limit_method: z.enum(["none", "angle", "weight"]).default("none")
+        limit_method: z.enum(["none", "angle", "weight"]).default("none"),
+        offset_type: z.enum(["offset","width","depth","percent","absolute"]).optional(),
+        width_pct: boundedNumber(0, 100).optional(),
+        affect: z.enum(["vertices","edges"]).optional(),
+        angle_limit_deg: boundedNumber(0, 180).optional(),
+        profile_shape: boundedNumber(0, 1).optional(),
+        profile_points: z.array(z.array(boundedNumber(0.000001, 0.999999)).length(2)).min(1).max(16).optional(),
+        clamp_overlap: z.boolean().optional(),
+        loop_slide: z.boolean().optional(),
+        miter_outer: z.enum(["sharp","patch","arc"]).optional(),
+        miter_inner: z.enum(["sharp","arc"]).optional(),
+        spread: boundedNumber(0, 10000).optional(),
+        intersection_method: z.enum(["adjacent","cutoff"]).optional(),
+        harden_normals: z.boolean().optional(),
+        face_strength: z.enum(["none","new","affected","all"]).optional(),
+        material_slot: z.number().int().min(-1).max(32767).optional(),
+        mark_sharp: z.boolean().optional()
       })
-      .strict(),
+      .strict()
+      .refine(value => (value.width_pct !== undefined) === (value.offset_type === "percent"), {
+        path: ["width_pct"], message: "Percent offset and width_pct must be supplied together."
+      })
+      .refine(value => !(value.profile_points && value.profile_shape !== undefined), {
+        path: ["profile_points"], message: "Choose either a custom profile or a profile shape."
+      })
+      .refine(value => value.profile_points?.every(([x, y], i, points) =>
+        i === 0 || (points[i - 1]![0]! > x! && points[i - 1]![1]! < y!)) ?? true, {
+        path: ["profile_points"], message: "Order interior points with decreasing X and increasing Y."
+      }),
     z
       .object({
         object_name: objectNameSchema,
@@ -272,7 +298,9 @@ export const addModifierSchema = z
         modifier_name: nameSchema.optional(),
         levels_viewport: z.number().int().min(0).max(6).default(1),
         levels_render: z.number().int().min(0).max(6).default(1),
-        subdivision_type: z.enum(["catmull_clark", "simple"]).default("catmull_clark")
+        subdivision_type: z.enum(["catmull_clark", "simple"]).default("catmull_clark"),
+        use_creases: z.boolean().optional(),
+        boundary_smooth: z.enum(["preserve_corners","all"]).optional()
       })
       .strict(),
     z
@@ -281,7 +309,12 @@ export const addModifierSchema = z
         modifier_type: z.literal("solidify"),
         modifier_name: nameSchema.optional(),
         thickness: boundedNumber(-10000, 10000).default(0.1),
-        offset: boundedNumber(-1, 1).default(0)
+        offset: boundedNumber(-1, 1).default(0),
+        even_offset: z.boolean().optional(),
+        fill_rim: z.boolean().optional(),
+        thickness_clamp: boundedNumber(0, 100).optional(),
+        material_offset: z.number().int().min(-32768).max(32767).optional(),
+        rim_material_offset: z.number().int().min(-32768).max(32767).optional()
       })
       .strict(),
     z.strictObject({
@@ -325,7 +358,10 @@ export const addModifierSchema = z
         use_axis: z.array(z.boolean()).length(3).default([true, false, false]),
         merge: z.boolean().default(true),
         merge_threshold: boundedNumber(0, 100).default(0.001),
-        mirror_object_name: objectNameSchema.optional()
+        mirror_object_name: objectNameSchema.optional(),
+        bisect_axis: z.array(z.boolean()).length(3).optional(),
+        flip_axis: z.array(z.boolean()).length(3).optional(),
+        clipping: z.boolean().optional()
       })
       .strict()
   ]);
