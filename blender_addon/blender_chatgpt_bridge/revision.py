@@ -16,7 +16,7 @@ TRANSIENT_ATTRIBUTES = {
     ".select_vert", ".select_edge", ".select_poly", ".hide_vert", ".hide_edge", ".hide_poly",
     ".pn_vert", ".pn_edge", ".pn_poly",
 }
-MODIFIER_TYPES = {"BEVEL", "SUBSURF", "SOLIDIFY", "MIRROR", "WEIGHTED_NORMAL"}
+MODIFIER_TYPES = {"BEVEL", "SUBSURF", "SOLIDIFY", "MIRROR", "WEIGHTED_NORMAL", "ARRAY", "WELD", "TRIANGULATE"}
 MAX_DIGEST_BYTES = 1024 * 1024 * 1024
 MAX_ATTRIBUTES = 128
 

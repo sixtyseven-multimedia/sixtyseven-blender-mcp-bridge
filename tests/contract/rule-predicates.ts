@@ -96,6 +96,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
   "R-EDIT-UNIQUE-SELECTION": { tools: ["edit_mesh"], violated: (a) => hasDuplicates(list(selection(a).indices)) },
   "R-SELECTION-ALL-NO-INDICES": { tools: ["edit_mesh"], violated: (a) => selection(a).mode === "all" && selection(a).indices !== undefined },
   "R-SELECTION-INDICES-REQUIRED": { tools: ["edit_mesh"], violated: (a) => selection(a).mode === "indices" && selection(a).indices === undefined },
+  "R-ADD-MODIFIER-BOOLEAN-OPERAND": { tools: ["add_modifier"], violated: a => a.modifier_type === "boolean" && a.operand_name === undefined },
   "R-UNION-VARIANT-REQUIRED": {
     tools: ["edit_mesh"],
     violated: (a, tool, inventory) => {

@@ -34,7 +34,7 @@ export interface RuntimeIssue {
  */
 const isRuntimeOnlyIssue = (rule: string, changed: string[], issue: RuntimeIssue): boolean => {
   if (rule.startsWith("R-UNION-FOREIGN-FIELD-")) return issue.code === "unrecognized_keys" && issue.path === "" && isDeepStrictEqual(issue.keys, changed);
-  if (rule === "R-UNION-VARIANT-REQUIRED") return ["invalid_type", "invalid_union"].includes(issue.code) && isDeepStrictEqual([issue.path], changed);
+  if (rule === "R-UNION-VARIANT-REQUIRED" || rule === "R-ADD-MODIFIER-BOOLEAN-OPERAND") return ["invalid_type", "invalid_union"].includes(issue.code) && isDeepStrictEqual([issue.path], changed);
   if (rule === "R-SELECTION-ALL-NO-INDICES") return issue.code === "unrecognized_keys" && issue.path === "selection" && isDeepStrictEqual(issue.keys, ["indices"]);
   if (rule === "R-SELECTION-INDICES-REQUIRED") return issue.code === "invalid_type" && issue.path === "selection.indices";
   return issue.code === "custom";

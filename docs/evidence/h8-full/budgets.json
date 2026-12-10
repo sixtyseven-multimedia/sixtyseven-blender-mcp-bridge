@@ -13,7 +13,7 @@
       {
         "quads": 52900,
         "elements": 424121,
-        "seconds": 7E-05,
+        "seconds": 0.00007,
         "error": "BUDGET_EXCEEDED"
       }
     ]
@@ -60,5 +60,20 @@
       "path_samples": 2048,
       "faces": 65536
     }
-  }
+  },
+  "add_modifier_array": [
+    {
+      "count": 64,
+      "estimated_elements": 331776,
+      "evaluated_faces": 82944,
+      "add_seconds": 0.004827,
+      "evaluated_seconds": 0.508337
+    },
+    {
+      "count": 80,
+      "estimated_elements": 414720,
+      "rejected": "BUDGET_EXCEEDED",
+      "add_seconds": 0.0001
+    }
+  ]
 }

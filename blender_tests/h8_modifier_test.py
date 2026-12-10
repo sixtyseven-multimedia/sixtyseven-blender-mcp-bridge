@@ -80,3 +80,55 @@ assert read(weighted.name)["revision"] == base
 stats = dispatch("analyze_geometry", {"name": weighted.name, "evaluated": True}, context)
 assert stats["closed_oriented"], stats
 print("PASS: weighted normal changes corner normals while preserving topology")
+
+# Evaluate the supported variants on analytically countable test solids.
+array_source = bpy.data.objects.new("ArraySource", first.data.copy())
+scene.collection.objects.link(array_source)
+result = dispatch("add_modifier", {"object_name": "ArraySource", "modifier_type": "array", "count": 3,
+                                   "relative_offset": [2, 0, 0]}, context)
+assert result["changes"]["modified"] == ["ArraySource"] and result["parameters"]["count"] == 3
+stats = dispatch("analyze_geometry", {"name": "ArraySource", "evaluated": True}, context)
+assert stats["closed_oriented"] and math.isclose(stats["signed_volume"], 24, abs_tol=1e-5), stats
+
+tri_source = bpy.data.objects.new("TriangulateSource", first.data.copy())
+scene.collection.objects.link(tri_source)
+dispatch("add_modifier", {"object_name": tri_source.name, "modifier_type": "triangulate"}, context)
+before = dispatch("analyze_geometry", {"name": tri_source.name}, context)
+after = dispatch("analyze_geometry", {"name": tri_source.name, "evaluated": True}, context)
+assert before["counts"]["faces"] == 6 and after["counts"]["faces"] == 12, (before, after)
+
+weld_data = bpy.data.meshes.new("WeldSource")
+weld_data.from_pydata([(0, 0, 0), (0.01, 0, 0), (1, 0, 0), (0, 1, 0)], [], [(0, 2, 3)])
+weld_data.update()
+weld_source = bpy.data.objects.new("WeldSource", weld_data)
+scene.collection.objects.link(weld_source)
+dispatch("add_modifier", {"object_name": weld_source.name, "modifier_type": "weld", "merge_threshold": 0.05}, context)
+stats = dispatch("analyze_geometry", {"name": weld_source.name, "evaluated": True}, context)
+assert stats["counts"]["vertices"] == 3 and stats["counts"]["faces"] == 1, stats
+
+bool_source = bpy.data.objects.new("BooleanSource", first.data.copy())
+scene.collection.objects.link(bool_source)
+result = dispatch("add_modifier", {"object_name": bool_source.name, "modifier_type": "boolean",
+                                   "operation": "union", "operand_name": second.name, "solver": "MANIFOLD"}, context)
+assert result["parameters"] == {"solver": "MANIFOLD", "operation": "UNION", "operand_name": second.name}, result
+proxy = bool_source.evaluated_get(bpy.context.evaluated_depsgraph_get())
+data = proxy.to_mesh()
+try:
+    from blender_chatgpt_bridge.operations.forms import _diagnostic
+    stats = _diagnostic(data)
+    assert stats["closed_oriented"] and math.isclose(stats["signed_volume"], 13.12, abs_tol=1e-5), stats
+finally:
+    proxy.to_mesh_clear()
+
+from blender_chatgpt_bridge.protocol import BridgeError
+from unittest.mock import patch
+from blender_chatgpt_bridge import geometry_common
+try:
+    with patch.object(geometry_common, "preflight_evaluation", side_effect=BridgeError("BUDGET_EXCEEDED", "Test injection.")):
+        dispatch("add_modifier", {"object_name": array_source.name, "modifier_type": "triangulate"}, context)
+except BridgeError as error:
+    assert error.code == "BUDGET_EXCEEDED"
+else:
+    raise AssertionError("Expected failed candidate")
+assert len(array_source.modifiers) == 1
+print("PASS: array, weld, triangulate and Boolean modifier, with budget rollback")

@@ -2358,6 +2358,443 @@
           0
         ]
       }
+    },
+    {
+      "id": "add_modifier/positive/array.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "array",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "array"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "array",
+        "count": 2,
+        "relative_offset": [
+          1,
+          0,
+          0
+        ],
+        "merge": false,
+        "merge_threshold": 0.001
+      }
+    },
+    {
+      "id": "add_modifier/positive/array.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "array",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "array",
+        "modifier_name": "M",
+        "constant_offset": [
+          1,
+          2,
+          3
+        ],
+        "relative_offset": [
+          2,
+          0,
+          0
+        ],
+        "count": 128,
+        "merge": true,
+        "merge_threshold": 0.1
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "array",
+        "modifier_name": "M",
+        "count": 128,
+        "relative_offset": [
+          2,
+          0,
+          0
+        ],
+        "constant_offset": [
+          1,
+          2,
+          3
+        ],
+        "merge": true,
+        "merge_threshold": 0.1
+      }
+    },
+    {
+      "id": "add_modifier/type/count",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/array.max",
+      "changed": [
+        "count"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "array",
+        "modifier_name": "M",
+        "constant_offset": [
+          1,
+          2,
+          3
+        ],
+        "relative_offset": [
+          2,
+          0,
+          0
+        ],
+        "count": [
+          0
+        ],
+        "merge": true,
+        "merge_threshold": 0.1
+      }
+    },
+    {
+      "id": "add_modifier/type/relative_offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/array.max",
+      "changed": [
+        "relative_offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "array",
+        "modifier_name": "M",
+        "constant_offset": [
+          1,
+          2,
+          3
+        ],
+        "relative_offset": "invalid",
+        "count": 128,
+        "merge": true,
+        "merge_threshold": 0.1
+      }
+    },
+    {
+      "id": "add_modifier/type/constant_offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/array.max",
+      "changed": [
+        "constant_offset"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "array",
+        "modifier_name": "M",
+        "constant_offset": "invalid",
+        "relative_offset": [
+          2,
+          0,
+          0
+        ],
+        "count": 128,
+        "merge": true,
+        "merge_threshold": 0.1
+      }
+    },
+    {
+      "id": "add_modifier/positive/weld.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "weld",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weld"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "weld",
+        "weld_mode": "all",
+        "merge_threshold": 0.001
+      }
+    },
+    {
+      "id": "add_modifier/positive/weld.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "weld",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weld",
+        "modifier_name": "M",
+        "weld_mode": "connected",
+        "merge_threshold": 0.2
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "weld",
+        "modifier_name": "M",
+        "weld_mode": "connected",
+        "merge_threshold": 0.2
+      }
+    },
+    {
+      "id": "add_modifier/type/weld_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/weld.max",
+      "changed": [
+        "weld_mode"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "weld",
+        "modifier_name": "M",
+        "weld_mode": [
+          0
+        ],
+        "merge_threshold": 0.2
+      }
+    },
+    {
+      "id": "add_modifier/positive/triangulate.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "triangulate",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "triangulate"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "quad_method": "shortest_diagonal",
+        "ngon_method": "beauty",
+        "min_vertices": 4,
+        "keep_custom_normals": false
+      }
+    },
+    {
+      "id": "add_modifier/positive/triangulate.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "triangulate",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "modifier_name": "M",
+        "quad_method": "fixed",
+        "ngon_method": "clip",
+        "min_vertices": 128,
+        "keep_custom_normals": true
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "modifier_name": "M",
+        "quad_method": "fixed",
+        "ngon_method": "clip",
+        "min_vertices": 128,
+        "keep_custom_normals": true
+      }
+    },
+    {
+      "id": "add_modifier/type/quad_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/triangulate.max",
+      "changed": [
+        "quad_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "modifier_name": "M",
+        "quad_method": [
+          0
+        ],
+        "ngon_method": "clip",
+        "min_vertices": 128,
+        "keep_custom_normals": true
+      }
+    },
+    {
+      "id": "add_modifier/type/ngon_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/triangulate.max",
+      "changed": [
+        "ngon_method"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "modifier_name": "M",
+        "quad_method": "fixed",
+        "ngon_method": [
+          0
+        ],
+        "min_vertices": 128,
+        "keep_custom_normals": true
+      }
+    },
+    {
+      "id": "add_modifier/type/min_vertices",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/triangulate.max",
+      "changed": [
+        "min_vertices"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "modifier_name": "M",
+        "quad_method": "fixed",
+        "ngon_method": "clip",
+        "min_vertices": [
+          0
+        ],
+        "keep_custom_normals": true
+      }
+    },
+    {
+      "id": "add_modifier/type/keep_custom_normals",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/triangulate.max",
+      "changed": [
+        "keep_custom_normals"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "triangulate",
+        "modifier_name": "M",
+        "quad_method": "fixed",
+        "ngon_method": "clip",
+        "min_vertices": 128,
+        "keep_custom_normals": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/positive/boolean.min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "boolean",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "operand_name": "B"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "operand_name": "B",
+        "operation": "difference",
+        "solver": "EXACT"
+      }
+    },
+    {
+      "id": "add_modifier/positive/boolean.max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "boolean",
+      "args": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "operand_name": "B",
+        "modifier_name": "M",
+        "operation": "intersect",
+        "solver": "MANIFOLD"
+      },
+      "wire": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "modifier_name": "M",
+        "operand_name": "B",
+        "operation": "intersect",
+        "solver": "MANIFOLD"
+      }
+    },
+    {
+      "id": "add_modifier/type/operand_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/boolean.max",
+      "changed": [
+        "operand_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "operand_name": [
+          0
+        ],
+        "modifier_name": "M",
+        "operation": "intersect",
+        "solver": "MANIFOLD"
+      }
+    },
+    {
+      "id": "add_modifier/type/operation",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/boolean.max",
+      "changed": [
+        "operation"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "operand_name": "B",
+        "modifier_name": "M",
+        "operation": [
+          0
+        ],
+        "solver": "MANIFOLD"
+      }
+    },
+    {
+      "id": "add_modifier/type/solver",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "add_modifier/positive/boolean.max",
+      "changed": [
+        "solver"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "boolean",
+        "operand_name": "B",
+        "modifier_name": "M",
+        "operation": "intersect",
+        "solver": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "add_modifier/variant-required/boolean.operand_name",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-ADD-MODIFIER-BOOLEAN-OPERAND",
+      "base": "add_modifier/positive/boolean.min",
+      "changed": [
+        "operand_name"
+      ],
+      "args": {
+        "object_name": "A",
+        "modifier_type": "boolean"
+      }
     }
   ]
 }

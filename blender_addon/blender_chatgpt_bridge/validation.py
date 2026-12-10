@@ -456,7 +456,7 @@ def _world(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
-    modifier_type = _enum(args.get("modifier_type"), "modifier_type", {"bevel", "subdivision_surface", "solidify", "mirror", "weighted_normal"})
+    modifier_type = _enum(args.get("modifier_type"), "modifier_type", {"bevel", "subdivision_surface", "solidify", "mirror", "weighted_normal", "array", "weld", "triangulate", "boolean"})
     common = {"object_name", "modifier_type", "modifier_name"}
     allowed = {
         "bevel": {"width", "segments", "limit_method"},
@@ -464,11 +464,19 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
         "solidify": {"thickness", "offset"},
         "mirror": {"use_axis", "merge", "merge_threshold", "mirror_object_name"},
         "weighted_normal": {"mode", "weight", "threshold", "keep_sharp", "face_influence"},
+        "array": {"count", "relative_offset", "constant_offset", "merge", "merge_threshold"},
+        "weld": {"weld_mode", "merge_threshold"},
+        "triangulate": {"quad_method", "ngon_method", "min_vertices", "keep_custom_normals"},
+        "boolean": {"operand_name", "solver", "operation"},
     }
     _allowed(args, common | allowed[modifier_type])
     result: dict[str, Any] = {"object_name": _name(args.get("object_name"), "object_name"), "modifier_type": modifier_type}
     if "modifier_name" in args:
         result["modifier_name"] = _name(args["modifier_name"], "modifier_name")
+    if modifier_type in {"array", "weld", "triangulate", "boolean"}:
+        from .extra_modifier_validation import modifier_extra
+
+        return modifier_extra(args, modifier_type, result)
     if modifier_type == "bevel":
         result["width"] = _number(args.get("width"), "width", 0, 10000, 0.1)
         result["segments"] = _int(args.get("segments"), "segments", 1, 64, 1)

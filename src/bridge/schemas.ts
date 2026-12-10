@@ -284,6 +284,27 @@ export const addModifierSchema = z
         offset: boundedNumber(-1, 1).default(0)
       })
       .strict(),
+    z.strictObject({
+      object_name: objectNameSchema, modifier_type: z.literal("array"), modifier_name: nameSchema.optional(),
+      count: z.number().int().min(1).max(128).default(2), relative_offset: vector3Schema.default([1, 0, 0]),
+      constant_offset: vector3Schema.optional(), merge: z.boolean().default(false),
+      merge_threshold: boundedNumber(0, 100).default(0.001)
+    }),
+    z.strictObject({
+      object_name: objectNameSchema, modifier_type: z.literal("weld"), modifier_name: nameSchema.optional(),
+      weld_mode: z.enum(["all", "connected"]).default("all"), merge_threshold: boundedNumber(0, 100).default(0.001)
+    }),
+    z.strictObject({
+      object_name: objectNameSchema, modifier_type: z.literal("triangulate"), modifier_name: nameSchema.optional(),
+      quad_method: z.enum(["beauty", "fixed", "fixed_alternate", "shortest_diagonal", "longest_diagonal"]).default("shortest_diagonal"),
+      ngon_method: z.enum(["beauty", "clip"]).default("beauty"),
+      min_vertices: z.number().int().min(4).max(128).default(4), keep_custom_normals: z.boolean().default(false)
+    }),
+    z.strictObject({
+      object_name: objectNameSchema, modifier_type: z.literal("boolean"), modifier_name: nameSchema.optional(),
+      operand_name: objectNameSchema, operation: z.enum(["union", "difference", "intersect"]).default("difference"),
+      solver: z.enum(["EXACT", "FLOAT", "MANIFOLD"]).default("EXACT")
+    }),
     z
       .object({
         object_name: objectNameSchema,

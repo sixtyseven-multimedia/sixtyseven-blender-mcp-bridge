@@ -8,12 +8,14 @@ from .revision import MODIFIER_TYPES, evaluation_revision
 EVALUATION_GROWTH = 4_194_304
 
 
-def preflight_evaluation(obj):
+def preflight_evaluation(obj, pending=None):
     # Bound growth before asking Blender to evaluate any admitted modifier.
     mesh._bounds(obj.data)
     if obj.data.shape_keys or len(obj.constraints) or obj.animation_data:
         mesh._fail("Animated/constrained/shape-key evaluation unsupported.")
     active = [modifier for modifier in obj.modifiers if modifier.show_viewport]
+    if pending is not None:
+        active.append(pending)
     if any(mod.type not in MODIFIER_TYPES or (mod.type == "SOLIDIFY" and mod.solidify_mode != "EXTRUDE")
            for mod in active):
         # Keep the historical error for inputs already refused by the previous evaluator.
@@ -40,6 +42,15 @@ def preflight_evaluation(obj):
             growth *= 8
         elif modifier.type == "BEVEL":
             growth *= 8 * (modifier.segments + 1) ** 2
+        elif modifier.type == "ARRAY":
+            if (modifier.fit_type != "FIXED_COUNT" or modifier.count > 128 or modifier.use_object_offset
+                    or modifier.start_cap or modifier.end_cap):
+                raise BridgeError("GEOMETRY_REJECTED", "Array evaluation requires a fixed count and numeric offsets.", status=409)
+            growth *= modifier.count
+        elif modifier.type == "TRIANGULATE":
+            growth *= 3
+        elif modifier.type == "WELD" and modifier.vertex_group:
+            raise BridgeError("GEOMETRY_REJECTED", "Evaluation of group-bound Weld is unavailable.", status=409)
         if growth > EVALUATION_GROWTH:
             raise BridgeError("BUDGET_EXCEEDED", "Estimated modifier growth exceeds evaluation budget.", status=409)
 

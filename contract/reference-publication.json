@@ -2,58 +2,367 @@
   "add_modifier": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["object_name", "modifier_type"],
+    "required": [
+      "object_name",
+      "modifier_type"
+    ],
     "properties": {
-      "object_name": { "type": "string", "minLength": 1, "maxLength": 128 },
-      "modifier_type": { "type": "string", "enum": ["bevel", "subdivision_surface", "solidify", "weighted_normal", "mirror"] },
-      "modifier_name": { "type": "string", "minLength": 1, "maxLength": 128 },
-      "width": { "type": "number", "minimum": 0, "maximum": 10000, "description": "Variants(modifier_type): {\"bevel\":{\"default\":0.1}}" },
-      "segments": { "type": "integer", "minimum": 1, "maximum": 64, "description": "Variants(modifier_type): {\"bevel\":{\"default\":1}}" },
-      "limit_method": { "type": "string", "enum": ["none", "angle", "weight"], "description": "Variants(modifier_type): {\"bevel\":{\"default\":\"none\"}}" },
-      "levels_viewport": { "type": "integer", "minimum": 0, "maximum": 6, "description": "Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}" },
-      "levels_render": { "type": "integer", "minimum": 0, "maximum": 6, "description": "Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}" },
-      "subdivision_type": { "type": "string", "enum": ["catmull_clark", "simple"], "description": "Variants(modifier_type): {\"subdivision_surface\":{\"default\":\"catmull_clark\"}}" },
-      "thickness": { "type": "number", "minimum": -10000, "maximum": 10000, "description": "Variants(modifier_type): {\"solidify\":{\"default\":0.1}}" },
-      "offset": { "type": "number", "minimum": -1, "maximum": 1, "description": "Variants(modifier_type): {\"solidify\":{\"default\":0}}" },
-      "mode": {"type":"string","enum":["face_area","corner_angle","face_area_with_angle"],"description":"Variants(modifier_type): {\"weighted_normal\":{\"default\":\"face_area\"}}"},
-      "weight": {"type":"integer","minimum":1,"maximum":100,"description":"Variants(modifier_type): {\"weighted_normal\":{\"default\":50}}"},
-      "threshold": {"type":"number","minimum":0,"maximum":10,"description":"Variants(modifier_type): {\"weighted_normal\":{\"default\":0.01}}"},
-      "keep_sharp": {"type":"boolean","description":"Variants(modifier_type): {\"weighted_normal\":{\"default\":true}}"},
-      "face_influence": {"type":"boolean","description":"Variants(modifier_type): {\"weighted_normal\":{\"default\":false}}"},
-      "use_axis": { "type": "array", "items": { "type": "boolean" }, "minItems": 3, "maxItems": 3, "description": "Variants(modifier_type): {\"mirror\":{\"default\":[true,false,false]}}" },
-      "merge": { "type": "boolean", "description": "Variants(modifier_type): {\"mirror\":{\"default\":true}}" },
-      "merge_threshold": { "type": "number", "minimum": 0, "maximum": 100, "description": "Variants(modifier_type): {\"mirror\":{\"default\":0.001}}" },
-      "mirror_object_name": { "type": "string", "minLength": 1, "maxLength": 128, "description": "Variants(modifier_type): {\"mirror\":\"optional\"}" }
+      "object_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "modifier_type": {
+        "type": "string",
+        "enum": [
+          "bevel",
+          "subdivision_surface",
+          "solidify",
+          "array",
+          "weld",
+          "triangulate",
+          "boolean",
+          "weighted_normal",
+          "mirror"
+        ]
+      },
+      "modifier_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "width": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10000,
+        "description": "Variants(modifier_type): {\"bevel\":{\"default\":0.1}}"
+      },
+      "segments": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 64,
+        "description": "Variants(modifier_type): {\"bevel\":{\"default\":1}}"
+      },
+      "limit_method": {
+        "type": "string",
+        "enum": [
+          "none",
+          "angle",
+          "weight"
+        ],
+        "description": "Variants(modifier_type): {\"bevel\":{\"default\":\"none\"}}"
+      },
+      "levels_viewport": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6,
+        "description": "Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}"
+      },
+      "levels_render": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6,
+        "description": "Variants(modifier_type): {\"subdivision_surface\":{\"default\":1}}"
+      },
+      "subdivision_type": {
+        "type": "string",
+        "enum": [
+          "catmull_clark",
+          "simple"
+        ],
+        "description": "Variants(modifier_type): {\"subdivision_surface\":{\"default\":\"catmull_clark\"}}"
+      },
+      "thickness": {
+        "type": "number",
+        "minimum": -10000,
+        "maximum": 10000,
+        "description": "Variants(modifier_type): {\"solidify\":{\"default\":0.1}}"
+      },
+      "offset": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1,
+        "description": "Variants(modifier_type): {\"solidify\":{\"default\":0}}"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "face_area",
+          "corner_angle",
+          "face_area_with_angle"
+        ],
+        "description": "Variants(modifier_type): {\"weighted_normal\":{\"default\":\"face_area\"}}"
+      },
+      "weight": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Variants(modifier_type): {\"weighted_normal\":{\"default\":50}}"
+      },
+      "threshold": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10,
+        "description": "Variants(modifier_type): {\"weighted_normal\":{\"default\":0.01}}"
+      },
+      "keep_sharp": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"weighted_normal\":{\"default\":true}}"
+      },
+      "face_influence": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"weighted_normal\":{\"default\":false}}"
+      },
+      "use_axis": {
+        "type": "array",
+        "items": {
+          "type": "boolean"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Variants(modifier_type): {\"mirror\":{\"default\":[true,false,false]}}"
+      },
+      "merge": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"mirror\":{\"default\":true},\"array\":{\"default\":false}}"
+      },
+      "merge_threshold": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Variants(modifier_type): {\"mirror\":{\"default\":0.001},\"array\":{\"default\":0.001},\"weld\":{\"default\":0.001}}"
+      },
+      "mirror_object_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Variants(modifier_type): {\"mirror\":\"optional\"}"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 128,
+        "description": "Variants(modifier_type): {\"array\":{\"default\":2}}"
+      },
+      "relative_offset": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "description": "Variants(modifier_type): {\"array\":{\"default\":[1,0,0]}}"
+      },
+      "constant_offset": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "description": "Variants(modifier_type): {\"array\":\"optional\"}"
+      },
+      "weld_mode": {
+        "type": "string",
+        "enum": [
+          "all",
+          "connected"
+        ],
+        "description": "Variants(modifier_type): {\"weld\":{\"default\":\"all\"}}"
+      },
+      "quad_method": {
+        "type": "string",
+        "enum": [
+          "beauty",
+          "fixed",
+          "fixed_alternate",
+          "shortest_diagonal",
+          "longest_diagonal"
+        ],
+        "description": "Variants(modifier_type): {\"triangulate\":{\"default\":\"shortest_diagonal\"}}"
+      },
+      "ngon_method": {
+        "type": "string",
+        "enum": [
+          "beauty",
+          "clip"
+        ],
+        "description": "Variants(modifier_type): {\"triangulate\":{\"default\":\"beauty\"}}"
+      },
+      "min_vertices": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 128,
+        "description": "Variants(modifier_type): {\"triangulate\":{\"default\":4}}"
+      },
+      "keep_custom_normals": {
+        "type": "boolean",
+        "description": "Variants(modifier_type): {\"triangulate\":{\"default\":false}}"
+      },
+      "operand_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Variants(modifier_type): {\"boolean\":\"required\"}"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "union",
+          "difference",
+          "intersect"
+        ],
+        "description": "Variants(modifier_type): {\"boolean\":{\"default\":\"difference\"}}"
+      },
+      "solver": {
+        "type": "string",
+        "enum": [
+          "EXACT",
+          "FLOAT",
+          "MANIFOLD"
+        ],
+        "description": "Variants(modifier_type): {\"boolean\":{\"default\":\"EXACT\"}}"
+      }
     }
   },
   "edit_mesh": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["name", "new_name", "expected_revision", "operation"],
+    "required": [
+      "name",
+      "new_name",
+      "expected_revision",
+      "operation"
+    ],
     "properties": {
-      "name": { "type": "string", "minLength": 1, "maxLength": 128 },
-      "new_name": { "type": "string", "minLength": 1, "maxLength": 128 },
-      "expected_revision": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-      "operation": { "type": "string", "enum": ["translate", "bevel", "subdivide", "extrude", "inset", "smooth", "recalculate_normals", "bisect"] },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "new_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "expected_revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+        "type": "string",
+        "enum": [
+          "translate",
+          "bevel",
+          "subdivide",
+          "extrude",
+          "inset",
+          "smooth",
+          "recalculate_normals",
+          "bisect"
+        ]
+      },
       "selection": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["mode"],
+        "required": [
+          "mode"
+        ],
         "properties": {
-          "mode": { "type": "string", "enum": ["all", "indices"] },
-          "indices": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 6291455 }, "minItems": 1, "maxItems": 262144, "description": "Variants(mode): {\"indices\":\"required\"}" }
+          "mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "indices"
+            ]
+          },
+          "indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6291455
+            },
+            "minItems": 1,
+            "maxItems": 262144,
+            "description": "Variants(mode): {\"indices\":\"required\"}"
+          }
         },
         "description": "Variants(operation): {\"translate\":\"required\",\"bevel\":\"required\",\"subdivide\":\"required\",\"extrude\":\"required\",\"inset\":\"required\",\"smooth\":\"required\"}"
       },
-      "delta": { "type": "array", "items": { "type": "number", "minimum": -1000000, "maximum": 1000000 }, "minItems": 3, "maxItems": 3, "description": "Variants(operation): {\"translate\":\"required\",\"extrude\":\"required\"}" },
-      "offset": { "type": "number", "minimum": 0.000001, "maximum": 100, "description": "Variants(operation): {\"bevel\":\"required\"}" },
-      "segments": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Variants(operation): {\"bevel\":{\"default\":1}}" },
-      "cuts": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Variants(operation): {\"subdivide\":{\"default\":1}}" },
-      "thickness": { "type": "number", "minimum": 0.000001, "maximum": 100, "description": "Variants(operation): {\"inset\":\"required\"}" },
-      "factor": { "type": "number", "minimum": 0.01, "maximum": 1, "description": "Variants(operation): {\"smooth\":{\"default\":0.5}}" },
-      "iterations": { "type": "integer", "minimum": 1, "maximum": 5, "description": "Variants(operation): {\"smooth\":{\"default\":1}}" },
-      "plane_point": { "type": "array", "items": { "type": "number", "minimum": -1000000, "maximum": 1000000 }, "minItems": 3, "maxItems": 3, "description": "Variants(operation): {\"bisect\":\"required\"}" },
-      "plane_normal": { "type": "array", "items": { "type": "number", "minimum": -1000000, "maximum": 1000000 }, "minItems": 3, "maxItems": 3, "description": "Variants(operation): {\"bisect\":\"required\"}" }
+      "delta": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Variants(operation): {\"translate\":\"required\",\"extrude\":\"required\"}"
+      },
+      "offset": {
+        "type": "number",
+        "minimum": 0.000001,
+        "maximum": 100,
+        "description": "Variants(operation): {\"bevel\":\"required\"}"
+      },
+      "segments": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "description": "Variants(operation): {\"bevel\":{\"default\":1}}"
+      },
+      "cuts": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "description": "Variants(operation): {\"subdivide\":{\"default\":1}}"
+      },
+      "thickness": {
+        "type": "number",
+        "minimum": 0.000001,
+        "maximum": 100,
+        "description": "Variants(operation): {\"inset\":\"required\"}"
+      },
+      "factor": {
+        "type": "number",
+        "minimum": 0.01,
+        "maximum": 1,
+        "description": "Variants(operation): {\"smooth\":{\"default\":0.5}}"
+      },
+      "iterations": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "description": "Variants(operation): {\"smooth\":{\"default\":1}}"
+      },
+      "plane_point": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Variants(operation): {\"bisect\":\"required\"}"
+      },
+      "plane_normal": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Variants(operation): {\"bisect\":\"required\"}"
+      }
     }
   }
 }

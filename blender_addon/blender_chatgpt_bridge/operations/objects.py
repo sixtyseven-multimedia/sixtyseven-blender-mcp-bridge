@@ -168,6 +168,10 @@ def bpy_object_is_linked(obj):
 def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     obj = _get_object(args["object_name"])
     modifier_type = args["modifier_type"]
+    if modifier_type in {"array", "weld", "triangulate", "boolean"}:
+        from ..extra_modifiers import add_extra_modifier
+
+        return add_extra_modifier(_bpy(), obj, args)
     blender_types = {
         "bevel": "BEVEL",
         "subdivision_surface": "SUBSURF",

@@ -97,8 +97,8 @@ def b4_check(o):
     ok(near(ev["max"][0], 0.839506, 2e-5), "B4 evaluated max (observation Blender 5.3)", ev); ok(vnear(ba["max"], (1,1,1), TOL), "B4 base max", ba)
 case("B4", "subsurf: evaluated bounds shrink (obj.bound_box would lie)", b4_build, [dict(id="e", type="bounds", targets=["s"]), dict(id="b", type="bounds", targets=["s"], geometry="base")], b4_check, "evaluated value is an observation, not analytic")
 def b5_build():
-    c = cube("a", .5); m = c.modifiers.new("A", "ARRAY"); m.count = 4; m.relative_offset_displace = (1.5,0,0)
-case("B5", "ARRAY refused by the shared evaluation allowlist; base still measurable", b5_build,
+    c = cube("a", .5); m = c.modifiers.new("A", "ARRAY"); m.fit_type = "FIT_LENGTH"; m.fit_length = 4; m.relative_offset_displace = (1.5,0,0)
+case("B5", "Length-driven Array refused by the shared evaluation allowlist; base still measurable", b5_build,
      [dict(id="e", type="bounds", targets=["a"]), dict(id="b", type="bounds", targets=["a"], geometry="base")],
      lambda o: (ok(res_of(o,0).get("error", {}).get("code") == "GEOMETRY_REJECTED", "B5 allowlist"),
                 ok(vnear(res_of(o,1)["result"]["objects"][0]["max"], (.5,.5,.5), TOL), "B5 base")))

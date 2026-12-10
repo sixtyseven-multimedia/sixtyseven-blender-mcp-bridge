@@ -5328,6 +5328,10 @@
          "bevel",
          "subdivision_surface",
          "solidify",
+         "array",
+         "weld",
+         "triangulate",
+         "boolean",
          "weighted_normal",
          "mirror"
         ]
@@ -5390,6 +5394,105 @@
         "minimum": -1,
         "maximum": 1
        },
+       "count": {
+        "description": "array: optional, default 2. Omit for other variants. Variants(modifier_type): {\"array\":{\"default\":2}}",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 128
+       },
+       "relative_offset": {
+        "description": "array: optional, default [1,0,0]. Omit for other variants. Variants(modifier_type): {\"array\":{\"default\":[1,0,0]}}",
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       },
+       "constant_offset": {
+        "description": "array: optional. Omit for other variants. Variants(modifier_type): {\"array\":\"optional\"}",
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       },
+       "merge": {
+        "description": "array: optional, default false. mirror: optional, default true. Omit for other variants. Variants(modifier_type): {\"array\":{\"default\":false},\"mirror\":{\"default\":true}}",
+        "type": "boolean"
+       },
+       "merge_threshold": {
+        "description": "array: optional, default 0.001. weld: optional, default 0.001. mirror: optional, default 0.001. Omit for other variants. Variants(modifier_type): {\"array\":{\"default\":0.001},\"weld\":{\"default\":0.001},\"mirror\":{\"default\":0.001}}",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+       },
+       "weld_mode": {
+        "description": "weld: optional, default \"all\". Omit for other variants. Variants(modifier_type): {\"weld\":{\"default\":\"all\"}}",
+        "type": "string",
+        "enum": [
+         "all",
+         "connected"
+        ]
+       },
+       "quad_method": {
+        "description": "triangulate: optional, default \"shortest_diagonal\". Omit for other variants. Variants(modifier_type): {\"triangulate\":{\"default\":\"shortest_diagonal\"}}",
+        "type": "string",
+        "enum": [
+         "beauty",
+         "fixed",
+         "fixed_alternate",
+         "shortest_diagonal",
+         "longest_diagonal"
+        ]
+       },
+       "ngon_method": {
+        "description": "triangulate: optional, default \"beauty\". Omit for other variants. Variants(modifier_type): {\"triangulate\":{\"default\":\"beauty\"}}",
+        "type": "string",
+        "enum": [
+         "beauty",
+         "clip"
+        ]
+       },
+       "min_vertices": {
+        "description": "triangulate: optional, default 4. Omit for other variants. Variants(modifier_type): {\"triangulate\":{\"default\":4}}",
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 128
+       },
+       "keep_custom_normals": {
+        "description": "triangulate: optional, default false. Omit for other variants. Variants(modifier_type): {\"triangulate\":{\"default\":false}}",
+        "type": "boolean"
+       },
+       "operand_name": {
+        "description": "Exact Blender object name. boolean: required. Omit for other variants. Variants(modifier_type): {\"boolean\":\"required\"}",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+       },
+       "operation": {
+        "description": "boolean: optional, default \"difference\". Omit for other variants. Variants(modifier_type): {\"boolean\":{\"default\":\"difference\"}}",
+        "type": "string",
+        "enum": [
+         "union",
+         "difference",
+         "intersect"
+        ]
+       },
+       "solver": {
+        "description": "boolean: optional, default \"EXACT\". Omit for other variants. Variants(modifier_type): {\"boolean\":{\"default\":\"EXACT\"}}",
+        "type": "string",
+        "enum": [
+         "EXACT",
+         "FLOAT",
+         "MANIFOLD"
+        ]
+       },
        "mode": {
         "description": "weighted_normal: optional, default \"face_area\". Omit for other variants. Variants(modifier_type): {\"weighted_normal\":{\"default\":\"face_area\"}}",
         "type": "string",
@@ -5427,16 +5530,6 @@
         "items": {
          "type": "boolean"
         }
-       },
-       "merge": {
-        "description": "mirror: optional, default true. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":true}}",
-        "type": "boolean"
-       },
-       "merge_threshold": {
-        "description": "mirror: optional, default 0.001. Omit for other variants. Variants(modifier_type): {\"mirror\":{\"default\":0.001}}",
-        "type": "number",
-        "minimum": 0,
-        "maximum": 100
        },
        "mirror_object_name": {
         "description": "Exact Blender object name. mirror: optional. Omit for other variants. Variants(modifier_type): {\"mirror\":\"optional\"}",
