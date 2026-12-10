@@ -23,7 +23,7 @@
 | R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |
 | R-P3-7 | verifiziert | Weighted Normal, feste Arrays, Weld ohne Gruppe und Triangulate in der Positivliste. Boolean mit externem Operand wird weiterhin abgelehnt. |
 | R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 140.247 / 135.500 Bytes. |
-| R-P4-1 | offen | |
+| R-P4-1 | verifiziert | 13 Topologie-Orakel und 13 Rückrollproben. Atomare Rolle und Ergebnistag, Attributmatrix und Jukebox-Lauf. |
 | R-P4-2 | verifiziert | 11 Blender-Orakel und 11 Rückrollinjektionen. Bitgleichheit außerhalb der Falloff-Maske, lokale Rollen, Weltpivot, UV/Farben/Tags/Materialslots sowie Jukebox-Probe geprüft. |
 | R-P4-3 | offen | |
 | R-P5-1 | verifiziert | Prisma mit Loch und Lochmuster, Bogen, Rotationskörper mit Modulation, Rundbox und Hohlschale. Analytische Blender-Orakel, Vorabgrenzen, Katalog und Vertrag geprüft. |

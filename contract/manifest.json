@@ -3,8 +3,8 @@
     "baseline-expectation.json": "67f3ca1cdaf147f7dc0d19c11f852f7359a997a5fa7843a5c3046eb1e3a52ac7",
     "expander-selftest.json": "7e2266eee6c9cdd27c7376d523291f2ca35ad521ad6dd91fafcf2afce1700962",
     "gap-register.json": "533cf27ad37ae60676751704d3d5940aab34a738fcc13b7040caaad1dd3b461b",
-    "golden/publication.json": "ca6592697e6779e6c2f752766cdaaf2d7addb5a88f124db73111ef347428672b",
-    "inventory.json": "e5ffb232d94f6843c17e0655873acb6b25b8047bc91542fec030b92d30163313",
+    "golden/publication.json": "8e24bfc37d48c56295f821abf52fac38eddc4360975466141d6f53b7fa96b62c",
+    "inventory.json": "ae7291ae0a7a853d4c72b9a234fb6b7fb4b5affb43321a9ebd7614ac7f252c19",
     "limits.json": "34b78d728463806dae2fde9e5089f99cde8e3656aca796d68441d8819d838325",
     "python-deviations.json": "654ea888724c3ac9fb48628af3102a545055ae80a927886abc7501987f660db6",
     "reference-publication.json": "3c6bf4720ea0d6059a1323775b3f91406424192169ed9158402b8a5e818a3a60",
@@ -55,7 +55,8 @@
     "vectors/organize_objects.json": "0532c3037e918ddc008a88ed271a8d00dae2182d6352b7169e2ce9e671cd9d4a",
     "vectors/create_sweep.json": "d2f064a23a784e30bd2d3ca2fb76166f1a6a021695ca643ebfc2c1e64b7c2b38",
     "vectors/mesh_deform.json": "478d33df54708857ff9d4fddf5d09690a60d1285055196d07d03a361ddcf141d",
-    "vectors/apply_transform.json": "9dd03725be827eec5709df25061c9ca2340eac8fcdc33e7032f577bf8ca147ba"
+    "vectors/apply_transform.json": "9dd03725be827eec5709df25061c9ca2340eac8fcdc33e7032f577bf8ca147ba",
+    "vectors/mesh_construct.json": "041615618df178ad33fe803a920089ae8b7cc4d651e7bc57141168ecdf07ce21"
   },
   "vectorCounts": {
     "add_modifier": 182,
@@ -104,6 +105,7 @@
     "organize_objects": 8,
     "create_sweep": 22,
     "mesh_deform": 13,
-    "apply_transform": 19
+    "apply_transform": 19,
+    "mesh_construct": 13
   }
 }

@@ -21,6 +21,7 @@ OPERATION_NAMES = {
     "organize_objects",
     "create_sweep",
     "mesh_deform",
+    "mesh_construct",
     "apply_transform",
     "boolean",
     "create_curve",
@@ -134,6 +135,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     if operation == "apply_transform":
         from .operations.apply_transform import validate_transform
         return validate_transform(args)
+    if operation == "mesh_construct":
+        from .construct_validation import validate_construct
+        return validate_construct(args)
     if operation == "mesh_deform":
         from .deform_validation import validate_deform
         return validate_deform(args)
