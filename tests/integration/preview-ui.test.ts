@@ -104,6 +104,14 @@ describe("preview UI contract over real STDIO", () => {
             delete copy.inputSchema?.properties?.modifiers;
             return copy;
           }
+          if (tool.name === "blender_boolean") {
+            const copy = structuredClone(tool) as typeof ref.tools[number] & { description?: string };
+            const old = ref.tools.find(candidate => candidate.name === tool.name) as typeof copy;
+            if (old.description !== undefined) copy.description = old.description;
+            expect(copy.inputSchema?.properties?.solver).toBeDefined();
+            delete copy.inputSchema?.properties?.solver;
+            return copy;
+          }
           if (tool.name === "blender_analyze_geometry") {
             const copy = structuredClone(tool) as typeof ref.tools[number] & { description?: string };
             const old = ref.tools.find(candidate => candidate.name === tool.name) as typeof copy;

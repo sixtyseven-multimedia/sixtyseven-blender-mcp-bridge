@@ -20,7 +20,7 @@
 | R-P3-3 | offen | |
 | R-P3-4 | offen | |
 | R-P3-5 | offen | |
-| R-P3-6 | offen | |
+| R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |
 | R-P3-7 | offen | |
 | R-P3-8 | offen | |
 | R-P4-1 | offen | |

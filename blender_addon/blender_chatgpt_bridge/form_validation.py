@@ -80,8 +80,10 @@ def validate_form_args(op,a):
             out["checks"] = _checks(a["checks"], seq, fail)
         return out
     if op=='boolean':
-        _allowed(a,{'name','operand_name','new_name','expected_revision','operand_revision','operation'})
+        _allowed(a,{'name','operand_name','new_name','expected_revision','operand_revision','operation','solver'})
         out=dict(name=name('name'),operand_name=name('operand_name'),new_name=name('new_name'),expected_revision=rev('expected_revision'),operand_revision=rev('operand_revision'),operation=enum('operation',{'union','difference','intersect'}))
+        if 'solver' in a:
+            out['solver'] = enum('solver', {'EXACT', 'FLOAT', 'MANIFOLD'})
         if len(set([out['name'],out['operand_name'],out['new_name']]))!=3 or len(out['new_name'].encode())>63: fail('Names must be distinct and new name bounded.')
         return out
     fail('Unknown form operation.')

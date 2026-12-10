@@ -15,7 +15,7 @@ second = first.copy()
 second.name = "Operand"
 second.data = first.data.copy()
 scene.collection.objects.link(second)
-second.location.x = 1
+second.location = (1, 0.4, 0.2)
 bpy.context.view_layer.update()
 context = BridgeContext()
 read = lambda name: dispatch("analyze_geometry", {"name": name}, context)
@@ -29,7 +29,7 @@ if "--" not in sys.argv:
             args["solver"] = solver
         dispatch("boolean", args, context)
         stats = read(label)
-        assert stats["closed_oriented"] and math.isclose(stats["signed_volume"], 12, abs_tol=1e-5), (solver, stats)
+        assert stats["closed_oriented"] and math.isclose(stats["signed_volume"], 13.12, abs_tol=1e-5), (solver, stats)
 
 mirror = first.modifiers.new("Mirror", "MIRROR")
 mirror.use_axis = [True, False, True]

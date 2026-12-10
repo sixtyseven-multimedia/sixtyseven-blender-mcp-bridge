@@ -6261,8 +6261,9 @@
   {
    "name": "blender_boolean",
    "title": "Exact Boolean variant",
-   "description": "New mesh from two small closed static base meshes using Exact solver. Requires both base_mesh_world_bound_v1 revisions from analyze_geometry with evaluated=false. Empty results rejected. Inputs unchanged.",
+   "description": "New mesh from two small closed static base meshes using Exact by default; Float and Manifold are selectable. Requires both base_mesh_world_bound_v1 revisions from analyze_geometry with evaluated=false. Empty results rejected. Inputs unchanged.",
    "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "name": {
@@ -6298,6 +6299,14 @@
        "difference",
        "intersect"
       ]
+     },
+     "solver": {
+      "type": "string",
+      "enum": [
+       "EXACT",
+       "FLOAT",
+       "MANIFOLD"
+      ]
      }
     },
     "required": [
@@ -6308,10 +6317,18 @@
      "operand_revision",
      "operation"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
    },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   },
    "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "ok": {
@@ -6354,16 +6371,7 @@
     "required": [
      "ok"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
-   },
-   "annotations": {
-    "readOnlyHint": false,
-    "destructiveHint": false,
-    "openWorldHint": false
-   },
-   "execution": {
-    "taskSupport": "forbidden"
    }
   },
   {
@@ -13450,6 +13458,14 @@
       "union",
       "difference",
       "intersect"
+     ]
+    },
+    "solver": {
+     "type": "string",
+     "enum": [
+      "EXACT",
+      "FLOAT",
+      "MANIFOLD"
      ]
     }
    },

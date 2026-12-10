@@ -32,4 +32,4 @@ const check = z.discriminatedUnion("type",[
   }
 });
 export const analyzeGeometry=z.object({name,evaluated:z.boolean().default(false),checks:z.array(check).max(7).optional()}).strict();
-export const booleanMesh=z.object({name,operand_name:name,new_name:newName,expected_revision:rev,operand_revision:rev,operation:z.enum(['union','difference','intersect'])}).strict().refine(a=>new Set([a.name,a.operand_name,a.new_name]).size===3);
+export const booleanMesh=z.object({name,operand_name:name,new_name:newName,expected_revision:rev,operand_revision:rev,operation:z.enum(['union','difference','intersect']),solver:z.enum(['EXACT','FLOAT','MANIFOLD']).optional()}).strict().refine(a=>new Set([a.name,a.operand_name,a.new_name]).size===3);

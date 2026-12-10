@@ -92,7 +92,7 @@ def boolean(a,c):
     tmp=None; data=None
     try:
         tmp=bpy.data.objects.new('Bridge Boolean Temporary',src.data); bpy.context.scene.collection.objects.link(tmp);tmp.matrix_world=src.matrix_world.copy()
-        mod=tmp.modifiers.new('Bridge Exact','BOOLEAN');mod.operation=a['operation'].upper();mod.solver='EXACT';mod.object=cutter
+        mod=tmp.modifiers.new('Bridge Exact','BOOLEAN');mod.operation=a['operation'].upper();mod.solver=a.get('solver', 'EXACT');mod.object=cutter
         bpy.context.view_layer.update(); data=bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         mesh._check_geometry(data)
         if not _diagnostic(data)['closed_oriented']: mesh._fail('Boolean result is not closed and oriented.')

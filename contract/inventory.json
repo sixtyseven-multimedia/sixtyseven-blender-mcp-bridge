@@ -724,6 +724,7 @@
       "tag": null,
       "variants": {
         "_": {
+          "solver": "optional",
           "name": "required",
           "operand_name": "required",
           "new_name": "required",

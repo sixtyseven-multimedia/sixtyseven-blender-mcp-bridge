@@ -6274,112 +6274,120 @@
      }
     },
     {
-      "name": "blender_boolean",
-      "title": "Exact Boolean variant",
-      "description": "New mesh from two small closed static base meshes using Exact solver. Requires both base_mesh_world_bound_v1 revisions from analyze_geometry with evaluated=false. Empty results rejected. Inputs unchanged.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
+     "name": "blender_boolean",
+     "title": "Exact Boolean variant",
+     "description": "New mesh from two small closed static base meshes using Exact by default; Float and Manifold are selectable. Requires both base_mesh_world_bound_v1 revisions from analyze_geometry with evaluated=false. Empty results rejected. Inputs unchanged.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact Blender object name."
+       },
+       "operand_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact Blender object name."
+       },
+       "new_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact Blender object name."
+       },
+       "expected_revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "operand_revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "operation": {
+        "type": "string",
+        "enum": [
+         "union",
+         "difference",
+         "intersect"
+        ]
+       },
+       "solver": {
+        "type": "string",
+        "enum": [
+         "EXACT",
+         "FLOAT",
+         "MANIFOLD"
+        ]
+       }
+      },
+      "required": [
+       "name",
+       "operand_name",
+       "new_name",
+       "expected_revision",
+       "operand_revision",
+       "operation"
+      ],
+      "additionalProperties": false
+     },
+     "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "execution": {
+      "taskSupport": "forbidden"
+     },
+     "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "ok": {
+        "type": "boolean"
+       },
+       "request_id": {
+        "type": "string"
+       },
+       "result": {},
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "error": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Exact Blender object name."
+         "code": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "details": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
           },
-          "operand_name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Exact Blender object name."
-          },
-          "new_name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Exact Blender object name."
-          },
-          "expected_revision": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "operand_revision": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "operation": {
-            "type": "string",
-            "enum": [
-              "union",
-              "difference",
-              "intersect"
-            ]
-          }
+          "additionalProperties": {}
+         }
         },
         "required": [
-          "name",
-          "operand_name",
-          "new_name",
-          "expected_revision",
-          "operand_revision",
-          "operation"
+         "code",
+         "message"
         ],
         "additionalProperties": false
+       }
       },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
-      "outputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "request_id": {
-            "type": "string"
-          },
-          "result": {},
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "message": {
-                "type": "string"
-              },
-              "details": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
-              }
-            },
-            "required": [
-              "code",
-              "message"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "ok"
-        ],
-        "additionalProperties": false
-      }
+      "required": [
+       "ok"
+      ],
+      "additionalProperties": false
+     }
     },
     {
       "name": "blender_list_shader_capabilities",

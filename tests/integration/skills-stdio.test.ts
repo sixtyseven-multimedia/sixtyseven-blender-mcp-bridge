@@ -27,7 +27,7 @@ it("publishes 47 tools and serves skill bytes without contacting the bridge", as
     expect(catalog.slice(-2)).toStrictEqual(added);
     // Raw catalog fingerprint with preview disabled and Analyze Geometry checks.
     expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
-      .toBe("1c09067711c378a0bb2531c671b64b73041a1ba46ee3ebf9a32b1260a7e054d1");
+      .toBe("6e8b5bca3215db1d54f96bb520ed9b45b7b39fcf8e68b92e46d7a70872109af4");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
@@ -70,7 +70,7 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   expect(catalog).toHaveLength(48);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
-    .toBe("60a31ef32ca46d8167d18aa14967a1630606501652c81dc1894116103f521a63");
+    .toBe("0ff0e3e6062e3bce6d545bd23e6977e74cd1778b20df198fbae95d8d4ba76e97");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });

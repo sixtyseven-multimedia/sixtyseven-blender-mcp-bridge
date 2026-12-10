@@ -10,17 +10,17 @@
   "profiles": {
     "on": {
       "tools": 48,
-      "bytes": 119419,
-      "sha256": "a398e9709565fecf16b99e89e9c12ef694b5e16414c1b390ea53ff51c51a7a43",
-      "schemaBytes": 287,
-      "skillTestDigest": "60a31ef32ca46d8167d18aa14967a1630606501652c81dc1894116103f521a63"
+      "bytes": 119521,
+      "sha256": "ba5f2f6e57e73ff1b9f78d5355897f49b6ce1289e4739e302653494b4ee69559",
+      "schemaBytes": 780,
+      "skillTestDigest": "0ff0e3e6062e3bce6d545bd23e6977e74cd1778b20df198fbae95d8d4ba76e97"
     },
     "off": {
       "tools": 47,
-      "bytes": 114672,
-      "sha256": "b267fa512738353df1bf1e59226870d2a0b7331c60e5a65da9aef010b3d3704d",
-      "schemaBytes": 287,
-      "skillTestDigest": "1c09067711c378a0bb2531c671b64b73041a1ba46ee3ebf9a32b1260a7e054d1"
+      "bytes": 114774,
+      "sha256": "8e4821977eaf653f5ac33f71c213a40f552b17f89430f95d120a428345837b2c",
+      "schemaBytes": 780,
+      "skillTestDigest": "6e8b5bca3215db1d54f96bb520ed9b45b7b39fcf8e68b92e46d7a70872109af4"
     }
   },
   "milestones": [
@@ -154,6 +154,25 @@
           "sha256": "b267fa512738353df1bf1e59226870d2a0b7331c60e5a65da9aef010b3d3704d",
           "schemaBytes": 287,
           "skillTestDigest": "1c09067711c378a0bb2531c671b64b73041a1ba46ee3ebf9a32b1260a7e054d1"
+        }
+      }
+    },
+    {
+      "operation": "boolean",
+      "profiles": {
+        "on": {
+          "tools": 48,
+          "bytes": 119521,
+          "sha256": "ba5f2f6e57e73ff1b9f78d5355897f49b6ce1289e4739e302653494b4ee69559",
+          "schemaBytes": 780,
+          "skillTestDigest": "0ff0e3e6062e3bce6d545bd23e6977e74cd1778b20df198fbae95d8d4ba76e97"
+        },
+        "off": {
+          "tools": 47,
+          "bytes": 114774,
+          "sha256": "8e4821977eaf653f5ac33f71c213a40f552b17f89430f95d120a428345837b2c",
+          "schemaBytes": 780,
+          "skillTestDigest": "6e8b5bca3215db1d54f96bb520ed9b45b7b39fcf8e68b92e46d7a70872109af4"
         }
       }
     }
