@@ -15,8 +15,8 @@ def reject(op,**a):
     except BridgeError: pass
     else: raise AssertionError('Unexpected acceptance '+op)
     assert inventory()==before,'Leaked data'
-assert len(OPERATIONS)==49
-assert len(call('get_status')['loaded_operations'])==49
+assert len(OPERATIONS)==50
+assert len(call('get_status')['loaded_operations'])==50
 points=[{'co':[0,0,0],'radius':.5},{'co':[0,0,1],'radius':1},{'co':[.5,0,2],'radius':.4}]
 for kind in ('bezier','poly','nurbs'):
     name='Test '+kind

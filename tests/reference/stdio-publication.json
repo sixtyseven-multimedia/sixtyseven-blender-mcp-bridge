@@ -16,6 +16,712 @@
   },
   "tools": [
    {
+    "name": "blender_manage_modifiers",
+    "title": "Manage a bounded Blender modifier stack",
+    "description": "Move, enable, remove or replace named modifiers in one transaction. Applying an enabled prefix writes a new object and preserves the remaining stack. Requires current revisions and a bridge session.",
+    "inputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "expected_object_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "expected_mesh_revision": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "new_name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "operation_id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "expected_session_id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "actions": {
+       "minItems": 1,
+       "maxItems": 16,
+       "type": "array",
+       "items": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "move"
+           },
+           "modifier_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+           }
+          },
+          "required": [
+           "type",
+           "modifier_name",
+           "index"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "enable"
+           },
+           "modifier_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "enabled": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "type",
+           "modifier_name",
+           "enabled"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "remove"
+           },
+           "modifier_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           }
+          },
+          "required": [
+           "type",
+           "modifier_name"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "replace"
+           },
+           "modifier_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           },
+           "definition": {
+            "anyOf": [
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "bevel"
+               },
+               "width": {
+                "default": 0.1,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+               },
+               "segments": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64
+               },
+               "limit_method": {
+                "default": "none",
+                "type": "string",
+                "enum": [
+                 "none",
+                 "angle",
+                 "weight"
+                ]
+               },
+               "offset_type": {
+                "type": "string",
+                "enum": [
+                 "offset",
+                 "width",
+                 "depth",
+                 "percent",
+                 "absolute"
+                ]
+               },
+               "width_pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+               },
+               "affect": {
+                "type": "string",
+                "enum": [
+                 "vertices",
+                 "edges"
+                ]
+               },
+               "angle_limit_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+               },
+               "profile_shape": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+               },
+               "profile_points": {
+                "minItems": 1,
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                 "minItems": 2,
+                 "maxItems": 2,
+                 "type": "array",
+                 "items": {
+                  "type": "number",
+                  "minimum": 0.000001,
+                  "maximum": 0.999999
+                 }
+                }
+               },
+               "clamp_overlap": {
+                "type": "boolean"
+               },
+               "loop_slide": {
+                "type": "boolean"
+               },
+               "miter_outer": {
+                "type": "string",
+                "enum": [
+                 "sharp",
+                 "patch",
+                 "arc"
+                ]
+               },
+               "miter_inner": {
+                "type": "string",
+                "enum": [
+                 "sharp",
+                 "arc"
+                ]
+               },
+               "spread": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+               },
+               "intersection_method": {
+                "type": "string",
+                "enum": [
+                 "adjacent",
+                 "cutoff"
+                ]
+               },
+               "harden_normals": {
+                "type": "boolean"
+               },
+               "face_strength": {
+                "type": "string",
+                "enum": [
+                 "none",
+                 "new",
+                 "affected",
+                 "all"
+                ]
+               },
+               "material_slot": {
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 32767
+               },
+               "mark_sharp": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "subdivision_surface"
+               },
+               "levels_viewport": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+               },
+               "levels_render": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+               },
+               "subdivision_type": {
+                "default": "catmull_clark",
+                "type": "string",
+                "enum": [
+                 "catmull_clark",
+                 "simple"
+                ]
+               },
+               "use_creases": {
+                "type": "boolean"
+               },
+               "boundary_smooth": {
+                "type": "string",
+                "enum": [
+                 "preserve_corners",
+                 "all"
+                ]
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "solidify"
+               },
+               "thickness": {
+                "default": 0.1,
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+               },
+               "offset": {
+                "default": 0,
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+               },
+               "even_offset": {
+                "type": "boolean"
+               },
+               "fill_rim": {
+                "type": "boolean"
+               },
+               "thickness_clamp": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+               },
+               "material_offset": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+               },
+               "rim_material_offset": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "array"
+               },
+               "count": {
+                "default": 2,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 128
+               },
+               "relative_offset": {
+                "default": [
+                 1,
+                 0,
+                 0
+                ],
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               },
+               "constant_offset": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "number",
+                 "minimum": -1000000,
+                 "maximum": 1000000
+                }
+               },
+               "merge": {
+                "default": false,
+                "type": "boolean"
+               },
+               "merge_threshold": {
+                "default": 0.001,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "weld"
+               },
+               "weld_mode": {
+                "default": "all",
+                "type": "string",
+                "enum": [
+                 "all",
+                 "connected"
+                ]
+               },
+               "merge_threshold": {
+                "default": 0.001,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "triangulate"
+               },
+               "quad_method": {
+                "default": "shortest_diagonal",
+                "type": "string",
+                "enum": [
+                 "beauty",
+                 "fixed",
+                 "fixed_alternate",
+                 "shortest_diagonal",
+                 "longest_diagonal"
+                ]
+               },
+               "ngon_method": {
+                "default": "beauty",
+                "type": "string",
+                "enum": [
+                 "beauty",
+                 "clip"
+                ]
+               },
+               "min_vertices": {
+                "default": 4,
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 128
+               },
+               "keep_custom_normals": {
+                "default": false,
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "boolean"
+               },
+               "operand_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Exact Blender object name."
+               },
+               "operation": {
+                "default": "difference",
+                "type": "string",
+                "enum": [
+                 "union",
+                 "difference",
+                 "intersect"
+                ]
+               },
+               "solver": {
+                "default": "EXACT",
+                "type": "string",
+                "enum": [
+                 "EXACT",
+                 "FLOAT",
+                 "MANIFOLD"
+                ]
+               }
+              },
+              "required": [
+               "modifier_type",
+               "operand_name"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "weighted_normal"
+               },
+               "mode": {
+                "default": "face_area",
+                "type": "string",
+                "enum": [
+                 "face_area",
+                 "corner_angle",
+                 "face_area_with_angle"
+                ]
+               },
+               "weight": {
+                "default": 50,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+               },
+               "threshold": {
+                "default": 0.01,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+               },
+               "keep_sharp": {
+                "default": true,
+                "type": "boolean"
+               },
+               "face_influence": {
+                "default": false,
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "modifier_type": {
+                "type": "string",
+                "const": "mirror"
+               },
+               "use_axis": {
+                "default": [
+                 true,
+                 false,
+                 false
+                ],
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "boolean"
+                }
+               },
+               "merge": {
+                "default": true,
+                "type": "boolean"
+               },
+               "merge_threshold": {
+                "default": 0.001,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+               },
+               "mirror_object_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Exact Blender object name."
+               },
+               "bisect_axis": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "boolean"
+                }
+               },
+               "flip_axis": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                 "type": "boolean"
+                }
+               },
+               "clipping": {
+                "type": "boolean"
+               }
+              },
+              "required": [
+               "modifier_type"
+              ],
+              "additionalProperties": false
+             }
+            ]
+           }
+          },
+          "required": [
+           "type",
+           "modifier_name",
+           "definition"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "apply"
+           },
+           "through_modifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+           }
+          },
+          "required": [
+           "type",
+           "through_modifier"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "expected_object_revision",
+      "operation_id",
+      "expected_session_id",
+      "actions"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": false,
+     "destructiveHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    },
+    "outputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {
+      "ok": {
+       "type": "boolean"
+      },
+      "request_id": {
+       "type": "string"
+      },
+      "result": {},
+      "warnings": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "error": {
+       "type": "object",
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "message": {
+         "type": "string"
+        },
+        "details": {
+         "type": "object",
+         "propertyNames": {
+          "type": "string"
+         },
+         "additionalProperties": {}
+        }
+       },
+       "required": [
+        "code",
+        "message"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "ok"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
     "name": "blender_mesh_cleanup",
     "title": "Clean up or separate a mesh variant",
     "description": "Apply up to sixteen cleanup steps in one transaction on a detached mesh. Explicitly allow potentially lossy edits. Separation publishes complete connected components as new objects with their revisions.",

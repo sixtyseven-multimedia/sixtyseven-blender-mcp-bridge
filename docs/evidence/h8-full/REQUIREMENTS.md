@@ -17,7 +17,7 @@
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
 | R-P3-1 | verifiziert | Pflichtvarianten und die additiven Bevel-, Subdivision-, Solidify- und Mirror-Felder im Blender-Orakel. Optionale Modifier bleiben angesichts des Gesamtkatalogbudgets zurückgestellt. |
 | R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
-| R-P3-3 | offen | |
+| R-P3-3 | verifiziert | Typisierte Stack-Aktionen im isolierten Staging, Rollback nach Schreibfehler und Präfix-Apply gegen evaluate_mesh. Fremdtypen, Custom-Bevel-Stacks und nicht belegte externe Auswertung werden abgelehnt. |
 | R-P3-4 | verifiziert | Neuer Variantentransform mit analytischen Weltpunkten, positiver Orientierung nach Spiegelung, unveränderten Kindern, Rollback und Ablehnung von Mehrfachbenutzer-Meshes. |
 | R-P3-5 | offen | |
 | R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |

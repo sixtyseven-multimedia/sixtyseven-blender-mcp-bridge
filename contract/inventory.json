@@ -7,6 +7,7 @@
     "get_status"
   ],
   "tools": {
+    "manage_modifiers": {"tag":null,"variants":{"_":{"name":"required","actions":"required","expected_object_revision":"required","expected_mesh_revision":"optional","new_name":"optional","operation_id":"required","expected_session_id":"required"}}},
     "mesh_cleanup": {"tag":null,"variants":{"_":{"name":"required","steps":"required","expected_mesh_revision":"required","new_name":"optional","expected_object_revision":"optional","expected_tag_revision":"optional","expected_selection_digest":"optional","retire_source":{"default":false},"allow_data_loss":{"default":false}}}},
     "mesh_construct": {"tag":null,"variants":{"_":{"name":"required","steps":"required","expected_mesh_revision":"required","new_name":"optional","expected_object_revision":"optional","expected_tag_revision":"optional","expected_selection_digest":"optional","retire_source":{"default":false}}}},
     "apply_transform": {

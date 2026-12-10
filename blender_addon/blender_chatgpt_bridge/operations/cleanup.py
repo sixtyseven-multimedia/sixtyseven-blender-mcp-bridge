@@ -1,5 +1,6 @@
 """Journaled topology cleanup and detached component separation."""
 from collections import deque
+from math import radians
 from time import monotonic
 
 from ..mesh_transaction import build_mesh_variant
@@ -103,8 +104,9 @@ def _cleanup(bmesh, bm, obj, step, selected, chunks):
         bmesh.ops.triangulate(bm, faces=faces, quad_method=step["quad_method"].upper(),
                               ngon_method=step["ngon_method"].upper())
     elif kind == "join_triangles":
-        bmesh.ops.join_triangles(bm, faces=faces, angle_face_threshold=step["angle"],
-                                 angle_shape_threshold=step["angle"], cmp_uvs=True, cmp_materials=True)
+        angle = radians(step["angle"])
+        bmesh.ops.join_triangles(bm, faces=faces, angle_face_threshold=angle,
+                                 angle_shape_threshold=angle, cmp_uvs=True, cmp_materials=True)
     elif kind == "recalculate_normals":
         bmesh.ops.recalc_face_normals(bm, faces=faces)
     elif kind == "flip_normals":

@@ -1,5 +1,4 @@
 """Strict cleanup inputs and explicit consent for potentially lossy steps."""
-from math import radians
 from .construct_validation import REVISION_FIELDS
 from .selection_validation import _enum, _object, _pattern, validate_revision, validate_selection
 from .validation import _allowed, _bool, _int, _name, _number, _vec3
@@ -50,7 +49,7 @@ def _step(raw):
         elif field == "distance":
             out[name] = _number(raw, name, 1e-8, 100, 0.0001)
         elif field == "angle":
-            out[name] = radians(_number(raw, name, 0, 180, 40))
+            out[name] = _number(raw, name, 0, 180, 40)
         elif field == "bool" and name in value:
             out[name] = _bool(raw)
         elif field == "smooth":
@@ -85,7 +84,7 @@ def validate_cleanup(args):
         checked.append(step)
     result = {"name": _name(value.get("name")), "steps": checked,
               "expected_mesh_revision": validate_revision(value.get("expected_mesh_revision")),
-              "retire_source": _bool(value.get("retire_source"), False)}
+              "retire_source": _bool(value.get("retire_source"), False), "allow_data_loss": allow_loss}
     if "new_name" in value:
         result["new_name"] = _name(value["new_name"])
     for key in REVISION_FIELDS:

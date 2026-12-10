@@ -23,6 +23,7 @@ OPERATION_NAMES = {
     "mesh_deform",
     "mesh_construct",
     "mesh_cleanup",
+    "manage_modifiers",
     "apply_transform",
     "boolean",
     "create_curve",
@@ -136,6 +137,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     if operation == "apply_transform":
         from .operations.apply_transform import validate_transform
         return validate_transform(args)
+    if operation == "manage_modifiers":
+        from .manage_modifier_validation import validate_manage
+        return validate_manage(args)
     if operation == "mesh_cleanup":
         from .cleanup_validation import validate_cleanup
         return validate_cleanup(args)
