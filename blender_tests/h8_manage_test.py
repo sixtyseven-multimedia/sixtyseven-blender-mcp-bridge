@@ -53,7 +53,6 @@ else:
     raise AssertionError("Expected failed step and rollback")
 assert object_revision(source) == orig and (len(bpy.data.meshes), len(bpy.data.objects)) == all_data
 
-real_info = manage.describe_modifiers
 with patch.object(manage, "describe_modifiers", side_effect=RuntimeError("test injection")):
     try:
         invoke([{"type":"remove","modifier_name":"Corners"}])
@@ -75,4 +74,10 @@ assert before["counts"] == after["counts"] == {"vertices":16,"edges":36,"faces":
 assert [row["value"] for row in before["elements"]] == [row["value"] for row in after["elements"]]
 stats = dispatch("analyze_geometry", {"name": ghost.name}, ctx)
 assert stats["closed_oriented"] and math.isclose(stats["signed_volume"],16,abs_tol=1e-5), stats
+removed = invoke([{"type":"remove","modifier_name":"Corners"}])
+assert [modifier.name for modifier in source.modifiers] == ["Triangles", "Repeat"]
+assert removed["changes"]["modified"] == [source.name]
+retired = invoke([{"type":"apply","through_modifier":"Repeat"}],
+                 expected_mesh_revision=base_mesh, new_name="Retired", retire_source=True)
+assert retired["changes"]["hidden"] == [source.name] and source.hide_viewport and source.hide_render
 print("PASS: move, enable, remove, replace, evaluate/apply equivalence and staged/committed rollback")

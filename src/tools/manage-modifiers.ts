@@ -17,6 +17,7 @@ export const manageSchema = z.strictObject({
   expected_object_revision: revision,
   expected_mesh_revision: revision.optional(),
   new_name: nameSchema.optional(),
+  retire_source: z.boolean().default(false),
   operation_id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   expected_session_id: z.uuid(),
   actions: z.array(z.discriminatedUnion("type", [
@@ -30,6 +31,9 @@ export const manageSchema = z.strictObject({
   const applyCount = value.actions.filter(action => action.type === "apply").length;
   if (applyCount > 1 || (applyCount === 1) !== (value.expected_mesh_revision !== undefined)) {
     ctx.addIssue({ code: "custom", path: ["expected_mesh_revision"], message: "Apply one prefix with the current mesh revision." });
+  }
+  if (applyCount === 0 && value.retire_source) {
+    ctx.addIssue({ code: "custom", path: ["retire_source"], message: "Only an apply action can retire the source." });
   }
   if (applyCount === 0 && value.new_name !== undefined) {
     ctx.addIssue({ code: "custom", path: ["new_name"], message: "Only an apply action creates a new object." });

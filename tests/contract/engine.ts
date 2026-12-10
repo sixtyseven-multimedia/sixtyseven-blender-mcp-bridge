@@ -282,7 +282,7 @@ export const evaluate = (facts: Facts): Violation[] => {
           add("C6", tool, `${vector.id}: requests=${seen.requestCount} operation=${seen.operation ?? "none"}`);
       } else {
         // C7 the two H8.1a tools deliver structured validation; other tools retain the SDK error.
-        const structured = tool === "measure" || tool === "analyze_geometry" || tool === "select_elements" || tool === "tag_elements" || tool === "create_solid" || tool === "organize_objects" || tool === "create_sweep" || tool === "mesh_deform" || tool === "apply_transform" || tool === "mesh_construct" || tool === "mesh_cleanup" || tool === "manage_modifiers";
+        const structured = tool === "measure" || tool === "analyze_geometry" || tool === "select_elements" || tool === "tag_elements" || tool === "create_solid" || tool === "organize_objects" || tool === "create_sweep" || tool === "mesh_deform" || tool === "apply_transform" || tool === "mesh_construct" || tool === "mesh_cleanup" || tool === "manage_modifiers" || tool === "mesh_bevel";
         const sdkPrefix = seen.text.startsWith("MCP error -32602");
         const validShape = structured ? geometryValidationError.safeParse(seen.structuredContent).success :
           !seen.hasStructuredContent && sdkPrefix;

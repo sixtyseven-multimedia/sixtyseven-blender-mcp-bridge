@@ -10,30 +10,29 @@
     "blender_apply_transform",
     "blender_mesh_construct",
     "blender_mesh_cleanup",
-    "blender_manage_modifiers"
+    "blender_manage_modifiers",
+    "blender_mesh_bevel"
   ],
   "profiles": {
     "on": {
-      "tools": 53,
-      "bytes": 168366,
-      "sha256": "725ca4a83db8b5d4c0121c57fcd58eb9709d1f0cba58c241659341557b8e3508",
+      "tools": 54,
+      "bytes": 178013,
+      "sha256": "47dd5fe7b95114d7373ebb0d0c2029eff0512aad03c0aebc8f0c021ee5844216",
       "schemaBytes": {
-        "mesh_cleanup": 8128,
-        "mesh_construct": 9352,
-        "mesh_deform": 9861
+        "apply_transform": 1269,
+        "manage_modifiers": 7465
       },
-      "skillTestDigest": "86c21b56776a7b9cbe889f92023587920518ccfd85d4d10f971d82abf89117fa"
+      "skillTestDigest": "efabe04eeb6de28fc81811f83c76ff00760e2dfe5455ec2977e5e997a58f110f"
     },
     "off": {
-      "tools": 52,
-      "bytes": 163619,
-      "sha256": "146e49fd0cdd44406fc51f06c513b6daa7a42e88085014b88d0a74a6cb880979",
+      "tools": 53,
+      "bytes": 173266,
+      "sha256": "d7cd093bf0ee6237e8bad076e97852df138214aa667909bbc88c88dea9c5040b",
       "schemaBytes": {
-        "mesh_cleanup": 8128,
-        "mesh_construct": 9352,
-        "mesh_deform": 9861
+        "apply_transform": 1269,
+        "manage_modifiers": 7465
       },
-      "skillTestDigest": "fa89efee21bbaed9e8bb0946234049a2a80aea8b45bf3cb3f6d7c791c7eab21e"
+      "skillTestDigest": "363f7389cea6fe13ec2b3836d4f1e47e596f830fa40ba48a6153a2658adc6a22"
     }
   },
   "milestones": [
@@ -365,6 +364,50 @@
             "mesh_deform": 9861
           },
           "skillTestDigest": "fa89efee21bbaed9e8bb0946234049a2a80aea8b45bf3cb3f6d7c791c7eab21e"
+        }
+      }
+    },
+    {
+      "operation": "mesh_bevel",
+      "profiles": {
+        "on": {
+          "tools": 54,
+          "bytes": 177911,
+          "sha256": "e52852595e9260f42f639e9923cee48a671d44dd56ac73fb2e3e800dfaaf1a4f",
+          "bevelSchemaBytes": 8602,
+          "skillTestDigest": "caf6a945a267e829387911aa53c19c7638a9985e5e9abc9045a90adaae295b7b"
+        },
+        "off": {
+          "tools": 53,
+          "bytes": 173164,
+          "sha256": "b9759ede8993074f39e4cf818b32e183043463b80459903aa927467b59fb088a",
+          "bevelSchemaBytes": 8602,
+          "skillTestDigest": "0954ee75eb59780c046668d437d66cbca480b38d7bd60bfd463b40cfb66aa8d6"
+        }
+      }
+    },
+    {
+      "operation": "modifier_variants/retire_source",
+      "profiles": {
+        "on": {
+          "tools": 54,
+          "bytes": 178013,
+          "sha256": "47dd5fe7b95114d7373ebb0d0c2029eff0512aad03c0aebc8f0c021ee5844216",
+          "schemaBytes": {
+            "apply_transform": 1269,
+            "manage_modifiers": 7465
+          },
+          "skillTestDigest": "efabe04eeb6de28fc81811f83c76ff00760e2dfe5455ec2977e5e997a58f110f"
+        },
+        "off": {
+          "tools": 53,
+          "bytes": 173266,
+          "sha256": "d7cd093bf0ee6237e8bad076e97852df138214aa667909bbc88c88dea9c5040b",
+          "schemaBytes": {
+            "apply_transform": 1269,
+            "manage_modifiers": 7465
+          },
+          "skillTestDigest": "363f7389cea6fe13ec2b3836d4f1e47e596f830fa40ba48a6153a2658adc6a22"
         }
       }
     }

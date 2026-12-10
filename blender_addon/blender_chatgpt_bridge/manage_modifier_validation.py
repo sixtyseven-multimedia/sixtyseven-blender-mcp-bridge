@@ -15,7 +15,7 @@ def _invalid(message):
 def validate_manage(args):
     value = _object(args)
     _allowed(value, {"name", "actions", "expected_object_revision", "expected_mesh_revision", "new_name",
-                    "operation_id", "expected_session_id"})
+                    "operation_id", "expected_session_id", "retire_source"})
     actions = value.get("actions")
     if not isinstance(actions, list) or not 1 <= len(actions) <= 16:
         _invalid("Provide one to sixteen modifier actions.")
@@ -47,6 +47,9 @@ def validate_manage(args):
         _invalid("Apply a prefix at most once per call.")
     if ("expected_mesh_revision" in value) != bool(apply_count):
         _invalid("Only apply requires expected_mesh_revision.")
+    result["retire_source"] = _bool(value.get("retire_source"), False)
+    if result["retire_source"] and not apply_count:
+        _invalid("retire_source requires an apply action.")
     if "new_name" in value and not apply_count:
         _invalid("new_name requires an apply action.")
     if apply_count:

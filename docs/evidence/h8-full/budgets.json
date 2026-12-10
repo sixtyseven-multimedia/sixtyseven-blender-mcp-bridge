@@ -75,5 +75,19 @@
       "rejected": "BUDGET_EXCEEDED",
       "add_seconds": 0.0001
     }
+  ],
+  "mesh_bevel": [
+    {
+      "cubes": 160,
+      "selected_edges": 1920,
+      "seconds": 0.22816,
+      "faces": 4160
+    },
+    {
+      "cubes": 300,
+      "selected_edges": 3600,
+      "seconds": 0.114953,
+      "error": "BUDGET_EXCEEDED"
+    }
   ]
 }

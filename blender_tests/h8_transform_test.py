@@ -73,6 +73,9 @@ with patch.object(mesh, "_check_geometry", side_effect=RuntimeError("test inject
         raise AssertionError("Expected rollback")
 assert (len(bpy.data.meshes), len(bpy.data.objects)) == initial
 
+retired = call("Retire", apply_scale=True, retire_source=True)
+assert retired["changes"]["hidden"] == [source.name] and source.hide_viewport and source.hide_render
+
 collision = bpy.data.objects.new("Shared", source.data)
 scene.collection.objects.link(collision)
 try:

@@ -3,8 +3,8 @@
     "baseline-expectation.json": "67f3ca1cdaf147f7dc0d19c11f852f7359a997a5fa7843a5c3046eb1e3a52ac7",
     "expander-selftest.json": "7e2266eee6c9cdd27c7376d523291f2ca35ad521ad6dd91fafcf2afce1700962",
     "gap-register.json": "533cf27ad37ae60676751704d3d5940aab34a738fcc13b7040caaad1dd3b461b",
-    "golden/publication.json": "2c91af6c3c63e86acaf5933eefab38869c04480c8a39ff1b711c30024054ff01",
-    "inventory.json": "0ce2f5173170cbd2749ac0a9069629a9e3b672344521717408f105022bc632cd",
+    "golden/publication.json": "420d2bb77d1c7cd8f334f220f4844043f0be769c84cb7598208c7850a3db45b2",
+    "inventory.json": "a678fa06c8d83f6f0498558a5dc2edefad06caaa45022986fab4ae7106f21b13",
     "limits.json": "34b78d728463806dae2fde9e5089f99cde8e3656aca796d68441d8819d838325",
     "python-deviations.json": "654ea888724c3ac9fb48628af3102a545055ae80a927886abc7501987f660db6",
     "reference-publication.json": "3c6bf4720ea0d6059a1323775b3f91406424192169ed9158402b8a5e818a3a60",
@@ -55,10 +55,11 @@
     "vectors/organize_objects.json": "0532c3037e918ddc008a88ed271a8d00dae2182d6352b7169e2ce9e671cd9d4a",
     "vectors/create_sweep.json": "d2f064a23a784e30bd2d3ca2fb76166f1a6a021695ca643ebfc2c1e64b7c2b38",
     "vectors/mesh_deform.json": "378d20c5350f032a9aec170a48ad7874b66c00ac4bbab9292ac0cbc886886277",
-    "vectors/apply_transform.json": "9dd03725be827eec5709df25061c9ca2340eac8fcdc33e7032f577bf8ca147ba",
+    "vectors/apply_transform.json": "20d3623f06809e653654f069a203afece2e83d5b0fb6221815ebef44e82c1cf9",
     "vectors/mesh_construct.json": "1f8765a2da14b4d16e65c379b0f1a047f33409f53ebc2904e38d5ec0691a405a",
     "vectors/mesh_cleanup.json": "3fb2abf3e3d51ef908a2f1851a6b9e1ea9afca531bf656fedc85c53a4740db8d",
-    "vectors/manage_modifiers.json": "825cf23b9c9bdeb922d9d131ffa9de394e7ea119b82c6193acfba0d121a06348"
+    "vectors/manage_modifiers.json": "d9039d60bc78642ca59d2ac7231ef701074223a08012f665299114573df00e03",
+    "vectors/mesh_bevel.json": "91d9bbf77714e14d568753fc0e6c24b30beacf569e96430b6be1914c23f817fc"
   },
   "vectorCounts": {
     "add_modifier": 182,
@@ -107,9 +108,10 @@
     "organize_objects": 8,
     "create_sweep": 22,
     "mesh_deform": 17,
-    "apply_transform": 19,
+    "apply_transform": 20,
     "mesh_construct": 17,
     "mesh_cleanup": 18,
-    "manage_modifiers": 14
+    "manage_modifiers": 15,
+    "mesh_bevel": 37
   }
 }

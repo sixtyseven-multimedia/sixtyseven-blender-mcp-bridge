@@ -7,6 +7,55 @@
     "get_status"
   ],
   "tools": {
+    "mesh_bevel": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "selection": "required",
+          "expected_mesh_revision": "required",
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "expected_object_revision": "optional",
+          "expected_tag_revision": "optional",
+          "expected_selection_digest": "optional",
+          "new_name": "optional",
+          "retire_source": {
+            "default": false
+          },
+          "tag_result": "optional",
+          "width": {
+            "default": 0.1
+          },
+          "segments": {
+            "default": 1
+          },
+          "clamp_overlap": {
+            "default": true
+          },
+          "affect": {
+            "default": "edges"
+          },
+          "limit_method": {
+            "default": "none"
+          },
+          "offset_type": "optional",
+          "width_pct": "optional",
+          "angle_limit_deg": "optional",
+          "profile_shape": "optional",
+          "profile_points": "optional",
+          "loop_slide": "optional",
+          "miter_outer": "optional",
+          "miter_inner": "optional",
+          "spread": "optional",
+          "intersection_method": "optional",
+          "harden_normals": "optional",
+          "face_strength": "optional",
+          "material_slot": "optional",
+          "mark_sharp": "optional"
+        }
+      }
+    },
     "manage_modifiers": {
       "tag": null,
       "variants": {
@@ -17,7 +66,10 @@
           "expected_mesh_revision": "optional",
           "new_name": "optional",
           "operation_id": "required",
-          "expected_session_id": "required"
+          "expected_session_id": "required",
+          "retire_source": {
+            "default": false
+          }
         }
       }
     },
@@ -87,6 +139,9 @@
           "origin_point": "optional",
           "write_mode": {
             "default": "new_object"
+          },
+          "retire_source": {
+            "default": false
           }
         }
       }

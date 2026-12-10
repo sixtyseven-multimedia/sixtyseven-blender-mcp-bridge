@@ -14,12 +14,13 @@ _SESSION = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 def validate_transform(args):
     value = _object(args)
     _allowed(value, {"name", "new_name", "origin_mode", "origin_point", "operation_id",
-                    "expected_session_id", "write_mode", *_FLAGS, *_REV})
+                    "expected_session_id", "write_mode", "retire_source", *_FLAGS, *_REV})
     out = {"name": _name(value.get("name")),
            "origin_mode": _enum(value.get("origin_mode", "keep"), "origin_mode", {"keep", "bounds_center", "point"}),
            "write_mode": _enum(value.get("write_mode", "new_object"), "write_mode", {"new_object"}),
            "operation_id": _pattern(value.get("operation_id"), r"[A-Za-z0-9_-]{1,64}", "Invalid operation ID."),
            "expected_session_id": _pattern(value.get("expected_session_id"), _SESSION, "Invalid session ID.")}
+    out["retire_source"] = _bool(value.get("retire_source"), False)
     out.update({flag: _bool(value.get(flag), False) for flag in _FLAGS})
     out.update({key: validate_revision(value.get(key)) for key in _REV})
     if (out["origin_mode"] == "point") != ("origin_point" in value):
@@ -103,6 +104,6 @@ def apply_transform(args, _context):
     result, revision, changes = build_mesh_variant(
         bpy, source, args["expected_mesh_revision"], change, mesh._check_geometry,
         new_name=args.get("new_name"), expected_object_revision=args["expected_object_revision"],
-        configure_result=configure)
+        configure_result=configure, retire_source=args["retire_source"])
     return {"name": result.name, "mesh_revision": revision, "object_revision": object_revision(result),
             "orientation_corrected": flip, "changes": changes}

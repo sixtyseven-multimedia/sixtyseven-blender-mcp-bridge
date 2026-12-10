@@ -1,6 +1,6 @@
 """Bounded modifier-stack management with staging and journaled publication."""
 from ..geometry_common import preflight_evaluation
-from ..mesh_transaction import _require_source, _variant_name
+from ..mesh_transaction import _require_source, _retire_variant_source, _variant_name
 from ..modifier_details import describe_modifiers
 from ..protocol import BridgeError
 from ..revision import MODIFIER_TYPES, mesh_revision, object_revision
@@ -159,6 +159,8 @@ def manage_modifiers(args, context):
                 _error("The variant name is unavailable.", "OBJECT_NAME_CONFLICT")
             result = temp
             journal.note_change("created", result.name)
+            if args["retire_source"]:
+                _retire_variant_source(source, journal)
         else:
             result = source
             if final != original:

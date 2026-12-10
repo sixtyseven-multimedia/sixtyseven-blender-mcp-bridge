@@ -1,0 +1,920 @@
+{
+  "tool": "mesh_bevel",
+  "vectors": [
+    {
+      "id": "mesh_bevel/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      },
+      "wire": {
+        "width": 0.1,
+        "segments": 1,
+        "limit_method": "none",
+        "affect": "edges",
+        "clamp_overlap": true,
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "retire_source": false,
+        "selection": {
+          "domain": "edges",
+          "space": "object",
+          "combine": "all",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ],
+          "grow": 0,
+          "invert": false
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/type/selection",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "selection"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/required/selection",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "selection"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": 5,
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/required/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": 5,
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mesh_bevel/type/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "expected_object_revision": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/expected_tag_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "expected_tag_revision": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/expected_selection_digest",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "expected_selection_digest"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "expected_selection_digest": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "new_name": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/retire_source",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "retire_source"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "retire_source": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/tag_result",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "tag_result"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "tag_result": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "width": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/segments",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "segments"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "segments": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/clamp_overlap",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "clamp_overlap"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "clamp_overlap": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/affect",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "affect"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "affect": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/limit_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "limit_method"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "limit_method": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/offset_type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "offset_type"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "offset_type": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/width_pct",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "width_pct"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "width_pct": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/angle_limit_deg",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "angle_limit_deg"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "angle_limit_deg": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/profile_shape",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "profile_shape"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "profile_shape": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/profile_points",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "profile_points"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "profile_points": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/loop_slide",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "loop_slide"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "loop_slide": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/miter_outer",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "miter_outer"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "miter_outer": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/miter_inner",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "miter_inner"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "miter_inner": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/spread",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "spread"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "spread": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/intersection_method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "intersection_method"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "intersection_method": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/harden_normals",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "harden_normals"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "harden_normals": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/face_strength",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "face_strength"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "face_strength": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/type/material_slot",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "material_slot"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "material_slot": "wrong-type"
+      }
+    },
+    {
+      "id": "mesh_bevel/type/mark_sharp",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "mark_sharp"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "mark_sharp": 5
+      }
+    },
+    {
+      "id": "mesh_bevel/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "mesh_bevel/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "bevel-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "selection": {
+          "domain": "edges",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "zz_unknown": 5
+      }
+    }
+  ]
+}

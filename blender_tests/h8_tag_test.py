@@ -119,6 +119,14 @@ try:
         assert len(bpy.data.objects) == count + 1 and mesh_revision(data) == revision
         conflict = call(operation, {**parameters, "new_name": name + " conflict"})
         assert not conflict["ok"] and conflict["error"]["code"] == "OPERATION_CONFLICT", conflict
+    bevel_args = {"name": obj.name, "new_name": "Authenticated Bevel", "operation_id": "bevel-once",
+                  "expected_session_id": args["expected_session_id"], "expected_mesh_revision": revision,
+                  "selection": {"domain":"edges", "criteria":[{"by":"everything"}]}, "width": 0.1}
+    count = len(bpy.data.objects)
+    first = call("mesh_bevel", bevel_args)
+    assert first["ok"] and first["result"]["name"] == "Authenticated Bevel", first
+    assert call("mesh_bevel", bevel_args)["result"] == first["result"]
+    assert len(bpy.data.objects) == count + 1 and mesh_revision(data) == revision
     print("PASS: authenticated mesh-family replay, no duplicate variants and conflicting-operation rejection")
     print("PASS: rollback, tag and geometry revisions, authenticated dispatch and operation replay")
 finally:

@@ -7,6 +7,7 @@ const revision = z.string().regex(/^[0-9a-f]{64}$/);
 export const transformSchema = z.strictObject({
   name: nameSchema,
   new_name: nameSchema.optional(),
+  retire_source: z.boolean().default(false),
   expected_mesh_revision: revision,
   expected_object_revision: revision,
   operation_id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),

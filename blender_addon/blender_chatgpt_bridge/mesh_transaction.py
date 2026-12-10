@@ -132,9 +132,13 @@ def build_mesh_variant(bpy, source, expected_mesh_revision, change, validate, *,
         phase = "copy"
         try:
             working = source.data.copy()
-            journal.rollback_with(working.name, lambda: _discard(bpy.data.meshes, working))
+            journal.rollback_with(working.name, lambda data=working: _discard(bpy.data.meshes, data))
             phase = "edit"
-            change(working)
+            replacement = change(working)
+            if replacement is not None:
+                journal.cleanup_after_commit(working.name, lambda data=working: _discard(bpy.data.meshes, data))
+                working = replacement
+                journal.rollback_with(working.name, lambda data=working: _discard(bpy.data.meshes, data))
             phase = "validate"
             _mesh_limits(working)
             validate(working)

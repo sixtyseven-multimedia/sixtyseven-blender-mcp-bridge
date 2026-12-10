@@ -5,13 +5,13 @@
 | R-P0-1 | verifiziert | h8-1a-ref (9a40ef5), Abnahmeakte H8.1a und Claudes #484 |
 | R-P0-2 | verifiziert | h8-1a-ref (9a40ef5), Abnahmeakte H8.1a und Claudes #484 |
 | R-P0-3 | verifiziert | h8-1a-ref (9a40ef5), Abnahmeakte H8.1a und Claudes #484 |
-| R-P1-1 | umgesetzt | Auswahlkern, Blender-P1-Test und Messung. Öffentliche Auswahl und Grenzfälle folgen mit P2. |
-| R-P1-2 | umgesetzt | Abgetrennte Mesh-Kopie und Journal. Veröffentlichungsfehler testet Rücknahme. Operationsregister folgt mit erstem neuen Schreibwerkzeug. |
+| R-P1-1 | verifiziert | Auswahlkern, Blender-P1-Test, Budgetsonde, öffentliche Auswahl, Kantenextreme und Auswahlhinweis aus dem Analysebefund. |
+| R-P1-2 | verifiziert | Abgetrennte Mesh-Kopie, Journal und gezielte Rückrollinjektionen. Bestehende Operations-ID-Maschinerie über authentifizierten Loopback für Tags, Mesh-Familie und Fase geprüft. |
 | R-P1-3 | verifiziert | Blender-P1-Test. Parent, Collections, Modifier, Material und Sichtbarkeit geprüft. |
-| R-P1-4 | umgesetzt | Journal führt created, modified, hidden und deleted. Pflichtfeld für neue öffentliche Schreibantworten folgt bei deren Registrierung. |
-| R-P1-5 | umgesetzt | Rollenauflösung ist intern und domänentypisiert. Rollenrezepte werden mit den jeweiligen Operationen geprüft. |
+| R-P1-4 | verifiziert | Journal sammelt created, modified, hidden und deleted. Veröffentlichte Schreibwerkzeuge liefern ihre Änderungsquittung. |
+| R-P1-5 | verifiziert | Domänentypisierte Rollen in Konstruktion und Deformation sowie getestete Fasenflächen und -randkanten. Ergebnistags bleiben als Attribute erhalten. |
 | R-P1-6 | verifiziert | Vorhandene Revisionen wiederverwendet. Rücknahme, Tags gegenüber Mesh-Revision und Fehler bei falscher Revision geprüft. |
-| R-P1-7 | umgesetzt | Typisiertes Auswahlschema. Bestandskatalog und S2-Pins im Gate geprüft. Neues Katalogmuster greift mit Werkzeugregistrierung. |
+| R-P1-7 | verifiziert | Registrierte Werkzeugverträge, Golden-Dateien, S2-Review und direkter Vergleich gegen h8-1a-ref. |
 | R-P2-1 | verifiziert | Öffentlicher Leseaufruf, Blender-P1/P2-Probe, Katalog und Vertragstests. |
 | R-P2-2 | zurückgestellt | S2-Konflikt aus #485 blieb nach der vorgesehenen Wartezeit offen. Legacy all/indices bleibt bytegleich. |
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
@@ -19,10 +19,10 @@
 | R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
 | R-P3-3 | verifiziert | Typisierte Stack-Aktionen im isolierten Staging, Rollback nach Schreibfehler und Präfix-Apply gegen evaluate_mesh. Fremdtypen, Custom-Bevel-Stacks und nicht belegte externe Auswertung werden abgelehnt. |
 | R-P3-4 | verifiziert | Neuer Variantentransform mit analytischen Weltpunkten, positiver Orientierung nach Spiegelung, unveränderten Kindern, Rollback und Ablehnung von Mehrfachbenutzer-Meshes. |
-| R-P3-5 | offen | |
+| R-P3-5 | verifiziert | Analytische Einzelkante und gewichtete Kante, Custom Profile, Rollen und Tags, Budgetprobe, Rollback und authentifizierte Wiederholung. |
 | R-P3-6 | verifiziert | Default und drei Solver gegen analytisches Volumen; Bestandskatalog bis auf das neue Feld und Beschreibung bitgleich |
 | R-P3-7 | verifiziert | Weighted Normal, feste Arrays, Weld ohne Gruppe und Triangulate in der Positivliste. Boolean mit externem Operand wird weiterhin abgelehnt. |
-| R-P3-8 | teilweise verifiziert | Bytewerte für bisherige P3-Änderungen in catalog-size.json, aktuelle Gesamtkataloge 140.247 / 135.500 Bytes. |
+| R-P3-8 | verifiziert | Schemagröße je Werkzeug und direkter Katalogvergleich. Gesamtkatalog 178.013 / 173.266 Bytes, begründeter Richtwert 180.000 Bytes. |
 | R-P4-1 | verifiziert | 13 Topologie-Orakel und 13 Rückrollproben. Atomare Rolle und Ergebnistag, Attributmatrix und Jukebox-Lauf. |
 | R-P4-2 | verifiziert | 11 Blender-Orakel und 11 Rückrollinjektionen. Bitgleichheit außerhalb der Falloff-Maske, lokale Rollen, Weltpivot, UV/Farben/Tags/Materialslots sowie Jukebox-Probe geprüft. |
 | R-P4-3 | verifiziert | 16 analytische Blender-Orakel, 16 Rückrollproben und Fehler bei Veröffentlichung eines zweiten Teils. Attributmatrix und Jukebox-Lauf. |
