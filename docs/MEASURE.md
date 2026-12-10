@@ -26,4 +26,16 @@ Die elf Geometriemutanten wurden über vorbereitete analytische Prüffälle erka
 
 Ein separater lokaler STDIO-Aufruf lief über einen zufälligen Loopback-Port bis zu Blender. Ein Batch mit einem gültigen Ergebnis und drei Abfragefehlern lieferte gültiges Structured Content und genau einen Audit-Eintrag.
 
-Der [Katalogdiff](evidence/h8-1a/catalog-measure.json) enthält ausschließlich `blender_measure`. Das Feld `analyze_geometry.checks` gehört zur Implementierung in Schritt 9. Der S2-Pin bleibt gültig, da `measure` außerhalb der S2-Projektion registriert ist und keine Abhängigkeiten der projizierten Schemas verändert.
+Der [Katalogdiff nach Schritt 8](evidence/h8-1a/catalog-measure.json) enthält ausschließlich `blender_measure`. Der S2-Pin bleibt gültig, da `measure` außerhalb der S2-Projektion registriert ist und keine Abhängigkeiten der projizierten Schemas verändert.
+
+## Analyze Geometry mit optionalen Checks
+
+`blender_analyze_geometry` liefert bei einem ausgelassenen oder leeren `checks`-Feld die bisherige Antwort. Bei bis zu sieben Einträgen liefert es zusätzlich je einen Befund in Anfragereihenfolge. Elementindizes und Auswahlhinweise beziehen sich auf die abgefragte Basis- oder Auswertungsgeometrie und ihre `mesh_revision`. Die Antwort deckelt die Indexliste bei 128. `count` zählt alle betroffenen Elemente und `truncated` kennzeichnet die gekappte Liste.
+
+Die Checks rechnen im Objektkoordinatensystem. Wo Toleranzen vorgesehen sind, beträgt die Vorgabe 0,00001 Blender-Einheiten. `tolerance_rel` bezieht sich auf die Diagonale der Bounding Box. Die Spiegelprüfung verwendet standardmäßig die X-Achse, also die Ebene durch den Objektursprung senkrecht zur X-Achse. Eine explizite Ebene kann Punkt und Normale vorgeben.
+
+Die Orientierungsprüfung wertet lokale Kantenkonsistenz und die Volumenrichtung geschlossener Teilnetze aus. Für offene oder inkonsistente Teilnetze bleibt die Gesamtorientierung unbekannt. Die Selbstschnittprüfung erfasst transversale Dreieckskreuzungen. Koplanare Überdeckung und reine Berührung liegen außerhalb dieses Befunds. Die Dickenprüfung verwendet deterministische Stichproben mit höchstens 1024 Strahlen. Ihre Kennzahlen beziehen sich auf erfolgreiche Stichproben und sind heuristisch.
+
+Die Prüfungen teilen sich ein Kandidatenbudget und eine kooperative Zeitschranke von zehn Sekunden. Quell- und ausgewertete Netze unterliegen den Flächen- und Dreiecksgrenzen von Measure. Blender-Operationen wie BVH-Aufbau lassen sich während eines einzelnen Aufrufs nicht unterbrechen.
+
+[Der Katalogdiff nach Schritt 9](evidence/h8-1a/catalog-checks.json) dokumentiert die Änderungen gegenüber `aca3810`.

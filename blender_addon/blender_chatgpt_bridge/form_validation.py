@@ -2,6 +2,51 @@
 import re
 from .protocol import BridgeError
 OPS={'sweep_custom_profile','evaluate_mesh','analyze_geometry','boolean'}
+def _checks(value, seq, fail):
+    from .validation import _allowed, _int, _number, _vec3
+
+    options = {
+        "duplicate_vertices": {"tolerance", "tolerance_rel"},
+        "planarity": {"tolerance", "tolerance_rel"},
+        "poles": set(),
+        "normal_orientation": set(),
+        "self_intersections": {"tolerance", "tolerance_rel"},
+        "mirror_symmetry": {"tolerance", "tolerance_rel", "axis", "plane"},
+        "thickness": {"min_thickness", "samples"},
+    }
+    result = []
+    for item in seq(value, 0, 7):
+        kind = item.get("type") if isinstance(item, dict) else None
+        if not isinstance(kind, str) or kind not in options:
+            fail("Invalid geometry check type.")
+        _allowed(item, options[kind] | {"type"})
+        out = {"type": kind}
+        if "tolerance" in item and "tolerance_rel" in item:
+            fail("Specify only one tolerance.")
+        for key, maximum in (("tolerance", 1e6), ("tolerance_rel", 1), ("min_thickness", 1e6)):
+            if key in item or (key == "min_thickness" and kind == "thickness"):
+                out[key] = _number(item.get(key), key, 0, maximum)
+                if out[key] <= 0:
+                    fail(f"{key} must be positive.")
+        if "samples" in item:
+            out["samples"] = _int(item["samples"], "samples", 1, 1024)
+        if "axis" in item:
+            if "plane" in item or item["axis"] not in ("x", "y", "z"):
+                fail("Specify a valid axis or plane.")
+            out["axis"] = item["axis"]
+        if "plane" in item:
+            plane = item["plane"]
+            if not isinstance(plane, dict):
+                fail("Invalid mirror plane.")
+            _allowed(plane, {"point", "normal"})
+            normal = _vec3(plane.get("normal"), "normal")
+            if not any(normal):
+                fail("Plane normal must be nonzero.")
+            out["plane"] = dict(point=_vec3(plane.get("point"), "point"), normal=normal)
+        result.append(out)
+    return result
+
+
 def validate_form_args(op,a):
     from .validation import _allowed,_name,_vec3,_int,_bool,_number
     def fail(s): raise BridgeError('VALIDATION_ERROR',s)
@@ -29,7 +74,11 @@ def validate_form_args(op,a):
         _allowed(a,{'name','domain','offset','limit'})
         return dict(name=name('name'),domain=enum('domain',{'vertices','edges','faces'},'vertices'),offset=_int(a.get('offset'),'offset',0,6_291_456,0),limit=_int(a.get('limit'),'limit',1,4096,128))
     if op=='analyze_geometry':
-        _allowed(a,{'name','evaluated'}); return dict(name=name('name'),evaluated=_bool(a.get('evaluated'),False))
+        _allowed(a,{'name','evaluated','checks'})
+        out = dict(name=name('name'),evaluated=_bool(a.get('evaluated'),False))
+        if "checks" in a:
+            out["checks"] = _checks(a["checks"], seq, fail)
+        return out
     if op=='boolean':
         _allowed(a,{'name','operand_name','new_name','expected_revision','operand_revision','operation'})
         out=dict(name=name('name'),operand_name=name('operand_name'),new_name=name('new_name'),expected_revision=rev('expected_revision'),operand_revision=rev('operand_revision'),operation=enum('operation',{'union','difference','intersect'}))

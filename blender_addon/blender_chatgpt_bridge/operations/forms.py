@@ -56,14 +56,26 @@ def analyze_geometry(a,c):
     evaluated = None
     data = obj.data
     revisions = {}
+    checks = a.get("checks")
+    if checks:
+        from .geometry_checks import analyze_checks, check_mesh_budget
+        check_mesh_budget(data)
     if a["evaluated"]:
         evaluated, data, own, evaluation = evaluated_mesh(obj)
         revisions = dict(object_revision=own, evaluation_revision=evaluation)
     try:
-        return dict(name=obj.name, revision=_revision(obj, data),
+        if checks and evaluated is not None:
+            check_mesh_budget(data)
+        result = dict(name=obj.name, revision=_revision(obj, data),
                     revision_kind="evaluated_mesh_world_bound_v1" if evaluated else "base_mesh_world_bound_v1",
                     geometry="evaluated_mesh" if evaluated else "base_mesh",
                     coordinate_space="object_local", **revisions, **_diagnostic(data))
+        if checks:
+            from ..revision import mesh_revision
+            result["mesh_revision"] = mesh_revision(data)
+            result["findings"] = analyze_checks(data, checks, result["mesh_revision"])
+            result["self_intersections_checked"] = any(check["type"] == "self_intersections" for check in checks)
+        return result
     finally:
         if evaluated is not None:
             evaluated.to_mesh_clear()

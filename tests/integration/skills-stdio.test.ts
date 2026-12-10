@@ -25,9 +25,9 @@ it("publishes 42 tools and serves skill bytes without contacting the bridge", as
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
-    // Digest of the actual 1b67b09 raw tools array with preview disabled (re-pinned for the raised geometry limits).
+    // Raw catalog fingerprint with preview disabled and Analyze Geometry checks.
     expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
-      .toBe("973cd21e05b52736207f80aef979a7f29e5a694fb8583326287396dc6b6a7d88");
+      .toBe("b9fda46b9164c2d5389de3c6680266088b0776419de2a41766427088e189e87e");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
@@ -68,9 +68,9 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
   const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
   expect(catalog).toHaveLength(43);
-  // aca3810: the widget-only profile change updates this preview-enabled digest.
+  // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
-    .toBe("fbcb7faf59b388ecb2edacd089cb8d9f9e93db2663c20be86f09cc19a1aec2dc");
+    .toBe("47857c72b27231ac4f5916bf82aff764bc60fefeda08762f6e10d4f490385d23");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });

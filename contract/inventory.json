@@ -703,6 +703,7 @@
       "variants": {
         "_": {
           "name": "required",
+          "checks": "optional",
           "evaluated": {
             "default": false
           }

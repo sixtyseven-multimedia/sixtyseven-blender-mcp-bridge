@@ -88,6 +88,14 @@ describe("preview UI contract over real STDIO", () => {
       expect(tools).toHaveLength(setting === "on" ? 43 : 42);
       const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure"].includes(name))
         .map((tool) => {
+          if (tool.name === "blender_analyze_geometry") {
+            const copy = structuredClone(tool) as typeof ref.tools[number] & { description?: string };
+            const old = ref.tools.find(candidate => candidate.name === tool.name) as typeof copy;
+            if (old.description !== undefined) copy.description = old.description;
+            expect(copy.inputSchema?.properties?.checks).toBeDefined();
+            delete copy.inputSchema?.properties?.checks;
+            return copy;
+          }
           if (tool.name !== "blender_show_preview" && tool.name !== "blender_render_preview") return tool;
           const copy = structuredClone(tool) as typeof ref.tools[number];
           const properties = copy.inputSchema?.properties;

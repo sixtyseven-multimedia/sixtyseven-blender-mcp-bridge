@@ -3290,84 +3290,272 @@
       }
     },
     {
-      "name": "blender_analyze_geometry",
-      "title": "Analyze mesh topology",
-      "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Does not check self intersections. Revision includes world transform.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Exact Blender object name."
-          },
-          "evaluated": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false,
-        "idempotentHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
-      "outputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "request_id": {
-            "type": "string"
-          },
-          "result": {},
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "message": {
-                "type": "string"
-              },
-              "details": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
-              }
+     "name": "blender_analyze_geometry",
+     "title": "Analyze mesh topology",
+     "description": "Base or bounded evaluated topology diagnostics, local area and signed volume when closed oriented. Optional checks report indexed findings in object space, including transverse self intersections. Revision includes world transform.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact Blender object name."
+       },
+       "evaluated": {
+        "default": false,
+        "type": "boolean"
+       },
+       "checks": {
+        "maxItems": 7,
+        "type": "array",
+        "items": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "duplicate_vertices"
             },
-            "required": [
-              "code",
-              "message"
-            ],
-            "additionalProperties": false
+            "tolerance": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1000000
+            },
+            "tolerance_rel": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1
+            }
+           },
+           "required": [
+            "type"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "planarity"
+            },
+            "tolerance": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1000000
+            },
+            "tolerance_rel": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1
+            }
+           },
+           "required": [
+            "type"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "poles"
+            }
+           },
+           "required": [
+            "type"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "normal_orientation"
+            }
+           },
+           "required": [
+            "type"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "self_intersections"
+            },
+            "tolerance": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1000000
+            },
+            "tolerance_rel": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1
+            }
+           },
+           "required": [
+            "type"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "mirror_symmetry"
+            },
+            "tolerance": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1000000
+            },
+            "tolerance_rel": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1
+            },
+            "axis": {
+             "type": "string",
+             "enum": [
+              "x",
+              "y",
+              "z"
+             ]
+            },
+            "plane": {
+             "type": "object",
+             "properties": {
+              "point": {
+               "minItems": 3,
+               "maxItems": 3,
+               "type": "array",
+               "items": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               }
+              },
+              "normal": {
+               "minItems": 3,
+               "maxItems": 3,
+               "type": "array",
+               "items": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+               }
+              }
+             },
+             "required": [
+              "point",
+              "normal"
+             ],
+             "additionalProperties": false
+            }
+           },
+           "required": [
+            "type"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "thickness"
+            },
+            "min_thickness": {
+             "type": "number",
+             "exclusiveMinimum": 0,
+             "maximum": 1000000
+            },
+            "samples": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 1024
+            }
+           },
+           "required": [
+            "type",
+            "min_thickness"
+           ],
+           "additionalProperties": false
           }
+         ]
+        }
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "additionalProperties": false
+     },
+     "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+     },
+     "execution": {
+      "taskSupport": "forbidden"
+     },
+     "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "ok": {
+        "type": "boolean"
+       },
+       "request_id": {
+        "type": "string"
+       },
+       "result": {},
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "error": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "details": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {}
+         }
         },
         "required": [
-          "ok"
+         "code",
+         "message"
         ],
         "additionalProperties": false
-      }
+       }
+      },
+      "required": [
+       "ok"
+      ],
+      "additionalProperties": false
+     }
     },
     {
       "name": "blender_boolean",

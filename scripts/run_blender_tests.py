@@ -42,6 +42,7 @@ def main() -> int:
         "blender_tests/mesh_form_test.py",
         "blender_tests/scale_limits_test.py",
         "blender_tests/measure_vectors.py",
+        "blender_tests/geometry_checks_test.py",
         "scripts/test_curve_runtime.py",
         "scripts/test_form_runtime.py",
         "tests/python/blender_material_inspection_runtime.py",
