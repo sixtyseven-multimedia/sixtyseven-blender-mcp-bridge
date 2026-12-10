@@ -1,3 +1,4 @@
+import { NATIVE_PREVIEW } from "../tools/preview-limits.js";
 import { H8_FIELDS } from "./h8-fields.js";
 import { z } from "zod";
 
@@ -325,10 +326,10 @@ export const deleteObjectsSchema = z
 
 export const renderPreviewSchema = z
   .object({
-    width: z.number().int().min(64).max(2048).default(512),
-    height: z.number().int().min(64).max(2048).default(512),
+    width: z.number().int().min(64).max(NATIVE_PREVIEW.maxEdge).default(512),
+    height: z.number().int().min(64).max(NATIVE_PREVIEW.maxEdge).default(512),
     samples: z.number().int().min(1).max(64).default(16),
-    format: z.enum(["jpeg", "png"]).default("jpeg"),
+    format: z.enum(NATIVE_PREVIEW.formats).default("jpeg"),
     quality: z.number().int().min(30).max(95).default(85),
     camera_name: objectNameSchema.optional(),
     transparent_background: z.boolean().default(false),

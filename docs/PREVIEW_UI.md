@@ -9,7 +9,7 @@ Build with `npm run build` and ship the complete `dist/ui/`, including license n
 - `scene` uses the active or explicitly named camera and the scene render engine. It is the default.
 - `solid`, `matcap`, `wireframe` and `solid_wire` render bounded copies of visible base meshes with Workbench. Matcap uses the bundled clay-brown light. Active modifiers and shape keys in focused objects are rejected. Modeling-view copies may omit smooth or sharp shading settings, so surface shading can differ from the scene-camera view.
 - Modeling views default to `iso` and also accept `front`, `back`, `left`, `right` or `top`. Supply up to 32 distinct `focus_names` to select visible meshes. Use `camera_name` only with `scene`.
-- Both preview tools use the same validated inputs and main-thread Blender queue. `blender_render_preview` returns a native MCP image. `blender_show_preview` supplies image bytes to the widget through result metadata.
+- Both preview tools use the main-thread Blender queue. `blender_render_preview` returns a native MCP image. `blender_show_preview` supplies image bytes to the widget through result metadata.
 
 When ready to share the displayed image, choose **Share image with model**, wait for the widget to report sharing, and then ask about the image in a separate message.
 
@@ -17,7 +17,7 @@ When ready to share the displayed image, choose **Share image with model**, wait
 
 Displaying a preview already sends its image data to ChatGPT. A separate click uploads the displayed image and attaches its file ID for a subsequent message. This does not confirm model perception. OpenAI storage and deletion behavior is not guaranteed here. The UI does not request Library storage.
 
-The tool publishes only bounded numeric metadata, MIME type, a UUID request ID and fixed warnings/error texts. It omits camera names and bridge error details. PNG/JPEG signature, canonical Base64, decoded size (at most 4 MiB) and metadata ranges are checked server-side. Full decoding and displayed dimensions are checked in the UI; the UI also verifies the image hash before sharing. The browser uses inline bundled code and a data URL with no external CSP domains.
+The tool publishes only bounded numeric metadata, MIME type, a UUID request ID and fixed warnings/error texts. It omits camera names and bridge error details. JPEG signature, canonical Base64, decoded size (at most 256 KiB) and metadata ranges are checked server-side for widget previews. Full decoding and displayed dimensions are checked in the UI; the UI also verifies the image hash before sharing. The browser uses inline bundled code and a data URL with no external CSP domains.
 
 Each UI instance has its own image hash, uploaded file ID and state. A successful upload followed by an unconfirmed state update is shown separately. Clicking retry reuses that file ID. Reload restores a readable matching widget state; it never triggers an upload. A session-storage marker is only a warning about a possible previous transfer, not proof of successful sharing. If storage is unavailable and widget state cannot be written/read, the file ID may be lost after reload; the next explicit upload may duplicate a transfer. Missing image data is shown as unavailable, not as a persistence success.
 
@@ -25,6 +25,9 @@ Hosts without the required ChatGPT functions can display the image but cannot sh
 
 ## Known compatibility limits
 
+- The provisional ChatGPT widget profile uses JPEG, up to 2048 px per side, 512 px by default and a 256 KiB encoded-image budget. The UI rejects PNG before rendering. If necessary, Blender re-encodes the same render at lower JPEG quality. If it still exceeds the budget, request a smaller image or use `blender_render_preview`. Native MCP output supports JPEG and PNG up to 2048 px / 4 MiB.
+- The 2048 px JPEG (115,741 bytes) reached the model in the live test. The 2048 px PNG trials ended with ChatGPT's conversation-length error, including the L4 case measured at 1.83 MiB in the local dry run. The trigger and the host threshold remain unconfirmed. The 256 KiB figure is a provisional operating budget.
+- After changing the profile, update the ChatGPT app's tools, start a fresh chat and verify discovery. During the live test the old schema remained visible until that update.
 - After enabling the tool, refresh the ChatGPT app's tools and confirm that `blender_show_preview` appears in its tool list. The H8.0 server advertises 39 tools with preview disabled and 40 with it enabled. In a live F4 run, the control returned to idle while the app still showed the 38-tool list. The tunnel log recorded no forwarded discovery request during that run.
 - In a separate F4 run, two images were shared and correctly identified in one chat. ChatGPT later reported no callable Blender tool in the correction turn, and the tunnel recorded no forwarded request for that turn. A complete multi-image workflow with a correction cycle has therefore not been verified.
 - F2 was accepted with documented limitations, including failed cases. F4 did not pass. Other clients, mobile use, maximum real upload sizes and long-term reliability remain unverified.

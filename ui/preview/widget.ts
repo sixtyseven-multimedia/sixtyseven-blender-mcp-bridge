@@ -1,8 +1,8 @@
-import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, MAX_IMAGE_EDGE } from "../../src/tools/preview-limits.js";
+import { UI_PREVIEW } from "../../src/tools/preview-limits.js";
 import "./ohne-eval.js";
 import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 
-type ImageData = { base64: string; mimeType: "image/png" | "image/jpeg"; sha256: string; width: number; height: number };
+type ImageData = { base64: string; mimeType: typeof UI_PREVIEW.mimeType; sha256: string; width: number; height: number };
 type Saved = { hash: string; fileId: string; status: "pending" | "shared" };
 type State = { modelContent?: string; privateContent?: Saved; imageIds?: string[] };
 type SavedRead = { kind: "absent" | "invalid" } | { kind: "valid"; value: Saved; imageIds: string[] };
@@ -87,11 +87,11 @@ function find(data: unknown): ImageData | undefined {
   const r = data as Record<string, unknown>;
   const m = (r._meta ?? r) as Record<string, unknown>;
   const v = m["blenderBridge/image"] as Partial<ImageData> | undefined;
-  if (v && typeof v.base64 === "string" && v.base64.length <= MAX_IMAGE_BASE64 &&
-      (v.mimeType === "image/png" || v.mimeType === "image/jpeg") &&
+  if (v && typeof v.base64 === "string" && v.base64.length <= UI_PREVIEW.maxBase64 &&
+      v.mimeType === UI_PREVIEW.mimeType &&
       typeof v.sha256 === "string" && /^[0-9a-f]{64}$/.test(v.sha256) &&
       Number.isInteger(v.width) && Number.isInteger(v.height) &&
-      v.width! >= 64 && v.width! <= MAX_IMAGE_EDGE && v.height! >= 64 && v.height! <= MAX_IMAGE_EDGE) return v as ImageData;
+      v.width! >= 64 && v.width! <= UI_PREVIEW.maxEdge && v.height! >= 64 && v.height! <= UI_PREVIEW.maxEdge) return v as ImageData;
 }
 async function receive(value: unknown) {
   const data = find(value);
@@ -105,8 +105,8 @@ async function receive(value: unknown) {
   current = data;
   try {
     const bytes = bytesFrom(data.base64);
-    if (bytes.byteLength > MAX_IMAGE_BYTES) throw new Error();
-    file = new File([bytes], data.mimeType === "image/png" ? "preview.png" : "preview.jpg", { type: data.mimeType });
+    if (bytes.byteLength > UI_PREVIEW.maxBytes) throw new Error();
+    file = new File([bytes], "preview.jpg", { type: data.mimeType });
     const url = `data:${data.mimeType};base64,${data.base64}`;
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve(); image.onerror = () => reject(new Error()); image.src = url;

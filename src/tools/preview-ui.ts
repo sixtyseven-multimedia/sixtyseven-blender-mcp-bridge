@@ -5,11 +5,15 @@ import { renderPreviewSchema } from "../bridge/schemas.js";
 import { ERROR_CODES, normalizeErrorCode, type ErrorCode } from "../errors.js";
 import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolRequestContext, type ToolResult } from "./common.js";
 import { renderPreview } from "./render-core.js";
-import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, MAX_IMAGE_EDGE } from "./preview-limits.js";
+import { UI_PREVIEW } from "./preview-limits.js";
 
 export const PREVIEW_URI = "ui://blender-bridge/preview-v1.html";
 export const PREVIEW_MIME = "text/html;profile=mcp-app";
 export const PREVIEW_SUCCESS = "Preview ready in the UI. Use its button to share it with the model, then ask in your next message. If no UI is available, use blender_render_preview.";
+const FORMAT_MESSAGE = "Use JPEG for the preview UI or use blender_render_preview for PNG.";
+const uiInputSchema = renderPreviewSchema.safeExtend({
+  format: z.literal(UI_PREVIEW.format, { error: "VALIDATION_ERROR: " + FORMAT_MESSAGE }).default(UI_PREVIEW.format)
+});
 const FAILURE_MESSAGES = {
   AUTH_REQUIRED: "Blender bridge authentication is required.",
   AUTH_INVALID: "Blender bridge authentication failed.",
@@ -34,7 +38,7 @@ const FAILURE_MESSAGES = {
   PROTOCOL_VERSION_MISMATCH: "The Blender bridge protocol version is incompatible.",
   REVISION_CONFLICT: "Blender revision no longer matches.",
   SELECTION_EMPTY: "The Blender selection is empty.",
-  BUDGET_EXCEEDED: "Blender preview exceeds the allowed budget.",
+  BUDGET_EXCEEDED: "Preview exceeds the UI byte budget. Use a smaller preview or blender_render_preview.",
   GEOMETRY_REJECTED: "Blender rejected the requested geometry.",
   OPERATION_ABORTED: "Blender stopped the operation.",
   ROLLBACK_INCOMPLETE: "Blender could not finish rollback.",
@@ -44,14 +48,14 @@ const FAILURE_MESSAGES = {
   RESPONSE_TOO_LARGE: "Blender bridge response exceeds the size limit.",
   REQUEST_ID_MISMATCH: "Blender bridge response could not be matched to the request."
 } as const satisfies Record<ErrorCode, string>;
-const failureMessageSchema = z.enum(Object.values(FAILURE_MESSAGES));
+const failureMessageSchema = z.enum([...Object.values(FAILURE_MESSAGES), FORMAT_MESSAGE]);
 const WARNING = "Bridge warnings were withheld.";
 const uuid = z.string().uuid();
 const metadata = z.object({
-  mime_type: z.enum(["image/png", "image/jpeg"]),
-  width: z.number().int().min(64).max(MAX_IMAGE_EDGE),
-  height: z.number().int().min(64).max(MAX_IMAGE_EDGE),
-  byte_size: z.number().int().min(1).max(MAX_IMAGE_BYTES),
+  mime_type: z.literal(UI_PREVIEW.mimeType),
+  width: z.number().int().min(64).max(UI_PREVIEW.maxEdge),
+  height: z.number().int().min(64).max(UI_PREVIEW.maxEdge),
+  byte_size: z.number().int().min(1).max(UI_PREVIEW.maxBytes),
   render_duration_ms: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
 }).strict();
 export const previewOutputSchema = z.object({
@@ -64,8 +68,8 @@ export const previewOutputSchema = z.object({
 
 export const previewUiTool: ToolDefinition = {
   name: "blender_show_preview", title: "Show Blender Preview",
-  description: "Render a preview in an interactive UI. Sharing with the model requires a user click and a subsequent message. Use blender_render_preview for native MCP image output or clients without a UI.",
-  operation: "render_preview", inputSchema: renderPreviewSchema, outputSchema: previewOutputSchema,
+  description: "Render a JPEG preview in an interactive UI with a 256 KiB budget. Sharing with the model requires a user click and a subsequent message. Use blender_render_preview for native MCP image output or clients without a UI.",
+  operation: "render_preview", inputSchema: uiInputSchema, outputSchema: previewOutputSchema,
   annotations: readOnlyAnnotations, readOnly: true, timeoutKind: "render", text: () => PREVIEW_SUCCESS,
   meta: { ui: { resourceUri: PREVIEW_URI }, "openai/outputTemplate": PREVIEW_URI }
 };
@@ -75,9 +79,9 @@ const requestId = (value: unknown): { request_id?: string } => {
   return parsed.success ? { request_id: parsed.data } : {};
 };
 
-export const previewFailure = (code: unknown, id?: unknown): ToolResult => {
+export const previewFailure = (code: unknown, id?: unknown, formatError = false): ToolResult => {
   const normalized = normalizeErrorCode(code);
-  const message = FAILURE_MESSAGES[normalized];
+  const message = formatError ? FORMAT_MESSAGE : FAILURE_MESSAGES[normalized];
   return {
     isError: true,
     content: [{ type: "text", text: `${normalized}: ${message}` }],
@@ -90,16 +94,19 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
   async (args: unknown, extra?: ToolRequestContext): Promise<ToolResult> => {
     let id: string | undefined;
     try {
-      const input = renderPreviewSchema.safeParse(args ?? {});
-      if (!input.success) return previewFailure("VALIDATION_ERROR");
-      const outcome = await renderPreview(client, input.data, options.renderTimeoutMs, extra?.signal);
+      const input = uiInputSchema.safeParse(args ?? {});
+      if (!input.success) {
+        return previewFailure("VALIDATION_ERROR", undefined, input.error.issues.some(issue => issue.path[0] === "format"));
+      }
+      const outcome = await renderPreview(client, { ...input.data, max_bytes: UI_PREVIEW.maxBytes },
+        options.renderTimeoutMs, extra?.signal);
       if (!outcome.ok) return previewFailure(outcome.error.code, outcome.error.requestId);
       const bridge = outcome.bridge;
       id = bridge.requestId;
       const raw = z.object({
         mime_type: metadata.shape.mime_type, width: metadata.shape.width, height: metadata.shape.height,
         byte_size: metadata.shape.byte_size, render_duration_ms: metadata.shape.render_duration_ms,
-        image_base64: z.string().min(4).max(MAX_IMAGE_BASE64)
+        image_base64: z.string().min(4).max(UI_PREVIEW.maxBase64)
       }).safeParse(bridge.result);
       if (!raw.success) return previewFailure("RENDER_FAILED", id);
       const r = raw.data;
@@ -108,8 +115,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
         return previewFailure("RENDER_FAILED", id);
       }
       const bytes = Buffer.from(r.image_base64, "base64");
-      const signature = r.mime_type === "image/png" ? bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) :
-        bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+      const signature = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
       if (!signature || bytes.length !== r.byte_size || bytes.toString("base64") !== r.image_base64) {
         return previewFailure("RENDER_FAILED", id);
       }

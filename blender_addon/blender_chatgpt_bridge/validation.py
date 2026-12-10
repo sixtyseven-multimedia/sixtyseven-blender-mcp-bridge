@@ -7,7 +7,7 @@ import uuid
 from .h8_fields import H8_FIELDS
 from typing import Any
 
-from .protocol import PROTOCOL_VERSION, BridgeError
+from .protocol import MAX_PREVIEW_BYTES, PROTOCOL_VERSION, BridgeError
 
 MAX_NAME_LENGTH = 128
 OPERATION_NAMES = {
@@ -472,12 +472,16 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name",
-                    "transparent_background", "view_mode", "view", "focus_names"})
+                    "transparent_background", "view_mode", "view", "focus_names", "max_bytes"})
     width = _int(args.get("width"), "width", 64, 2048, 512)
     height = _int(args.get("height"), "height", 64, 2048, 512)
     if width * height > 4_194_304:
         raise BridgeError("VALIDATION_ERROR", "Preview pixel count is too high.", status=400)
     result = {"width": width, "height": height, "samples": _int(args.get("samples"), "samples", 1, 64, 16), "format": _enum(args.get("format"), "format", {"jpeg", "png"}, "jpeg"), "quality": _int(args.get("quality"), "quality", 30, 95, 85), "transparent_background": _bool(args.get("transparent_background"), False)}
+    if "max_bytes" in args:
+        if result["format"] != "jpeg":
+            raise BridgeError("VALIDATION_ERROR", "An internal preview byte budget requires JPEG.", status=400)
+        result["max_bytes"] = _int(args["max_bytes"], "max_bytes", 1, MAX_PREVIEW_BYTES)
     if "camera_name" in args:
         result["camera_name"] = _name(args["camera_name"], "camera_name")
     mode = _enum(args.get("view_mode", "scene"), "view_mode", set(H8_FIELDS["PREVIEW_MODES"]))

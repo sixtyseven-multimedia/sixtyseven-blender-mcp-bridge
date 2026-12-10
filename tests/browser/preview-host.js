@@ -9,9 +9,11 @@ async function wait(test) {
   for (let i=0;i<100;i++) { if(test()) return; await pause(20); }
   throw new Error("test setup/state timeout");
 }
-async function image(format="image/png") {
+async function image(format="image/jpeg", color="black") {
   const canvas=document.createElement("canvas"); canvas.width=64; canvas.height=64;
-  canvas.getContext("2d").fillRect(0,0,64,64);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = color;
+  ctx.fillRect(0,0,64,64);
   const base64=canvas.toDataURL(format).split(",")[1];
   const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
   const sha256=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -65,21 +67,21 @@ async function limitImage(format, side, targetBytes) {
   canvas.getContext("2d").fillRect(0, 0, side, side);
   let bytes = Uint8Array.from(atob(canvas.toDataURL(format).split(",")[1]), character => character.charCodeAt(0));
   if (targetBytes !== undefined) {
-    // Insert a valid private ancillary PNG chunk before IEND without changing decoded pixels.
+    // Pad the JPEG with valid COM segments without changing the decoded image.
     const expanded = new Uint8Array(targetBytes);
-    const start = bytes.length - 12;
-    const length = targetBytes - bytes.length - 12;
-    expanded.set(bytes.subarray(0, start));
-    expanded.set([97, 112, 78, 103], start + 4);
+    expanded.set(bytes.subarray(0, 2));
     const view = new DataView(expanded.buffer);
-    view.setUint32(start, length);
-    let crc = -1;
-    for (let i = start + 4; i < start + 8 + length; i++) {
-      crc ^= expanded[i];
-      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    let offset = 2;
+    let remaining = targetBytes - bytes.length;
+    while (remaining > 0) {
+      let segment = Math.min(remaining, 65537);
+      if (remaining > segment && remaining - segment < 4) segment -= 4;
+      view.setUint16(offset, 0xfffe);
+      view.setUint16(offset + 2, segment - 2);
+      offset += segment;
+      remaining -= segment;
     }
-    view.setUint32(start + 8 + length, crc ^ -1);
-    expanded.set(bytes.subarray(start), targetBytes - 12);
+    expanded.set(bytes.subarray(2), offset);
     bytes = expanded;
   }
   const chunks = [];
@@ -93,22 +95,24 @@ async function limitImage(format, side, targetBytes) {
 }
 
 async function widgetLimits() {
-  const jpeg = await limitImage("image/jpeg", 2048);
-  const png = await limitImage("image/png", 2048, 4 * 1024 ** 2);
-  for (const data of [jpeg, png]) await run(`accept 2048² ${data.mimeType}`, async () => {
-    const m = await mount(data);
+  const budget = 256 * 1024;
+  const jpeg = await limitImage("image/jpeg", 2048, budget);
+  await run("accept 2048² JPEG at 256 KiB", async () => {
+    const m = await mount(jpeg);
     try {
       check(m.state() === "ready" && m.win.__uploads.length === 0, "decode or pre-click state");
       check(m.doc.querySelector("#preview").naturalWidth === 2048, "width");
       m.click();
       await wait(() => m.state() === "shared");
       sharedOracle(m);
+      check(m.win.__uploads[0].size === budget, "uploaded size");
     } finally { await m.close(); }
   });
   for (const [name, data] of [
+    ["PNG", await image("image/png")],
     ["2049 px", { ...jpeg, width: 2049 }],
-    ["base64 cap + 4", { ...png, base64: png.base64 + "AAAA" }],
-    ["decoded cap + 1 within base64 cap", await limitImage("image/png", 2048, 4 * 1024 ** 2 + 1)]
+    ["base64 cap + 4", { ...jpeg, base64: jpeg.base64 + "AAAA" }],
+    ["decoded cap + 1 within base64 cap", await limitImage("image/jpeg", 2048, budget + 1)]
   ]) await run(`reject ${name}`, async () => {
     const m = await mount(data);
     try {
@@ -120,10 +124,10 @@ async function widgetLimits() {
 }
 async function main() {
 try {
-  if (window.__limitsOnly) await widgetLimits();
-  else {
-  const png=await image(),jpeg=await image("image/jpeg");
-  for(const data of [png,jpeg]) await run(`Q5 display/share ${data.mimeType}`,async()=>{
+  await widgetLimits();
+  if (!window.__limitsOnly) {
+  const sample=await image(),jpeg=await image("image/jpeg", "white");
+  for(const data of [sample,jpeg]) await run(`Q5 display/share ${data.mimeType}`,async()=>{
     const m=await mount(data);try{
       check(m.win.__uploads.length===0,"upload before click");
       check(m.doc.querySelector("#preview").naturalWidth===64,"display");
@@ -132,26 +136,26 @@ try {
     }finally{await m.close();}
   });
   await run("Q5 two instances",async()=>{
-    const a=await mount(png),b=await mount(jpeg,{clear:false});try{
+    const a=await mount(sample),b=await mount(jpeg,{clear:false});try{
       a.click();await wait(()=>a.state()==="shared");check(b.state()==="ready" && b.win.__uploads.length===0,"instance isolation");
     }finally{await a.close();await b.close();}
   });
-  await run("Q5 missing function",async()=>{const m=await mount(png,{missing:true});try{check(m.state()==="unavailable" && m.doc.querySelector("#share").disabled,"missing function");}finally{await m.close();}});
-  await run("Q5 upload failure",async()=>{const m=await mount(png,{uploadError:true});try{m.click();await wait(()=>m.state()==="upload_failed");check(m.win.__uploads.length===1,"automatic retry");check(!m.doc.body.innerText.includes("PRIVATE_HOST_ERROR"),"raw host error leaked");}finally{await m.close();}});
+  await run("Q5 missing function",async()=>{const m=await mount(sample,{missing:true});try{check(m.state()==="unavailable" && m.doc.querySelector("#share").disabled,"missing function");}finally{await m.close();}});
+  await run("Q5 upload failure",async()=>{const m=await mount(sample,{uploadError:true});try{m.click();await wait(()=>m.state()==="upload_failed");check(m.win.__uploads.length===1,"automatic retry");check(!m.doc.body.innerText.includes("PRIVATE_HOST_ERROR"),"raw host error leaked");}finally{await m.close();}});
   await run("Q6 partial share/reload/retry same ID",async()=>{
-    const a=await mount(png,{stateError:true});let stored;try{
+    const a=await mount(sample,{stateError:true});let stored;try{
       a.click();await wait(()=>a.state()==="pending");pendingOracle(a);stored=structuredClone(a.win.openai.widgetState);
       a.click();await pause(100);pendingOracle(a);
     }finally{await a.close();}
-    const b=await mount(png,{saved:stored,stateError:true,clear:false});try{
+    const b=await mount(sample,{saved:stored,stateError:true,clear:false});try{
       pendingOracle(b,0);b.click();await pause(100);pendingOracle(b,0);
     }finally{await b.close();}
   });
-  await run("Q7 mismatch blocks share",async()=>{const m=await mount({...png,sha256:"0".repeat(64)});try{check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"hash gate");m.click();await pause(50);check(m.win.__uploads.length===0,"hash upload");}finally{await m.close();}});
+  await run("Q7 mismatch blocks share",async()=>{const m=await mount({...sample,sha256:"0".repeat(64)});try{check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"hash gate");m.click();await pause(50);check(m.win.__uploads.length===0,"hash upload");}finally{await m.close();}});
   await run("B2 conflict during initial load stays locked",async()=>{
-    const m=await mount(png,{deferLoad:true});try{
+    const m=await mount(sample,{deferLoad:true});try{
       await m.deliver(jpeg);await wait(()=>m.state()==="invalid");
-      m.win.openai.widgetState={privateContent:{hash:png.sha256,fileId:"file_previous",status:"pending"},imageIds:[]};
+      m.win.openai.widgetState={privateContent:{hash:sample.sha256,fileId:"file_previous",status:"pending"},imageIds:[]};
       m.win.dispatchEvent(new m.win.Event("openai:set_globals"));
       m.win.__releaseLoad();await wait(()=>m.win.__hashDone>0);await pause(0);
       m.win.dispatchEvent(new m.win.Event("openai:set_globals"));m.click();
@@ -160,7 +164,7 @@ try {
     }finally{await m.close();}
   });
   await run("B2 conflict during upload never attaches image",async()=>{
-    const m=await mount(png,{deferUpload:true});try{
+    const m=await mount(sample,{deferUpload:true});try{
       m.click();await wait(()=>m.win.__uploadWaiting);
       await m.deliver(jpeg);await wait(()=>m.state()==="invalid");
       m.win.__releaseUpload();await wait(()=>m.win.__uploadReturned);await pause(0);
@@ -171,16 +175,16 @@ try {
     }finally{await m.close();}
   });
   await run("B3 malformed/unreadable saved state warns without upload",async()=>{
-    const fresh=await mount(png);try{check(fresh.state()==="ready" && fresh.win.__uploads.length===0,"fresh state not ready");}finally{await fresh.close();}
+    const fresh=await mount(sample);try{check(fresh.state()==="ready" && fresh.win.__uploads.length===0,"fresh state not ready");}finally{await fresh.close();}
     const broken=[
-      {saved:{privateContent:{hash:png.sha256,status:"pending"}}},
-      {saved:{privateContent:{hash:png.sha256,fileId:17,status:"pending"}}},
-      {saved:{privateContent:{hash:png.sha256,fileId:" ",status:"pending"}}},
+      {saved:{privateContent:{hash:sample.sha256,status:"pending"}}},
+      {saved:{privateContent:{hash:sample.sha256,fileId:17,status:"pending"}}},
+      {saved:{privateContent:{hash:sample.sha256,fileId:" ",status:"pending"}}},
       {saved:{privateContent:{fileId:"file_previous",status:"pending"}}},
       {saved:{privateContent:{hash:jpeg.sha256,fileId:"file_previous",status:"pending"}}},
       {saved:{privateContent:[]}}, {saved:{privateContent:"broken"}}, {stateReadError:true}
     ];
-    for(const options of broken){const m=await mount(png,options);try{
+    for(const options of broken){const m=await mount(sample,options);try{
       check(m.state()==="unknown" && m.doc.querySelector("#status").innerText.includes("may duplicate"),"missing uncertain-state warning");
       check(m.win.__uploads.length===0 && m.win.__states.length===0,"automatic upload/attachment from stored state");
       check(m.win.__errors.length===0,"uncaught state read error");
@@ -188,12 +192,12 @@ try {
   });
   // Two focused negative controls, not a mutation series.
   await run("Q6 criterion detects false success",async()=>{
-    const m=await mount(png,{stateError:true,html:window.__falseSuccess});try{
+    const m=await mount(sample,{stateError:true,html:window.__falseSuccess});try{
       m.click();await pause(200);let rejected=false;try{pendingOracle(m);}catch{rejected=true;}check(rejected,"criterion ineffective");
     }finally{await m.close();}
   });
   await run("Q7 criterion detects removed hash gate",async()=>{
-    const m=await mount({...png,sha256:"0".repeat(64)},{html:window.__noHash});try{
+    const m=await mount({...sample,sha256:"0".repeat(64)},{html:window.__noHash});try{
       let rejected=false;try{check(m.state()==="invalid" && m.doc.querySelector("#share").disabled,"hash gate");}catch{rejected=true;}check(rejected,"criterion ineffective");
     }finally{await m.close();}
   });

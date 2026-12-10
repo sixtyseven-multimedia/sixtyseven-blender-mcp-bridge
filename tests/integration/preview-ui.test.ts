@@ -19,6 +19,7 @@ const h7Inputs = new Map(
 );
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAARElEQVR4nO3PQQ0AIBDAsAP/nuGNAvZoFSzZOjNnyNi0dT8AXgPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeA94D3gPeAwXHPAF/hInYAAAAAElFTkSuQmCC", "base64");
+const jpeg = Buffer.from([255, 216, 255, 217]);
 const marker = "PRIVATE_SCENE_MARKER_NOT_FOR_MODEL_827495";
 let result: Record<string, unknown>;
 let mode: "ok" | "error" | "hang" = "ok";
@@ -28,7 +29,7 @@ const imageResult = (bytes = png, mime = "image/png") => ({ mime_type: mime, wid
   byte_size: bytes.length, render_duration_ms: 10, image_base64: bytes.toString("base64"), camera_name: marker });
 
 async function start(ui: "on" | "off" = "on", timeout = 1000) {
-  result = imageResult(); mode = "ok"; requests.length = 0;
+  result = imageResult(jpeg, "image/jpeg"); mode = "ok"; requests.length = 0;
   mkdirSync('.tmp/preview-tests', { recursive: true });
   const fixture = fileURLToPath(new URL('../../.tmp/preview-tests/fixture.json', import.meta.url));
   const requestFile = fileURLToPath(new URL('../../.tmp/preview-tests/requests.txt', import.meta.url));
@@ -95,14 +96,30 @@ describe("preview UI contract over real STDIO", () => {
           delete properties?.view;
           delete properties?.focus_names;
           if (tool.name === "blender_show_preview") {
-            const actual = copy as typeof copy & { outputSchema?: {
-              properties?: { error?: { properties?: { code?: { enum: string[] }; message?: { enum: string[] } } } }
+            const actual = copy as typeof copy & { description: string; outputSchema?: {
+              properties?: {
+                result?: { properties?: Record<string, unknown> };
+                error?: { properties?: { code?: { enum: string[] }; message?: { enum: string[] } } };
+              };
             } };
+            const ui = actual.outputSchema?.properties;
+            expect(properties?.format).toEqual({ type: "string", const: "jpeg", default: "jpeg" });
+            expect(properties?.width).toEqual({ type: "integer", minimum: 64, maximum: 2048, default: 512 });
+            expect(properties?.height).toEqual(properties?.width);
+            expect(ui?.result?.properties?.mime_type).toEqual({ type: "string", const: "image/jpeg" });
+            expect(ui?.result?.properties?.byte_size).toEqual({ type: "integer", minimum: 1, maximum: 262144 });
+            const expected = ref.tools.find(t => t.name === "blender_show_preview") as typeof actual;
+            // Undo only the independently asserted UI profile differences for the legacy comparison.
+            actual.description = expected.description;
+            if (properties) properties.format = expected.inputSchema?.properties?.format;
+            const historicalResult = expected.outputSchema?.properties?.result;
+            if (ui?.result && historicalResult) ui.result = historicalResult;
             const error = actual.outputSchema?.properties?.error?.properties;
             const h8Codes = new Set(["REVISION_CONFLICT", "SELECTION_EMPTY", "BUDGET_EXCEEDED",
               "GEOMETRY_REJECTED", "OPERATION_ABORTED", "ROLLBACK_INCOMPLETE", "OPERATION_CONFLICT"]);
             const h8Messages = new Set(["Blender revision no longer matches.", "The Blender selection is empty.",
-              "Blender preview exceeds the allowed budget.", "Blender rejected the requested geometry.",
+              "Preview exceeds the UI byte budget. Use a smaller preview or blender_render_preview.",
+              "Use JPEG for the preview UI or use blender_render_preview for PNG.", "Blender rejected the requested geometry.",
               "Blender stopped the operation.", "Blender could not finish rollback.", "Blender operation identifiers conflict."]);
             if (error?.code) error.code.enum = error.code.enum.filter((code) => !h8Codes.has(code));
             if (error?.message) error.message.enum = error.message.enum.filter((message) => !h8Messages.has(message));
@@ -132,10 +149,10 @@ describe("preview UI contract over real STDIO", () => {
     expect(reply.isError).not.toBe(true);
     expect(reply.content).toHaveLength(1);
     assertNoPreviewLeak(reply, child.stderrText(), marker);
-    expect(JSON.stringify(reply.structuredContent)).not.toContain(png.toString("base64"));
+    expect(JSON.stringify(reply.structuredContent)).not.toContain(jpeg.toString("base64"));
     const meta = reply._meta as Record<string, { base64: string; sha256: string }>;
-    expect(meta["blenderBridge/image"]?.base64).toBe(png.toString("base64"));
-    expect(meta["blenderBridge/image"]?.sha256).toBe(createHash("sha256").update(png).digest("hex"));
+    expect(meta["blenderBridge/image"]?.base64).toBe(jpeg.toString("base64"));
+    expect(meta["blenderBridge/image"]?.sha256).toBe(createHash("sha256").update(jpeg).digest("hex"));
     expect(child.stderrText()).not.toContain(marker);
     child.call(2, "blender_show_preview", { width: 1 });
     const invalid = (await child.reply(2)).result!;
@@ -145,6 +162,10 @@ describe("preview UI contract over real STDIO", () => {
     expect(invalidContent).toHaveLength(1);
     expect(invalidContent[0]?.type).toBe("text");
     expect(invalidContent[0]?.text).toMatch(/^MCP error -32602/);
+    child.call(12, "blender_show_preview", { format: "png" });
+    const pngRefusal = (await child.reply(12)).result!;
+    expect(pngRefusal.isError).toBe(true);
+    expect(JSON.stringify(pngRefusal)).toContain("Use JPEG for the preview UI or use blender_render_preview for PNG.");
     expect(requests).toEqual(["render_preview"]);
     mode = "error"; await new Promise((r) => setTimeout(r, 20));
     child.call(3, "blender_show_preview");
@@ -171,16 +192,18 @@ describe("preview UI contract over real STDIO", () => {
   it("Q4 formats, malformed data and near-limit response", async () => {
     const { child } = await start();
     let id = 0;
-    for (const value of [imageResult(png), imageResult(Buffer.from([255,216,255,217]), "image/jpeg"),
-      imageResult(Buffer.concat([png, Buffer.alloc(2097152 - png.length)]))]) {
+    for (const bytes of [jpeg, Buffer.concat([jpeg, Buffer.alloc(262144 - jpeg.length)])]) {
+      const value = imageResult(bytes, "image/jpeg");
       result = value; await new Promise((r) => setTimeout(r, 20)); child.call(++id, "blender_show_preview");
       const reply = (await child.reply(id)).result!;
       expect(reply.isError).not.toBe(true);
       expect((reply._meta as Record<string, { base64: string }>)["blenderBridge/image"]?.base64).toBe(value.image_base64);
     }
-    for (const value of [ { ...imageResult(), image_base64: "%%%=" },
-      { ...imageResult(), byte_size: png.length + 1 }, { ...imageResult(), mime_type: "image/jpeg" },
-      { ...imageResult(), image_base64: "QUJD" }, { ...imageResult(), width: 4096 } ]) {
+    const good = imageResult(jpeg, "image/jpeg");
+    for (const value of [imageResult(png), { ...good, image_base64: "%%%=" },
+      { ...good, byte_size: jpeg.length + 1 }, { ...imageResult(png), mime_type: "image/jpeg" },
+      { ...good, image_base64: "QUJD" }, { ...good, width: 2049 },
+      imageResult(Buffer.alloc(262145), "image/jpeg")]) {
       result = value; await new Promise((r) => setTimeout(r, 20)); child.call(++id, "blender_show_preview");
       const reply = (await child.reply(id)).result!;
       expect(reply.isError).toBe(true); expect(reply._meta).toBeUndefined();

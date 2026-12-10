@@ -18,7 +18,7 @@ describe("targeted preview contract controls", () => {
     Object.assign(expected, {
       REVISION_CONFLICT: "Blender revision no longer matches.",
       SELECTION_EMPTY: "The Blender selection is empty.",
-      BUDGET_EXCEEDED: "Blender preview exceeds the allowed budget.",
+      BUDGET_EXCEEDED: "Preview exceeds the UI byte budget. Use a smaller preview or blender_render_preview.",
       GEOMETRY_REJECTED: "Blender rejected the requested geometry.",
       OPERATION_ABORTED: "Blender stopped the operation.",
       ROLLBACK_INCOMPLETE: "Blender could not finish rollback.",
