@@ -7,17 +7,17 @@
   "profiles": {
     "on": {
       "tools": 45,
-      "bytes": 104014,
-      "sha256": "16c4200d64d26bb26aa40eaae62ff4d6a5833715fed78f592cbb9375466f7ad4",
-      "tagSchemaBytes": 7122,
-      "skillTestDigest": "7723cafcb54874588347344fd52918a13cba76f905fe9ae3775d8444c07040b2"
+      "bytes": 104218,
+      "sha256": "8b15e825552d57205be8845f918dae20253aeae08610ca317bb96d184b2e4b1f",
+      "loftSchemaBytes": 922,
+      "skillTestDigest": "527f8bc04f03b421b5b5cd6d4bca3d98edfb8fa9d3464ea90f0ad93d0fa1fcc8"
     },
     "off": {
       "tools": 44,
-      "bytes": 99267,
-      "sha256": "5108e20a1f58ad3e25c416b62a1fa4871b9b882e1fd726d7d711de63f1bb68a5",
-      "tagSchemaBytes": 7122,
-      "skillTestDigest": "42e197566e7c64172c273f6256a643121e8bcac6a07411f76d99b123f268b68e"
+      "bytes": 99471,
+      "sha256": "33803d9ed87bc827048c46767e3927be840760be8e9666ca065aad4f1eb89ee5",
+      "loftSchemaBytes": 922,
+      "skillTestDigest": "e565a59b4326bc04038b4f6025cd0ea59eb650ae6e6194140040d7e22c90f04d"
     }
   },
   "milestones": [
@@ -56,6 +56,25 @@
           "sha256": "5108e20a1f58ad3e25c416b62a1fa4871b9b882e1fd726d7d711de63f1bb68a5",
           "tagSchemaBytes": 7122,
           "skillTestDigest": "42e197566e7c64172c273f6256a643121e8bcac6a07411f76d99b123f268b68e"
+        }
+      }
+    },
+    {
+      "operation": "loft_profiles",
+      "profiles": {
+        "on": {
+          "tools": 45,
+          "bytes": 104218,
+          "sha256": "8b15e825552d57205be8845f918dae20253aeae08610ca317bb96d184b2e4b1f",
+          "loftSchemaBytes": 922,
+          "skillTestDigest": "527f8bc04f03b421b5b5cd6d4bca3d98edfb8fa9d3464ea90f0ad93d0fa1fcc8"
+        },
+        "off": {
+          "tools": 44,
+          "bytes": 99471,
+          "sha256": "33803d9ed87bc827048c46767e3927be840760be8e9666ca065aad4f1eb89ee5",
+          "loftSchemaBytes": 922,
+          "skillTestDigest": "e565a59b4326bc04038b4f6025cd0ea59eb650ae6e6194140040d7e22c90f04d"
         }
       }
     }

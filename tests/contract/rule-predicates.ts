@@ -115,7 +115,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
       return consecutiveEqual(co) || (a.cyclic === true && co.length > 1 && sameCoordinate(co[0], co[co.length - 1]));
     }
   },
-  "R-LOFT-EQUAL-ROWS": { tools: ["loft_profiles"], violated: (a) => new Set(list(a.profiles).map((r) => list(r).length)).size > 1 },
+  "R-LOFT-EQUAL-ROWS": { tools: ["loft_profiles"], violated: (a) => a.resample === undefined && new Set(list(a.profiles).map((r) => list(r).length)).size > 1 },
   "R-LOFT-CLOSED-MIN3": { tools: ["loft_profiles"], violated: (a) => a.closed === true && list(a.profiles).length > 0 && list(list(a.profiles)[0]).length < 3 },
   "R-SWEEP-CLOSED-MIN3": { tools: ["sweep_custom_profile"], violated: (a) => a.closed_profile !== false && Array.isArray(a.profile) && a.profile.length < 3 },
   "R-SWEEP-CAPS-NEED-CLOSED": { tools: ["sweep_custom_profile"], violated: (a) => a.caps === true && a.closed_profile === false },

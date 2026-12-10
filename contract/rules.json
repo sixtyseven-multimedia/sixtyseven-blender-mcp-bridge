@@ -40,7 +40,7 @@
     {"id": "R-CURVE-CYCLIC-MIN3", "publishable": false, "tool": "create_curve", "source": "src/bridge/curve-schemas.ts:7", "text": "A cyclic curve needs three points."},
     {"id": "R-CURVE-WEIGHT-NURBS-ONLY", "publishable": false, "tool": "create_curve", "source": "src/bridge/curve-schemas.ts:7", "text": "Point weight is only valid for NURBS."},
     {"id": "R-CURVE-NO-COINCIDENT", "publishable": false, "tool": "create_curve", "source": "src/bridge/curve-schemas.ts:7", "text": "Consecutive points differ."},
-    {"id": "R-LOFT-EQUAL-ROWS", "publishable": false, "tool": "loft_profiles", "source": "src/bridge/curve-schemas.ts:13", "text": "All profile rows have equal length."},
+    {"id": "R-LOFT-EQUAL-ROWS", "publishable": false, "tool": "loft_profiles", "source": "src/bridge/curve-schemas.ts:13", "text": "Without resampling all profile rows have equal length."},
     {"id": "R-LOFT-CLOSED-MIN3", "publishable": false, "tool": "loft_profiles", "source": "src/bridge/curve-schemas.ts:13", "text": "A closed loft needs three points per row."},
     {"id": "R-SWEEP-CLOSED-MIN3", "publishable": false, "tool": "sweep_custom_profile", "source": "src/bridge/form-schemas.ts:6", "text": "A closed profile needs three points."},
     {"id": "R-SWEEP-CAPS-NEED-CLOSED", "publishable": false, "tool": "sweep_custom_profile", "source": "src/bridge/form-schemas.ts:6", "text": "Caps require a closed profile."},

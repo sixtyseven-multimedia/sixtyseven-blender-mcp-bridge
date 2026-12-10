@@ -4286,127 +4286,149 @@
       }
     },
     {
-      "name": "blender_loft_profiles",
-      "title": "Ruled loft",
-      "description": "Create mesh from ordered equal-length explicit 3D cross sections. Linear quad connections; open ends; no automatic correspondence or interpolation.",
-      "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
+     "name": "blender_loft_profiles",
+     "title": "Ruled loft",
+     "description": "Create mesh from ordered equal-length explicit 3D cross sections. Linear quad connections; open ends; no automatic correspondence or interpolation.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact Blender object name."
+       },
+       "profiles": {
+        "minItems": 2,
+        "maxItems": 2048,
+        "type": "array",
+        "items": {
+         "minItems": 2,
+         "maxItems": 1024,
+         "type": "array",
+         "items": {
+          "minItems": 3,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "number",
+           "minimum": -1000000,
+           "maximum": 1000000
+          }
+         }
+        }
+       },
+       "closed": {
+        "default": false,
+        "type": "boolean"
+       },
+       "location": {
+        "default": [
+         0,
+         0,
+         0
+        ],
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": -1000000,
+         "maximum": 1000000
+        }
+       },
+       "shading": {
+        "default": "smooth",
+        "type": "string",
+        "enum": [
+         "flat",
+         "smooth"
+        ]
+       },
+       "caps": {
+        "type": "boolean"
+       },
+       "resample": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 1024
+       },
+       "alignment": {
+        "type": "string",
+        "enum": [
+         "as_given",
+         "nearest"
+        ]
+       },
+       "interpolation": {
+        "type": "string",
+        "enum": [
+         "linear",
+         "smooth"
+        ]
+       }
+      },
+      "required": [
+       "name",
+       "profiles"
+      ],
+      "additionalProperties": false
+     },
+     "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+     },
+     "execution": {
+      "taskSupport": "forbidden"
+     },
+     "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "ok": {
+        "type": "boolean"
+       },
+       "request_id": {
+        "type": "string"
+       },
+       "result": {},
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "error": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Exact Blender object name."
+         "code": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "details": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
           },
-          "profiles": {
-            "minItems": 2,
-            "maxItems": 2048,
-            "type": "array",
-            "items": {
-              "minItems": 2,
-              "maxItems": 1024,
-              "type": "array",
-              "items": {
-                "minItems": 3,
-                "maxItems": 3,
-                "type": "array",
-                "items": {
-                  "type": "number",
-                  "minimum": -1000000,
-                  "maximum": 1000000
-                }
-              }
-            }
-          },
-          "closed": {
-            "default": false,
-            "type": "boolean"
-          },
-          "location": {
-            "default": [
-              0,
-              0,
-              0
-            ],
-            "minItems": 3,
-            "maxItems": 3,
-            "type": "array",
-            "items": {
-              "type": "number",
-              "minimum": -1000000,
-              "maximum": 1000000
-            }
-          },
-          "shading": {
-            "default": "smooth",
-            "type": "string",
-            "enum": [
-              "flat",
-              "smooth"
-            ]
-          }
+          "additionalProperties": {}
+         }
         },
         "required": [
-          "name",
-          "profiles"
+         "code",
+         "message"
         ],
         "additionalProperties": false
+       }
       },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
-      "outputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "request_id": {
-            "type": "string"
-          },
-          "result": {},
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "error": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "message": {
-                "type": "string"
-              },
-              "details": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
-              }
-            },
-            "required": [
-              "code",
-              "message"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "ok"
-        ],
-        "additionalProperties": false
-      }
+      "required": [
+       "ok"
+      ],
+      "additionalProperties": false
+     }
     },
     {
       "name": "blender_convert_to_mesh",

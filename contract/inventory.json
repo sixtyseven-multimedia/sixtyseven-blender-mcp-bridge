@@ -627,6 +627,10 @@
         "_": {
           "name": "required",
           "profiles": "required",
+          "caps": "optional",
+          "resample": "optional",
+          "alignment": "optional",
+          "interpolation": "optional",
           "closed": {
             "default": false
           },

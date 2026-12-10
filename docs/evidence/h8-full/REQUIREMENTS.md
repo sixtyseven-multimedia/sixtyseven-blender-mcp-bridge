@@ -28,7 +28,7 @@
 | R-P4-3 | offen | |
 | R-P5-1 | offen | |
 | R-P5-2 | offen | |
-| R-P5-3 | offen | |
+| R-P5-3 | verifiziert | Additives Loft, analytisches Volumen im Blender-Test, negativer Konturfall und 20/20 Vertragsprüfungen. |
 | R-P6-1 | offen | |
 | R-P7-1 | offen | |
 | R-P7-2 | offen | |

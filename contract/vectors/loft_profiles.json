@@ -1,31 +1,1536 @@
 {
   "tool": "loft_profiles",
   "vectors": [
-    {"id": "loft_profiles/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"closed": false, "location": [0, 0, 0], "shading": "smooth", "name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]]}, "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]]}},
-    {"id": "loft_profiles/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"closed": true, "location": [0, 0, 0], "shading": "flat", "name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]]}, "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/required/name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "loft_profiles/positive/min", "changed": ["name"], "args": {"profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]]}},
-    {"id": "loft_profiles/required/profiles", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "loft_profiles/positive/min", "changed": ["profiles"], "args": {"name": "A"}},
-    {"id": "loft_profiles/type/closed", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "loft_profiles/positive/max", "changed": ["closed"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": "true", "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/null/closed", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "loft_profiles/positive/max", "changed": ["closed"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": null, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/type/location", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "loft_profiles/positive/max", "changed": ["location"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": "flat", "location": "x"}},
-    {"id": "loft_profiles/null/location", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "loft_profiles/positive/max", "changed": ["location"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": "flat", "location": null}},
-    {"id": "loft_profiles/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "loft_profiles/positive/max", "changed": ["name"], "args": {"name": 7, "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/type/profiles", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "loft_profiles/positive/max", "changed": ["profiles"], "args": {"name": "A", "profiles": "x", "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/type/shading", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "loft_profiles/positive/max", "changed": ["shading"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": 7, "location": [0, 0, 0]}},
-    {"id": "loft_profiles/enum/shading", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "loft_profiles/positive/max", "changed": ["shading"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": "zz", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/null/shading", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "loft_profiles/positive/max", "changed": ["shading"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "closed": true, "shading": null, "location": [0, 0, 0]}},
-    {"id": "loft_profiles/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "loft_profiles/positive/min", "changed": ["zz_unknown"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]], "zz_unknown": 1}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.minItems/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "profiles": {"$repeat": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], 2]}, "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.minItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "loft_profiles/limit/loft_profiles.profiles.minItems/at", "changed": ["profiles"], "args": {"name": "A", "profiles": {"$repeat": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], 1]}, "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.maxItems/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "profiles": {"$repeat": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], 2048]}, "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.maxItems/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "loft_profiles/limit/loft_profiles.profiles.maxItems/at", "changed": ["profiles"], "args": {"name": "A", "profiles": {"$repeat": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], 2049]}, "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.maxItems.row/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "profiles": {"$repeat": [{"$repeat": [[0, 0, 0], 1024]}, 2]}, "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.maxItems.row/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "loft_profiles/limit/loft_profiles.profiles.maxItems.row/at", "changed": ["profiles"], "args": {"name": "A", "profiles": {"$repeat": [{"$repeat": [[0, 0, 0], 1025]}, 2]}, "closed": true, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.minItems.row/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "profiles": {"$repeat": [{"$repeat": [[0, 0, 0], 2]}, 2]}, "closed": false, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/limit/loft_profiles.profiles.minItems.row/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "loft_profiles/limit/loft_profiles.profiles.minItems.row/at", "changed": ["profiles"], "args": {"name": "A", "profiles": {"$repeat": [{"$repeat": [[0, 0, 0], 1]}, 2]}, "closed": false, "shading": "flat", "location": [0, 0, 0]}},
-    {"id": "loft_profiles/rule/R-NEW-NAME-BYTES", "expect": "reject", "kind": "rule", "rule": "R-NEW-NAME-BYTES", "base": "loft_profiles/positive/min", "changed": ["name"], "args": {"name": "\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4\u00e4", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1], [1, 1, 1]]]}},
-    {"id": "loft_profiles/rule/R-LOFT-EQUAL-ROWS", "expect": "reject", "kind": "rule", "rule": "R-LOFT-EQUAL-ROWS", "base": "loft_profiles/positive/min", "changed": ["profiles"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 1], [1, 0, 1]]]}},
-    {"id": "loft_profiles/rule/closed/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]]}},
-    {"id": "loft_profiles/rule/R-LOFT-CLOSED-MIN3", "expect": "reject", "kind": "rule", "rule": "R-LOFT-CLOSED-MIN3", "base": "loft_profiles/rule/closed/at", "changed": ["closed"], "args": {"name": "A", "profiles": [[[0, 0, 0], [1, 0, 0]], [[0, 0, 1], [1, 0, 1]]], "closed": true}}
+    {
+      "id": "loft_profiles/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "wire": {
+        "closed": false,
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "smooth",
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/positive/max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "wire": {
+        "closed": true,
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "flat",
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/required/profiles",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A"
+      }
+    },
+    {
+      "id": "loft_profiles/type/closed",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "closed"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": "true",
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/null/closed",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "closed"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": null,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": "flat",
+        "location": "x"
+      }
+    },
+    {
+      "id": "loft_profiles/null/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": "flat",
+        "location": null
+      }
+    },
+    {
+      "id": "loft_profiles/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 7,
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/type/profiles",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": "x",
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/type/shading",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "shading"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": 7,
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/enum/shading",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-ENUM",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "shading"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": "zz",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/null/shading",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "loft_profiles/positive/max",
+      "changed": [
+        "shading"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "shading": null,
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.minItems/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            2
+          ]
+        },
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.minItems/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "loft_profiles/limit/loft_profiles.profiles.minItems/at",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            1
+          ]
+        },
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.maxItems/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            2048
+          ]
+        },
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.maxItems/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "loft_profiles/limit/loft_profiles.profiles.maxItems/at",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ],
+            2049
+          ]
+        },
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.maxItems.row/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            {
+              "$repeat": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                1024
+              ]
+            },
+            2
+          ]
+        },
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.maxItems.row/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "loft_profiles/limit/loft_profiles.profiles.maxItems.row/at",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            {
+              "$repeat": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                1025
+              ]
+            },
+            2
+          ]
+        },
+        "closed": true,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.minItems.row/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            {
+              "$repeat": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                2
+              ]
+            },
+            2
+          ]
+        },
+        "closed": false,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/limit/loft_profiles.profiles.minItems.row/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "loft_profiles/limit/loft_profiles.profiles.minItems.row/at",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": {
+          "$repeat": [
+            {
+              "$repeat": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                1
+              ]
+            },
+            2
+          ]
+        },
+        "closed": false,
+        "shading": "flat",
+        "location": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/rule/R-NEW-NAME-BYTES",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-NEW-NAME-BYTES",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": "ääääääääääääääääääääääääääääääää",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/rule/R-LOFT-EQUAL-ROWS",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-LOFT-EQUAL-ROWS",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "profiles"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/rule/closed/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loft_profiles/rule/R-LOFT-CLOSED-MIN3",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-LOFT-CLOSED-MIN3",
+      "base": "loft_profiles/rule/closed/at",
+      "changed": [
+        "closed"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "id": "loft_profiles/positive/h8-resampled",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "Loft options",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "caps": true,
+        "resample": 6,
+        "alignment": "nearest",
+        "interpolation": "smooth"
+      },
+      "wire": {
+        "name": "Loft options",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "closed": true,
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "smooth",
+        "caps": true,
+        "resample": 6,
+        "alignment": "nearest",
+        "interpolation": "smooth"
+      }
+    },
+    {
+      "id": "loft_profiles/type/caps",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "caps"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "caps": "yes"
+      }
+    },
+    {
+      "id": "loft_profiles/type/resample",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "resample"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "resample": "six"
+      }
+    },
+    {
+      "id": "loft_profiles/type/alignment",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "alignment"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "alignment": 2
+      }
+    },
+    {
+      "id": "loft_profiles/type/interpolation",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "loft_profiles/positive/min",
+      "changed": [
+        "interpolation"
+      ],
+      "args": {
+        "name": "A",
+        "profiles": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "interpolation": 2
+      }
+    }
   ]
 }

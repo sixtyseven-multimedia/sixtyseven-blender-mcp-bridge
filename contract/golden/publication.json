@@ -4275,6 +4275,7 @@
    "title": "Ruled loft",
    "description": "Create mesh from ordered equal-length explicit 3D cross sections. Linear quad connections; open ends; no automatic correspondence or interpolation.",
    "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "name": {
@@ -4329,16 +4330,46 @@
        "flat",
        "smooth"
       ]
+     },
+     "caps": {
+      "type": "boolean"
+     },
+     "resample": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 1024
+     },
+     "alignment": {
+      "type": "string",
+      "enum": [
+       "as_given",
+       "nearest"
+      ]
+     },
+     "interpolation": {
+      "type": "string",
+      "enum": [
+       "linear",
+       "smooth"
+      ]
      }
     },
     "required": [
      "name",
      "profiles"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
    },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   },
    "outputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
      "ok": {
@@ -4381,16 +4412,7 @@
     "required": [
      "ok"
     ],
-    "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false
-   },
-   "annotations": {
-    "readOnlyHint": false,
-    "destructiveHint": false,
-    "openWorldHint": false
-   },
-   "execution": {
-    "taskSupport": "forbidden"
    }
   },
   {
@@ -10686,6 +10708,28 @@
      "type": "string",
      "enum": [
       "flat",
+      "smooth"
+     ]
+    },
+    "caps": {
+     "type": "boolean"
+    },
+    "resample": {
+     "type": "integer",
+     "minimum": 2,
+     "maximum": 1024
+    },
+    "alignment": {
+     "type": "string",
+     "enum": [
+      "as_given",
+      "nearest"
+     ]
+    },
+    "interpolation": {
+     "type": "string",
+     "enum": [
+      "linear",
       "smooth"
      ]
     }

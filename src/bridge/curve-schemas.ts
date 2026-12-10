@@ -10,4 +10,14 @@ export const getCurve=z.object({name:objectNameSchema}).strict();
 export const editCurve=z.object({...base,...def}).strict().refine(a=>a.name!==a.new_name&&valid(a));
 export const sweepProfile=z.object({...base,radius:z.number().finite().min(.0001).max(100),bevel_resolution:z.number().int().min(0).max(4).default(2),caps:z.boolean().default(true)}).strict().refine(a=>a.name!==a.new_name);
 export const convertToMesh=z.object(base).strict().refine(a=>a.name!==a.new_name);
-export const loftProfiles=z.object({name,profiles:z.array(z.array(vector3Schema).min(2).max(1024)).min(2).max(2048),closed:z.boolean().default(false),location:vector3Schema.default([0,0,0]),shading:z.enum(['flat','smooth']).default('smooth')}).strict().refine(a=>(!a.closed||a.profiles[0]!.length>=3)&&a.profiles.every(p=>p.length===a.profiles[0]!.length));
+export const loftProfiles = z.strictObject({
+  name, profiles: z.array(z.array(vector3Schema).min(2).max(1024)).min(2).max(2048),
+  closed: z.boolean().default(false), location: vector3Schema.default([0, 0, 0]),
+  shading: z.enum(["flat", "smooth"]).default("smooth"),
+  caps: z.boolean().optional(), resample: z.number().int().min(2).max(1024).optional(),
+  alignment: z.enum(["as_given", "nearest"]).optional(), interpolation: z.enum(["linear", "smooth"]).optional()
+}).refine(value =>
+  (!value.closed || (value.profiles.every(row => row.length >= 3) && value.resample !== 2))
+  && (!value.caps || value.closed)
+  && (value.resample !== undefined || value.profiles.every(row => row.length === value.profiles[0]!.length))
+);
