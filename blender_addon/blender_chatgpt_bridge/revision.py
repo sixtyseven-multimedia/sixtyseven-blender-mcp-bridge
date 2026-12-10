@@ -176,6 +176,13 @@ def object_revision(obj):
     return digest.hex()
 
 
+def base_geometry_revision(obj):
+    """Fingerprint a base snapshot when the modifier stack cannot be fingerprinted."""
+    digest = _Digest("base-geometry/v1")
+    digest.add((mesh_revision(obj.data), obj.matrix_world))
+    return digest.hex()
+
+
 def evaluation_revision(obj, scene):
     own = object_revision(obj)
     digest = _Digest("evaluation/v1")
