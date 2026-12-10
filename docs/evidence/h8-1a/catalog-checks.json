@@ -13,14 +13,14 @@
     "on": {
       "tools": 43,
       "bytes": 88496,
-      "sha256": "173970be69ea2d8e1f035c1b5d119c29a762a4738c5b30bfd43acd08b8d6bb91",
-      "skillTestDigest": "eb8c5a7d40e27790d673db5180d44900e2fdaf43720e632955be88e88d9cfa80"
+      "sha256": "2fef9b9370584e850b8b7d04baf5dea8ee32c07e7b7c22b7c76a0cb9b610a821",
+      "skillTestDigest": "7e1c0d6843ed9c980470c211bc7092f772eaee8ae4910e6889eb0045e409b373"
     },
     "off": {
       "tools": 42,
       "bytes": 83749,
-      "sha256": "25987ad453f84dd9b7a786090a6428e3165c051946b0f1a8a7c71d8b110c9162",
-      "skillTestDigest": "53b953ad682322112137f6e3220b982bf64ac520cd2bb45929ddecc11026b891"
+      "sha256": "1804e2dfa558510a77a1dc8a1d64df4529200b97868ff4df0947cd10049ed136",
+      "skillTestDigest": "0e10585aa0d7cf59d2c8f34e91ddd485db629ac2e3b9df69e433a16e963b6579"
     }
   }
 }

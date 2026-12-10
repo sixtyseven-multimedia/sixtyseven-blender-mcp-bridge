@@ -48,6 +48,14 @@ describe("bridge isolation, in-memory MCP transport", () => {
     expect(seen.text).toMatch(/^MCP error -32602: Input validation error: Invalid arguments for tool blender_get_object/);
   });
 
+  it("returns geometry diagnostics without reaching Blender", async () => {
+    const seen = await session.call("measure", { queries: [{ id: "q", type: "raycas" }] });
+    expect(seen).toMatchObject({ isError: true, hasStructuredContent: true, reached: false });
+    expect(seen.structuredContent).toMatchObject({ error: {
+      code: "VALIDATION_ERROR", details: { issues: [{ path: ["queries", 0, "type"], closest: "raycast" }] }
+    } });
+  });
+
   it("documents the actual error contract: bridge errors carry structuredContent", async () => {
     session.bridge.respondWith("bridge_error");
     try {

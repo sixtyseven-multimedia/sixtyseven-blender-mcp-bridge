@@ -86,10 +86,58 @@ const stripPreviewImage = (value: unknown): unknown => {
   return output;
 };
 
+const editDistance = (source: string, target: string): number => {
+  let previous = Array.from({ length: target.length + 1 }, (_, index) => index);
+  for (let row = 1; row <= source.length; row += 1) {
+    const current = [row];
+    for (let column = 1; column <= target.length; column += 1) {
+      current[column] = Math.min(
+        current[column - 1]! + 1,
+        previous[column]! + 1,
+        previous[column - 1]! + Number(source[row - 1] !== target[column - 1])
+      );
+    }
+    previous = current;
+  }
+  return previous[target.length]!;
+};
+
+const issueHints = (issue: z.core.$ZodIssue) => {
+  const values = issue.code === "invalid_value" ? issue.values :
+    issue.code === "invalid_union" && "options" in issue ? issue.options : undefined;
+  if (values?.length && values.every(value => typeof value === "string")) {
+    let input = issue.input;
+    if (issue.code === "invalid_union" && issue.discriminator && typeof input === "object" && input !== null) {
+      input = (input as Record<string, unknown>)[issue.discriminator];
+    }
+    const allowed = values;
+    if (typeof input !== "string") return { allowed };
+    const limit = Math.max(2, Math.floor(input.length / 3));
+    let closest: string | undefined;
+    let best = limit + 1;
+    for (const candidate of allowed) {
+      if (Math.abs(input.length - candidate.length) > limit) continue;
+      const distance = editDistance(input, candidate);
+      if (distance < best) {
+        closest = candidate;
+        best = distance;
+      }
+    }
+    return closest === undefined ? { allowed } : { allowed, closest };
+  }
+  if (issue.code === "too_small" && typeof issue.minimum === "number") {
+    return { bounds: issue.exact ? { min: issue.minimum, max: issue.minimum } : { min: issue.minimum } };
+  }
+  if (issue.code === "too_big" && typeof issue.maximum === "number") {
+    return { bounds: issue.exact ? { min: issue.maximum, max: issue.maximum } : { max: issue.maximum } };
+  }
+  return {};
+};
+
 export const makeToolHandler =
   (definition: ToolDefinition, client: BlenderBridgeClient, options: ToolHandlerOptions) =>
   async (rawArgs: unknown, extra?: ToolRequestContext): Promise<ToolResult> => {
-    const parsed = definition.inputSchema.safeParse(rawArgs ?? {});
+    const parsed = definition.inputSchema.safeParse(rawArgs ?? {}, { reportInput: true });
     if (!parsed.success) {
       return {
         structuredContent: {
@@ -97,7 +145,7 @@ export const makeToolHandler =
           error: {
             code: "VALIDATION_ERROR",
             message: "Tool input did not match the required schema.",
-            details: { issues: parsed.error.issues.map((issue) => ({ path: issue.path, message: issue.message })) }
+            details: { issues: parsed.error.issues.map((issue) => ({ path: issue.path, message: issue.message, ...issueHints(issue) })) }
           }
         },
         content: [{ type: "text", text: "Validation failed for Blender tool input." }],

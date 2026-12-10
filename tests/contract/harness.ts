@@ -95,6 +95,7 @@ export interface Observation {
   wire?: Args | undefined;
   isError: boolean;
   hasStructuredContent: boolean;
+  structuredContent?: Record<string, unknown> | undefined;
   text: string;
 }
 
@@ -163,6 +164,7 @@ export const openSession = async (): Promise<Session> => {
         wire: seen[0]?.args,
         isError: result.isError === true,
         hasStructuredContent: result.structuredContent !== undefined,
+        structuredContent: result.structuredContent,
         text: first?.type === "text" ? first.text : ""
       };
     },

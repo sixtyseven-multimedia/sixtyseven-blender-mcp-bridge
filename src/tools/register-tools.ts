@@ -52,6 +52,7 @@ export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient
         description: definition.description,
         inputSchema: inputForRegistration(definition.inputSchema, definition.name),
         outputSchema: definition.outputSchema,
+        structuredInputDiagnostics: definition.name === "blender_measure" || definition.name === "blender_analyze_geometry",
         annotations: definition.annotations,
         ...(definition.meta ? { _meta: definition.meta } : {})
       },
