@@ -1,0 +1,236 @@
+{
+  "extrude": {
+    "uv": {
+      "source": 2,
+      "variant": 2
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 2,
+      "variant": 2
+    }
+  },
+  "inset": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "subdivide": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "loop_cut": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "offset_loops": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "bisect": {
+    "uv": {
+      "source": 2,
+      "variant": 2
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 2,
+      "variant": 2
+    }
+  },
+  "spin": {
+    "uv": {
+      "source": 0,
+      "variant": 0
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "bridge": {
+    "uv": {
+      "source": 0,
+      "variant": 0
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "fill": {
+    "uv": {
+      "source": 0,
+      "variant": 0
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "grid_fill": {
+    "uv": {
+      "source": 0,
+      "variant": 0
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "fill_holes": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "duplicate": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  },
+  "mirror": {
+    "uv": {
+      "source": 1,
+      "variant": 1
+    },
+    "color": {
+      "source": 1,
+      "variant": 1
+    },
+    "tag": {
+      "source": 1,
+      "variant": 1
+    },
+    "material": {
+      "source": 1,
+      "variant": 1
+    }
+  }
+}

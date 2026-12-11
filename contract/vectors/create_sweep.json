@@ -1,0 +1,755 @@
+{
+  "tool": "create_sweep",
+  "vectors": [
+    {
+      "id": "create_sweep/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "name": "A",
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "max_chord_error": 0.001,
+        "closed": false,
+        "join": "miter",
+        "miter_limit": 4,
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "shading": "smooth"
+      }
+    },
+    {
+      "id": "create_sweep/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/type/path",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "path"
+      ],
+      "args": {
+        "name": "A",
+        "path": 5,
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/required/path",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "path"
+      ],
+      "args": {
+        "name": "A",
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/type/profile",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "profile"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": 5,
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/required/profile",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "profile"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "location": 5
+      }
+    },
+    {
+      "id": "create_sweep/type/shading",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "shading"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "shading": 5
+      }
+    },
+    {
+      "id": "create_sweep/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "create_sweep/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": 5
+      }
+    },
+    {
+      "id": "create_sweep/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a"
+      }
+    },
+    {
+      "id": "create_sweep/type/max_chord_error",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "max_chord_error"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "max_chord_error": "number"
+      }
+    },
+    {
+      "id": "create_sweep/type/closed",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "closed"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "closed": 5
+      }
+    },
+    {
+      "id": "create_sweep/type/caps",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "caps"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "caps": 5
+      }
+    },
+    {
+      "id": "create_sweep/type/join",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "join"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "join": 5
+      }
+    },
+    {
+      "id": "create_sweep/type/round_radius",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "round_radius"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "round_radius": "number"
+      }
+    },
+    {
+      "id": "create_sweep/type/miter_limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "miter_limit"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "miter_limit": "number"
+      }
+    },
+    {
+      "id": "create_sweep/type/stations",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "stations"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "stations": 5
+      }
+    },
+    {
+      "id": "create_sweep/type/up",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "up"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "up": 5
+      }
+    },
+    {
+      "id": "create_sweep/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "create_sweep/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "path": {
+          "kind": "points",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        },
+        "profile": {
+          "kind": "circle",
+          "radius": 0.1
+        },
+        "operation_id": "create-sweep-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "zz_unknown": 5
+      }
+    }
+  ]
+}

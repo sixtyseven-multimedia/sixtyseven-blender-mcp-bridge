@@ -151,3 +151,11 @@ The H8.0 candidate treats visual return as a regular product feature with `BLEND
 | H8.0 handover | Named commit with A1–A6 evidence, independent Claude review and owner acceptance |
 
 V6's five sight checks are closed. A5, product integration, merge, commissioning and release require separate owner authorization.
+
+## H8.1a — Geometry measurement and QA
+
+The local candidate adds Measure, opt-in Analyze Geometry checks and structured input diagnostics for these two tools. See [Measure](docs/MEASURE.md) and [the acceptance record](docs/evidence/h8-1a/acceptance.md).
+
+## H8-Gesamtauftrag
+
+Der lokale [H8-Anforderungsabgleich](docs/evidence/h8-full/REQUIREMENTS.md) führt umgesetzte und offene Werkzeuge. Die [Abnahmeakte](docs/evidence/h8-full/REPORT.md) enthält den Prüfstand. Erweiterte Schnitt- und Mehrkörperkontaktabfragen hängen vom Gate für P1–P6 ab.

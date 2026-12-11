@@ -1,21 +1,16 @@
 {
   "format": "bridge-skill-package/1",
   "name": "precision-and-spatial-planning",
-  "version": "0.3.0-draft",
-  "description": "Plan dimensions, coordinate systems, datums, joints, clearances and intended overlaps before modeling, then verify them numerically from tool data. Use whenever parts must fit, touch, nest, align or keep distance, when real-world sizes matter, or when parts have been overlapping, protruding or floating.",
+  "version": "0.2.0-draft",
+  "description": "Plan fit, contact and placement using Blender geometry measurements and evidence bounds.",
   "license": "MIT",
   "language": "en",
-  "provenance": "original text; no third-party content",
-  "bridge_reference": "1b67b09c5406969c024ceb3d9b82e52d92487fe9",
+  "provenance": "Approved H8 draft bytes from review 496",
+  "bridge_reference": "22683b8efd1a80c2c8e48d1cc2882c90125ea47c",
   "requires": {
     "min_bridge_protocol": "1.1.0",
     "tools": [
-      "blender_analyze_geometry",
-      "blender_create_mesh",
-      "blender_edit_mesh",
-      "blender_evaluate_mesh",
-      "blender_get_mesh",
-      "blender_get_object"
+      "blender_measure"
     ],
     "optional_tools": [],
     "skills": [
@@ -25,13 +20,8 @@
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 4903,
-      "sha256": "83fdd0e7d297c3c597fe6ef55b6e87d0b9cf513d70c530822ce149ae50b3c70a"
-    },
-    {
-      "path": "references/spatial-checks.md",
-      "bytes": 3446,
-      "sha256": "dbb851d90c56b5c8588a6b71495115b701fd040ae0cd965f9df165600712f674"
+      "bytes": 761,
+      "sha256": "cb2f248f81d91f1ca6ad89f0e1a12863741cd97ba5a6ded11c735d364be12932"
     }
   ]
 }

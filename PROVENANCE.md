@@ -16,3 +16,11 @@ The repository is private during development. Public release and any Watchdog qu
 ## Upstream baseline
 
 Original upstream commit: d21a6a4 (Clarify scratch setup troubleshooting). The original Git history is retained.
+
+## H8.1a geometry measurement
+
+The H8.1a design considered [Sculta 0.4.6](https://github.com/wrong-nebula/sculta/tree/00e82449f6bc806a746f0d839e329c84250fed1c), licensed GPL-3.0-or-later, as a conceptual reference for geometry queries and QA. Implementation and tests follow the project-owned H8.1a contract and reference prototype. No Sculta code, text or dependency is included.
+
+## H8
+
+Der Gesamtauftrag und die Werkzeugverträge der internen H8-Planung dienen als Konzeptquellen. Die Umsetzung nutzt die projekteeigene Bridge, die Blender-Data-API und BMesh sowie die im Repository vorhandene Vertrags- und Blender-Testinfrastruktur. Aus den Entwurfsquellen wurde kein externer Code übernommen.

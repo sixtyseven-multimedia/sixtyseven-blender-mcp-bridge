@@ -1,0 +1,93 @@
+{
+  "selection": {
+    "max_elements": 400000,
+    "cooperative_seconds": 9,
+    "layout": "flat connected quad grid",
+    "runs": [
+      {
+        "quads": 48400,
+        "elements": 388081,
+        "seconds": 1.875953,
+        "count": 48400
+      },
+      {
+        "quads": 52900,
+        "elements": 424121,
+        "seconds": 0.00007,
+        "error": "BUDGET_EXCEEDED"
+      }
+    ]
+  },
+  "create_solid": {
+    "dense_shell": {
+      "faces": 52272,
+      "seconds": 1.469451899989508
+    },
+    "oversized_revolution": {
+      "error": "BUDGET_EXCEEDED",
+      "seconds": 0.14201540010981262
+    },
+    "output_limits": {
+      "vertices": 65536,
+      "outline_points": 1024,
+      "faces": 65536
+    }
+  },
+  "organize_join": {
+    "input_faces": 96800,
+    "vertices": 97682,
+    "seconds": 1.2767710000043735,
+    "limits": {
+      "faces": 100000,
+      "corners": 400000,
+      "edges": 300000,
+      "cooperative_seconds": 9,
+      "vertices": 100000
+    }
+  },
+  "create_sweep": {
+    "900": {
+      "vertices": 63900,
+      "seconds": 0.4624168999725953
+    },
+    "950": {
+      "error": "BUDGET_EXCEEDED",
+      "seconds": 0.012848000042140484
+    },
+    "output_limits": {
+      "vertices": 65536,
+      "outline_points": 1024,
+      "path_samples": 2048,
+      "faces": 65536
+    }
+  },
+  "add_modifier_array": [
+    {
+      "count": 64,
+      "estimated_elements": 331776,
+      "evaluated_faces": 82944,
+      "add_seconds": 0.004827,
+      "evaluated_seconds": 0.508337
+    },
+    {
+      "count": 80,
+      "estimated_elements": 414720,
+      "rejected": "BUDGET_EXCEEDED",
+      "add_seconds": 0.0001
+    }
+  ],
+  "mesh_bevel": [
+    {
+      "cubes": 160,
+      "selected_edges": 1920,
+      "seconds": 0.22816,
+      "faces": 4160
+    },
+    {
+      "cubes": 300,
+      "selected_edges": 3600,
+      "seconds": 0.114953,
+      "error": "BUDGET_EXCEEDED"
+    }
+  ]
+}

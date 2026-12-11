@@ -14,6 +14,18 @@ OPERATION_NAMES = {
     "sweep_custom_profile",
     "evaluate_mesh",
     "analyze_geometry",
+    "measure",
+    "select_elements",
+    "tag_elements",
+    "create_solid",
+    "organize_objects",
+    "create_sweep",
+    "mesh_deform",
+    "mesh_construct",
+    "mesh_cleanup",
+    "manage_modifiers",
+    "mesh_bevel",
+    "apply_transform",
     "boolean",
     "create_curve",
     "get_curve",
@@ -111,6 +123,42 @@ def reject_bad_scalars(value: Any) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation == "select_elements":
+        from .selection_validation import validate_select_elements
+        return validate_select_elements(args)
+    if operation == "tag_elements":
+        from .selection_validation import validate_tag_elements
+        return validate_tag_elements(args)
+    if operation == "create_solid":
+        from .solid_validation import validate_solid
+        return validate_solid(args)
+    if operation == "organize_objects":
+        from .organize_validation import validate_organization
+        return validate_organization(args)
+    if operation == "apply_transform":
+        from .operations.apply_transform import validate_transform
+        return validate_transform(args)
+    if operation == "mesh_bevel":
+        from .mesh_bevel_validation import validate_mesh_bevel
+        return validate_mesh_bevel(args)
+    if operation == "manage_modifiers":
+        from .manage_modifier_validation import validate_manage
+        return validate_manage(args)
+    if operation == "mesh_cleanup":
+        from .cleanup_validation import validate_cleanup
+        return validate_cleanup(args)
+    if operation == "mesh_construct":
+        from .construct_validation import validate_construct
+        return validate_construct(args)
+    if operation == "mesh_deform":
+        from .deform_validation import validate_deform
+        return validate_deform(args)
+    if operation == "create_sweep":
+        from .sweep_validation import validate_sweep
+        return validate_sweep(args)
+    if operation == "measure":
+        from .measure_validation import validate_measure
+        return validate_measure(args)
     from .shader_validation import OPS as SHADER_OPS, validate_shader_args
     if operation in SHADER_OPS:
         return validate_shader_args(operation, args)
@@ -251,8 +299,14 @@ def _scene_summary(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _get_object(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"name"})
-    return {"name": _name(args.get("name"))}
+    _allowed(args, {"name", "modifiers"})
+    result = {"name": _name(args.get("name"))}
+    if "modifiers" in args:
+        value = args["modifiers"]
+        if not isinstance(value, str) or value not in {"summary", "full"}:
+            raise BridgeError("VALIDATION_ERROR", "Modifiers must be summary or full.")
+        result["modifiers"] = value
+    return result
 
 
 def _create_primitive(args: dict[str, Any]) -> dict[str, Any]:
@@ -418,18 +472,29 @@ def _world(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
-    modifier_type = _enum(args.get("modifier_type"), "modifier_type", {"bevel", "subdivision_surface", "solidify", "mirror"})
+    modifier_type = _enum(args.get("modifier_type"), "modifier_type", {"bevel", "subdivision_surface", "solidify", "mirror", "weighted_normal", "array", "weld", "triangulate", "boolean"})
     common = {"object_name", "modifier_type", "modifier_name"}
     allowed = {
         "bevel": {"width", "segments", "limit_method"},
         "subdivision_surface": {"levels_viewport", "levels_render", "subdivision_type"},
         "solidify": {"thickness", "offset"},
         "mirror": {"use_axis", "merge", "merge_threshold", "mirror_object_name"},
+        "weighted_normal": {"mode", "weight", "threshold", "keep_sharp", "face_influence"},
+        "array": {"count", "relative_offset", "constant_offset", "merge", "merge_threshold"},
+        "weld": {"weld_mode", "merge_threshold"},
+        "triangulate": {"quad_method", "ngon_method", "min_vertices", "keep_custom_normals"},
+        "boolean": {"operand_name", "solver", "operation"},
     }
-    _allowed(args, common | allowed[modifier_type])
+    from .modifier_extensions import EXTENSIONS, validate_modifier_extensions
+
+    _allowed(args, common | allowed[modifier_type] | EXTENSIONS.get(modifier_type, {}).keys())
     result: dict[str, Any] = {"object_name": _name(args.get("object_name"), "object_name"), "modifier_type": modifier_type}
     if "modifier_name" in args:
         result["modifier_name"] = _name(args["modifier_name"], "modifier_name")
+    if modifier_type in {"array", "weld", "triangulate", "boolean"}:
+        from .extra_modifier_validation import modifier_extra
+
+        return modifier_extra(args, modifier_type, result)
     if modifier_type == "bevel":
         result["width"] = _number(args.get("width"), "width", 0, 10000, 0.1)
         result["segments"] = _int(args.get("segments"), "segments", 1, 64, 1)
@@ -441,6 +506,16 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
     elif modifier_type == "solidify":
         result["thickness"] = _number(args.get("thickness"), "thickness", -10000, 10000, 0.1)
         result["offset"] = _number(args.get("offset"), "offset", -1, 1, 0)
+    elif modifier_type == "weighted_normal":
+        if "mode" in args and not isinstance(args["mode"], str):
+            raise BridgeError("VALIDATION_ERROR", "mode must be a string.", status=400)
+        result.update(
+            mode=_enum(args.get("mode"), "mode", {"face_area", "corner_angle", "face_area_with_angle"}, "face_area"),
+            weight=_int(args.get("weight"), "weight", 1, 100, 50),
+            threshold=_number(args.get("threshold"), "threshold", 0, 10, 0.01),
+            keep_sharp=_bool(args.get("keep_sharp"), True),
+            face_influence=_bool(args.get("face_influence"), False),
+        )
     else:
         axis = args.get("use_axis", [True, False, False])
         if not isinstance(axis, list) or len(axis) != 3 or not all(isinstance(item, bool) for item in axis):
@@ -450,6 +525,8 @@ def _add_modifier(args: dict[str, Any]) -> dict[str, Any]:
         result["merge_threshold"] = _number(args.get("merge_threshold"), "merge_threshold", 0, 100, 0.001)
         if "mirror_object_name" in args:
             result["mirror_object_name"] = _name(args["mirror_object_name"], "mirror_object_name")
+    if modifier_type in EXTENSIONS:
+        validate_modifier_extensions(modifier_type, args, result)
     return result
 
 

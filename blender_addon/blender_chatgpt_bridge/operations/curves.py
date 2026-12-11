@@ -87,7 +87,30 @@ def loft_geometry(profiles,closed):
     return vertices,faces
 
 def loft_profiles(a,c):
-    v,f=loft_geometry(a['profiles'],a['closed']); return mesh.create_mesh(dict(name=a['name'],vertices=v,faces=f,edges=[],location=a['location'],shading=a['shading']),c)
+    rows, closed = a["profiles"], a["closed"]
+    if "interpolation" in a:
+        from ..loft_geometry import prepare_loft
+
+        rows = prepare_loft(rows, closed, resample=a.get("resample", 0), caps=a["caps"],
+                            align=a["alignment"], interpolation=a["interpolation"])
+    vertices, faces = loft_geometry(rows, closed)
+    if a.get("caps"):
+        import numpy as np
+
+        width = len(rows[0])
+        faces.extend([list(reversed(range(width))), list(range(len(vertices) - width, len(vertices)))])
+        points = np.asarray(vertices, dtype=float) - np.asarray(vertices[0], dtype=float)
+        # Orient the closed surface consistently, including clockwise input profiles.
+        triangles = np.asarray([[face[0], face[j], face[j + 1]]
+                                for face in faces for j in range(1, len(face) - 1)], dtype=np.int32)
+        p, q, r = np.moveaxis(points[triangles], 1, 0)
+        volume = float(np.einsum("ij,ij->i", p, np.cross(q, r)).sum() / 6)
+        if abs(volume) < 1e-10:
+            raise BridgeError("GEOMETRY_REJECTED", "Capped loft has zero enclosed volume.", status=409)
+        if volume < 0:
+            faces = [list(reversed(face)) for face in faces]
+    return mesh.create_mesh(dict(name=a["name"], vertices=vertices, faces=faces, edges=[],
+                                 location=a["location"], shading=a["shading"]), c)
 
 def convert_to_mesh(a,c):
     bpy=mesh._bpy(); source=_checked(a)

@@ -1,0 +1,361 @@
+{
+  "tool": "manage_modifiers",
+  "vectors": [
+    {
+      "id": "manage_modifiers/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      },
+      "wire": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "retire_source": false,
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "manage_modifiers/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/actions",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "actions"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/required/actions",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "actions"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": 5,
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/required/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "expected_mesh_revision": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "new_name": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": 5,
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "zz_unknown": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "manage_modifiers/type/retire_source",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_modifiers/positive/min",
+      "changed": [
+        "retire_source"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "manage-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "actions": [
+          {
+            "type": "enable",
+            "modifier_name": "M",
+            "enabled": true
+          }
+        ],
+        "retire_source": 5
+      }
+    }
+  ]
+}

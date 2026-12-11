@@ -31,3 +31,7 @@ Scene names, object names, material names, and file names can contain misleading
 ## Unsupported
 
 Public hosting, shared multi-user deployment, OAuth delegation, and production authorization are not implemented in the MVP. Rotate the Blender token after suspected exposure.
+
+## H8-Werkzeuggrenzen
+
+Neue Variante-, Modifier- und Körperaufrufe arbeiten mit festen Parametern, Blender-Data-API und BMesh. Der Stand in [Modellieren](MODELING.md) erweitert den bestehenden, begrenzten Werkzeugkatalog. Er benötigt keine weiteren freigegebenen Blender-Operatoren. Eingabe- und Geometriebudgets begrenzen den Umfang einzelner Aufrufe.

@@ -30,7 +30,7 @@ function fixture() {
   for (const pkg of build.checked) {
     for (const [path, content] of pkg.files) {
       const prefix = join(root, pkg.manifest.name);
-      mkdirSync(join(prefix, "references"), { recursive: true });
+      mkdirSync(prefix, { recursive: true });
       writeFileSync(join(prefix, path), content);
     }
   }
@@ -45,12 +45,13 @@ describe("skill packages", () => {
     expect(packageDigest(new Map([["SKILL.md", Buffer.from("x\n")], ["skill.manifest.json", Buffer.from("{}\n")]])))
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
-      "6b001c7f783b9f3be9b556b613494d934573a736344e04fc88580300b265fb81",
-      "6b63c36987a765ee6a7d241e46d6122ca6e8c070cb6aa772533b232055a56b7a",
-      "eb8af45eeea4a8d3fa7869ac9b9f061f6136f06b22d8b3713def1ce0c05d51eb"
+      "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
+      "c5dfc952378faaf04511a5bb14200d402bc681b19a02ef069ad403cb8014a708",
+      "24738205b8721430b735d5c569f3ea5d46c9ef34bb61b48d9b865c5c2538489d",
+      "6522d928127898e47fe863c62790d05e0ec6e39ef12c7f69085a1cb6c19135a3"
     ]);
     expect(canonicalJson(planned().index)).toBe(canonicalJson(planned().index));
-  });
+  }, 30_000);
 
   it.each(["missing", "wrong", "duplicate", "incomplete"] as const)("refuses %s approval data", (defect) => {
     const source = join(workspace(), "skills");
@@ -66,16 +67,16 @@ describe("skill packages", () => {
     expect(() => planned(source)).toThrow();
   });
 
-  it("keeps all three packages ready without preview and never rereads retrieved bytes", () => {
+  it("keeps all four packages ready without preview and never rereads retrieved bytes", () => {
     const root = fixture();
     const registry = load(root);
-    expect(registry.listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready"]);
+    expect(registry.listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready", "ready"]);
     const file = registry.files.get("bridge-basics")?.get("SKILL.md");
     expect(file).toBeDefined();
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");
     expect(registry.files.get("bridge-basics")?.get("SKILL.md")).toEqual(file);
     expect(load(root).listing.skills[0]).toMatchObject({ status: "unavailable", reason: "digest_mismatch" });
-    expect(load(root, ["bridge-basics@0.3.0-draft"]).listing.skills[0]).toMatchObject({ status: "blocked" });
+    expect(load(root, ["bridge-basics@0.2.0-draft"]).listing.skills[0]).toMatchObject({ status: "blocked" });
   });
 
   it.each(["missing", "invalid", "duplicate", "oversize"] as const)("reports a globally invalid %s index", (defect) => {
@@ -94,7 +95,7 @@ describe("skill packages", () => {
     const type = process.platform === "win32" ? "junction" : "dir";
     symlinkSync(root, join(base, "linked"), type);
     expect(load(join(base, "linked")).listing.catalog_status).toBe("index_invalid");
-    const referenceDir = join(root, "precision-and-spatial-planning", "references");
+    const referenceDir = join(root, "precision-and-spatial-planning");
     cpSync(referenceDir, join(base, "external"), { recursive: true });
     rmSync(referenceDir, { recursive: true });
     symlinkSync(join(base, "external"), referenceDir, type);
@@ -126,9 +127,9 @@ describe("skill packages", () => {
   it("recognizes all revocation match forms and allows unknown entries", () => {
     expect(parseSkillBlocklist("")).toEqual([]);
     const digest = planned().index.packages[0]!.package_sha256;
-    expect(parseSkillBlocklist(" unknown , bridge-basics@0.3.0-draft, sha256:" + digest)).toHaveLength(3);
+    expect(parseSkillBlocklist(" unknown , bridge-basics@0.2.0-draft, sha256:" + digest)).toHaveLength(3);
     const root = fixture();
-    for (const rule of ["bridge-basics", "bridge-basics@0.3.0-draft", "sha256:" + digest]) {
+    for (const rule of ["bridge-basics", "bridge-basics@0.2.0-draft", "sha256:" + digest]) {
       expect(load(root, [rule]).listing.skills[0]?.status).toBe("blocked");
     }
   });

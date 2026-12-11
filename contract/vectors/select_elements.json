@@ -1,0 +1,220 @@
+{
+  "tool": "select_elements",
+  "vectors": [
+    {
+      "id": "select_elements/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      },
+      "wire": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "space": "object",
+          "combine": "all",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ],
+          "grow": 0,
+          "invert": false
+        },
+        "offset": 0,
+        "limit": 4096
+      }
+    },
+    {
+      "id": "select_elements/positive/indices",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "indices",
+              "indices": [
+                2,
+                4
+              ]
+            }
+          ]
+        },
+        "offset": 2,
+        "limit": 10
+      },
+      "wire": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "space": "object",
+          "combine": "all",
+          "criteria": [
+            {
+              "by": "indices",
+              "indices": [
+                2,
+                4
+              ]
+            }
+          ],
+          "grow": 0,
+          "invert": false
+        },
+        "offset": 2,
+        "limit": 10
+      }
+    },
+    {
+      "id": "select_elements/negative/missing-selection",
+      "expect": "reject",
+      "kind": "field",
+      "variant": "_",
+      "base": "select_elements/positive/min",
+      "args": {
+        "name": "A"
+      },
+      "rule": "F-REQUIRED",
+      "changed": [
+        "selection"
+      ]
+    },
+    {
+      "id": "select_elements/negative/criteria-kind",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-ENUM",
+      "variant": "_",
+      "base": "select_elements/positive/min",
+      "changed": [
+        "selection"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "invented"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "select_elements/negative/type-name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "select_elements/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "select_elements/negative/type-selection",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "select_elements/positive/min",
+      "changed": [
+        "selection"
+      ],
+      "args": {
+        "name": "A",
+        "selection": []
+      }
+    },
+    {
+      "id": "select_elements/negative/type-offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "select_elements/positive/min",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "offset": "zero"
+      }
+    },
+    {
+      "id": "select_elements/negative/type-limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "select_elements/positive/min",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "limit": "page"
+      }
+    },
+    {
+      "id": "select_elements/negative/type-zz_unknown",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "select_elements/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "selection": {
+          "domain": "faces",
+          "criteria": [
+            {
+              "by": "everything"
+            }
+          ]
+        },
+        "zz_unknown": true
+      }
+    }
+  ]
+}

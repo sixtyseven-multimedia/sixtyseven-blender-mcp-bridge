@@ -45,7 +45,11 @@ export const startMockBridge = async (): Promise<MockBridge> => {
       res.end(
         JSON.stringify(
           mode === "ok"
-            ? { ok: true, request_id: body.request_id, result: {}, warnings: [] }
+            ? { ok: true, request_id: body.request_id, result: body.operation === "measure"
+              ? { space: "world", unit_scale: 1, decimals: 6, revisions: {}, results: [
+                { id: "bounds", type: "bounds", ok: false, error: { code: "OBJECT_NOT_FOUND", message: "Mock mesh missing." } }
+              ] }
+              : {}, warnings: [] }
             : { ok: false, request_id: body.request_id, error: { code: "OBJECT_NOT_FOUND", message: "Mock error.", details: {} } }
         )
       );
@@ -91,6 +95,7 @@ export interface Observation {
   wire?: Args | undefined;
   isError: boolean;
   hasStructuredContent: boolean;
+  structuredContent?: Record<string, unknown> | undefined;
   text: string;
 }
 
@@ -159,6 +164,7 @@ export const openSession = async (): Promise<Session> => {
         wire: seen[0]?.args,
         isError: result.isError === true,
         hasStructuredContent: result.structuredContent !== undefined,
+        structuredContent: result.structuredContent,
         text: first?.type === "text" ? first.text : ""
       };
     },

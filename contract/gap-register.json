@@ -1,5 +1,7 @@
 {
   "gaps": [
+    {"vector":"add_modifier/variant-required/boolean.operand_name","rule":"R-ADD-MODIFIER-BOOLEAN-OPERAND"},
+    {"vector":"measure/rule/R-MEASURE-UNIQUE-IDS","rule":"R-MEASURE-UNIQUE-IDS"},
     {"vector": "get_object/rule/R-NAME-NULL-BYTE", "rule": "R-NAME-NULL-BYTE"},
     {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cube", "rule": "R-PRIMITIVE-PER-TYPE"},
     {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/plane", "rule": "R-PRIMITIVE-PER-TYPE"},

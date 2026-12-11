@@ -13,7 +13,7 @@ const RULES: Record<string, string> = {
   C4: "published required fields match the inventory",
   C5: "nothing the runtime accepts is refused by the publication",
   C6: "every valid vector reaches the bridge exactly once",
-  C7: "invalid input never reaches the bridge; the original schema decides; SDK error shape",
+  C7: "invalid input never reaches the bridge; the original schema decides; validation error shape",
   C8: "differences between publication and runtime equal the register",
   C9: "projected schemas publish no default at any depth",
   C10: "published variants match the inventory",

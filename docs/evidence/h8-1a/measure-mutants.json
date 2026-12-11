@@ -1,0 +1,131 @@
+[
+  {
+    "mutant": "M1",
+    "expected": "E3",
+    "detected": true,
+    "failing": [
+      "E3",
+      "R7"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M2",
+    "expected": "B4",
+    "detected": true,
+    "failing": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M3",
+    "expected": "D7",
+    "detected": true,
+    "failing": [
+      "D7"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M4",
+    "expected": "I3",
+    "detected": true,
+    "failing": [
+      "D5",
+      "I3",
+      "I5",
+      "I6"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M5",
+    "expected": "B9",
+    "detected": true,
+    "failing": [
+      "B9"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M6",
+    "expected": "C1",
+    "detected": true,
+    "failing": [
+      "C1",
+      "R1",
+      "R4",
+      "R5",
+      "R7",
+      "R8",
+      "R9"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M7",
+    "expected": "C5",
+    "detected": true,
+    "failing": [
+      "C5",
+      "D10"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M8",
+    "expected": "E9",
+    "detected": true,
+    "failing": [
+      "C8",
+      "E9"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M9",
+    "expected": "I4",
+    "detected": true,
+    "failing": [
+      "D8",
+      "I4"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M10",
+    "expected": "C7",
+    "detected": true,
+    "failing": [
+      "C7"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  },
+  {
+    "mutant": "M11",
+    "expected": "C8",
+    "detected": true,
+    "failing": [
+      "C8"
+    ],
+    "vectors": 62,
+    "exit_code": 1
+  }
+]

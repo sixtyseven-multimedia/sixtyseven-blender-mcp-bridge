@@ -1,0 +1,26 @@
+{
+  "reference": "aca3810",
+  "added": [
+    "blender_measure"
+  ],
+  "changed": {
+    "blender_analyze_geometry": [
+      "description",
+      "inputSchema.properties.checks"
+    ]
+  },
+  "profiles": {
+    "on": {
+      "tools": 43,
+      "bytes": 88496,
+      "sha256": "2fef9b9370584e850b8b7d04baf5dea8ee32c07e7b7c22b7c76a0cb9b610a821",
+      "skillTestDigest": "7e1c0d6843ed9c980470c211bc7092f772eaee8ae4910e6889eb0045e409b373"
+    },
+    "off": {
+      "tools": 42,
+      "bytes": 83749,
+      "sha256": "1804e2dfa558510a77a1dc8a1d64df4529200b97868ff4df0947cd10049ed136",
+      "skillTestDigest": "0e10585aa0d7cf59d2c8f34e91ddd485db629ac2e3b9df69e433a16e963b6579"
+    }
+  }
+}

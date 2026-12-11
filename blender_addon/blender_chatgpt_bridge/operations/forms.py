@@ -2,11 +2,9 @@
 import hashlib,json,math
 from . import mesh
 from ..protocol import BridgeError
-from ..revision import MODIFIER_TYPES, evaluation_revision
+from ..geometry_common import evaluated_mesh
 
-# Evaluated-geometry growth budget (estimated output elements) and exact-Boolean input budget per operand.
 # The Boolean figures come from measured exact-solver time (about 7 s for 32k-face operands on one thread).
-EVALUATION_GROWTH=4_194_304
 BOOLEAN_FACES=40_000
 BOOLEAN_VERTICES=80_000
 
@@ -30,59 +28,11 @@ def sweep_custom_profile(a,c):
     if a['caps']: faces.extend([list(range(n-1,-1,-1)),list(range(len(vertices)-n,len(vertices)))])
     return mesh.create_mesh(dict(name=a['name'],vertices=vertices,faces=faces,edges=[],location=a['location'],shading='smooth'),c)
 
-def _preflight(obj):
-    # Bound growth before asking Blender to evaluate any admitted modifier.
-    mesh._bounds(obj.data)
-    if obj.data.shape_keys or len(obj.constraints) or obj.animation_data:
-        mesh._fail("Animated/constrained/shape-key evaluation unsupported.")
-    active = [modifier for modifier in obj.modifiers if modifier.show_viewport]
-    if any(mod.type not in MODIFIER_TYPES or (mod.type == "SOLIDIFY" and mod.solidify_mode != "EXTRUDE")
-           for mod in active):
-        # Keep the historical error for inputs already refused by the previous evaluator.
-        mesh._fail("Only base meshes or one simple Solidify modifier supported.")
-    if len(active) > 4:
-        raise BridgeError("GEOMETRY_REJECTED", "Modifier stack is outside the evaluation allowlist.", status=409)
-    base = obj.data
-    if len(active) == 1 and active[0].type == "SOLIDIFY" and active[0].solidify_mode == "EXTRUDE":
-        if len(base.vertices) > 1_200_000 or len(base.edges) > 3_600_000 or len(base.polygons) > 1_200_000:
-            mesh._fail("Solidify input exceeds budget.")
-        return
-
-    growth = max(len(base.vertices), len(base.edges), len(base.loops), 1)
-    for modifier in active:
-        if modifier.type == "MIRROR":
-            growth *= 2 ** sum(modifier.use_axis)
-        elif modifier.type == "SUBSURF":
-            # Limit-surface evaluation is superlinear around high-valence poles (a UV sphere with 64k corners took about 6 s,
-            # one with 400k corners about 150 s, measured), so it keeps a much smaller budget than plain subdivision.
-            if modifier.levels > 6 or modifier.use_limit_surface and len(base.loops) > 32_768:
-                raise BridgeError("BUDGET_EXCEEDED", "Subdivision exceeds evaluation budget.", status=409)
-            growth *= 4 ** modifier.levels
-        elif modifier.type == "SOLIDIFY":
-            growth *= 8
-        elif modifier.type == "BEVEL":
-            growth *= 8 * (modifier.segments + 1) ** 2
-        if growth > EVALUATION_GROWTH:
-            raise BridgeError("BUDGET_EXCEEDED", "Estimated modifier growth exceeds evaluation budget.", status=409)
-
-
-def _evaluated(obj):
-    _preflight(obj)
-    bpy = mesh._bpy()
-    bpy.context.view_layer.update()
-    own, revision = evaluation_revision(obj, bpy.context.scene)
-    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    data = evaluated.to_mesh()
-    if data is None:
-        mesh._fail("Evaluation yielded no mesh.")
-    return evaluated, data, own, revision
-
-
 def _revision(obj,d):
     return hashlib.sha256(json.dumps([mesh._snapshot(d)[0],[list(r) for r in obj.matrix_world]],allow_nan=False).encode()).hexdigest()
 
 def evaluate_mesh(a,c):
-    obj=mesh._source(a['name']); e,d,own,evaluation=_evaluated(obj)
+    obj=mesh._source(a['name']); e,d,own,evaluation=evaluated_mesh(obj)
     try:
         _,v,ed,f,s=mesh._snapshot(d); values={'vertices':v,'edges':ed,'faces':f}[a['domain']]; start=a['offset']
         if start>len(values): mesh._fail('Offset exceeds element count.')
@@ -106,14 +56,26 @@ def analyze_geometry(a,c):
     evaluated = None
     data = obj.data
     revisions = {}
+    checks = a.get("checks")
+    if checks:
+        from .geometry_checks import analyze_checks, check_mesh_budget
+        check_mesh_budget(data)
     if a["evaluated"]:
-        evaluated, data, own, evaluation = _evaluated(obj)
+        evaluated, data, own, evaluation = evaluated_mesh(obj)
         revisions = dict(object_revision=own, evaluation_revision=evaluation)
     try:
-        return dict(name=obj.name, revision=_revision(obj, data),
+        if checks and evaluated is not None:
+            check_mesh_budget(data)
+        result = dict(name=obj.name, revision=_revision(obj, data),
                     revision_kind="evaluated_mesh_world_bound_v1" if evaluated else "base_mesh_world_bound_v1",
                     geometry="evaluated_mesh" if evaluated else "base_mesh",
                     coordinate_space="object_local", **revisions, **_diagnostic(data))
+        if checks:
+            from ..revision import mesh_revision
+            result["mesh_revision"] = mesh_revision(data)
+            result["findings"] = analyze_checks(data, checks, result["mesh_revision"])
+            result["self_intersections_checked"] = any(check["type"] == "self_intersections" for check in checks)
+        return result
     finally:
         if evaluated is not None:
             evaluated.to_mesh_clear()
@@ -130,7 +92,7 @@ def boolean(a,c):
     tmp=None; data=None
     try:
         tmp=bpy.data.objects.new('Bridge Boolean Temporary',src.data); bpy.context.scene.collection.objects.link(tmp);tmp.matrix_world=src.matrix_world.copy()
-        mod=tmp.modifiers.new('Bridge Exact','BOOLEAN');mod.operation=a['operation'].upper();mod.solver='EXACT';mod.object=cutter
+        mod=tmp.modifiers.new('Bridge Exact','BOOLEAN');mod.operation=a['operation'].upper();mod.solver=a.get('solver', 'EXACT');mod.object=cutter
         bpy.context.view_layer.update(); data=bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         mesh._check_geometry(data)
         if not _diagnostic(data)['closed_oriented']: mesh._fail('Boolean result is not closed and oriented.')

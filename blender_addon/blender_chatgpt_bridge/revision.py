@@ -16,7 +16,7 @@ TRANSIENT_ATTRIBUTES = {
     ".select_vert", ".select_edge", ".select_poly", ".hide_vert", ".hide_edge", ".hide_poly",
     ".pn_vert", ".pn_edge", ".pn_poly",
 }
-MODIFIER_TYPES = {"BEVEL", "SUBSURF", "SOLIDIFY", "MIRROR"}
+MODIFIER_TYPES = {"BEVEL", "SUBSURF", "SOLIDIFY", "MIRROR", "WEIGHTED_NORMAL", "ARRAY", "WELD", "TRIANGULATE"}
 MAX_DIGEST_BYTES = 1024 * 1024 * 1024
 MAX_ATTRIBUTES = 128
 
@@ -173,6 +173,13 @@ def object_revision(obj):
     digest.add([(_id(slot.material), slot.link) for slot in obj.material_slots])
     digest.add([(group.index, group.name) for group in obj.vertex_groups])
     _stack(digest, obj)
+    return digest.hex()
+
+
+def base_geometry_revision(obj):
+    """Fingerprint a base snapshot when the modifier stack cannot be fingerprinted."""
+    digest = _Digest("base-geometry/v1")
+    digest.add((mesh_revision(obj.data), obj.matrix_world))
     return digest.hex()
 
 

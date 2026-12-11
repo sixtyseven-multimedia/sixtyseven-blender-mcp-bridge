@@ -1,7 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { Readable, Writable } from "node:stream";
-import type { z } from "zod";
+import { z } from "zod";
+import { normalizeObjectSchema } from "@modelcontextprotocol/sdk/server/zod-compat.js";
+import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import type { ToolAnnotations, ToolHandler } from "../tools/common.js";
 
 export interface ToolRegistrar {
@@ -9,6 +11,7 @@ export interface ToolRegistrar {
     title: string;
     description: string;
     inputSchema: z.ZodType<unknown>;
+    structuredInputDiagnostics?: boolean;
     outputSchema: z.ZodType<unknown>;
     annotations: ToolAnnotations;
     _meta?: Record<string, unknown>;
@@ -33,7 +36,18 @@ export const createSdkServer = (version: string, description: string, instructio
   );
   return {
     registerTool: (name, config, handler) => {
-      server.registerTool(name, config, (args, context) => handler(args, { signal: context.signal }));
+      const { structuredInputDiagnostics, ...sdkConfig } = config;
+      if (structuredInputDiagnostics) {
+        // Publish the full schema. Let the tool handler validate the original
+        // arguments so the SDK does not discard its structured diagnostics.
+        const schema = normalizeObjectSchema(config.inputSchema);
+        if (!schema) throw new Error("Structured diagnostics require an object input schema.");
+        const published = toJsonSchemaCompat(schema, {
+          strictUnions: true, pipeStrategy: "input"
+        });
+        sdkConfig.inputSchema = z.looseObject({}).meta(published);
+      }
+      server.registerTool(name, sdkConfig, (args, context) => handler(args, { signal: context.signal }));
     },
     registerPreview: (uri, mimeType, html) => {
       server.registerResource("blender-preview", uri, { mimeType }, (resourceUri) => ({

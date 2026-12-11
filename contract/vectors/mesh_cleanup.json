@@ -1,0 +1,543 @@
+{
+  "tool": "mesh_cleanup",
+  "vectors": [
+    {
+      "id": "mesh_cleanup/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "wire": {
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "retire_source": false,
+        "allow_data_loss": false,
+        "steps": [
+          {
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "space": "object",
+              "combine": "all",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ],
+              "grow": 0,
+              "invert": false
+            },
+            "type": "triangulate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/steps",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "steps"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/steps",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "steps"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": 5,
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "new_name": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "expected_object_revision": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/expected_tag_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "expected_tag_revision": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/expected_selection_digest",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_selection_digest"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "expected_selection_digest": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/retire_source",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "retire_source"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "retire_source": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/allow_data_loss",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "allow_data_loss"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "allow_data_loss": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "zz_unknown": 5,
+        "operation_id": "model-test",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "mesh_cleanup/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test"
+      }
+    },
+    {
+      "id": "mesh_cleanup/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "mesh_cleanup/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "steps": [
+          {
+            "type": "triangulate",
+            "step_id": "x",
+            "selection": {
+              "domain": "faces",
+              "criteria": [
+                {
+                  "by": "everything"
+                }
+              ]
+            }
+          }
+        ],
+        "operation_id": "model-test",
+        "expected_session_id": 5
+      }
+    }
+  ]
+}

@@ -1,4 +1,19 @@
 {
+  "measureRuntimeBudgets": {
+    "bvh_faces_per_object": 250000,
+    "bvh_triangles_per_object": 500000,
+    "request_vertices": 2097152,
+    "request_edges": 6291456,
+    "request_faces": 2097152,
+    "request_corners": 8388608,
+    "pair_faces_combined": 100000,
+    "pair_triangles_combined": 200000,
+    "pair_vertices_or_edges_combined": 400000,
+    "pair_seconds_per_request": 9,
+    "pair_work_units_per_request": 8000000,
+    "warning_seconds": 5,
+    "reference_target_seconds": 10
+  },
   "limits": [
     {"id": "get_scene_summary.max_objects.minimum", "tool": "get_scene_summary", "path": "max_objects", "kind": "minimum", "bound": 1, "accept": "get_scene_summary/limit/get_scene_summary.max_objects.minimum/at", "reject": "get_scene_summary/limit/get_scene_summary.max_objects.minimum/beyond"},
     {"id": "get_scene_summary.max_objects.maximum", "tool": "get_scene_summary", "path": "max_objects", "kind": "maximum", "bound": 5000, "accept": "get_scene_summary/positive/max", "reject": "get_scene_summary/limit/get_scene_summary.max_objects.maximum/beyond"},

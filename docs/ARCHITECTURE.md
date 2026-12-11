@@ -39,3 +39,7 @@ for verified behavior and known limitations.
 ## H8.0 status and preview
 
 The operation-status request reads a bounded session registry from the authenticated HTTP worker without waiting for Blender's GUI timer. Scene rendering and temporary Workbench scenes use the normal main-thread queue. The STDIO catalog exposes preview metadata and its UI without issuing a render during discovery.
+
+## H8-Varianten und Journal
+
+Strikte TypeScript-Schemas und Blender-unabhängige Python-Validatoren prüfen die Aufrufe. Die Geometriearbeit läuft über die Blender-Hauptthread-Queue. Der H8-Variantenpfad ändert eine abgetrennte Mesh-Kopie, validiert sie und verknüpft das neue Objekt erst im Veröffentlichungsschritt. Das Journal erfasst die zur Rücknahme nötigen Blender-Datenblöcke und die Änderungen für die Quittung. Die Rezept- und Attributgrenzen sind in [Modellieren](MODELING.md) dokumentiert.

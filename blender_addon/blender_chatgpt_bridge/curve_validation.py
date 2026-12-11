@@ -36,11 +36,29 @@ def validate_curve_args(op, a):
     if op=='get_curve':
         _allowed(a,{'name'}); return {'name':_name(a.get('name'))}
     if op=='loft_profiles':
-        _allowed(a,{'name','profiles','closed','shading','location'})
+        _allowed(a,{'name','profiles','closed','shading','location','caps','resample','alignment','interpolation'})
         profiles=[[_vec3(p,'point') for p in seq(row,2,1024)] for row in seq(a.get('profiles'),2,2048)]
         closed=_bool(a.get('closed'),False); n=len(profiles[0])
-        if any(len(row)!=n for row in profiles) or (closed and n<3): fail('Profiles require equal point counts (closed: >=3).')
-        return dict(name=name(a.get('name')),profiles=profiles,closed=closed,shading=enum(a.get('shading','smooth'),{'flat','smooth'}),location=_vec3(a.get('location'),'location',[0,0,0]))
+        extension = {"caps", "resample", "alignment", "interpolation"} & a.keys()
+        if any(a[field] is None for field in extension):
+            fail("Loft extension fields must not be null.")
+        if "resample" not in a and any(len(row) != n for row in profiles):
+            fail("Profiles require equal point counts without resampling.")
+        if closed and any(len(row) < 3 for row in profiles):
+            fail("Closed profiles require at least three points.")
+        result = dict(name=name(a.get("name")), profiles=profiles, closed=closed,
+                      shading=enum(a.get("shading", "smooth"), {"flat", "smooth"}),
+                      location=_vec3(a.get("location"), "location", [0, 0, 0]))
+        if not extension:
+            return result
+        caps = _bool(a.get("caps"), False)
+        if caps and not closed:
+            fail("Loft caps require closed profiles.")
+        result.update(caps=caps, alignment=enum(a.get("alignment", "as_given"), {"as_given", "nearest"}),
+                      interpolation=enum(a.get("interpolation", "linear"), {"linear", "smooth"}))
+        if "resample" in a:
+            result["resample"] = _int(a["resample"], "resample", 3 if closed else 2, 1024)
+        return result
     base={'name','new_name','expected_revision'}
     rev=a.get('expected_revision')
     if not isinstance(rev,str) or not re.fullmatch('[0-9a-f]{64}',rev): fail('Invalid revision.')

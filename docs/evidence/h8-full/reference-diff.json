@@ -1,0 +1,205 @@
+{
+  "base": "9a40ef5",
+  "records": {
+    "on": {
+      "before": 43,
+      "after": 54,
+      "identical": 39,
+      "added": [
+        "blender_select_elements",
+        "blender_tag_elements",
+        "blender_create_solid",
+        "blender_organize_objects",
+        "blender_create_sweep",
+        "blender_mesh_deform",
+        "blender_mesh_construct",
+        "blender_mesh_cleanup",
+        "blender_manage_modifiers",
+        "blender_mesh_bevel",
+        "blender_apply_transform"
+      ],
+      "changes": [
+        {
+          "tool": "blender_get_object",
+          "added": [
+            "modifiers"
+          ],
+          "sharedChanges": []
+        },
+        {
+          "tool": "blender_add_modifier",
+          "added": [
+            "offset_type",
+            "width_pct",
+            "affect",
+            "angle_limit_deg",
+            "profile_shape",
+            "profile_points",
+            "clamp_overlap",
+            "loop_slide",
+            "miter_outer",
+            "miter_inner",
+            "spread",
+            "intersection_method",
+            "harden_normals",
+            "face_strength",
+            "material_slot",
+            "mark_sharp",
+            "use_creases",
+            "boundary_smooth",
+            "even_offset",
+            "fill_rim",
+            "thickness_clamp",
+            "material_offset",
+            "rim_material_offset",
+            "count",
+            "relative_offset",
+            "constant_offset",
+            "weld_mode",
+            "quad_method",
+            "ngon_method",
+            "min_vertices",
+            "keep_custom_normals",
+            "operand_name",
+            "operation",
+            "solver",
+            "mode",
+            "weight",
+            "threshold",
+            "keep_sharp",
+            "face_influence",
+            "bisect_axis",
+            "flip_axis",
+            "clipping"
+          ],
+          "sharedChanges": [
+            "modifier_type",
+            "merge",
+            "merge_threshold"
+          ]
+        },
+        {
+          "tool": "blender_loft_profiles",
+          "added": [
+            "caps",
+            "resample",
+            "alignment",
+            "interpolation"
+          ],
+          "sharedChanges": []
+        },
+        {
+          "tool": "blender_boolean",
+          "added": [
+            "solver"
+          ],
+          "sharedChanges": []
+        }
+      ],
+      "oldBytes": 88496,
+      "newBytes": 178013,
+      "oldSha256": "2fef9b9370584e850b8b7d04baf5dea8ee32c07e7b7c22b7c76a0cb9b610a821",
+      "newSha256": "47dd5fe7b95114d7373ebb0d0c2029eff0512aad03c0aebc8f0c021ee5844216"
+    },
+    "off": {
+      "before": 42,
+      "after": 53,
+      "identical": 38,
+      "added": [
+        "blender_select_elements",
+        "blender_tag_elements",
+        "blender_create_solid",
+        "blender_organize_objects",
+        "blender_create_sweep",
+        "blender_mesh_deform",
+        "blender_mesh_construct",
+        "blender_mesh_cleanup",
+        "blender_manage_modifiers",
+        "blender_mesh_bevel",
+        "blender_apply_transform"
+      ],
+      "changes": [
+        {
+          "tool": "blender_get_object",
+          "added": [
+            "modifiers"
+          ],
+          "sharedChanges": []
+        },
+        {
+          "tool": "blender_add_modifier",
+          "added": [
+            "offset_type",
+            "width_pct",
+            "affect",
+            "angle_limit_deg",
+            "profile_shape",
+            "profile_points",
+            "clamp_overlap",
+            "loop_slide",
+            "miter_outer",
+            "miter_inner",
+            "spread",
+            "intersection_method",
+            "harden_normals",
+            "face_strength",
+            "material_slot",
+            "mark_sharp",
+            "use_creases",
+            "boundary_smooth",
+            "even_offset",
+            "fill_rim",
+            "thickness_clamp",
+            "material_offset",
+            "rim_material_offset",
+            "count",
+            "relative_offset",
+            "constant_offset",
+            "weld_mode",
+            "quad_method",
+            "ngon_method",
+            "min_vertices",
+            "keep_custom_normals",
+            "operand_name",
+            "operation",
+            "solver",
+            "mode",
+            "weight",
+            "threshold",
+            "keep_sharp",
+            "face_influence",
+            "bisect_axis",
+            "flip_axis",
+            "clipping"
+          ],
+          "sharedChanges": [
+            "modifier_type",
+            "merge",
+            "merge_threshold"
+          ]
+        },
+        {
+          "tool": "blender_loft_profiles",
+          "added": [
+            "caps",
+            "resample",
+            "alignment",
+            "interpolation"
+          ],
+          "sharedChanges": []
+        },
+        {
+          "tool": "blender_boolean",
+          "added": [
+            "solver"
+          ],
+          "sharedChanges": []
+        }
+      ],
+      "oldBytes": 83749,
+      "newBytes": 173266,
+      "oldSha256": "1804e2dfa558510a77a1dc8a1d64df4529200b97868ff4df0947cd10049ed136",
+      "newSha256": "d7cd093bf0ee6237e8bad076e97852df138214aa667909bbc88c88dea9c5040b"
+    }
+  }
+}

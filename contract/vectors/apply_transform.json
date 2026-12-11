@@ -1,0 +1,396 @@
+{
+  "tool": "apply_transform",
+  "vectors": [
+    {
+      "id": "apply_transform/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      },
+      "wire": {
+        "name": "A",
+        "retire_source": false,
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_location": false,
+        "apply_rotation": false,
+        "apply_scale": true,
+        "origin_mode": "keep",
+        "write_mode": "new_object"
+      }
+    },
+    {
+      "id": "apply_transform/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": 5,
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": 5,
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/required/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": 5,
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/required/expected_object_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "expected_object_revision"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": 5,
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/required/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": 5,
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/required/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "apply_scale": true,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "new_name": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/apply_location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "apply_location"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "apply_location": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/apply_rotation",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "apply_rotation"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "apply_rotation": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/apply_scale",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "apply_scale"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/origin_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "origin_mode"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "origin_mode": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/origin_point",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "origin_point"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "origin_point": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/write_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "write_mode"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "write_mode": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "zz_unknown": 5,
+        "retire_source": false
+      }
+    },
+    {
+      "id": "apply_transform/type/retire_source",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "apply_transform/positive/min",
+      "changed": [
+        "retire_source"
+      ],
+      "args": {
+        "name": "A",
+        "expected_mesh_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+        "expected_object_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+        "operation_id": "apply-a",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "apply_scale": true,
+        "retire_source": 5
+      }
+    }
+  ]
+}

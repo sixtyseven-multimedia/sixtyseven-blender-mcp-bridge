@@ -1,0 +1,3 @@
+DETECTED direction loses edge sign symmetry
+DETECTED count guard removed
+DETECTED source visibility rollback lost

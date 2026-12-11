@@ -26,7 +26,7 @@ describe("bridge isolation, in-memory MCP transport", () => {
   });
 
   it("positive control: a valid call per tool produces exactly one bridge request", async () => {
-    expect(oneValidPerTool).toHaveLength(39);
+    expect(oneValidPerTool).toHaveLength(51);
     for (const vector of oneValidPerTool) {
       const seen = await session.call(vector.tool, vector.args);
       expect([vector.id, seen.requestCount, seen.operation]).toEqual([vector.id, 1, vector.tool]);
@@ -46,6 +46,14 @@ describe("bridge isolation, in-memory MCP transport", () => {
     const seen = await session.call("get_object", {});
     expect(seen).toMatchObject({ isError: true, hasStructuredContent: false, reached: false });
     expect(seen.text).toMatch(/^MCP error -32602: Input validation error: Invalid arguments for tool blender_get_object/);
+  });
+
+  it("returns geometry diagnostics without reaching Blender", async () => {
+    const seen = await session.call("measure", { queries: [{ id: "q", type: "raycas" }] });
+    expect(seen).toMatchObject({ isError: true, hasStructuredContent: true, reached: false });
+    expect(seen.structuredContent).toMatchObject({ error: {
+      code: "VALIDATION_ERROR", details: { issues: [{ path: ["queries", 0, "type"], closest: "raycast" }] }
+    } });
   });
 
   it("documents the actual error contract: bridge errors carry structuredContent", async () => {

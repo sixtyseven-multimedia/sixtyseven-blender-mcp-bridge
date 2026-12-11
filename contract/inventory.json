@@ -7,6 +7,273 @@
     "get_status"
   ],
   "tools": {
+    "mesh_bevel": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "selection": "required",
+          "expected_mesh_revision": "required",
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "expected_object_revision": "optional",
+          "expected_tag_revision": "optional",
+          "expected_selection_digest": "optional",
+          "new_name": "optional",
+          "retire_source": {
+            "default": false
+          },
+          "tag_result": "optional",
+          "width": {
+            "default": 0.1
+          },
+          "segments": {
+            "default": 1
+          },
+          "clamp_overlap": {
+            "default": true
+          },
+          "affect": {
+            "default": "edges"
+          },
+          "limit_method": {
+            "default": "none"
+          },
+          "offset_type": "optional",
+          "width_pct": "optional",
+          "angle_limit_deg": "optional",
+          "profile_shape": "optional",
+          "profile_points": "optional",
+          "loop_slide": "optional",
+          "miter_outer": "optional",
+          "miter_inner": "optional",
+          "spread": "optional",
+          "intersection_method": "optional",
+          "harden_normals": "optional",
+          "face_strength": "optional",
+          "material_slot": "optional",
+          "mark_sharp": "optional"
+        }
+      }
+    },
+    "manage_modifiers": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "actions": "required",
+          "expected_object_revision": "required",
+          "expected_mesh_revision": "optional",
+          "new_name": "optional",
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "retire_source": {
+            "default": false
+          }
+        }
+      }
+    },
+    "mesh_cleanup": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "steps": "required",
+          "expected_mesh_revision": "required",
+          "new_name": "optional",
+          "expected_object_revision": "optional",
+          "expected_tag_revision": "optional",
+          "expected_selection_digest": "optional",
+          "retire_source": {
+            "default": false
+          },
+          "allow_data_loss": {
+            "default": false
+          },
+          "operation_id": "required",
+          "expected_session_id": "required"
+        }
+      }
+    },
+    "mesh_construct": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "steps": "required",
+          "expected_mesh_revision": "required",
+          "new_name": "optional",
+          "expected_object_revision": "optional",
+          "expected_tag_revision": "optional",
+          "expected_selection_digest": "optional",
+          "retire_source": {
+            "default": false
+          },
+          "operation_id": "required",
+          "expected_session_id": "required"
+        }
+      }
+    },
+    "apply_transform": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "expected_mesh_revision": "required",
+          "expected_object_revision": "required",
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "new_name": "optional",
+          "apply_location": {
+            "default": false
+          },
+          "apply_rotation": {
+            "default": false
+          },
+          "apply_scale": {
+            "default": false
+          },
+          "origin_mode": {
+            "default": "keep"
+          },
+          "origin_point": "optional",
+          "write_mode": {
+            "default": "new_object"
+          },
+          "retire_source": {
+            "default": false
+          }
+        }
+      }
+    },
+    "mesh_deform": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "steps": "required",
+          "expected_mesh_revision": "required",
+          "new_name": "optional",
+          "expected_object_revision": "optional",
+          "expected_tag_revision": "optional",
+          "expected_selection_digest": "optional",
+          "retire_source": {
+            "default": false
+          },
+          "operation_id": "required",
+          "expected_session_id": "required"
+        }
+      }
+    },
+    "create_sweep": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "path": "required",
+          "profile": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "shading": {
+            "default": "smooth"
+          },
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "max_chord_error": {
+            "default": 0.001
+          },
+          "closed": {
+            "default": false
+          },
+          "caps": "optional",
+          "join": {
+            "default": "miter"
+          },
+          "round_radius": "optional",
+          "miter_limit": {
+            "default": 4
+          },
+          "stations": "optional",
+          "up": "optional"
+        }
+      }
+    },
+    "organize_objects": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "operation_id": "required",
+          "expected_session_id": "required"
+        }
+      }
+    },
+    "create_solid": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "solid": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "shading": {
+            "default": "flat"
+          },
+          "operation_id": "required",
+          "expected_session_id": "required"
+        }
+      }
+    },
+    "tag_elements": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "selection": "required",
+          "tag": "required",
+          "tag_action": "required",
+          "expected_mesh_revision": "required",
+          "expected_tag_revision": "required",
+          "expected_object_revision": "optional",
+          "expected_selection_digest": "optional",
+          "operation_id": "required",
+          "expected_session_id": "required"
+        }
+      }
+    },
+    "select_elements": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "selection": "required",
+          "offset": {
+            "default": 0
+          },
+          "limit": {
+            "default": 4096
+          }
+        }
+      }
+    },
+    "measure": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "queries": "required"
+        }
+      }
+    },
     "get_status": {
       "tag": null,
       "variants": {
@@ -31,6 +298,7 @@
       "tag": null,
       "variants": {
         "_": {
+          "modifiers": "optional",
           "name": "required"
         }
       }
@@ -321,7 +589,23 @@
           },
           "limit_method": {
             "default": "none"
-          }
+          },
+          "offset_type": "optional",
+          "width_pct": "optional",
+          "affect": "optional",
+          "angle_limit_deg": "optional",
+          "profile_shape": "optional",
+          "profile_points": "optional",
+          "clamp_overlap": "optional",
+          "loop_slide": "optional",
+          "miter_outer": "optional",
+          "miter_inner": "optional",
+          "spread": "optional",
+          "intersection_method": "optional",
+          "harden_normals": "optional",
+          "face_strength": "optional",
+          "material_slot": "optional",
+          "mark_sharp": "optional"
         },
         "subdivision_surface": {
           "object_name": "required",
@@ -335,7 +619,9 @@
           },
           "subdivision_type": {
             "default": "catmull_clark"
-          }
+          },
+          "use_creases": "optional",
+          "boundary_smooth": "optional"
         },
         "solidify": {
           "object_name": "required",
@@ -346,7 +632,12 @@
           },
           "offset": {
             "default": 0
-          }
+          },
+          "even_offset": "optional",
+          "fill_rim": "optional",
+          "thickness_clamp": "optional",
+          "material_offset": "optional",
+          "rim_material_offset": "optional"
         },
         "mirror": {
           "object_name": "required",
@@ -365,7 +656,92 @@
           "merge_threshold": {
             "default": 0.001
           },
-          "mirror_object_name": "optional"
+          "mirror_object_name": "optional",
+          "bisect_axis": "optional",
+          "flip_axis": "optional",
+          "clipping": "optional"
+        },
+        "weighted_normal": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "mode": {
+            "default": "face_area"
+          },
+          "weight": {
+            "default": 50
+          },
+          "threshold": {
+            "default": 0.01
+          },
+          "keep_sharp": {
+            "default": true
+          },
+          "face_influence": {
+            "default": false
+          }
+        },
+        "array": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "count": {
+            "default": 2
+          },
+          "relative_offset": {
+            "default": [
+              1,
+              0,
+              0
+            ]
+          },
+          "constant_offset": "optional",
+          "merge": {
+            "default": false
+          },
+          "merge_threshold": {
+            "default": 0.001
+          }
+        },
+        "weld": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "weld_mode": {
+            "default": "all"
+          },
+          "merge_threshold": {
+            "default": 0.001
+          }
+        },
+        "triangulate": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "quad_method": {
+            "default": "shortest_diagonal"
+          },
+          "ngon_method": {
+            "default": "beauty"
+          },
+          "min_vertices": {
+            "default": 4
+          },
+          "keep_custom_normals": {
+            "default": false
+          }
+        },
+        "boolean": {
+          "object_name": "required",
+          "modifier_type": "required",
+          "modifier_name": "optional",
+          "operand_name": "required",
+          "operation": {
+            "default": "difference"
+          },
+          "solver": {
+            "default": "EXACT"
+          }
         }
       }
     },
@@ -624,6 +1000,10 @@
         "_": {
           "name": "required",
           "profiles": "required",
+          "caps": "optional",
+          "resample": "optional",
+          "alignment": "optional",
+          "interpolation": "optional",
           "closed": {
             "default": false
           },
@@ -702,6 +1082,7 @@
       "variants": {
         "_": {
           "name": "required",
+          "checks": "optional",
           "evaluated": {
             "default": false
           }
@@ -712,6 +1093,7 @@
       "tag": null,
       "variants": {
         "_": {
+          "solver": "optional",
           "name": "required",
           "operand_name": "required",
           "new_name": "required",

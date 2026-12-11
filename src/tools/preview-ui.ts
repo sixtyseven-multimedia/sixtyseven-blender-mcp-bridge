@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import { renderPreviewSchema } from "../bridge/schemas.js";
-import { ERROR_CODES, normalizeErrorCode, type ErrorCode } from "../errors.js";
+import { PREVIEW_ERROR_CODES } from "../errors.js";
 import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolRequestContext, type ToolResult } from "./common.js";
 import { renderPreview } from "./render-core.js";
 import { UI_PREVIEW } from "./preview-limits.js";
@@ -47,7 +47,7 @@ const FAILURE_MESSAGES = {
   BRIDGE_UNAVAILABLE: "Blender bridge is unavailable.",
   RESPONSE_TOO_LARGE: "Blender bridge response exceeds the size limit.",
   REQUEST_ID_MISMATCH: "Blender bridge response could not be matched to the request."
-} as const satisfies Record<ErrorCode, string>;
+} as const satisfies Record<(typeof PREVIEW_ERROR_CODES)[number], string>;
 const failureMessageSchema = z.enum([...Object.values(FAILURE_MESSAGES), FORMAT_MESSAGE]);
 const WARNING = "Bridge warnings were withheld.";
 const uuid = z.string().uuid();
@@ -63,7 +63,7 @@ export const previewOutputSchema = z.object({
   result: metadata.optional(),
   warnings: z.array(z.literal(WARNING)).max(1).optional(),
   request_id: uuid.optional(),
-  error: z.object({ code: z.enum(ERROR_CODES), message: failureMessageSchema }).strict().optional()
+  error: z.object({ code: z.enum(PREVIEW_ERROR_CODES), message: failureMessageSchema }).strict().optional()
 }).strict();
 
 export const previewUiTool: ToolDefinition = {
@@ -80,7 +80,7 @@ const requestId = (value: unknown): { request_id?: string } => {
 };
 
 export const previewFailure = (code: unknown, id?: unknown, formatError = false): ToolResult => {
-  const normalized = normalizeErrorCode(code);
+  const normalized = PREVIEW_ERROR_CODES.find(candidate => candidate === code) ?? "INTERNAL_ERROR";
   const message = formatError ? FORMAT_MESSAGE : FAILURE_MESSAGES[normalized];
   return {
     isError: true,

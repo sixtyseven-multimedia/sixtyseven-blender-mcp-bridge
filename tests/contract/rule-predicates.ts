@@ -96,6 +96,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
   "R-EDIT-UNIQUE-SELECTION": { tools: ["edit_mesh"], violated: (a) => hasDuplicates(list(selection(a).indices)) },
   "R-SELECTION-ALL-NO-INDICES": { tools: ["edit_mesh"], violated: (a) => selection(a).mode === "all" && selection(a).indices !== undefined },
   "R-SELECTION-INDICES-REQUIRED": { tools: ["edit_mesh"], violated: (a) => selection(a).mode === "indices" && selection(a).indices === undefined },
+  "R-ADD-MODIFIER-BOOLEAN-OPERAND": { tools: ["add_modifier"], violated: a => a.modifier_type === "boolean" && a.operand_name === undefined },
   "R-UNION-VARIANT-REQUIRED": {
     tools: ["edit_mesh"],
     violated: (a, tool, inventory) => {
@@ -115,12 +116,17 @@ export const PREDICATES: Record<string, RulePredicate> = {
       return consecutiveEqual(co) || (a.cyclic === true && co.length > 1 && sameCoordinate(co[0], co[co.length - 1]));
     }
   },
-  "R-LOFT-EQUAL-ROWS": { tools: ["loft_profiles"], violated: (a) => new Set(list(a.profiles).map((r) => list(r).length)).size > 1 },
+  "R-LOFT-EQUAL-ROWS": { tools: ["loft_profiles"], violated: (a) => a.resample === undefined && new Set(list(a.profiles).map((r) => list(r).length)).size > 1 },
   "R-LOFT-CLOSED-MIN3": { tools: ["loft_profiles"], violated: (a) => a.closed === true && list(a.profiles).length > 0 && list(list(a.profiles)[0]).length < 3 },
   "R-SWEEP-CLOSED-MIN3": { tools: ["sweep_custom_profile"], violated: (a) => a.closed_profile !== false && Array.isArray(a.profile) && a.profile.length < 3 },
   "R-SWEEP-CAPS-NEED-CLOSED": { tools: ["sweep_custom_profile"], violated: (a) => a.caps === true && a.closed_profile === false },
   "R-SWEEP-UNIQUE-PROFILE": { tools: ["sweep_custom_profile"], violated: (a) => hasDuplicates(list(a.profile)) },
   "R-SWEEP-NO-REPEATED-PATH": { tools: ["sweep_custom_profile"], violated: (a) => consecutiveEqual(list(a.path)) },
+  "R-MEASURE-UNIQUE-IDS": {
+    tools: ["measure"],
+    violated: (a) => hasDuplicates(list(a.queries).flatMap(query =>
+      query && typeof query === "object" && !Array.isArray(query) && typeof query.id === "string" ? [query.id] : []))
+  },
   "R-BOOLEAN-DISTINCT": {
     tools: ["boolean"],
     violated: (a) => {

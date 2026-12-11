@@ -1,4 +1,4 @@
-export const ERROR_CODES = [
+export const PREVIEW_ERROR_CODES = [
   "AUTH_REQUIRED",
   "AUTH_INVALID",
   "REQUEST_TOO_LARGE",
@@ -32,6 +32,9 @@ export const ERROR_CODES = [
   "RESPONSE_TOO_LARGE",
   "REQUEST_ID_MISMATCH"
 ] as const;
+
+export const ERROR_CODES = [...PREVIEW_ERROR_CODES, "INVALID_ARGUMENT", "UNSUPPORTED_OBJECT_TYPE",
+  "EVALUATION_UNAVAILABLE"] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

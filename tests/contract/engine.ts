@@ -1,9 +1,20 @@
 // The contract rules C0-C15 as a pure function: facts in, violations out.
+import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import type { Gap, Inventory, Limit, Manifest, PublishedTool, Rule, Spec, Variants, Vector, Golden, Json } from "./data.js";
 import type { Observation } from "./harness.js";
 import { PREDICATES, violatedRules } from "./rule-predicates.js";
+
+const geometryValidationError = z.object({
+  ok: z.literal(false),
+  error: z.object({
+    code: z.literal("VALIDATION_ERROR"),
+    details: z.object({
+      issues: z.array(z.object({ path: z.array(z.union([z.string(), z.number()])), message: z.string() })).min(1)
+    })
+  })
+});
 
 export interface Violation {
   rule: string;
@@ -23,7 +34,7 @@ export interface RuntimeIssue {
  */
 const isRuntimeOnlyIssue = (rule: string, changed: string[], issue: RuntimeIssue): boolean => {
   if (rule.startsWith("R-UNION-FOREIGN-FIELD-")) return issue.code === "unrecognized_keys" && issue.path === "" && isDeepStrictEqual(issue.keys, changed);
-  if (rule === "R-UNION-VARIANT-REQUIRED") return ["invalid_type", "invalid_union"].includes(issue.code) && isDeepStrictEqual([issue.path], changed);
+  if (rule === "R-UNION-VARIANT-REQUIRED" || rule === "R-ADD-MODIFIER-BOOLEAN-OPERAND") return ["invalid_type", "invalid_union"].includes(issue.code) && isDeepStrictEqual([issue.path], changed);
   if (rule === "R-SELECTION-ALL-NO-INDICES") return issue.code === "unrecognized_keys" && issue.path === "selection" && isDeepStrictEqual(issue.keys, ["indices"]);
   if (rule === "R-SELECTION-INDICES-REQUIRED") return issue.code === "invalid_type" && issue.path === "selection.indices";
   return issue.code === "custom";
@@ -270,9 +281,13 @@ export const evaluate = (facts: Facts): Violation[] => {
         if (seen.requestCount !== 1 || seen.operation !== tool)
           add("C6", tool, `${vector.id}: requests=${seen.requestCount} operation=${seen.operation ?? "none"}`);
       } else {
-        // C7 invalid input never reaches the bridge and keeps the SDK error shape
+        // C7 the two H8.1a tools deliver structured validation; other tools retain the SDK error.
+        const structured = tool === "measure" || tool === "analyze_geometry" || tool === "select_elements" || tool === "tag_elements" || tool === "create_solid" || tool === "organize_objects" || tool === "create_sweep" || tool === "mesh_deform" || tool === "apply_transform" || tool === "mesh_construct" || tool === "mesh_cleanup" || tool === "manage_modifiers" || tool === "mesh_bevel";
+        const sdkPrefix = seen.text.startsWith("MCP error -32602");
+        const validShape = structured ? geometryValidationError.safeParse(seen.structuredContent).success :
+          !seen.hasStructuredContent && sdkPrefix;
         if (seen.reached) add("C7", tool, `reached bridge: ${vector.id}`);
-        else if (!seen.isError || seen.hasStructuredContent || !seen.text.startsWith("MCP error -32602"))
+        else if (!seen.isError || !validShape)
           add("C7", tool, `error shape: ${vector.id}: isError=${seen.isError} structuredContent=${seen.hasStructuredContent} sdkPrefix=${seen.text.startsWith("MCP error -32602")}`);
         if (!seen.reached && publishedAccepts) observedGaps.add(vector.id);
       }

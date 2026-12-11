@@ -1,0 +1,319 @@
+{
+  "tool": "measure",
+  "vectors": [
+    {
+      "id": "measure/positive/batch",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "queries": [
+          {
+            "id": "bounds",
+            "type": "bounds",
+            "targets": [
+              "A"
+            ]
+          },
+          {
+            "id": "distance",
+            "type": "distance",
+            "a": {
+              "point": [
+                0,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "object": "A"
+            }
+          },
+          {
+            "id": "ray",
+            "type": "raycast",
+            "targets": [
+              "A"
+            ],
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "id": "closest",
+            "type": "closest_point",
+            "target": "A",
+            "point": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "intersection",
+            "type": "intersects",
+            "a": "A",
+            "b": "B"
+          },
+          {
+            "id": "stats",
+            "type": "element_stats",
+            "target": "A"
+          }
+        ]
+      },
+      "wire": {
+        "queries": [
+          {
+            "id": "bounds",
+            "type": "bounds",
+            "targets": [
+              "A"
+            ],
+            "geometry": "evaluated",
+            "frame": "world"
+          },
+          {
+            "id": "distance",
+            "type": "distance",
+            "a": {
+              "point": [
+                0,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "object": "A"
+            },
+            "geometry": "evaluated",
+            "tolerance": 0.00001
+          },
+          {
+            "id": "ray",
+            "type": "raycast",
+            "targets": [
+              "A"
+            ],
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              1
+            ],
+            "geometry": "evaluated",
+            "mode": "first",
+            "max_hits": 16
+          },
+          {
+            "id": "closest",
+            "type": "closest_point",
+            "target": "A",
+            "point": [
+              0,
+              0,
+              0
+            ],
+            "geometry": "evaluated"
+          },
+          {
+            "id": "intersection",
+            "type": "intersects",
+            "a": "A",
+            "b": "B",
+            "geometry": "evaluated",
+            "tolerance": 0.00001
+          },
+          {
+            "id": "stats",
+            "type": "element_stats",
+            "target": "A",
+            "geometry": "evaluated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "measure/required/batch",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "measure/positive/batch",
+      "changed": [
+        "queries"
+      ],
+      "args": {}
+    },
+    {
+      "id": "measure/type/batch",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "measure/positive/batch",
+      "changed": [
+        "queries"
+      ],
+      "args": {
+        "queries": {}
+      }
+    },
+    {
+      "id": "measure/unknown/batch",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "measure/positive/batch",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "queries": [
+          {
+            "id": "bounds",
+            "type": "bounds",
+            "targets": [
+              "A"
+            ]
+          },
+          {
+            "id": "distance",
+            "type": "distance",
+            "a": {
+              "point": [
+                0,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "object": "A"
+            }
+          },
+          {
+            "id": "ray",
+            "type": "raycast",
+            "targets": [
+              "A"
+            ],
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "id": "closest",
+            "type": "closest_point",
+            "target": "A",
+            "point": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "intersection",
+            "type": "intersects",
+            "a": "A",
+            "b": "B"
+          },
+          {
+            "id": "stats",
+            "type": "element_stats",
+            "target": "A"
+          }
+        ],
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "measure/rule/R-MEASURE-UNIQUE-IDS",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-MEASURE-UNIQUE-IDS",
+      "base": "measure/positive/batch",
+      "changed": [
+        "queries"
+      ],
+      "args": {
+        "queries": [
+          {
+            "id": "bounds",
+            "type": "bounds",
+            "targets": [
+              "A"
+            ]
+          },
+          {
+            "id": "bounds",
+            "type": "distance",
+            "a": {
+              "point": [
+                0,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "object": "A"
+            }
+          },
+          {
+            "id": "ray",
+            "type": "raycast",
+            "targets": [
+              "A"
+            ],
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "id": "closest",
+            "type": "closest_point",
+            "target": "A",
+            "point": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "intersection",
+            "type": "intersects",
+            "a": "A",
+            "b": "B"
+          },
+          {
+            "id": "stats",
+            "type": "element_stats",
+            "target": "A"
+          }
+        ]
+      }
+    }
+  ]
+}

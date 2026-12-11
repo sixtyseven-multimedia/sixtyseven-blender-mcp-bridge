@@ -85,9 +85,41 @@ describe("preview UI contract over real STDIO", () => {
       expect(h7Inputs.size).toBe(2);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");
       expect(status).toHaveLength(1);
-      expect(tools).toHaveLength(setting === "on" ? 42 : 41);
-      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill"].includes(name))
+      expect(tools).toHaveLength(setting === "on" ? 54 : 53);
+      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel"].includes(name))
         .map((tool) => {
+          if (tool.name === "blender_loft_profiles") {
+            const copy = structuredClone(tool) as typeof ref.tools[number];
+            for (const field of ["caps", "resample", "alignment", "interpolation"]) {
+              expect(copy.inputSchema?.properties?.[field]).toBeDefined();
+              delete copy.inputSchema?.properties?.[field];
+            }
+            return copy;
+          }
+          if (tool.name === "blender_get_object") {
+            const copy = structuredClone(tool) as typeof ref.tools[number] & { description?: string };
+            const old = ref.tools.find(candidate => candidate.name === tool.name) as typeof copy;
+            if (old.description !== undefined) copy.description = old.description;
+            expect(copy.inputSchema?.properties?.modifiers).toBeDefined();
+            delete copy.inputSchema?.properties?.modifiers;
+            return copy;
+          }
+          if (tool.name === "blender_boolean") {
+            const copy = structuredClone(tool) as typeof ref.tools[number] & { description?: string };
+            const old = ref.tools.find(candidate => candidate.name === tool.name) as typeof copy;
+            if (old.description !== undefined) copy.description = old.description;
+            expect(copy.inputSchema?.properties?.solver).toBeDefined();
+            delete copy.inputSchema?.properties?.solver;
+            return copy;
+          }
+          if (tool.name === "blender_analyze_geometry") {
+            const copy = structuredClone(tool) as typeof ref.tools[number] & { description?: string };
+            const old = ref.tools.find(candidate => candidate.name === tool.name) as typeof copy;
+            if (old.description !== undefined) copy.description = old.description;
+            expect(copy.inputSchema?.properties?.checks).toBeDefined();
+            delete copy.inputSchema?.properties?.checks;
+            return copy;
+          }
           if (tool.name !== "blender_show_preview" && tool.name !== "blender_render_preview") return tool;
           const copy = structuredClone(tool) as typeof ref.tools[number];
           const properties = copy.inputSchema?.properties;

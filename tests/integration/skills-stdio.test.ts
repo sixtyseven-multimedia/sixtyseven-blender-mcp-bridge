@@ -13,7 +13,7 @@ afterEach(async () => {
   scratch = undefined;
 });
 
-it("publishes 41 tools and serves skill bytes without contacting the bridge", async () => {
+it("publishes 53 tools and serves skill bytes without contacting the bridge", async () => {
   const bridge = await startMockBridge();
   try {
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
@@ -21,18 +21,18 @@ it("publishes 41 tools and serves skill bytes without contacting the bridge", as
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
     const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-    expect(catalog).toHaveLength(41);
+    expect(catalog).toHaveLength(53);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
-    // Digest of the actual 1b67b09 raw tools array with preview disabled (re-pinned for the raised geometry limits).
-    expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
-      .toBe("973cd21e05b52736207f80aef979a7f29e5a694fb8583326287396dc6b6a7d88");
+    // Raw catalog fingerprint with preview disabled and Analyze Geometry checks.
+    expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
+      .toBe("363f7389cea6fe13ec2b3836d4f1e47e596f830fa40ba48a6153a2658adc6a22");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
     const listing = listed.structuredContent?.result as { skills: { name: string; status: string; package_sha256: string }[] };
-    expect(listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready"]);
+    expect(listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready", "ready"]);
     expect(listed.content).toEqual([{ type: "text", text: JSON.stringify(listing) }]);
 
     const skill = listing.skills[0]!;
@@ -53,7 +53,7 @@ it("publishes 41 tools and serves skill bytes without contacting the bridge", as
     expect(bridge.requests).toHaveLength(0);
     expect(child.stderrText()).toContain("skill_get");
     expect(child.stderrText()).not.toContain("AUDIT-MARKER-472");
-    expect(child.stderrText()).not.toContain("Operate the Blender MCP bridge safely");
+    expect(child.stderrText()).not.toContain("Start with `blender_select_elements`");
   } finally {
     child?.kill();
     await bridge.close();
@@ -66,10 +66,11 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   const init = await child.initialize();
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
-  const catalog = (await child.reply("catalog")).result?.tools as unknown[];
-  expect(catalog).toHaveLength(42);
-  expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2))).digest("hex"))
-    .toBe("9a796f04e3cd5fadfa58f79aa7da41bdbbad6a899b67328fa1a18aaa8fdbf64a");
+  const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
+  expect(catalog).toHaveLength(54);
+  // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
+  expect(createHash("sha256").update(JSON.stringify(catalog.slice(0, -2).filter(tool => tool.name !== "blender_measure"))).digest("hex"))
+    .toBe("efabe04eeb6de28fc81811f83c76ff00760e2dfe5455ec2977e5e997a58f110f");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });

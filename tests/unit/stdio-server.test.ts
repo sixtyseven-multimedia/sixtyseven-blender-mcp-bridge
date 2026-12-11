@@ -131,3 +131,28 @@ describe("stdio server on injected streams", () => {
     listen.mockRestore();
   });
 });
+
+describe("tool input diagnostics", () => {
+  const definition = TOOL_DEFINITIONS.find(tool => tool.name === "blender_measure")!;
+  const client = makeClient(recording().logger);
+  const handler = makeToolHandler(definition, client, { commandTimeoutMs: 1000, renderTimeoutMs: 1000 });
+
+  it.each([
+    [{ id: "q", type: "raycas" }, { path: ["queries", 0, "type"], allowed: ["bounds", "distance", "raycast", "closest_point", "intersects", "element_stats"], closest: "raycast" }],
+    [{ id: "q", type: "bounds", targets: ["Cube"], geometry: "xxxxxxxx" }, { path: ["queries", 0, "geometry"], allowed: ["evaluated", "base"] }],
+    [{ id: "q", type: "intersects", a: "A", b: "B", tolerance: 1 }, { path: ["queries", 0, "tolerance"], bounds: { max: 0.1 } }]
+  ])("returns an optional corrective hint for %j", async (query, expected) => {
+    const reply = await handler({ queries: [query] });
+    expect(reply).toMatchObject({
+      isError: true,
+      structuredContent: { ok: false, error: {
+        code: "VALIDATION_ERROR",
+        details: { issues: [expected] }
+      } }
+    });
+    if ("allowed" in expected && !("closest" in expected)) {
+      expect(JSON.stringify(reply)).not.toContain('"closest"');
+    }
+    expect(JSON.stringify(reply)).not.toContain("xxxxxxxx");
+  });
+});

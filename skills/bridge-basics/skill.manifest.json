@@ -1,57 +1,27 @@
 {
   "format": "bridge-skill-package/1",
   "name": "bridge-basics",
-  "version": "0.3.0-draft",
-  "description": "Operate the Blender MCP bridge safely with its typed tools - inspect before writing, pick the right revision value and check its revision_kind, create variants without leaving overlapping leftovers, delete by exact name, handle errors without double execution, and report limits honestly. Use for any task that reads or changes a Blender scene through blender_* tools.",
+  "version": "0.2.0-draft",
+  "description": "Select and inspect Blender mesh elements before changing them, and recover from stale revisions.",
   "license": "MIT",
   "language": "en",
-  "provenance": "original text; no third-party content",
-  "bridge_reference": "1b67b09c5406969c024ceb3d9b82e52d92487fe9",
+  "provenance": "Approved H8 draft bytes from review 496",
+  "bridge_reference": "22683b8efd1a80c2c8e48d1cc2882c90125ea47c",
   "requires": {
     "min_bridge_protocol": "1.1.0",
     "tools": [
-      "blender_add_modifier",
-      "blender_analyze_geometry",
-      "blender_boolean",
-      "blender_convert_to_mesh",
-      "blender_create_mesh",
-      "blender_create_or_update_camera",
-      "blender_create_primitive",
-      "blender_delete_objects",
-      "blender_duplicate_object",
-      "blender_edit_curve",
-      "blender_edit_mesh",
-      "blender_evaluate_mesh",
-      "blender_get_curve",
-      "blender_get_mesh",
-      "blender_get_object",
-      "blender_get_operation_status",
-      "blender_get_scene_summary",
-      "blender_get_status",
-      "blender_loft_profiles",
-      "blender_render_preview",
-      "blender_save_copy",
-      "blender_set_shading",
-      "blender_set_transform",
-      "blender_set_visibility",
-      "blender_sweep_custom_profile",
-      "blender_sweep_profile"
+      "blender_organize_objects",
+      "blender_select_elements",
+      "blender_tag_elements"
     ],
-    "optional_tools": [
-      "blender_show_preview"
-    ],
+    "optional_tools": [],
     "skills": []
   },
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 7001,
-      "sha256": "aa622e13c7166b9da54b9d9dbbf4cf191400c68ac0ca0db3458c1ff94474ff53"
-    },
-    {
-      "path": "references/tool-facts.md",
-      "bytes": 6029,
-      "sha256": "b4bc635747a56b3d78c074caf61f694d68ba3fbbc533f739959f68a8af824296"
+      "bytes": 1242,
+      "sha256": "2d573f4cff68144671127aba0ea7e3cc28b59be46f9535bbd47afbdff839dc35"
     }
   ]
 }

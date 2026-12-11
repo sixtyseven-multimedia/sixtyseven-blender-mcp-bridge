@@ -1,0 +1,114 @@
+{
+  "delete": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "dissolve": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "merge_by_distance": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "merge_to": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "split": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "separate": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 2
+  },
+  "separate_loose": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 3
+  },
+  "triangulate": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "join_triangles": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "recalculate_normals": {
+    "uv_layers": 2,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 3,
+    "parts": 1
+  },
+  "flip_normals": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "shade": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "mark": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "assign_material_slot": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "remove_degenerate": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  },
+  "remove_loose": {
+    "uv_layers": 1,
+    "color_layers": 1,
+    "tag_domain": "POINT",
+    "material_slots": 2,
+    "parts": 1
+  }
+}
