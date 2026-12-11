@@ -15,6 +15,7 @@ MUTANTS = [
     ("M10", "path_sandbox.py", "if not target.is_relative_to(self.root / directory):", "if False:", "test_containment_stages_independently"),
     ("M11", "path_sandbox.py", "if info.st_size > max_bytes:", "if False:", "test_oversize_refused_before_read"),
     ("M12", "texture_headers.py", "header.width * header.height <= MAX_PIXELS", "header.width * header.height <= 2 * MAX_PIXELS", "test_pixel_area_independent_of_edge"),
+    ("M12c", "texture_headers.py", "1 <= header.width <= edge and 1 <= header.height <= edge", "1 <= header.width and 1 <= header.height", "test_edge_length_independent_of_pixel_area"),
     ("M13", "graph_engine.py", "if len(payload) > MAX_PATCH_BYTES:", "if False:", "test_patch_bytes"),
     ("M14", "graph_engine.py", "if not 1 <= len(operations) <= MAX_OPERATIONS:", "if not operations:", "test_operation_count_before_preparation"),
     ("M15", "path_sandbox.py", "if actual != target or not actual.is_relative_to(self.root / directory):", "if actual != target:", "test_containment_stages_independently"),

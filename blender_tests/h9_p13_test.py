@@ -135,7 +135,7 @@ def patch_material(material, ops):
                  expected_revision=before, ops=ops)
 
 
-def render_views():
+def render_views(*, setup_only=False):
     glass = bpy.data.materials["P13 Thin Glass"]
     node = glass.node_tree.nodes["Principled BSDF"]
     if node.inputs.get("Thin Wall") is not None:
@@ -169,6 +169,8 @@ def render_views():
     camera = SCENE.camera
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = 6.7
+    if setup_only:
+        return
     evidence = []
     for label, pos in [("front",(0,-11,0.25)), ("right",(6,-10,3.8)), ("left",(-6.5,-9,4.2))]:
         camera.location = pos
@@ -227,6 +229,66 @@ def emission_comparison():
     return {"on":active,"off":inactive,"neighbor_abs_delta":abs(active["neighbor"]-inactive["neighbor"])}
 
 
+def emission_scatter_followup():
+    from bpy_extras.object_utils import world_to_camera_view
+    import numpy as np
+
+    camera = SCENE.camera
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = 6.7
+    camera.location = (0, -11, 0.25)
+    camera.rotation_euler = (-camera.location).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.view_layer.update()
+    width, height = 320, 190
+    emitter = SCENE.objects["P13 Separate Emitter"]
+    origin = world_to_camera_view(SCENE, camera, emitter.location)
+    x, y = round(origin.x * width), round(origin.y * height)
+    masks = {"emitter": [x-34, y-1, x+34, y+2], "adjacent": [x+38, y+6, x+46, y+10],
+             "distant_control": [x-88, y+36, x-70, y+48]}
+    material = bpy.data.materials["P13 Emission"]
+    node = material.node_tree.nodes["Principled BSDF"]
+    strength = node.inputs["Emission Strength"].default_value
+    before_seed = SCENE.cycles.seed
+    SCENE.render.threads_mode = "FIXED"
+    SCENE.render.threads = 2
+    report = {"masks_xyxy_bottom_left": masks, "width": width, "height": height,
+              "samples": 24, "luminance_basis": "decoded preview RGB weighted 0.2126/0.7152/0.0722",
+              "emission_strength_on": strength, "emission_strength_off": 0, "pairs": []}
+
+    def strength_to(value):
+        patch_material(material.name,[{"op":"set_values","node":node.name,
+                                       "values":[{"socket":"Emission Strength","number":value}]}])
+
+    def capture(seed, state):
+        result = call("render_preview", width=width,height=height,samples=24,format="png",camera_name=camera.name)
+        file = EVIDENCE / f"r4-seed-{seed}-{state}.png"
+        payload = base64.b64decode(result["image_base64"])
+        file.write_bytes(payload)
+        image = bpy.data.images.load(str(file), check_existing=False)
+        try:
+            rgba = np.empty(width*height*4,dtype=np.float32)
+            image.pixels.foreach_get(rgba)
+            lum = rgba.reshape(height,width,4)[:,:,:3] @ np.array([.2126,.7152,.0722])
+            values = {label: float(lum[y0:y1,x0:x1].mean()) for label,(x0,y0,x1,y1) in masks.items()}
+        finally:
+            bpy.data.images.remove(image)
+        return {"image": file.name, "sha256": hashlib.sha256(payload).hexdigest(), "measurements": values}
+
+    try:
+        for seed in (17, 47):
+            SCENE.cycles.seed = seed
+            strength_to(0)
+            off = capture(seed, "off")
+            strength_to(strength)
+            on = capture(seed, "on")
+            report["pairs"].append({"seed": seed, "off": off, "on": on,
+                "delta": {k:on["measurements"][k]-off["measurements"][k] for k in masks}})
+    finally:
+        strength_to(strength)
+        SCENE.cycles.seed = before_seed
+    (EVIDENCE/"r4-emission.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+
+
 def main():
     EVIDENCE.mkdir(exist_ok=True)
     state = build()
@@ -256,4 +318,10 @@ def main():
 
 with tempfile.TemporaryDirectory() as work:
     CONTEXT.temp_dir = work
-    main()
+    if "--r4-only" in sys.argv:
+        EVIDENCE.mkdir(exist_ok=True)
+        build()
+        render_views(setup_only=True)
+        emission_scatter_followup()
+    else:
+        main()

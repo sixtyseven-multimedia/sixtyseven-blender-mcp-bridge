@@ -41,3 +41,33 @@ with tempfile.TemporaryDirectory() as work:
                       "max_bytes": 262144, "uv_test": True}, context)
     assert "statistics" not in result and result["byte_size"] <= 262144 and snapshot() == before
 print("PASS: PNG roles, native cell statistics, JPEG sheet budget and unchanged source datablocks")
+
+
+def assert_primary_error_survives_cleanup():
+    from unittest.mock import patch
+    from blender_chatgpt_bridge.operations import material_preview as preview
+    from blender_chatgpt_bridge.protocol import BridgeError
+
+    original_cleanup = preview.cleanup_scene
+
+    def cleanup_then_fail(*args):
+        original_cleanup(*args)
+        raise BridgeError("RENDER_FAILED", "Injected cleanup fault.", details={"cleanup_failures": 1})
+
+    before = snapshot()
+    primary = BridgeError("BUDGET_EXCEEDED", "Injected render fault.", details={"original": True})
+    with patch.object(preview, "cleanup_scene", cleanup_then_fail):
+        try:
+            with preview.material_scene(bpy, {"material_names": ["metal_brushed"], "width": 64,
+                                               "height": 64, "samples": 1}):
+                raise primary
+        except BridgeError as error:
+            assert error is primary
+            assert error.details == {"original": True, "cleanup_failures": 1}
+        else:
+            raise AssertionError("Primary render failure was swallowed")
+    assert snapshot() == before
+
+
+assert_primary_error_survives_cleanup()
+print("PASS: original render failure remains primary if cleanup also fails")

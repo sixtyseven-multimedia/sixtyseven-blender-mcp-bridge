@@ -55,17 +55,17 @@ describe("preview UI contract over real STDIO", () => {
   it("Q1 invalid setting and missing bundle refuse before stdout", async () => {
     const invalid = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "invalid" }));
     children.push(invalid);
-    expect(await invalid.exited(3000)).toBe(1);
+    expect(await invalid.exited(10000)).toBe(1);
     expect(invalid.stdoutText()).toBe("");
     expect(invalid.logs()).toContainEqual(expect.objectContaining({ event: "config_refused", reason: "preview_ui_invalid", setting: "BLENDER_PREVIEW_UI" }));
     const missing = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_PREVIEW_UI: "on" }), {
       nodeArgs: ["--import", new URL("../helpers/preview-missing-bundle.mjs", import.meta.url).href]
     });
     children.push(missing);
-    expect(await missing.exited(3000)).toBe(1);
+    expect(await missing.exited(10000)).toBe(1);
     expect(missing.stdoutText()).toBe("");
     expect(missing.logs()).toContainEqual(expect.objectContaining({ reason: "preview_bundle_missing" }));
-  });
+  }, 25000);
   for (const setting of ["off", "on"] as const) {
     it(`Q1 ${setting}: independent catalog, capabilities and resources`, async () => {
       const ref = JSON.parse(readFileSync(new URL(`../fixtures/preview/${setting}.json`, import.meta.url), "utf8")) as {

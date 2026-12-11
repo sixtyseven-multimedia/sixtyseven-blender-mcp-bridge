@@ -101,6 +101,18 @@ class RuntimeGuards(unittest.TestCase):
         graph_engine.run_graph_patch(graph, [{"op": "set_node"}] * 128, expected_revision=before)
         self.assertTrue(graph.touched)
 
+    def test_edge_length_independent_of_pixel_area(self):
+        import struct
+        from blender_chatgpt_bridge.texture_headers import enforce_limits, Header
+
+        def png_header(width, height):
+            return b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0) + b"\0" * 4
+
+        self.assertEqual(inspect_header(".png", png_header(8192, 1)).width, 8192)
+        self.assert_code("BUDGET_EXCEEDED", lambda: inspect_header(".png", png_header(8193, 1)))
+        enforce_limits(Header(16384, 1, 3, 32), True)
+        self.assert_code("BUDGET_EXCEEDED", lambda: enforce_limits(Header(1, 16385, 3, 32), True))
+
     def test_pixel_area_independent_of_edge(self):
         def hdr(width, height):
             return f"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y {height} +X {width}\n".encode()

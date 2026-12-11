@@ -3,6 +3,7 @@ from contextlib import contextmanager
 
 from ..graph_codec import graph_revision
 from ..preview_geometry import LIGHTS, geometry, layout
+from ..protocol import BridgeError
 from .graph_editing import BlenderGraph
 from .graph_edit_ops import fail
 
@@ -134,7 +135,15 @@ def material_scene(bpy, args):
         camera.location = (0, -12, 0)
         camera.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
         yield scene, camera
-    finally:
+    except BaseException as original:
+        try:
+            cleanup_scene(bpy.data.scenes, scene, owned)
+        except BridgeError as cleanup:
+            original.add_note(cleanup.message)
+            if isinstance(original, BridgeError):
+                original.details = {**(original.details or {}), **(cleanup.details or {})}
+        raise
+    else:
         cleanup_scene(bpy.data.scenes, scene, owned)
 
 
