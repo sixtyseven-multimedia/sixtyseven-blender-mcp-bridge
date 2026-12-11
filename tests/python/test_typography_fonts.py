@@ -67,3 +67,21 @@ class FontTests(unittest.TestCase):
             candidate = bytearray(valid)
             struct.pack_into(">H", candidate, offset, invalid)
             self.assert_code("FONT_UNSUPPORTED", _names, candidate)
+
+    def test_seeded_malformed_name_records_fail_closed(self):
+        from random import Random
+        from blender_chatgpt_bridge.font_inspection import _names
+
+        random = Random(589)
+        payload = "Demo".encode("utf-16-be")
+        for _ in range(256):
+            platform = random.choice((0, 1, 2, 3, 5))
+            encoding = random.randrange(48)
+            offset = random.randrange(32)
+            record = struct.pack(">9H", 0, 1, 18, platform, encoding, 0x409, 1, len(payload), offset) + payload
+            # A nonzero offset necessarily points beyond the table in this fixture.
+            allowed = {0: range(7), 1: range(33), 2: range(3), 3: {0, 1, 2, 3, 4, 5, 6, 10}}
+            if offset or platform not in allowed or encoding not in allowed[platform]:
+                self.assert_code("FONT_UNSUPPORTED", _names, record)
+            else:
+                self.assertEqual(_names(record), {})
