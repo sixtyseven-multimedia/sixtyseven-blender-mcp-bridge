@@ -34,7 +34,9 @@ class TypographyTests(unittest.TestCase):
         svg = b'\xef\xbb\xbf<svg viewBox="0 0 96 48"><title>Discarded</title><g fill-rule="evenodd"><path id="ignored" d="M0 0 L96 48"/></g></svg>'
         result = preflight(svg)
         self.assertEqual(result.shape_rules, ("evenodd",))
-        self.assertIn(b'width="25.4mm"', result.xml)
+        self.assertAlmostEqual(result.geometry_scale, 90 / 96)
+        self.assertAlmostEqual(result.origin_m[1], .0127)
+        self.assertNotIn(b"viewBox", result.xml)
         self.assertIn(b'd="M0 0 L96 48"', result.xml)
         self.assertNotIn(b"Discarded", result.xml)
         self.assertNotIn(b"ignored", result.xml)

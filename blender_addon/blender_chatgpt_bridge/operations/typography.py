@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from . import mesh
 from ..font_inspection import MAX_FONT_BYTES, inspect_font
@@ -263,7 +264,7 @@ def _guard_join(sources):
             if all(low[axis] < other_high[axis] and other_low[axis] < high[axis] for axis in (0, 1)):
                 _fail("SVG_UNSUPPORTED_ELEMENT", "Overlapping filled shapes require separate objects.")
 
-def _copy_splines(target, sources, factor, rules):
+def _copy_splines(target, sources, factor, origin, rules):
     for obj in sources:
         matrix = obj.matrix_world
         for source in _normalized_splines(obj, rules[obj.name]):
@@ -275,14 +276,14 @@ def _copy_splines(target, sources, factor, rules):
             spline.resolution_u = target.resolution_u
             for point, original in zip(spline.bezier_points, source.bezier_points):
                 point.handle_left_type = point.handle_right_type = "FREE"
-                point.co = (matrix @ original.co) * factor
-                point.handle_left = (matrix @ original.handle_left) * factor
-                point.handle_right = (matrix @ original.handle_right) * factor
+                point.co = (matrix @ original.co) * factor + origin
+                point.handle_left = (matrix @ original.handle_left) * factor + origin
+                point.handle_right = (matrix @ original.handle_right) * factor + origin
                 point.handle_left_type = original.handle_left_type
                 point.handle_right_type = original.handle_right_type
 
 
-def _svg_curve(bpy, name, sources, args, factor, rules):
+def _svg_curve(bpy, name, sources, args, factor, origin, rules):
     data = bpy.data.curves.new(name, "CURVE")
     obj = None
     try:
@@ -292,7 +293,7 @@ def _svg_curve(bpy, name, sources, args, factor, rules):
         data.dimensions = "2D" if True in filled else "3D"
         data.fill_mode = "BOTH" if data.dimensions == "2D" else "FULL"
         _style(data, args)
-        _copy_splines(data, sources, factor, rules)
+        _copy_splines(data, sources, factor, origin, rules)
         obj = bpy.data.objects.new(name, data)
         bpy.context.scene.collection.objects.link(obj)
         obj.location = args["location"]
@@ -313,11 +314,14 @@ def _remove_curve(bpy, obj):
 
 
 def import_svg(args, context):
+    from mathutils import Vector
+
     bpy = mesh._bpy()
     _require_mode(bpy)
     _, snapshot = SafeReadResolver(context.project_root).read(
         args["path"], directory="svg", suffixes={".svg"}, max_bytes=MAX_BYTES)
-    safe = preflight(snapshot, units=args.get("units"), dpi=args["dpi"])
+    prefix = "BridgeSVG" + uuid4().hex[:16] + "-"
+    safe = preflight(snapshot, units=args.get("units"), dpi=args["dpi"], shape_prefix=prefix)
     name = args["name"]
     mesh._name_available(name)
     tracked = {kind: {x.as_pointer() for x in getattr(bpy.data, kind)}
@@ -339,8 +343,9 @@ def import_svg(args, context):
                 if "FINISHED" not in result:
                     _fail("SVG_PARSE_ERROR", "The native SVG importer rejected the sanitized document.")
                 bpy.context.view_layer.update()
-                sources = list(scratch.objects)
-        if len(sources) != safe.paths or any(obj.type != "CURVE" for obj in sources):
+                imported = list(scratch.objects)
+                sources = [scratch.objects.get(f"{prefix}{i}") for i in range(1, safe.paths + 1)]
+        if len(imported) != safe.paths or any(obj is None or obj.type != "CURVE" for obj in sources):
             _fail("SVG_EMPTY", "Native import did not produce every validated SVG shape.")
         if sum(_estimated_points(obj) for obj in sources) > MAX_SEGMENTS * 2:
             _fail("SVG_TOO_COMPLEX", "Native SVG spline count exceeds its limit.")
@@ -349,10 +354,14 @@ def import_svg(args, context):
         low, high = _bounds(sources)
         rules = {obj.name: rule for obj, rule in zip(sources, safe.shape_rules)}
         factor = safe.geometry_scale
+        origin = Vector((*safe.origin_m, 0))
         if "target_width" in args:
             if high[0] <= low[0]:
                 _fail("GEOMETRY_REJECTED", "Cannot fit SVG geometry of zero width.")
             factor = args["target_width"] / (high[0] - low[0])
+            origin *= factor / safe.geometry_scale
+        if not math.isfinite(factor) or any(abs(x) * factor + origin.length > 1e6 for corner in (low, high) for x in corner):
+            _fail("SVG_TOO_COMPLEX", "Scaled SVG geometry is outside the permitted range.")
         if args["join"]:
             _guard_join(sources)
         groups = [sources] if args["join"] else [[source] for source in sources]
@@ -361,7 +370,7 @@ def import_svg(args, context):
             mesh._name_available(new_name)
         summaries = []
         for new_name, group in zip(names, groups):
-            obj = _svg_curve(bpy, new_name, group, args, factor, rules)
+            obj = _svg_curve(bpy, new_name, group, args, factor, origin, rules)
             output.append(obj)
             bpy.context.view_layer.update()
             if args["mode"] == "mesh":

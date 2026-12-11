@@ -88,4 +88,24 @@ with TemporaryDirectory() as root:
     start = time.monotonic()
     stress = dispatch("import_svg", {"name": "Stress", "path": "svg/logo.svg", "join": False}, context)
     print("SVG_STRESS", stress["segments"], time.monotonic() - start)
+    svg.write_text('<svg width="200mm" height="100mm" viewBox="10 20 100 100"><rect x="10" y="20" width="100" height="100"/></svg>', encoding="utf-8")
+    fitted = dispatch("import_svg", {"name": "Viewport", "path": "svg/logo.svg"}, context)
+    low, high = fitted["bounds_m"]
+    assert abs(low[0] - .05) < 1e-5 and abs(high[0] - .15) < 1e-5
+    assert abs(low[1]) < 3e-5 and abs(high[1] - .1) < 3e-5
+    svg.write_text('<svg><rect width="100" height="100"/></svg>', encoding="utf-8")
+    before = inventory()
+    for _ in range(50):
+        dispatch("import_svg", {"name": "Repeat", "path": "svg/logo.svg"}, context)
+        typography._remove_curve(bpy, bpy.data.objects["Repeat"])
+    assert inventory() == before
+    for cmd, count, shapes in (("C1 1 2 2 3 2", 749, 4), ("A2 2 0 0 1 3 2", 374, 2)):
+        relative = cmd.lower()
+        paths = '<path fill="none" d="M1 1 ' + (" " + relative) * count + '"/>'
+        svg.write_text(f"<svg>{paths * shapes}</svg>", encoding="utf-8")
+        start = time.monotonic()
+        result = dispatch("import_svg", {"name": f"Worst {cmd[0]}", "path": "svg/logo.svg", "join": False}, context)
+        elapsed = time.monotonic() - start
+        print("SVG_STRESS", cmd[0], result["segments"], elapsed)
+
 print("TYPOGRAPHY_RUNTIME_OK")

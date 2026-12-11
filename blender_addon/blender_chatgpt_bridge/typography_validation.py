@@ -17,12 +17,18 @@ def validate(operation, args):
                "word_spacing", "line_spacing", "shear", "result"} if operation == "create_text"
               else {"path", "target_width", "units", "dpi", "mode", "join"})
     _allowed(args, common | fields)
+    if any(value is None for value in args.values()):
+        raise BridgeError("VALIDATION_ERROR", "Typography fields cannot be null.", status=400)
     result = dict(name=_name(args.get("name")), resolution=_int(args.get("resolution", 8), "resolution", 1, 16),
                   extrude=_number(args.get("extrude", 0), "extrude", 0, 1),
                   bevel_depth=_number(args.get("bevel_depth", 0), "bevel_depth", 0, .5),
                   bevel_resolution=_int(args.get("bevel_resolution", 2), "bevel_resolution", 0, 6),
                   location=_vec3(args.get("location"), "location", [0, 0, 0]))
-    if len(result["name"].encode("utf-8")) > 63 or result["bevel_depth"] > result["extrude"] / 2:
+    try:
+        name_bytes = len(result["name"].encode("utf-8"))
+    except UnicodeError as error:
+        raise BridgeError("VALIDATION_ERROR", "Object name is not valid UTF-8.", status=400) from error
+    if name_bytes > 63 or result["bevel_depth"] > result["extrude"] / 2:
         raise BridgeError("VALIDATION_ERROR", "Name or bevel depth exceeds its limit.", status=400)
     if operation == "create_text":
         body = args.get("text")

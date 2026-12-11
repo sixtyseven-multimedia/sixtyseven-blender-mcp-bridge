@@ -32,6 +32,7 @@ class SafeSVG:
     source_unit: str
     shape_rules: tuple[str, ...]
     geometry_scale: float
+    origin_m: tuple[float, float]
 
 
 def fail(code, message):
@@ -107,32 +108,36 @@ def transform(text):
 
 def viewport(attrs, units, dpi):
     unit = units
-    pixel_per_unit = {"mm": dpi / 25.4, "cm": dpi / 2.54, "m": dpi / .0254, "px": 1}
+    meters = {"mm": .001, "cm": .01, "m": 1, "px": .0254 / dpi}
     dimensions = []
     for key in ("width", "height"):
-        if key not in attrs:
+        dimension = attrs.pop(key, None)
+        if dimension is None:
             dimensions.append(None)
             continue
-        match = re.fullmatch(rf"({NUMBER})(mm|cm|m|px)?", attrs[key])
+        match = re.fullmatch(rf"({NUMBER})(mm|cm|m|px)?", dimension)
         if match is None or value(match[1]) <= 0:
             fail("SVG_PARSE_ERROR", "SVG viewport requires positive supported dimensions.")
         source = match[2] or units or "px"
         unit = unit or source
-        dimensions.append(value(match[1]) * pixel_per_unit[units or source])
-    box = [value(part) for part in tokens(attrs["viewBox"])] if "viewBox" in attrs else None
-    if box is not None and (len(box) != 4 or min(box[2:]) <= 0):
+        dimensions.append(value(match[1]) * meters[units or source])
+    viewport_box = attrs.pop("viewBox", None)
+    if viewport_box is None:
+        return units or "px", meters[units or "px"], (0.0, dimensions[1] or 0.0)
+    box = [value(part) for part in tokens(viewport_box)]
+    if len(box) != 4 or min(box[2:]) <= 0:
         fail("SVG_PARSE_ERROR", "SVG viewBox must have positive dimensions.")
-    if box:
-        dimensions = [size if size is not None else box[axis + 2] * pixel_per_unit[units or "px"]
-                      for axis, size in enumerate(dimensions)]
-    # Blender uses 90 px/in internally. Write physical dimensions instead.
-    for key, dimension in zip(("width", "height"), dimensions):
-        if dimension is not None:
-            attrs[key] = f"{dimension * 25.4 / dpi:.12g}mm"
-    return unit or "px"
+    width, height = (dimension if dimension is not None else box[axis + 2] * meters[units or "px"]
+                     for axis, dimension in enumerate(dimensions))
+    # Default SVG xMidYMid meet, expressed in world meters. Keep the native
+    # importer out of viewport/unit conversion by emitting no viewport attrs.
+    scale = min(width / box[2], height / box[3])
+    x = (width - box[2] * scale) / 2 - box[0] * scale
+    y = (height + box[3] * scale) / 2 + box[1] * scale
+    return unit or "px", scale, (x, y)
 
 
-def preflight(data, *, units=None, dpi=96):
+def preflight(data, *, units=None, dpi=96, shape_prefix=None):
     if len(data) > MAX_BYTES:
         fail("SVG_TOO_COMPLEX", "SVG exceeds the byte limit.")
     try:
@@ -207,8 +212,10 @@ def preflight(data, *, units=None, dpi=96):
                 segments += 8
             if paths > 64 or segments > MAX_SEGMENTS:
                 fail("SVG_TOO_COMPLEX", "SVG path or segment limit exceeded.")
+            if shape_prefix is not None:
+                attrs["id"] = f"{shape_prefix}{paths}"
             attrs["fill-rule"] = rule
-            attrs["fill"] = fill
+            attrs["fill"] = "none" if fill == "none" else "black"
             shape_rules.append(rule)
         if (node.text or "").strip() or any((child.tail or "").strip() for child in node):
             fail("SVG_UNSUPPORTED_ELEMENT", "SVG text content is excluded.")
@@ -222,10 +229,7 @@ def preflight(data, *, units=None, dpi=96):
     sanitized = clean(root, 0, "nonzero", "black")
     if not paths:
         fail("SVG_EMPTY", "SVG contains no geometry.")
-    source_unit = viewport(sanitized.attrib, units, dpi)
+    source_unit, meters_per_unit, origin = viewport(sanitized.attrib, units, dpi)
     sanitized.set("xmlns", NS)
-    # Without a viewBox the importer uses 90 px/in regardless of the viewport.
-    scale = {"mm": .001, "cm": .01, "m": 1, "px": .0254 / dpi}[units or "px"] * 90 / .0254
-    if "viewBox" in sanitized.attrib:
-        scale = 1.0
-    return SafeSVG(ET.tostring(sanitized, encoding="utf-8"), paths, segments, source_unit, tuple(shape_rules), scale)
+    scale = meters_per_unit * 90 / .0254
+    return SafeSVG(ET.tostring(sanitized, encoding="utf-8"), paths, segments, source_unit, tuple(shape_rules), scale, origin)
