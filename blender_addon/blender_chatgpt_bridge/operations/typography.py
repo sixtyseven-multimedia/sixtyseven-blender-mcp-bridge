@@ -66,7 +66,7 @@ def _estimated_points(obj):
     return sum(len(s.bezier_points) for s in obj.data.splines)
 
 
-def _mesh_data(bpy, source):
+def _mesh_data(bpy, source, weld_limit=WELD_METERS):
     import bmesh
 
     data = source.data
@@ -83,7 +83,7 @@ def _mesh_data(bpy, source):
         try:
             bm.from_mesh(result)
             if data.extrude > 0:
-                tolerance = min(WELD_METERS, data.extrude / 10)
+                tolerance = min(weld_limit, data.extrude / 10)
                 bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=tolerance)
                 bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
                 if not bm.faces or any(not edge.is_manifold for edge in bm.edges):
@@ -104,8 +104,26 @@ def _mesh_data(bpy, source):
         raise
 
 
+def _lettering_mesh(bpy, source):
+    if source.type != "FONT" or source.data.bevel_depth <= 0 or source.data.extrude <= 0:
+        return _mesh_data(bpy, source)
+    for tolerance in (WELD_METERS, 1e-6, 3e-7):
+        try:
+            return _mesh_data(bpy, source, tolerance)
+        except BridgeError as error:
+            if error.code not in {"GEOMETRY_REJECTED", "VALIDATION_ERROR"}:
+                raise
+            failure = error
+    raise BridgeError(
+        "GEOMETRY_REJECTED",
+        "This font and bevel do not produce a valid solid. Reduce bevel depth or resolution, "
+        "or convert the unbeveled extrusion and bevel the resulting mesh.",
+        status=409, details={"reason": "lettering_bevel_topology", "geometry_error": failure.message},
+    ) from failure
+
+
 def _create_mesh(bpy, source, name):
-    data = _mesh_data(bpy, source)
+    data = _lettering_mesh(bpy, source)
     try:
         return mesh._publish(data, name, source)
     except Exception:

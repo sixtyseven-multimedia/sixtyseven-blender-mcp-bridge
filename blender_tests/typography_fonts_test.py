@@ -37,6 +37,38 @@ for index, fixture in enumerate(fixtures):
         packed = bpy.data.objects["Editable"].data.font
         assert packed.filepath.startswith("//fonts/embedded-")
         assert hashlib.sha256(packed.packed_file.data).hexdigest() == digest
+        from blender_chatgpt_bridge.operations import typography
+        original = typography._mesh_data
+        attempts = []
+        def reject_then_convert(blender, obj, tolerance):
+            attempts.append(tolerance)
+            if len(attempts) == 1:
+                raise BridgeError("GEOMETRY_REJECTED", "Injected weld rejection", status=409)
+            return original(blender, obj, tolerance)
+        typography._mesh_data = reject_then_convert
+        try:
+            dispatch("create_text", dict(args, name="Retry bevel", bevel_depth=.0005), context)
+            assert attempts == [typography.WELD_METERS, 1e-6]
+        finally:
+            typography._mesh_data = original
+
+        def reject_all(*_):
+            raise BridgeError("GEOMETRY_REJECTED", "Injected bevel rejection", status=409)
+        typography._mesh_data = reject_all
+        try:
+            before = len(bpy.data.meshes), len(bpy.data.fonts)
+            try:
+                dispatch("create_text", dict(args, name="Invalid bevel", bevel_depth=.001), context)
+            except BridgeError as error:
+                assert error.details["reason"] == "lettering_bevel_topology"
+                assert "Reduce bevel depth" in error.message
+            else:
+                raise AssertionError("Invalid bevel published")
+            assert "Invalid bevel" not in bpy.data.objects
+            assert before == (len(bpy.data.meshes), len(bpy.data.fonts))
+        finally:
+            typography._mesh_data = original
+
         missing = dict(args, name="Missing", text="🫨")
         try:
             dispatch("create_text", missing, context)
