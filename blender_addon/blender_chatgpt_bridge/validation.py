@@ -108,7 +108,7 @@ def validate_request_envelope(payload: Any) -> tuple[str, str, dict[str, Any]]:
         raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Protocol major version is not supported.", status=400)
     operation = payload.get("operation")
     if operation == "get_status" and protocol_version is not None and protocol_version != PROTOCOL_VERSION:
-        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.2.0.",
+        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.3.0.",
                           status=400, details={"expected": PROTOCOL_VERSION})
     if operation not in OPERATION_NAMES:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
