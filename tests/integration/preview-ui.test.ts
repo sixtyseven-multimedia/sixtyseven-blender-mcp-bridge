@@ -218,6 +218,16 @@ describe("preview UI contract over real STDIO", () => {
     assertNoPreviewLeak(failure, child.stderrText(), marker);
     expect(failure.structuredContent?.error).toEqual({ code: "RENDER_FAILED", message: "Blender preview rendering failed." });
   });
+  it("explains a modeling preview refused for active modifiers", async () => {
+    const { child } = await start();
+    mode = "modeling-rejected";
+    child.call(1, "blender_show_preview", { width: 768, height: 768, view: "iso", view_mode: "solid", format: "jpeg" });
+    const failure = (await child.reply(1)).result!;
+    expect(failure.structuredContent?.error).toMatchObject({ code: "VALIDATION_ERROR" });
+    expect(JSON.stringify(failure.content)).toContain("Select compatible meshes with focus_names");
+    expect(failure._meta).toBeUndefined();
+    assertNoPreviewLeak(failure, child.stderrText(), marker);
+  });
   it("Q2 timeout and cancellation retain existing semantics without retry", async () => {
     const { child } = await start(); mode = "hang"; await new Promise((r) => setTimeout(r, 20));
     child.call(1, "blender_show_preview");

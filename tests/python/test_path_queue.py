@@ -36,6 +36,20 @@ class PathQueueTests(unittest.TestCase):
             queue.submit("req-2", "get_status", {}, False)
         self.assertEqual(ctx.exception.code, "QUEUE_FULL")
 
+    def test_invalid_result_does_not_stop_later_scene_summary(self) -> None:
+        queue = CommandQueue()
+        invalid = queue.submit("faces", "get_mesh", {}, False)
+        summary = queue.submit("summary", "get_scene_summary", {}, False)
+
+        def dispatch(operation, _args):
+            return {"smooth": object()} if operation == "get_mesh" else {"objects": []}
+
+        self.assertEqual(queue.execute_pending(dispatch), 2)
+        self.assertTrue(invalid.event.is_set())
+        self.assertEqual(invalid.response["error"]["code"], "INTERNAL_ERROR")
+        self.assertTrue(summary.event.is_set())
+        self.assertEqual(summary.response["result"], {"objects": []})
+
     def test_queue_recovers_from_unexpected_operation_error(self) -> None:
         queue = CommandQueue(max_size=3)
 

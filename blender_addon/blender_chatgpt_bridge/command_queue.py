@@ -238,7 +238,18 @@ class CommandQueue:
             self._inflight.pop(job.request_id, None)
             if job.response is not None:
                 job.finished_at = _timestamp()
-                snapshot = self._status_locked(job)
+                try:
+                    snapshot = self._status_locked(job)
+                except (TypeError, ValueError, OverflowError, RecursionError):
+                    # An invalid result must not escape the main-thread timer.
+                    # Writes may already have taken effect, so preserve the recovery block.
+                    if job.mutating:
+                        self._writes_blocked = True
+                    job.set_error(BridgeError(
+                        "ROLLBACK_INCOMPLETE" if job.mutating else "INTERNAL_ERROR",
+                        "Blender operation returned an invalid response.", status=500,
+                    ))
+                    snapshot = self._status_locked(job)
                 if snapshot["recovery"] in BLOCKING_RECOVERY:
                     self._writes_blocked = True
                 self._request_history[job.request_id] = snapshot

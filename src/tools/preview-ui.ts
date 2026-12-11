@@ -100,7 +100,17 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       }
       const outcome = await renderPreview(client, { ...input.data, max_bytes: UI_PREVIEW.maxBytes },
         options.renderTimeoutMs, extra?.signal);
-      if (!outcome.ok) return previewFailure(outcome.error.code, outcome.error.requestId);
+      if (!outcome.ok) {
+        const failure = previewFailure(outcome.error.code, outcome.error.requestId);
+        if (outcome.error.code === "VALIDATION_ERROR" &&
+            outcome.error.message === "Modeling views require base meshes without active modifiers.") {
+          return { ...failure, content: [{ type: "text", text:
+            "VALIDATION_ERROR: Modeling previews require base meshes in Object Mode without shape keys or active modifiers. " +
+            "Select compatible meshes with focus_names, or use scene mode with a camera."
+          }] };
+        }
+        return failure;
+      }
       const bridge = outcome.bridge;
       id = bridge.requestId;
       const raw = z.object({
