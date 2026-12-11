@@ -6,7 +6,7 @@
   "license": "MIT",
   "language": "en",
   "provenance": "Original workflow draft for the Typography and SVG feature review.",
-  "bridge_reference": "ae8fdc09fb4ada5c7291748cfb2e18d9e62d64d2",
+  "bridge_reference": "f9178ca5850cb1b0d31b7c82319dfd96a433ac30",
   "requires": {
     "min_bridge_protocol": "1.3.0",
     "tools": [
