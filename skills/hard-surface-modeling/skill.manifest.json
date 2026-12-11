@@ -1,0 +1,85 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "hard-surface-modeling",
+  "version": "0.1.0-draft",
+  "description": "Professional hard-surface product modeling judgement for any manufactured object: reading references, part decomposition, section-first planning, edge and surface hierarchy, method choice, shading and clay review.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11. Principles paraphrased from public sources, no third-party text copied. See the evidence dossier for sources and licence findings.",
+  "bridge_reference": "ab7bfd132b358ea72d4222182554d0b4aebd640d",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_add_modifier",
+      "blender_analyze_geometry",
+      "blender_create_solid",
+      "blender_create_sweep",
+      "blender_loft_profiles",
+      "blender_manage_modifiers",
+      "blender_measure",
+      "blender_mesh_bevel",
+      "blender_mesh_cleanup",
+      "blender_mesh_construct",
+      "blender_render_preview",
+      "blender_select_elements",
+      "blender_set_shading"
+    ],
+    "optional_tools": [
+      "blender_apply_transform",
+      "blender_boolean",
+      "blender_create_mesh",
+      "blender_duplicate_object",
+      "blender_edit_mesh",
+      "blender_evaluate_mesh",
+      "blender_get_object",
+      "blender_mesh_deform",
+      "blender_organize_objects",
+      "blender_sweep_custom_profile",
+      "blender_sweep_profile",
+      "blender_tag_elements"
+    ],
+    "skills": [
+      "bridge-basics",
+      "precision-and-spatial-planning",
+      "product-design-and-construction",
+      "visual-and-geometry-qa"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 5485,
+      "sha256": "d32fed9cb7e3d3601dae6f03871847860e557fdd83657429bb364ee23f026177"
+    },
+    {
+      "path": "references/case-studies-details.md",
+      "bytes": 7385,
+      "sha256": "448ce8662eb81de61ba92b7c47f59d15c5922de58615c73bda1ec6d5dda363f5"
+    },
+    {
+      "path": "references/case-studies-structure.md",
+      "bytes": 6783,
+      "sha256": "66118c26812f80b24e0c6a9020c2ecdb39246c5f56f7227918dec19d729d743e"
+    },
+    {
+      "path": "references/design-thinking.md",
+      "bytes": 7595,
+      "sha256": "79e0571c84d4ed8ee0c8de281b290dda4cd95a0d9ce1977568b2a1b81b63616f"
+    },
+    {
+      "path": "references/method-selection.md",
+      "bytes": 9765,
+      "sha256": "9c063a42bd9363c4d171cbca9171105cb4392d7fd064cf931bfab577ae669ec4"
+    },
+    {
+      "path": "references/review-and-antipatterns.md",
+      "bytes": 7558,
+      "sha256": "1888fb9befee20b863f54477e34eb02b90788f4cf396b681fd04723b85cc6c99"
+    },
+    {
+      "path": "references/surfaces-edges-shading.md",
+      "bytes": 9411,
+      "sha256": "57ec2e56bb0784f7ac7c79fede3c3480aa633927740706433fad26bb98d2dd9d"
+    }
+  ]
+}
