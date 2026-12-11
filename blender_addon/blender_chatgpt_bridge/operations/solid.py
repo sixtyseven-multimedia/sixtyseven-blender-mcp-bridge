@@ -25,7 +25,7 @@ def publish_modeled_mesh(args, build):
             raise BridgeError("GEOMETRY_REJECTED", "Solid mesh failed Blender validation.", status=409)
         data.update()
         mesh._check_geometry(data)
-        mesh._set_smooth(data, args["shading"])
+        mesh._set_smooth(data, args["shading"] == "smooth")
         obj = bpy.data.objects.new(args["name"], data)
         journal.rollback_with(obj.name, lambda: _discard(bpy.data.objects, obj))
         if obj.name != args["name"]:

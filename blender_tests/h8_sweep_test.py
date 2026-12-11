@@ -54,6 +54,16 @@ profile_curve = dispatch("create_curve", {"name": "Profile", "kind": "poly", "cy
 run("FromProfile", path, {"kind": "curve_object", "name": profile_curve["name"]},
     stations=[{"at": 0, "scale": 1}, {"at": 1, "scale": 2}])
 assert math.isclose(measure("FromProfile"), (4 + 8 + 16) * 5 / 3, abs_tol=1e-5)
+shading_failures = []
+for shading in ("flat", "smooth"):
+    result = run(f"Sweep-{shading}", path, circle, shading=shading)
+    polygons = bpy.data.objects[result["name"]].data.polygons
+    smooth_count = sum(face.use_smooth for face in polygons)
+    print(f"SHADING create_sweep {shading}: {smooth_count}/{len(polygons)} smooth", flush=True)
+    if not polygons or smooth_count != (len(polygons) if shading == "smooth" else 0):
+        shading_failures.append(shading)
+assert not shading_failures, f"Unexpected face shading: {shading_failures}"
+
 before = len(bpy.data.objects), len(bpy.data.meshes)
 try:
     run("Rejected", {"kind": "points", "points": [[0,0,0], [2,0,0], [2,3,0]]}, circle, miter_limit=1)

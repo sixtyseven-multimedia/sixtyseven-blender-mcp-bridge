@@ -46,6 +46,7 @@ describe("skill packages", () => {
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
       "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
+      "1402d89056a6848a290094fd600effb7d20c23b815a7e1515ec72c016c6102d1",
       "c5dfc952378faaf04511a5bb14200d402bc681b19a02ef069ad403cb8014a708",
       "24738205b8721430b735d5c569f3ea5d46c9ef34bb61b48d9b865c5c2538489d",
       "6522d928127898e47fe863c62790d05e0ec6e39ef12c7f69085a1cb6c19135a3"
@@ -67,10 +68,10 @@ describe("skill packages", () => {
     expect(() => planned(source)).toThrow();
   });
 
-  it("keeps all four packages ready without preview and never rereads retrieved bytes", () => {
+  it("keeps all five packages ready without preview and never rereads retrieved bytes", () => {
     const root = fixture();
     const registry = load(root);
-    expect(registry.listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready", "ready"]);
+    expect(registry.listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready", "ready", "ready"]);
     const file = registry.files.get("bridge-basics")?.get("SKILL.md");
     expect(file).toBeDefined();
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");

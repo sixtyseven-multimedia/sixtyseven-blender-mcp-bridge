@@ -19,6 +19,7 @@ const indexPath = join(changedIndex, "index.json");
 const index = parse(indexPath);
 index.packages[0].package_sha256 = "0".repeat(64);
 writeFileSync(indexPath, canonicalJson(index));
+const packageCount = planSkillBuild("skills", "0.1.0", commit, tools).index.packages.length;
 const changedSource = join(scratch, "changed-source");
 cpSync("skills", changedSource, { recursive: true });
 const approvalPath = join(changedSource, "approvals.json");
@@ -47,7 +48,7 @@ const cases = [
       catch (error) { return error.message; }
     },
     (m) => m.planSkillBuild(changedSource, "0.1.0", commit, tools).index.packages.length,
-    "approval mismatch: bridge-basics", 3]
+    "approval mismatch: bridge-basics", packageCount]
 ];
 for (const [label, module, original, replacement, baseline, modified, expected, bad] of cases) {
   assert.equal(baseline(), expected, "baseline " + label);

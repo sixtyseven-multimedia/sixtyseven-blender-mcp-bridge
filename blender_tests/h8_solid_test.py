@@ -18,8 +18,9 @@ context = BridgeContext()
 session = str(uuid4())
 
 
-def build(name, **solid):
-    args = {"name": name, "solid": solid, "operation_id": name.replace(" ", "-"), "expected_session_id": session}
+def build(name, *, shading="flat", **solid):
+    args = {"name": name, "solid": solid, "shading": shading,
+            "operation_id": name.replace(" ", "-"), "expected_session_id": session}
     return dispatch("create_solid", validate_operation_args("create_solid", args), context)
 
 
@@ -65,6 +66,22 @@ result = build("Rounded", kind="rounded_box", size=[4, 3, 2], radius=0.25, segme
 assert result["closed"]
 rounded = dispatch("analyze_geometry", {"name": "Rounded"}, context)
 assert rounded["closed_oriented"] and 21 < rounded["signed_volume"] < 24
+
+shading_failures = []
+for solid in (
+    {"kind": "extrude_outline", "outline": outer, "height": 1},
+    {"kind": "revolve", "profile": [[1, 0], [1, 2]], "segments": 16, "caps": True},
+    {"kind": "rounded_box", "size": [4, 3, 2], "radius": 0.25, "segments": 4},
+):
+    for shading in ("flat", "smooth"):
+        name = f"{solid['kind']}-{shading}"
+        result = build(name, shading=shading, **solid)
+        polygons = bpy.data.objects[result["name"]].data.polygons
+        smooth_count = sum(face.use_smooth for face in polygons)
+        print(f"SHADING create_solid {name}: {smooth_count}/{len(polygons)} smooth", flush=True)
+        if not polygons or smooth_count != (len(polygons) if shading == "smooth" else 0):
+            shading_failures.append(name)
+assert not shading_failures, f"Unexpected face shading: {shading_failures}"
 
 before = len(bpy.data.objects), len(bpy.data.meshes)
 try:
