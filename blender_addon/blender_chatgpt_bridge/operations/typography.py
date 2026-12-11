@@ -85,7 +85,11 @@ def _mesh_data(bpy, source):
                 tolerance = min(WELD_METERS, data.extrude / 10)
                 bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=tolerance)
                 bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-                if not bm.faces or any(not edge.is_manifold for edge in bm.edges) or bm.calc_volume(signed=True) <= 0:
+                if not bm.faces or any(not edge.is_manifold for edge in bm.edges):
+                    _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
+                span = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)]
+                volume = bm.calc_volume(signed=True)
+                if not math.isfinite(volume) or volume <= max(1e-18, math.prod(span)*1e-10):
                     _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
             if len(bm.verts) > MAX_VERTICES:
                 _fail("RESULT_TOO_LARGE", "Typography mesh exceeds its vertex limit.")
@@ -224,9 +228,86 @@ def _inside(point, ring):
                for a, b in zip(ring, ring[1:] + ring[:1])) % 2
 
 
+
+def _flat_svg_ring(spline):
+    points = list(spline.bezier_points)
+    if len(points) < 3 or not spline.use_cyclic_u:
+        _fail("SVG_UNSUPPORTED_ELEMENT", "Filled SVG contours must close and enclose area.")
+    extent = max(max(p.co[i] for p in points) - min(p.co[i] for p in points) for i in (0, 1))
+    tolerance = max(1e-10, extent * 1e-5)
+    ring = [points[0].co.copy()]
+
+    def flatten(a, b, c, d, depth):
+        chord = d - a
+        if chord.length > 0:
+            along = [((p - a).dot(chord) / chord.length_squared) for p in (b, c)]
+            # The entire control hull must stay near the chord, without reversing.
+            if 0 <= along[0] <= along[1] <= 1 and all(
+                (p - a - chord * t).length <= tolerance for p, t in zip((b, c), along)
+            ):
+                ring.append(d.copy())
+                if len(ring) > 16384:
+                    _fail("SVG_TOO_COMPLEX", "Filled SVG exceeds the contour validation budget.")
+                return
+        if depth == 12:
+            _fail("SVG_UNSUPPORTED_ELEMENT", "Could not verify a simple SVG curve at the required tolerance.")
+        ab, bc, cd = (a+b)/2, (b+c)/2, (c+d)/2
+        abc, bcd = (ab+bc)/2, (bc+cd)/2
+        midpoint = (abc+bcd)/2
+        flatten(a, ab, abc, midpoint, depth+1)
+        flatten(midpoint, bcd, cd, d, depth+1)
+
+    for a, b in zip(points, points[1:] + points[:1]):
+        if a.handle_right_type == b.handle_left_type == "VECTOR":
+            ring.append(b.co.copy())
+        else:
+            flatten(a.co, a.handle_right, b.handle_left, b.co, 0)
+    return ring[:-1], tolerance
+
+
+def _check_svg_rings(splines):
+    entries = []
+    for index, spline in enumerate(splines):
+        ring, tolerance = _flat_svg_ring(spline)
+        area = sum(a.x * b.y - a.y * b.x for a, b in zip(ring, ring[1:] + ring[:1]))
+        if abs(area) <= tolerance ** 2:
+            _fail("SVG_UNSUPPORTED_ELEMENT", "Filled SVG contour has no reliable area.")
+        for edge, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):
+            if (a - b).length <= tolerance:
+                _fail("SVG_UNSUPPORTED_ELEMENT", "Filled SVG contour has coincident points.")
+            entries.append((min(a.x,b.x)-tolerance, max(a.x,b.x)+tolerance, index, edge, len(ring), a, b, tolerance))
+            if len(entries) > 32768:
+                _fail("SVG_TOO_COMPLEX", "Filled SVG exceeds the contour validation budget.")
+    active = []
+    comparisons = 0
+    for current in sorted(entries, key=lambda row: row[0]):
+        left, _, contour, edge, count, a, b, tolerance = current
+        active = [row for row in active if row[1] >= left]
+        comparisons += len(active)
+        if comparisons > 300000:
+            _fail("SVG_TOO_COMPLEX", "Filled SVG exceeds the intersection validation budget.")
+        for _, _, other, prior, _, c, d, margin in active:
+            if contour == other and abs(edge-prior) in {1, count-1}:
+                continue
+            if _segments_overlap(a,b,c,d):
+                _fail("SVG_UNSUPPORTED_ELEMENT", "Filled SVG contours intersect or touch.")
+            # Chord separation must exceed the combined cubic approximation error.
+            def distance(p, u, v):
+                direction = v-u
+                t = max(0, min(1, (p-u).dot(direction) / direction.length_squared))
+                return (p-u-direction*t).length
+            if min(distance(a,c,d), distance(b,c,d), distance(c,a,b), distance(d,a,b)) <= tolerance + margin:
+                _fail("SVG_UNSUPPORTED_ELEMENT", "Filled SVG contours approach too closely to verify.")
+        active.append(current)
+
+
+
+
 def _normalized_splines(source, rule):
     """For nonzero, preserve only winding transitions verified on simple linear rings."""
     splines = list(source.data.splines)
+    if source.data.dimensions == "2D":
+        _check_svg_rings(splines)
     if rule != "nonzero" or source.data.dimensions != "2D" or len(splines) == 1:
         return splines
     if sum(len(s.bezier_points) for s in splines) > 256 or any(

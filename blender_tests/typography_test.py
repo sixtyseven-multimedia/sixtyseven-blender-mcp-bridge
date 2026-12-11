@@ -83,6 +83,18 @@ with TemporaryDirectory() as root:
         assert inventory() == before
     finally:
         typography._create_mesh = prior
+    for rule in ("evenodd", "nonzero"):
+        for contour in ("M50 0L79 90L2 35L98 35L21 90Z", "M0 0L100 100L0 100L100 0Z"):
+            svg.write_text(f'<svg><path fill-rule="{rule}" d="{contour}"/></svg>', encoding="utf-8")
+            for mode in ("curves", "mesh"):
+                before = inventory()
+                try:
+                    dispatch("import_svg", {"name":"Invalid", "path":"svg/logo.svg", "mode":mode, "extrude":.005}, context)
+                except BridgeError as error:
+                    assert error.code == "SVG_UNSUPPORTED_ELEMENT", error.code
+                else:
+                    raise AssertionError("Self-intersecting SVG accepted")
+                assert inventory() == before
     commands = " ".join(f"L{i % 100} {i // 100}" for i in range(1499))
     svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg"><g fill="none"><path d="M0 1 {commands}"/><path d="M0 2 {commands}"/></g></svg>', encoding="utf-8")
     start = time.monotonic()
