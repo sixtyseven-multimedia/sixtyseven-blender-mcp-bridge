@@ -31,7 +31,10 @@ def validate(operation, args):
         body = unicodedata.normalize("NFC", body)
         if len(body) > 64:
             raise BridgeError("TEXT_TOO_LONG", "Text exceeds 64 characters.", status=400)
-        result.update(text=body, font=choice(args.get("font", "builtin"), {"builtin"}),
+        font = args.get("font", "builtin")
+        if not isinstance(font, str) or not 1 <= len(font) <= 512:
+            raise BridgeError("FONT_UNSUPPORTED", "Provide builtin or a project font path.", status=400)
+        result.update(text=body, font=font,
                       size=_number(args.get("size", 1), "size", .001, 10),
                       align_x=choice(args.get("align_x", "LEFT"), {"LEFT", "CENTER", "RIGHT"}),
                       align_y=choice(args.get("align_y", "BASELINE"), {"BASELINE", "TOP", "CENTER", "BOTTOM"}),

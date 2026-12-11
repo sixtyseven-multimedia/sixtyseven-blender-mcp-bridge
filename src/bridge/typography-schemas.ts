@@ -17,7 +17,7 @@ export const createText = z.strictObject({
   ...common,
   text: z.string().min(1).max(128).refine(value =>
     [...value.normalize("NFC")].length <= 64 && value.trim().length > 0),
-  font: z.literal("builtin").default("builtin"),
+  font: z.string().min(1).max(512).default("builtin"),
   size: width.default(1),
   fit_width: width.optional(),
   align_x: z.enum(["LEFT", "CENTER", "RIGHT"]).default("LEFT"),

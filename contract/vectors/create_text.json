@@ -34,6 +34,39 @@
       }
     },
     {
+      "id": "create_text/positive/external-font",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "font": "fonts/fixture.otf"
+      },
+      "wire": {
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "resolution": 8,
+        "extrude": 0,
+        "bevel_depth": 0,
+        "bevel_resolution": 2,
+        "font": "fonts/fixture.otf",
+        "size": 1,
+        "align_x": "LEFT",
+        "align_y": "BASELINE",
+        "character_spacing": 1,
+        "word_spacing": 1,
+        "line_spacing": 1,
+        "shear": 0,
+        "result": "mesh",
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67"
+      }
+    },
+    {
       "id": "create_text/required/name",
       "expect": "reject",
       "kind": "field",

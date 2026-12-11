@@ -5,7 +5,7 @@ import { textFromObject, writeAnnotations, type ToolDefinition } from "./common.
 export const typographyTools: ToolDefinition[] = [
   {
     name: "blender_create_text", operation: "create_text", title: "Create lettering",
-    description: "Create editable text or welded mesh lettering. Size, fit width, extrusion and bevel are in meters. Return the new object and revision.",
+    description: "Create editable text or welded mesh lettering. Size, fit width, extrusion and bevel are in meters. Use Bfont or a static TTF/OTF under project fonts. Return the new object and revision.",
     inputSchema: createText, outputSchema: commonOutputSchema,
     annotations: writeAnnotations, readOnly: false, text: result => textFromObject("Lettering created", result)
   },

@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import mesh
+from ..font_inspection import MAX_FONT_BYTES, inspect_font
 from ..path_sandbox import SafeReadResolver
 from ..protocol import BridgeError
 from ..svg_preflight import MAX_BYTES, MAX_SEGMENTS, preflight
@@ -59,7 +60,7 @@ def _revision(obj):
 
 def _estimated_points(obj):
     if obj.type == "FONT":
-        return len(obj.data.body) * 144
+        return max(len(obj.data.body) * 144, obj.get("_bridge_font_point_budget", 0))
     return sum(len(s.bezier_points) for s in obj.data.splines)
 
 
@@ -118,12 +119,41 @@ def _fit(bpy, objects, width):
     return width / (high[0] - low[0])
 
 
-def _font_for_text(_bpy, args, _context):
+def _font_for_text(bpy, args, context):
+    path = args["font"]
+    if path != "builtin":
+        source, snapshot = SafeReadResolver(context.project_root).read(
+            path, directory="fonts", suffixes={".ttf", ".otf"}, max_bytes=MAX_FONT_BYTES)
+        info = inspect_font(snapshot, args["text"], source.suffix)
+        for font in bpy.data.fonts:
+            if font.get("_bridge_font_sha256") != info.sha256 or font.packed_file is None:
+                continue
+            if len(font.packed_file.data) == len(snapshot) and hashlib.sha256(font.packed_file.data).hexdigest() == info.sha256:
+                return font, info.summary(), False, info.point_budget
+        font = None
+        try:
+            with TemporaryDirectory(prefix="bridge-font-", dir=context.temp_dir) as directory:
+                filename = Path(directory) / ("embedded" + source.suffix.lower())
+                filename.write_bytes(snapshot)
+                font = bpy.data.fonts.load(str(filename), check_existing=False)
+                font.use_fake_user = False
+                font.pack()
+                if font.packed_file is None or hashlib.sha256(font.packed_file.data).hexdigest() != info.sha256:
+                    _fail("FONT_UNSUPPORTED", "Could not verify the packed font.")
+                font.filepath = "//fonts/embedded-" + info.sha256[:24] + source.suffix.lower()
+                font["_bridge_font_sha256"] = info.sha256
+            return font, info.summary(), True, info.point_budget
+        except Exception as error:
+            if font is not None:
+                bpy.data.fonts.remove(font)
+            if isinstance(error, (RuntimeError, OSError)):
+                raise BridgeError("FONT_UNSUPPORTED", "Blender could not pack the validated font.", status=409) from error
+            raise
     # Bfont has documented support here for this intentionally conservative repertoire.
     if any(not (0x20 <= ord(c) <= 0x7E or 0xA1 <= ord(c) <= 0xFF or c in "’‘“”–—€")
            for c in args["text"]):
         _fail("GLYPH_MISSING", "Built-in font coverage is limited to the supported character repertoire.")
-    return None, {"kind": "builtin", "name": "Bfont"}
+    return None, {"kind": "builtin", "name": "Bfont"}, False, 0
 
 
 def create_text(args, context):
@@ -132,9 +162,10 @@ def create_text(args, context):
     name = args["name"]
     mesh._name_available(name)
     data = bpy.data.curves.new(name, "FONT")
-    obj = None
+    obj = font = None
+    new_font = success = False
     try:
-        font, font_info = _font_for_text(bpy, args, context)
+        font, font_info, new_font, point_budget = _font_for_text(bpy, args, context)
         if font is not None:
             data.font = font
         data.body = args["text"]
@@ -147,6 +178,7 @@ def create_text(args, context):
         data.shear = args["shear"]
         _style(data, args)
         obj = bpy.data.objects.new(name, data)
+        obj["_bridge_font_point_budget"] = point_budget
         bpy.context.scene.collection.objects.link(obj)
         if "fit_width" in args:
             factor = _fit(bpy, [obj], args["fit_width"])
@@ -157,15 +189,19 @@ def create_text(args, context):
         bpy.context.view_layer.update()
         if args["result"] == "curve":
             obj[STATE] = True
-            return dict(_summary(obj), font=font_info)
+            reply = dict(_summary(obj), font=font_info)
+            success = True
+            return reply
         obj.name = "_Bridge typography source"
         summary = _create_mesh(bpy, obj, name)
         return dict(summary, font=font_info, bounds_m=_bounds([bpy.context.scene.objects[name]]))
     finally:
-        if obj is not None and (args["result"] == "mesh" or not obj.get(STATE)):
+        if obj is not None and (args["result"] == "mesh" or not success):
             bpy.data.objects.remove(obj, do_unlink=True)
         if data.users == 0:
             bpy.data.curves.remove(data)
+        if new_font and not success:
+            bpy.data.fonts.remove(font)
 
 
 

@@ -2782,7 +2782,7 @@
     {
       "name": "blender_create_text",
       "title": "Create lettering",
-      "description": "Create editable text or welded mesh lettering. Size, fit width, extrusion and bevel are in meters. Return the new object and revision.",
+      "description": "Create editable text or welded mesh lettering. Size, fit width, extrusion and bevel are in meters. Use Bfont or a static TTF/OTF under project fonts. Return the new object and revision.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -2839,7 +2839,8 @@
           },
           "font": {
             "type": "string",
-            "const": "builtin",
+            "minLength": 1,
+            "maxLength": 512,
             "default": "builtin"
           },
           "size": {
