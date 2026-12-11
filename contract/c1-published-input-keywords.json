@@ -1,0 +1,8 @@
+{
+  "schemaMaps": ["properties"],
+  "schemaChildren": ["items", "additionalProperties"],
+  "values": [
+    "$schema", "type", "required", "description", "const", "enum", "default", "format", "pattern",
+    "minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum"
+  ]
+}

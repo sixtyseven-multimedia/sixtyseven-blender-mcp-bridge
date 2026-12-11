@@ -306,13 +306,14 @@ export const evaluate = (facts: Facts): Violation[] => {
 
   // C8 gap register, both directions, with a documented runtime-only rule
   const ruleById = new Map(facts.rules.map((r) => [r.id, r]));
-  const registered = new Map(facts.gaps.map((g) => [g.vector, g.rule]));
+  const registered = new Map(facts.gaps.map((g) => [g.vector, g]));
   for (const id of observedGaps) if (!registered.has(id)) add("C8", byId.get(id)!.tool, `unregistered gap: ${id}`);
-  for (const [id, rule] of registered) {
+  for (const [id, { rule, c1Projection }] of registered) {
     const tool = byId.get(id)?.tool ?? id.split("/")[0]!;
     if (!observedGaps.has(id)) add("C8", tool, `stale register entry: ${id}`);
     const known = ruleById.get(rule);
-    if (!known || known.publishable || byId.get(id)?.rule !== rule) add("C8", tool, `bad rule reference: ${id}`);
+    if (!known || (known.publishable && !c1Projection?.trim()) || byId.get(id)?.rule !== rule)
+      add("C8", tool, `bad rule reference: ${id}`);
   }
 
   // C11 golden publication and golden runtime schemas

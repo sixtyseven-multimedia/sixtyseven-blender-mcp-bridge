@@ -53,6 +53,7 @@ export interface Rule {
 export interface Gap {
   vector: string;
   rule: string;
+  c1Projection?: string;
 }
 export interface PublishedTool {
   name: string;

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { normalizeObjectSchema } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import type { ToolAnnotations, ToolHandler } from "../tools/common.js";
+import { publishH8Input } from "./h8-input-projection.js";
 
 export interface ToolRegistrar {
   registerTool(name: string, config: {
@@ -38,14 +39,14 @@ export const createSdkServer = (version: string, description: string, instructio
     registerTool: (name, config, handler) => {
       const { structuredInputDiagnostics, ...sdkConfig } = config;
       if (structuredInputDiagnostics) {
-        // Publish the full schema. Let the tool handler validate the original
-        // arguments so the SDK does not discard its structured diagnostics.
+        // The metadata controls discovery only. Keep the existing loose SDK
+        // parser so the handler validates the original arguments and reports structured issues.
         const schema = normalizeObjectSchema(config.inputSchema);
         if (!schema) throw new Error("Structured diagnostics require an object input schema.");
         const published = toJsonSchemaCompat(schema, {
           strictUnions: true, pipeStrategy: "input"
         });
-        sdkConfig.inputSchema = z.looseObject({}).meta(published);
+        sdkConfig.inputSchema = z.looseObject({}).meta(publishH8Input(name, published));
       }
       server.registerTool(name, sdkConfig, (args, context) => handler(args, { signal: context.signal }));
     },

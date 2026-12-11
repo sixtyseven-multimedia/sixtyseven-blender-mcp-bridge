@@ -1,5 +1,7 @@
 {
   "gaps": [
+    {"vector":"analyze_geometry/negative/checks-unknown","rule":"F-NESTED-UNKNOWN","c1Projection":"A field used by a different checks variant remains visible in the flat public union of fields."},
+    {"vector":"analyze_geometry/negative/checks-thickness-required","rule":"F-NESTED-REQUIRED","c1Projection":"Thickness requires an argument that is optional for other checks; the published description explains the branch requirement."},
     {"vector":"add_modifier/variant-required/boolean.operand_name","rule":"R-ADD-MODIFIER-BOOLEAN-OPERAND"},
     {"vector":"measure/rule/R-MEASURE-UNIQUE-IDS","rule":"R-MEASURE-UNIQUE-IDS"},
     {"vector": "get_object/rule/R-NAME-NULL-BYTE", "rule": "R-NAME-NULL-BYTE"},
