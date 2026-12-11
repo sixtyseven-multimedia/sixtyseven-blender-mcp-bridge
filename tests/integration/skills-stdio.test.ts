@@ -32,7 +32,7 @@ it("publishes 53 tools and serves skill bytes without contacting the bridge", as
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
     const listing = listed.structuredContent?.result as { skills: { name: string; status: string; package_sha256: string }[] };
-    expect(listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready"]);
+    expect(listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready", "ready"]);
     expect(listed.content).toEqual([{ type: "text", text: JSON.stringify(listing) }]);
 
     const skill = listing.skills[0]!;
@@ -53,7 +53,7 @@ it("publishes 53 tools and serves skill bytes without contacting the bridge", as
     expect(bridge.requests).toHaveLength(0);
     expect(child.stderrText()).toContain("skill_get");
     expect(child.stderrText()).not.toContain("AUDIT-MARKER-472");
-    expect(child.stderrText()).not.toContain("Operate the Blender MCP bridge safely");
+    expect(child.stderrText()).not.toContain("Start with `blender_select_elements`");
   } finally {
     child?.kill();
     await bridge.close();

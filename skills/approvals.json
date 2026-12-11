@@ -2,24 +2,31 @@
   "approvals": [
     {
       "name": "bridge-basics",
-      "version": "0.3.0-draft",
-      "package_sha256": "6b001c7f783b9f3be9b556b613494d934573a736344e04fc88580300b265fb81",
+      "version": "0.2.0-draft",
+      "package_sha256": "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
       "approved_by": "owner",
-      "approved_on": "2026-12-06"
+      "approved_on": "2026-12-11"
     },
     {
       "name": "precision-and-spatial-planning",
-      "version": "0.3.0-draft",
-      "package_sha256": "6b63c36987a765ee6a7d241e46d6122ca6e8c070cb6aa772533b232055a56b7a",
+      "version": "0.2.0-draft",
+      "package_sha256": "c5dfc952378faaf04511a5bb14200d402bc681b19a02ef069ad403cb8014a708",
       "approved_by": "owner",
-      "approved_on": "2026-12-06"
+      "approved_on": "2026-12-11"
     },
     {
       "name": "product-design-and-construction",
-      "version": "0.3.0-draft",
-      "package_sha256": "eb8af45eeea4a8d3fa7869ac9b9f061f6136f06b22d8b3713def1ce0c05d51eb",
+      "version": "0.2.0-draft",
+      "package_sha256": "24738205b8721430b735d5c569f3ea5d46c9ef34bb61b48d9b865c5c2538489d",
       "approved_by": "owner",
-      "approved_on": "2026-12-06"
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "visual-and-geometry-qa",
+      "version": "0.3.0-draft",
+      "package_sha256": "6522d928127898e47fe863c62790d05e0ec6e39ef12c7f69085a1cb6c19135a3",
+      "approved_by": "owner",
+      "approved_on": "2026-12-11"
     }
   ]
 }

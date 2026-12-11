@@ -1,31 +1,35 @@
 {
   "format": "bridge-skill-package/1",
   "name": "product-design-and-construction",
-  "version": "0.3.0-draft",
-  "description": "Design a convincing physical product or object before and while modeling it - brief, form hierarchy, proportions, construction logic, part plan, edge treatment, colour and material intent, and staged review. Use when asked to create, redesign or improve an object, device, furniture, appliance or prop, especially when \"looks good\" or \"realistic\" matters.",
+  "version": "0.2.0-draft",
+  "description": "Build and verify mechanical shapes using Blender solids, sweeps and a hard-surface modifier workflow.",
   "license": "MIT",
   "language": "en",
-  "provenance": "original text; no third-party content",
-  "bridge_reference": "1b67b09c5406969c024ceb3d9b82e52d92487fe9",
+  "provenance": "Approved H8 draft bytes from review 496",
+  "bridge_reference": "22683b8efd1a80c2c8e48d1cc2882c90125ea47c",
   "requires": {
     "min_bridge_protocol": "1.1.0",
-    "tools": [],
+    "tools": [
+      "blender_add_modifier",
+      "blender_analyze_geometry",
+      "blender_create_solid",
+      "blender_create_sweep",
+      "blender_get_object",
+      "blender_measure",
+      "blender_mesh_bevel",
+      "blender_mesh_construct",
+      "blender_select_elements"
+    ],
     "optional_tools": [],
     "skills": [
-      "bridge-basics",
-      "precision-and-spatial-planning"
+      "bridge-basics"
     ]
   },
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 5534,
-      "sha256": "d10b07cd4f83bdd890fd7a0e2e52123fe10859cf09bfb94dbdcdb29422b1e819"
-    },
-    {
-      "path": "references/design-review.md",
-      "bytes": 1525,
-      "sha256": "a9b7d20b757f013f0b7ceef104b7f2d0746707b520bd30f25e80063936519b45"
+      "bytes": 1223,
+      "sha256": "6cd08578fd986850246be7a5fbf63da07acd57a99b63f6e895c2033f56a321e7"
     }
   ]
 }

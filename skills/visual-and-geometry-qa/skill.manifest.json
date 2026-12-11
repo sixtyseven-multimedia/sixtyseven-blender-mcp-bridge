@@ -1,0 +1,30 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "visual-and-geometry-qa",
+  "version": "0.3.0-draft",
+  "description": "Verify Blender models using numerical measurements and a visual check with separate limitations.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Approved H8 draft bytes from review 496",
+  "bridge_reference": "22683b8efd1a80c2c8e48d1cc2882c90125ea47c",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_measure",
+      "blender_render_preview",
+      "blender_select_elements"
+    ],
+    "optional_tools": [],
+    "skills": [
+      "bridge-basics"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 826,
+      "sha256": "2158fe3a44945bc333f74c0eaa56cf5a3032098d1091d0b15d88b2bf2479c660"
+    }
+  ]
+}
