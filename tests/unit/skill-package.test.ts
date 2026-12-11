@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { canonicalJson, packageDigest, type Manifest } from "../../src/skill-package/format.js";
 import { assertReleaseSource, planSkillBuild } from "../../src/skill-package/build.js";
@@ -29,9 +29,9 @@ function fixture() {
   const build = planned();
   for (const pkg of build.checked) {
     for (const [path, content] of pkg.files) {
-      const prefix = join(root, pkg.manifest.name);
-      mkdirSync(prefix, { recursive: true });
-      writeFileSync(join(prefix, path), content);
+      const destination = join(root, pkg.manifest.name, path);
+      mkdirSync(dirname(destination), { recursive: true });
+      writeFileSync(destination, content);
     }
   }
   writeFileSync(join(root, "index.json"), canonicalJson(build.index));
