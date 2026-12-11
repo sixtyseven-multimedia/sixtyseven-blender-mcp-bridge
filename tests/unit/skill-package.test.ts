@@ -38,17 +38,25 @@ function fixture() {
   return root;
 }
 const load = (root: string, rules: readonly string[] = []) =>
-  loadSkillRegistry(new Set([...tools].filter((tool) => tool !== "blender_show_preview")), "1.1.0", rules, undefined, root);
+  loadSkillRegistry(new Set([...tools].filter((tool) => tool !== "blender_show_preview")), "1.2.0", rules, undefined, root);
 
 describe("skill packages", () => {
   it("reproduces V-0 and every approved manifest from its checked-in bytes", () => {
     expect(packageDigest(new Map([["SKILL.md", Buffer.from("x\n")], ["skill.manifest.json", Buffer.from("{}\n")]])))
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
+      "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
       "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
+      "710b1a490300278b2ae6a426b5c93df39867eee3f5a835e9943946cc2980b380",
       "1402d89056a6848a290094fd600effb7d20c23b815a7e1515ec72c016c6102d1",
+      "68f59e2b8069d7a69e9110865370ff7a9233e1658072b326ddf4503f5f10b167",
+      "9b1351872b84c793f4801081394f192f8dfdd415e457c78728dba3cc74564969",
+      "6f075a461097ddfe9e68303cd35b0009c236c383bf2556933ef628cdc0b65b65",
       "c5dfc952378faaf04511a5bb14200d402bc681b19a02ef069ad403cb8014a708",
       "24738205b8721430b735d5c569f3ea5d46c9ef34bb61b48d9b865c5c2538489d",
+      "4402eae73458c8ebeccbe05874238b901bc0bc83cd2edd24127bc013bbc030ac",
+      "a185114119003c2e28a5ba00d2008d1b0b6e612eb190f583c4cdf1623a29e6d3",
+      "4c37b7eb0e8582133d5534299ca1b59f120ff2cc3c2747ae0cabeac38d165b0f",
       "6522d928127898e47fe863c62790d05e0ec6e39ef12c7f69085a1cb6c19135a3"
     ]);
     expect(canonicalJson(planned().index)).toBe(canonicalJson(planned().index));
@@ -68,16 +76,16 @@ describe("skill packages", () => {
     expect(() => planned(source)).toThrow();
   });
 
-  it("keeps all five packages ready without preview and never rereads retrieved bytes", () => {
+  it("keeps all thirteen packages ready without preview and never rereads retrieved bytes", () => {
     const root = fixture();
     const registry = load(root);
-    expect(registry.listing.skills.map(({ status }) => status)).toEqual(["ready", "ready", "ready", "ready", "ready"]);
+    expect(registry.listing.skills.map(({ status }) => status)).toEqual(Array(13).fill("ready"));
     const file = registry.files.get("bridge-basics")?.get("SKILL.md");
     expect(file).toBeDefined();
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");
     expect(registry.files.get("bridge-basics")?.get("SKILL.md")).toEqual(file);
-    expect(load(root).listing.skills[0]).toMatchObject({ status: "unavailable", reason: "digest_mismatch" });
-    expect(load(root, ["bridge-basics@0.2.0-draft"]).listing.skills[0]).toMatchObject({ status: "blocked" });
+    expect(load(root).listing.skills.find(({ name }) => name === "bridge-basics")).toMatchObject({ status: "unavailable", reason: "digest_mismatch" });
+    expect(load(root, ["bridge-basics@0.2.0-draft"]).listing.skills.find(({ name }) => name === "bridge-basics")).toMatchObject({ status: "blocked" });
   });
 
   it.each(["missing", "invalid", "duplicate", "oversize"] as const)("reports a globally invalid %s index", (defect) => {
@@ -127,11 +135,11 @@ describe("skill packages", () => {
 
   it("recognizes all revocation match forms and allows unknown entries", () => {
     expect(parseSkillBlocklist("")).toEqual([]);
-    const digest = planned().index.packages[0]!.package_sha256;
+    const digest = planned().index.packages.find(({ name }) => name === "bridge-basics")!.package_sha256;
     expect(parseSkillBlocklist(" unknown , bridge-basics@0.2.0-draft, sha256:" + digest)).toHaveLength(3);
     const root = fixture();
     for (const rule of ["bridge-basics", "bridge-basics@0.2.0-draft", "sha256:" + digest]) {
-      expect(load(root, [rule]).listing.skills[0]?.status).toBe("blocked");
+      expect(load(root, [rule]).listing.skills.find(({ name }) => name === "bridge-basics")?.status).toBe("blocked");
     }
   });
 

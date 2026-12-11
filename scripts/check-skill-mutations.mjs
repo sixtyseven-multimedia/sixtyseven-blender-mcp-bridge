@@ -17,28 +17,28 @@ cpSync("dist/skills", changedIndex, { recursive: true });
 const parse = (path) => JSON.parse(readFileSync(path, "utf8"));
 const indexPath = join(changedIndex, "index.json");
 const index = parse(indexPath);
-index.packages[0].package_sha256 = "0".repeat(64);
+index.packages.find(({ name }) => name === "bridge-basics").package_sha256 = "0".repeat(64);
 writeFileSync(indexPath, canonicalJson(index));
 const packageCount = planSkillBuild("skills", "0.1.0", commit, tools).index.packages.length;
 const changedSource = join(scratch, "changed-source");
 cpSync("skills", changedSource, { recursive: true });
 const approvalPath = join(changedSource, "approvals.json");
 const approvals = parse(approvalPath);
-approvals.approvals[0].package_sha256 = "0".repeat(64);
+approvals.approvals.find(({ name }) => name === "bridge-basics").package_sha256 = "0".repeat(64);
 writeFileSync(approvalPath, canonicalJson(approvals));
 const graph = new Map([["self", { requires: { skills: ["self"], tools: [], min_bridge_protocol: "1.1.0" } }]]);
 const statusOf = (fn) => fn(["self"], graph, new Map(), new Set(["self"]), tools, "1.1.0").get("self").status;
 
 const cases = [
   ["hash", "loader", "pkg.digest !== package_sha256", "false",
-    () => loadSkillRegistry(tools, "1.1.0", [], undefined, changedIndex).listing.skills[0].reason,
-    (m) => m.loadSkillRegistry(tools, "1.1.0", [], undefined, changedIndex).listing.skills[0].status,
+    () => loadSkillRegistry(tools, "1.1.0", [], undefined, changedIndex).listing.skills.find(({ name }) => name === "bridge-basics").reason,
+    (m) => m.loadSkillRegistry(tools, "1.1.0", [], undefined, changedIndex).listing.skills.find(({ name }) => name === "bridge-basics").status,
     "digest_mismatch", "ready"],
   ["allowlist", "format", 'return match !== null && !WINDOWS_RESERVED.test(match[1]);', 'return true;',
     () => validPath("skill.manifest.json"), (m) => m.validPath("skill.manifest.json"), false, true],
   ["blocklist", "loader", "rules.has(name) ||", "false ||",
-    () => loadSkillRegistry(tools, "1.1.0", ["bridge-basics"]).listing.skills[0].status,
-    (m) => m.loadSkillRegistry(tools, "1.1.0", ["bridge-basics"], undefined, "dist/skills").listing.skills[0].status,
+    () => loadSkillRegistry(tools, "1.1.0", ["bridge-basics"]).listing.skills.find(({ name }) => name === "bridge-basics").status,
+    (m) => m.loadSkillRegistry(tools, "1.1.0", ["bridge-basics"], undefined, "dist/skills").listing.skills.find(({ name }) => name === "bridge-basics").status,
     "blocked", "ready"],
   ["status priority", "status", "if (blocked.has(name))", "if (blocked.has(name) && !cycles.has(name))",
     () => statusOf(resolveStatuses), (m) => statusOf(m.resolveStatuses), "blocked", "unavailable"],
