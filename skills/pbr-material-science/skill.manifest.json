@@ -1,0 +1,65 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "pbr-material-science",
+  "version": "0.1.0-draft",
+  "description": "Physically grounded material knowledge for Blender: metals versus dielectrics, Fresnel and IOR, roughness, coats and layers, glass and translucency, emission, with sourced value anchors and clear labels for physics, shader parameters, experience and heuristics.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11. Principles paraphrased from public sources, no third-party text copied. See the evidence dossier for sources, uncertainty and licence findings.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.2.0",
+    "tools": [
+      "blender_analyze_material",
+      "blender_create_or_update_material",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_configure_render",
+      "blender_edit_material_graph",
+      "blender_get_material",
+      "blender_get_shader_capabilities",
+      "blender_material_library"
+    ],
+    "skills": [
+      "bridge-basics"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 5412,
+      "sha256": "39d01e7c8724b7c4645981e4df3149fd46fef1d3a95a6ff776244530afafbfe0"
+    },
+    {
+      "path": "references/dielectrics-and-coats.md",
+      "bytes": 5308,
+      "sha256": "fa36f0bf710158df01229d51b29afed2c3d369ed0c5916ac125f1a1843e525cd"
+    },
+    {
+      "path": "references/emission-and-light-sources.md",
+      "bytes": 3667,
+      "sha256": "0f2b4c7f08ab8c9917e6cd19240b03e46c37bbb3d03da0659cf154da996d77c2"
+    },
+    {
+      "path": "references/glass-and-translucency.md",
+      "bytes": 4274,
+      "sha256": "5d134a2ef35d867bf0ef45a4d2230545b9c98ba1feb7b1988dd340d4e2ea17a2"
+    },
+    {
+      "path": "references/metals.md",
+      "bytes": 5691,
+      "sha256": "1f690715718369cf81d73819bbd7b80f0bc670c824f3ee4d5c4a62990f5100bb"
+    },
+    {
+      "path": "references/organic-and-worn-materials.md",
+      "bytes": 8848,
+      "sha256": "07f583a2e0613189afd9676c75a1fd92c17dc217852593feef8dc0510ef914d9"
+    },
+    {
+      "path": "references/value-anchors.md",
+      "bytes": 5023,
+      "sha256": "b2e331e86155645963a98d72104cbeff6cadadb4f48f46f7eb1c7b2702902ad4"
+    }
+  ]
+}

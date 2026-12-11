@@ -1,0 +1,57 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "textures-uv-and-mapping",
+  "version": "0.1.0-draft",
+  "description": "Plan UV layouts, texture images, mapping and scale for Blender materials: projection choice, seams, texel density, colour spaces, normal map conventions, tiling control, procedural structure principles.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11. Principles paraphrased from public sources, no third-party text copied. See the evidence dossier for sources, uncertainty and licence findings.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.2.0",
+    "tools": [
+      "blender_analyze_material",
+      "blender_manage_images",
+      "blender_manage_uv",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_edit_material_graph",
+      "blender_get_material_graph",
+      "blender_manage_material_slots",
+      "blender_select_elements",
+      "blender_tag_elements"
+    ],
+    "skills": [
+      "bridge-basics",
+      "material-artist-workflow"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 3705,
+      "sha256": "0f3c375c6cea3ada278bcd670725eec3153f3dbcabda9b15ccd176b38d11efe6"
+    },
+    {
+      "path": "references/image-textures.md",
+      "bytes": 3831,
+      "sha256": "a0d85fced577f5cb53ecd4a5f04614968a6c93fe1bf1a0812856aed95efc9773"
+    },
+    {
+      "path": "references/mapping-and-scale.md",
+      "bytes": 4699,
+      "sha256": "84528d800713592f79a24772e1d4062028ee1d40318a094eb8fb6550c1e3df51"
+    },
+    {
+      "path": "references/procedural-principles.md",
+      "bytes": 5049,
+      "sha256": "6b67da50d0da4b8d40b48dcafa81b65eaec73d7d265866e601585c96775d906a"
+    },
+    {
+      "path": "references/uv-strategy.md",
+      "bytes": 4617,
+      "sha256": "8079312c8ad98d11fe6ce49273491c37ffa61b5aa6b26cc337470ab342e90eb8"
+    }
+  ]
+}

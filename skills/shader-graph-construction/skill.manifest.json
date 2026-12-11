@@ -1,0 +1,69 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "shader-graph-construction",
+  "version": "0.1.0-draft",
+  "description": "Plan, build, validate and debug Blender shader graphs through the bridge: zone and layer planning, patch method, layering and masks, bump versus normal versus displacement chains, node groups, tool contract habits.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11. Principles paraphrased from public sources, no third-party text copied. See the evidence dossier for sources, uncertainty and licence findings.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.2.0",
+    "tools": [
+      "blender_analyze_material",
+      "blender_edit_material_graph",
+      "blender_get_material_graph",
+      "blender_get_shader_capabilities",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_configure_render",
+      "blender_create_or_update_material",
+      "blender_get_material",
+      "blender_manage_images",
+      "blender_manage_materials",
+      "blender_material_library"
+    ],
+    "skills": [
+      "bridge-basics",
+      "material-artist-workflow"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 4246,
+      "sha256": "eba29a98f781c10f0ab00e0c0ce4ef89f5267d89d874bd58b8b4c6bc09734432"
+    },
+    {
+      "path": "references/debugging-and-validation.md",
+      "bytes": 3139,
+      "sha256": "4ceecb8240f23ca29c2c49cbca287f7c445cfee2ffcf3ff3e70204b49643ecda"
+    },
+    {
+      "path": "references/groups-and-reuse.md",
+      "bytes": 2737,
+      "sha256": "e8c2223c718ffdb685a4ee3a42daa7406ac2b1d61254ce379cd439cb8c506576"
+    },
+    {
+      "path": "references/imperfection-layers.md",
+      "bytes": 6356,
+      "sha256": "701959a11d97527972cb9c3f1305cf2f4cd6238bf6c4039ec8e531c6c988b53e"
+    },
+    {
+      "path": "references/normal-bump-displacement.md",
+      "bytes": 4034,
+      "sha256": "49f7b0b9ef0c53250d19bf20bfe79be1bf1486cb9f46d5a3e4237c8e4a16382d"
+    },
+    {
+      "path": "references/planning-and-patterns.md",
+      "bytes": 3850,
+      "sha256": "68e3a827a0d22888e0781ff9125534bcf0a3d5f4ed0d9384bae6c9e5ed91bde6"
+    },
+    {
+      "path": "references/tool-contract-notes.md",
+      "bytes": 1574,
+      "sha256": "bfc437284c5b2481b2895d3093a534f140dc301a4ab3a46e76a9a81764dbf253"
+    }
+  ]
+}

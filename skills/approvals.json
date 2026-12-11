@@ -34,6 +34,62 @@
       "package_sha256": "6522d928127898e47fe863c62790d05e0ec6e39ef12c7f69085a1cb6c19135a3",
       "approved_by": "owner",
       "approved_on": "2026-12-11"
+    },
+    {
+      "name": "material-artist-workflow",
+      "version": "0.1.0-draft",
+      "package_sha256": "68f59e2b8069d7a69e9110865370ff7a9233e1658072b326ddf4503f5f10b167",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "pbr-material-science",
+      "version": "0.1.0-draft",
+      "package_sha256": "6f075a461097ddfe9e68303cd35b0009c236c383bf2556933ef628cdc0b65b65",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "shader-graph-construction",
+      "version": "0.1.0-draft",
+      "package_sha256": "a185114119003c2e28a5ba00d2008d1b0b6e612eb190f583c4cdf1623a29e6d3",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "textures-uv-and-mapping",
+      "version": "0.1.0-draft",
+      "package_sha256": "4c37b7eb0e8582133d5534299ca1b59f120ff2cc3c2747ae0cabeac38d165b0f",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "modeling-workflow-and-gates",
+      "version": "0.1.0-draft",
+      "package_sha256": "9b1351872b84c793f4801081394f192f8dfdd415e457c78728dba3cc74564969",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "edge-hierarchy-and-surface-quality",
+      "version": "0.1.0-draft",
+      "package_sha256": "710b1a490300278b2ae6a426b5c93df39867eee3f5a835e9943946cc2980b380",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "profile-and-section-construction",
+      "version": "0.1.0-draft",
+      "package_sha256": "4402eae73458c8ebeccbe05874238b901bc0bc83cd2edd24127bc013bbc030ac",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
+    },
+    {
+      "name": "assembly-and-interior-architecture",
+      "version": "0.1.0-draft",
+      "package_sha256": "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
     }
   ]
 }

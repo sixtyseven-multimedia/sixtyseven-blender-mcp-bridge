@@ -1,0 +1,87 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "modeling-workflow-and-gates",
+  "version": "0.1.0-draft",
+  "description": "Mandatory modeling method for any manufactured or designed object: translate design intent into construction on a shared geometric basis (reference frame, guide curves, matched sections, edge classes, functional assemblies), choose and justify methods, iterate under proportional gates, never lower the approved design ambition on your own.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11 (AMR). Principles paraphrased from general practice; no third-party text copied. Parameter facts checked against Blender 5.3.0 introspection and the bridge tool schemas.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_create_solid",
+      "blender_create_sweep",
+      "blender_loft_profiles",
+      "blender_measure",
+      "blender_mesh_bevel",
+      "blender_mesh_construct",
+      "blender_render_preview",
+      "blender_select_elements",
+      "blender_set_shading"
+    ],
+    "optional_tools": [
+      "blender_add_modifier",
+      "blender_boolean",
+      "blender_create_curve",
+      "blender_create_mesh",
+      "blender_duplicate_object",
+      "blender_edit_curve",
+      "blender_edit_mesh",
+      "blender_evaluate_mesh",
+      "blender_get_object",
+      "blender_manage_modifiers",
+      "blender_mesh_cleanup",
+      "blender_mesh_deform",
+      "blender_organize_objects",
+      "blender_sweep_custom_profile",
+      "blender_sweep_profile",
+      "blender_tag_elements"
+    ],
+    "skills": [
+      "bridge-basics",
+      "hard-surface-modeling",
+      "precision-and-spatial-planning",
+      "product-design-and-construction",
+      "visual-and-geometry-qa"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 6865,
+      "sha256": "5578fbd6c4509d5597b945cd8356ad500b0f5cdcead8bd26468bcc1680261d66"
+    },
+    {
+      "path": "references/failure-diagnosis-and-criteria.md",
+      "bytes": 5787,
+      "sha256": "0be6f69990e785184127abcd06d7cad6a280eb2870ac3336bc96c4ed73fbbc4e"
+    },
+    {
+      "path": "references/gates-and-escalation.md",
+      "bytes": 7974,
+      "sha256": "e7e0c5529c2766b63d412f3e047cfc1dfa36f8f4ef6f2ba2a500d5006c5335a5"
+    },
+    {
+      "path": "references/methods-and-combinations.md",
+      "bytes": 9681,
+      "sha256": "cbe04d3f09cfc197fdf60f202f58eeff40f6f93ef1d6902a9382c1acd61c7bc7"
+    },
+    {
+      "path": "references/profiles-sections-and-assemblies.md",
+      "bytes": 7905,
+      "sha256": "4872b2413b210c6239c7b833df34407a8b66726fe7ea8c9b0fee7c3cc2395edb"
+    },
+    {
+      "path": "references/reference-drills.md",
+      "bytes": 4616,
+      "sha256": "085044bf6baf3d3d1bf141d5c4990d359fc396e46ad008574101acc3fa66cdd5"
+    },
+    {
+      "path": "references/translation-table.md",
+      "bytes": 8632,
+      "sha256": "160dd208a9018af3e3d7821cc9dbec85d6632589d1a42aa7b96fb257f24b7c95"
+    }
+  ]
+}

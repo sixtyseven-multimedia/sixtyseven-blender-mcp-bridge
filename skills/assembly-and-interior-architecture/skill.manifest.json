@@ -1,0 +1,59 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "assembly-and-interior-architecture",
+  "version": "0.1.0-draft",
+  "description": "Functional assemblies and interiors: carriers, frames, inserts, seats and mountings, fits and gaps, hollow bodies and wall thickness, transparent bodies with real interior volume, visible interior, and manufacturing-plausible construction.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11 (AMR). Principles paraphrased from general practice; no third-party text copied. Parameter facts checked against Blender 5.3.0 introspection and the bridge tool schemas.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_create_solid",
+      "blender_create_sweep",
+      "blender_measure",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_add_modifier",
+      "blender_assign_material",
+      "blender_boolean",
+      "blender_create_or_update_material",
+      "blender_edit_mesh",
+      "blender_evaluate_mesh",
+      "blender_loft_profiles",
+      "blender_manage_modifiers",
+      "blender_mesh_construct",
+      "blender_organize_objects",
+      "blender_select_elements"
+    ],
+    "skills": [
+      "bridge-basics",
+      "modeling-workflow-and-gates"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 3366,
+      "sha256": "db80e2e5217cf673ee92cd805ab0e036468091f1a582106a51b029f35b5ebdef"
+    },
+    {
+      "path": "references/assemblies-and-fits.md",
+      "bytes": 3458,
+      "sha256": "26612840379ef7e93ee9b3bd2bc79a1a4f0af10daa351cd3206c1955a3073f09"
+    },
+    {
+      "path": "references/hollow-and-transparent-bodies.md",
+      "bytes": 3710,
+      "sha256": "1ceb639943e907508aeb3bcfc648585e0ee7835fa1250dcd6e58ecdb26b13359"
+    },
+    {
+      "path": "references/manufacturing-logic-and-verification.md",
+      "bytes": 2681,
+      "sha256": "21424f1e5e9fe966cfb025955ce02701da91b952ede493b2ad54c76baf400ba7"
+    }
+  ]
+}

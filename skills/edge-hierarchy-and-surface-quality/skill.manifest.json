@@ -1,0 +1,62 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "edge-hierarchy-and-surface-quality",
+  "version": "0.1.0-draft",
+  "description": "Professional edge work and surface quality for hard-surface and product models: edge classes and radius families, selective and multi-stage bevels, convex and concave blends, normals and subdivision, highlight flow, diagnosis of edge and shading defects.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11 (AMR). Principles paraphrased from general practice; no third-party text copied. Parameter facts checked against Blender 5.3.0 introspection and the bridge tool schemas.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_mesh_bevel",
+      "blender_render_preview",
+      "blender_select_elements",
+      "blender_set_shading"
+    ],
+    "optional_tools": [
+      "blender_add_modifier",
+      "blender_create_sweep",
+      "blender_evaluate_mesh",
+      "blender_loft_profiles",
+      "blender_manage_modifiers",
+      "blender_measure",
+      "blender_mesh_cleanup",
+      "blender_mesh_construct",
+      "blender_tag_elements"
+    ],
+    "skills": [
+      "bridge-basics",
+      "modeling-workflow-and-gates"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 3956,
+      "sha256": "e90ad2f6d36fe4a7df74692c4490e66dbce26b205789804dffd8fd3abfeb3088"
+    },
+    {
+      "path": "references/bevel-strategies.md",
+      "bytes": 4536,
+      "sha256": "f6bac34aff82505d6ac0aa56ded298612a075bedb07991faa37494168728e127"
+    },
+    {
+      "path": "references/edge-classes-and-radius-families.md",
+      "bytes": 4798,
+      "sha256": "5ad80d736ff88f2051044446112a7ed698cab8fc12888c1a879ce362067deccd"
+    },
+    {
+      "path": "references/highlight-review-and-diagnosis.md",
+      "bytes": 3626,
+      "sha256": "d6a4905d704a6e817fb821567072c76365cac980e774e4a8a18c9f14c10c1385"
+    },
+    {
+      "path": "references/normals-shading-and-subdivision.md",
+      "bytes": 3622,
+      "sha256": "76a6b3c2202086060e8ee6dab9162edc134cc207b9c5d7bb9e97490a8d42b390"
+    }
+  ]
+}

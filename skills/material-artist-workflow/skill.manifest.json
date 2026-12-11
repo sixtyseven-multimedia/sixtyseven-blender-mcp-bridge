@@ -1,0 +1,70 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "material-artist-workflow",
+  "version": "0.1.0-draft",
+  "description": "Work like a professional material artist in Blender: brief, zone plan, level choice, build, isolated and in-context review under varied light, written soll-ist critique. Orchestrates the PBR, shader graph and texture skills.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11. Principles paraphrased from public sources, no third-party text copied. See the evidence dossier for sources, uncertainty and licence findings.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.2.0",
+    "tools": [
+      "blender_analyze_material",
+      "blender_create_or_update_material",
+      "blender_get_material",
+      "blender_manage_material_slots",
+      "blender_material_library",
+      "blender_render_preview",
+      "blender_select_elements",
+      "blender_tag_elements"
+    ],
+    "optional_tools": [
+      "blender_configure_render",
+      "blender_edit_material_graph",
+      "blender_get_material_graph",
+      "blender_get_shader_capabilities",
+      "blender_list_materials",
+      "blender_manage_images",
+      "blender_manage_materials",
+      "blender_manage_uv",
+      "blender_show_preview"
+    ],
+    "skills": [
+      "bridge-basics",
+      "visual-and-geometry-qa"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 5177,
+      "sha256": "ec3a2f0bf64dfc40903ee4ea45c4629a89b7590d65db4fb41eeede586fa83fd8"
+    },
+    {
+      "path": "references/failure-catalog.md",
+      "bytes": 6831,
+      "sha256": "e9a3cf9d13d396789331d398dfebfdd022290b4353c061d0c5093d17b7043962"
+    },
+    {
+      "path": "references/lookdev-and-lighting.md",
+      "bytes": 6208,
+      "sha256": "0844046018c5c18c6e06b6fb9e57e8092e1859a1eecef56a25d3f98c5ad2bc7c"
+    },
+    {
+      "path": "references/process-and-gates.md",
+      "bytes": 4902,
+      "sha256": "56e07e909eb4524ca7853939c04077ac87dd631c566542f95c566bd53844f65b"
+    },
+    {
+      "path": "references/reference-materials-and-calibration.md",
+      "bytes": 4215,
+      "sha256": "3587221ba7b8210eb6880b9e8d9ba15a70fdf437c86c7b259501a3bd24188520"
+    },
+    {
+      "path": "references/review-protocol.md",
+      "bytes": 5190,
+      "sha256": "161450714273a986afb6ac3df957a60ebc32b39bae49e4c8c8bf7e73fb9622f3"
+    }
+  ]
+}

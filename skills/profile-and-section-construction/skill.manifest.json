@@ -1,0 +1,58 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "profile-and-section-construction",
+  "version": "0.1.0-draft",
+  "description": "Constructing forms from cross sections and guides: designing profiles, matched sections along shared guide curves, sweep, loft and revolve practice, changing sections, plastic relief and ornament, and bodies that follow curved carrier surfaces.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, owner order of 2026-12-11 (AMR). Principles paraphrased from general practice; no third-party text copied. Parameter facts checked against Blender 5.3.0 introspection and the bridge tool schemas.",
+  "bridge_reference": "3d36bbd9551163c34d1e875fb654a26b77c46bb0",
+  "requires": {
+    "min_bridge_protocol": "1.1.0",
+    "tools": [
+      "blender_create_solid",
+      "blender_create_sweep",
+      "blender_loft_profiles",
+      "blender_measure",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_add_modifier",
+      "blender_analyze_geometry",
+      "blender_boolean",
+      "blender_create_curve",
+      "blender_edit_curve",
+      "blender_manage_modifiers",
+      "blender_mesh_construct",
+      "blender_select_elements",
+      "blender_sweep_custom_profile",
+      "blender_sweep_profile"
+    ],
+    "skills": [
+      "bridge-basics",
+      "modeling-workflow-and-gates"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 3411,
+      "sha256": "935de42494fb44b43323bdd456847c889d4ec6897a14e4cf0855ffef74930c72"
+    },
+    {
+      "path": "references/guides-and-sections.md",
+      "bytes": 3752,
+      "sha256": "cd0784c5a08bff37d37521c089bb7160abee9e372a79841d92e73c8ac9786164"
+    },
+    {
+      "path": "references/relief-ornament-and-curved-carriers.md",
+      "bytes": 3102,
+      "sha256": "abc40c65806e4d4d9babb9e51daae35e1e644f10a32e85a001c5b87695db911e"
+    },
+    {
+      "path": "references/sweep-loft-revolve-practice.md",
+      "bytes": 4001,
+      "sha256": "db3e8ad483fdf245412fc415d09a499422f741eedbc3020cfc60233d2ad3f987"
+    }
+  ]
+}
