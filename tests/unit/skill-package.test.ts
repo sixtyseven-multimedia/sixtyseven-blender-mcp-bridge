@@ -38,7 +38,7 @@ function fixture() {
   return root;
 }
 const load = (root: string, rules: readonly string[] = []) =>
-  loadSkillRegistry(new Set([...tools].filter((tool) => tool !== "blender_show_preview")), "1.2.0", rules, undefined, root);
+  loadSkillRegistry(new Set([...tools].filter((tool) => tool !== "blender_show_preview")), "1.3.0", rules, undefined, root);
 
 describe("skill packages", () => {
   it("reproduces V-0 and every approved manifest from its checked-in bytes", () => {
