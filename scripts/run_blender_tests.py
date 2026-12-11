@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,10 @@ def find_blender() -> str | None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Run Blender runtime regression suites")
+    parser.add_argument("--suite", choices=("all", "typography"), default="all")
+    parser.add_argument("--require-font-fixtures", action="store_true")
+    options = parser.parse_args()
     blender = find_blender()
     if blender is None:
         print(
@@ -74,9 +79,20 @@ def main() -> int:
         "blender_tests/h9_p12_test.py",
         "blender_tests/h9_p13_test.py",
         "blender_tests/typography_test.py",
+        "blender_tests/typography_guards_test.py",
     )
 
-    if os.environ.get("BRIDGE_TEST_FONTS"):
+    if options.suite == "typography":
+        tests = tuple(test for test in tests if "/typography_" in test)
+    fixtures = os.environ.get("BRIDGE_TEST_FONTS", "").strip()
+    if fixtures:
+        if any(not entry or not Path(entry).is_file() or Path(entry).suffix.lower() not in {".ttf", ".otf"}
+               for entry in fixtures.split(os.pathsep)):
+            parser.error("BRIDGE_TEST_FONTS must list existing TTF/OTF files")
+    elif options.require_font_fixtures:
+        parser.error("--require-font-fixtures requires BRIDGE_TEST_FONTS")
+
+    if fixtures:
         tests += ("blender_tests/typography_fonts_test.py",)
     else:
         print("SKIP: optional font fixtures (set BRIDGE_TEST_FONTS)", flush=True)

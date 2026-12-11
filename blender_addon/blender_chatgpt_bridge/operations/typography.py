@@ -17,6 +17,10 @@ from ..svg_preflight import MAX_BYTES, MAX_SEGMENTS, preflight
 
 MAX_VERTICES = 100_000
 WELD_METERS = 1e-5
+_SVG_MAX_SUBDIVISIONS = 12
+_SVG_MAX_RING_POINTS = 16384
+_SVG_MAX_SWEEP_EDGES = 32768
+_SVG_MAX_SWEEP_PAIRS = 300000
 STATE = "_bridge_typography"
 
 
@@ -66,6 +70,11 @@ def _estimated_points(obj):
     return sum(len(s.bezier_points) for s in obj.data.splines)
 
 
+def _check_extrusion_volume(volume, span):
+    if not math.isfinite(volume) or volume <= max(1e-18, math.prod(span)*1e-10):
+        _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
+
+
 def _mesh_data(bpy, source, weld_limit=WELD_METERS):
     import bmesh
 
@@ -89,9 +98,7 @@ def _mesh_data(bpy, source, weld_limit=WELD_METERS):
                 if not bm.faces or any(not edge.is_manifold for edge in bm.edges):
                     _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
                 span = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)]
-                volume = bm.calc_volume(signed=True)
-                if not math.isfinite(volume) or volume <= max(1e-18, math.prod(span)*1e-10):
-                    _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
+                _check_extrusion_volume(bm.calc_volume(signed=True), span)
             if len(bm.verts) > MAX_VERTICES:
                 _fail("RESULT_TOO_LARGE", "Typography mesh exceeds its vertex limit.")
             bm.to_mesh(result)
@@ -251,10 +258,10 @@ def _flat_svg_ring(spline):
                 (p - a - chord * t).length <= tolerance for p, t in zip((b, c), along)
             ):
                 ring.append(d.copy())
-                if len(ring) > 16384:
+                if len(ring) > _SVG_MAX_RING_POINTS:
                     _fail("SVG_TOO_COMPLEX", "Filled SVG exceeds the contour validation budget.")
                 return
-        if depth == 12:
+        if depth == _SVG_MAX_SUBDIVISIONS:
             _fail("SVG_UNSUPPORTED_ELEMENT", "Could not verify a simple SVG curve at the required tolerance.")
         ab, bc, cd = (a+b)/2, (b+c)/2, (c+d)/2
         abc, bcd = (ab+bc)/2, (bc+cd)/2
@@ -281,7 +288,7 @@ def _check_svg_rings(splines):
             if (a - b).length <= tolerance:
                 _fail("SVG_UNSUPPORTED_ELEMENT", "Filled SVG contour has coincident points.")
             entries.append((min(a.x,b.x)-tolerance, max(a.x,b.x)+tolerance, index, edge, len(ring), a, b, tolerance))
-            if len(entries) > 32768:
+            if len(entries) > _SVG_MAX_SWEEP_EDGES:
                 _fail("SVG_TOO_COMPLEX", "Filled SVG exceeds the contour validation budget.")
     active = []
     comparisons = 0
@@ -289,7 +296,7 @@ def _check_svg_rings(splines):
         left, _, contour, edge, count, a, b, tolerance = current
         active = [row for row in active if row[1] >= left]
         comparisons += len(active)
-        if comparisons > 300000:
+        if comparisons > _SVG_MAX_SWEEP_PAIRS:
             _fail("SVG_TOO_COMPLEX", "Filled SVG exceeds the intersection validation budget.")
         for _, _, other, prior, _, c, d, margin in active:
             if contour == other and abs(edge-prior) in {1, count-1}:
