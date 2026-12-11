@@ -60,6 +60,9 @@ def _tables(data):
     return tables
 
 
+_NAME_ENCODINGS = {0: range(7), 1: range(33), 2: range(3), 3: {0, 1, 2, 3, 4, 5, 6, 10}}
+
+
 def _names(data):
     version, count, offset = struct.unpack_from(">HHH", data)
     if version not in {0, 1} or count > 4096 or not 6 + 12 * count <= offset <= len(data):
@@ -68,7 +71,8 @@ def _names(data):
     chosen = {}
     for index in range(count):
         platform, encoding, lang, name, size, start = struct.unpack_from(">6H", data, 6 + 12 * index)
-        if offset + start + size > len(data):
+        if (platform not in _NAME_ENCODINGS or encoding not in _NAME_ENCODINGS[platform]
+                or offset + start + size > len(data) or platform in {0, 3} and size % 2):
             unsupported()
         if name not in wanted or not size or size > 4096:
             continue

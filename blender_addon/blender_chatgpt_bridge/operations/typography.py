@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from . import mesh
 from ..font_inspection import MAX_FONT_BYTES, inspect_font
+from ..font_isolation import load_packed_font
 from ..path_sandbox import SafeReadResolver
 from ..protocol import BridgeError
 from ..svg_preflight import MAX_BYTES, MAX_SEGMENTS, preflight
@@ -130,30 +131,16 @@ def _font_for_text(bpy, args, context):
         source, snapshot = SafeReadResolver(context.project_root).read(
             path, directory="fonts", suffixes={".ttf", ".otf"}, max_bytes=MAX_FONT_BYTES)
         info = inspect_font(snapshot, args["text"], source.suffix)
+        existing = None
         for font in bpy.data.fonts:
             if font.get("_bridge_font_sha256") != info.sha256 or font.packed_file is None:
                 continue
             if len(font.packed_file.data) == len(snapshot) and hashlib.sha256(font.packed_file.data).hexdigest() == info.sha256:
-                return font, info.summary(), False, info.point_budget
-        font = None
-        try:
-            with TemporaryDirectory(prefix="bridge-font-", dir=context.temp_dir) as directory:
-                filename = Path(directory) / ("embedded" + source.suffix.lower())
-                filename.write_bytes(snapshot)
-                font = bpy.data.fonts.load(str(filename), check_existing=False)
-                font.use_fake_user = False
-                font.pack()
-                if font.packed_file is None or hashlib.sha256(font.packed_file.data).hexdigest() != info.sha256:
-                    _fail("FONT_UNSUPPORTED", "Could not verify the packed font.")
-                font.filepath = "//fonts/embedded-" + info.sha256[:24] + source.suffix.lower()
-                font["_bridge_font_sha256"] = info.sha256
-            return font, info.summary(), True, info.point_budget
-        except Exception as error:
-            if font is not None:
-                bpy.data.fonts.remove(font)
-            if isinstance(error, (RuntimeError, OSError)):
-                raise BridgeError("FONT_UNSUPPORTED", "Blender could not pack the validated font.", status=409) from error
-            raise
+                existing = font
+                break
+        with TemporaryDirectory(prefix="bridge-font-", dir=context.temp_dir) as directory:
+            font = load_packed_font(bpy, Path(directory), snapshot, source.suffix, args["text"], info.sha256, existing)
+        return font, info.summary(), existing is None, info.point_budget
     # Bfont has documented support here for this intentionally conservative repertoire.
     if any(not (0x20 <= ord(c) <= 0x7E or 0xA1 <= ord(c) <= 0xFF or c in "’‘“”–—€")
            for c in args["text"]):

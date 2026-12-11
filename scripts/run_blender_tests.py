@@ -76,6 +76,11 @@ def main() -> int:
         "blender_tests/typography_test.py",
     )
 
+    if os.environ.get("BRIDGE_TEST_FONTS"):
+        tests += ("blender_tests/typography_fonts_test.py",)
+    else:
+        print("SKIP: optional font fixtures (set BRIDGE_TEST_FONTS)", flush=True)
+
     for test in tests:
         print(f"START: {test}", flush=True)
         result = subprocess.call(
