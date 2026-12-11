@@ -13,7 +13,7 @@
 | R-P1-6 | verifiziert | Vorhandene Revisionen wiederverwendet. Rücknahme, Tags gegenüber Mesh-Revision und Fehler bei falscher Revision geprüft. |
 | R-P1-7 | verifiziert | Registrierte Werkzeugverträge, Golden-Dateien, S2-Review und direkter Vergleich gegen h8-1a-ref. |
 | R-P2-1 | verifiziert | Öffentlicher Leseaufruf, Blender-P1/P2-Probe, Katalog und Vertragstests. |
-| R-P2-2 | zurückgestellt | S2-Konflikt aus #485 blieb nach der vorgesehenen Wartezeit offen. Legacy all/indices bleibt bytegleich. |
+| R-P2-2 | geparkt, begründet | Claude #493: Die S2-Positivliste bleibt wegen des Hermes-/Host-Kompatibilitätsrisikos unverändert. Mit `select_elements` die passenden Basismesh-Indizes ermitteln, für dieselbe Geometrie `get_mesh.revision` als `expected_revision` lesen und die Indizes an `edit_mesh` mit `selection.mode: "indices"` übergeben. Rollen sind in unterstützten Modellieraufrufen verfügbar. `edit_mesh` selbst akzeptiert `all` und `indices`. |
 | R-P2-3 | verifiziert | Isolierter Blender-Loopback: atomare Rücknahme, getrennte Revisionen und Wiederholung ohne zweiten Schreibvorgang. |
 | R-P3-1 | verifiziert | Pflichtvarianten und die additiven Bevel-, Subdivision-, Solidify- und Mirror-Felder im Blender-Orakel. Optionale Modifier bleiben angesichts des Gesamtkatalogbudgets zurückgestellt. |
 | R-P3-2 | verifiziert | Blender modifier summary/full und Legacy-Default; 41 Vertrags-, Katalog- und Integrationsprüfungen |
@@ -32,4 +32,4 @@
 | R-P6-1 | verifiziert | Blender-Sonde für lokale Mesh-Objekte, Parent-Rollback, Collections, Join, Material- und UV-Werte. Verlinkte Daten und nicht nachweisbar erhaltbare Attributlagen werden abgelehnt. |
 | R-P7-1 | optional, Gate offen | Schnittabfragen setzen die lokalen Gates P1–P6 voraus. |
 | R-P7-2 | optional, Gate offen | Kontaktabfragen setzen die lokalen Gates P1–P6 voraus. |
-| P8 | teilweise verifiziert | Windows-Schlussregression, beide Versionsrichtungen, Werkzeugabgleich, Doku und Bericht liegen vor. Linux-Toleranzvergleich und unabhängige Abnahme stehen aus. |
+| P8 | teilweise verifiziert | Windows-Schlussregression, beide Versionsrichtungen, Werkzeugabgleich, Doku und Bericht liegen vor. Claude hat `6ecd59a` mit Auflagen abgenommen (#494). Der Linux-Toleranzvergleich steht aus. |

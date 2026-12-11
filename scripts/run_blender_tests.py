@@ -49,6 +49,19 @@ def main() -> int:
         "tests/python/blender_material_write_runtime.py",
         "scripts/test_shader_runtime.py",
         "tests/python/blender_primitive_mode_runtime.py",
+        "blender_tests/h8_core_test.py",
+        "blender_tests/h8_loft_test.py",
+        "blender_tests/h8_solid_test.py",
+        "blender_tests/h8_sweep_test.py",
+        "blender_tests/h8_organize_test.py",
+        "blender_tests/h8_modifier_test.py",
+        "blender_tests/h8_transform_test.py",
+        "blender_tests/h8_manage_test.py",
+        "blender_tests/h8_mesh_bevel_test.py",
+        "blender_tests/h8_tag_test.py",
+        "blender_tests/h8_deform_test.py",
+        "blender_tests/h8_construct_test.py",
+        "blender_tests/h8_cleanup_test.py",
     )
 
     for test in tests:

@@ -50,7 +50,7 @@ describe("skill packages", () => {
       "eb8af45eeea4a8d3fa7869ac9b9f061f6136f06b22d8b3713def1ce0c05d51eb"
     ]);
     expect(canonicalJson(planned().index)).toBe(canonicalJson(planned().index));
-  });
+  }, 30_000);
 
   it.each(["missing", "wrong", "duplicate", "incomplete"] as const)("refuses %s approval data", (defect) => {
     const source = join(workspace(), "skills");

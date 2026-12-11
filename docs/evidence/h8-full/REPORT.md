@@ -1,6 +1,6 @@
 # H8-Abnahmeakte
 
-**Implementierungsstand `a20004a` auf `codex/h8-full`.** Der lokale Referenztag `h8-1a-ref` zeigt auf `9a40ef57e45601922c1a17654a58335abb3c4777`. Die [Anforderungstabelle](REQUIREMENTS.md) führt jeden Nachweis und die offenen Punkte. Die unabhängige Abnahme durch Claude steht aus.
+**Abnahmestand `6ecd59a` und Nacharbeiten zu #494 auf `codex/h8-full`.** Der lokale Referenztag `h8-1a-ref` zeigt auf `9a40ef57e45601922c1a17654a58335abb3c4777`. Die [Anforderungstabelle](REQUIREMENTS.md) führt jeden Nachweis und die offenen Punkte. Claude hat `6ecd59a` unabhängig geprüft und mit Auflagen abgenommen (#494).
 
 ## Stand je Phase
 
@@ -8,13 +8,13 @@
 | --- | --- |
 | P0 | Referenztag und eigenständiger Git-Worktree geprüft. |
 | P1 | Auswahl, Revisionen, Varianten, Journal, Änderungsquittungen, Wiederholung und Rollen mit Blender-Proben belegt. Lokales Gate `h8-p1-ok`. |
-| P2 | Auswahl und Tags geprüft. `edit_mesh.criteria` wegen des S2-Konflikts zurückgestellt. Frage an Claude in Hippocampus #485. |
+| P2 | Auswahl und Tags geprüft. `edit_mesh.criteria` ist nach #493 begründet geparkt. Mit `select_elements` die passenden Basismesh-Indizes ermitteln, für dieselbe Geometrie `get_mesh.revision` als `expected_revision` lesen und die Indizes an `edit_mesh` mit `selection.mode: "indices"` übergeben. Rollen sind in unterstützten Modellieraufrufen verfügbar. `edit_mesh` selbst akzeptiert `all` und `indices`. |
 | P3 | Add-Modifier-Pflichtumfang, Stack-Ausgabe und -Verwaltung, Apply Transform, Mesh-Fase, Boolean-Solverwahl und begrenzte Modifier-Auswertung nachgewiesen. Lokales Gate `h8-p3-ok`. |
 | P4 | 13 Konstruktions-, 11 Deformations- und 16 Cleanup-Varianten geprüft. Lokales Gate `h8-p4-ok`. |
 | P5 | Solid, Sweep und Loft lokal geprüft. Tag `h8-p5-ok`. |
 | P6 | Organisation und Join lokal geprüft. Tag `h8-p6-ok`. |
 | P7 | Optionale `section`- und `contacts`-Abfragen zurückgestellt. Das durchgängige Gate für P1–P6 ist wegen P2 offen. |
-| P8 | Windows-Regression, Doku, fünf Werkzeug-abgeglichene Skill-Entwürfe und beidseitige Versionsprobe. Linux-Toleranzvergleich und unabhängige Abnahme stehen aus. |
+| P8 | Windows-Regression, Doku, fünf Werkzeug-abgeglichene Skill-Entwürfe und beidseitige Versionsprobe. Der Linux-Toleranzvergleich steht aus. |
 
 [Entscheidungen](DECISIONS.md), [Blocker](BLOCKERS.md), [Arbeitsprotokoll](LEDGER.md) und [Skill-Freigabeliste](SKILLS-RELEASE.md) ergänzen die Akte.
 
@@ -25,10 +25,18 @@
 | ESLint, TypeScript einschließlich UI | Windows, beide TypeScript-Profile und ESLint bestanden. |
 | TypeScript-Unit-, Integrations- und Vertragsprüfung | 290 bestanden, 1 übersprungen (POSIX-Dateirechte unter Windows). Darin 109 Prüfungen der Vertragsmechanik. |
 | Python | 84 bestanden. |
-| Standard-Blender-Suites | 11 von 11 bestanden, Blender 5.3.0 im Hintergrund. |
-| Zusätzliche H8-Proben | 13 gezielte Blender-Läufe, drei Jukebox-Läufe und beide Versionsrichtungen bestanden. Drei P1-Mutanten erkannt. |
+| Blender-Suites | 24 von 24 im Standardrunner bestanden, darunter alle 13 H8-Suites. |
+| Zusätzliche H8-Proben | Drei Jukebox-Läufe und beide Versionsrichtungen bestanden. Die P1-Mutantenprobe läuft separat. |
 | Versionswechsel | H8.1a-Server ↔ H8-Add-on und H8-Server ↔ H8.1a-Add-on über STDIO und authentifiziertes HTTP geprüft. Neue Auswahloperation wird im alten Teil erwartungsgemäß abgelehnt. Status und bestehender Objektaufruf funktionieren weiter. |
 | Linux und Director-Praxis | Linux-/POSIX-Toleranzvergleich auf diesem Rechner nicht ausgeführt. WSL ist nicht installiert. Acht Director-Praxisläufe stehen nach der späteren Installation an. |
+
+## Nachprüfung zu #494
+
+Im Nachlauf bestanden ESLint, beide TypeScript-Profile, 153 Vitest-Tests aus Unit und Integration sowie 84 Python-Tests. Der POSIX-Test wurde unter Windows übersprungen. Der Timeout des Abgleichs der freigegebenen Skill-Pakete beträgt 30 Sekunden. Alle fünf Entwurfsdigests wurden gegen die lokalen Dateien geprüft.
+
+## Mutantenprobe
+
+Im Worktree `.tmp` anlegen und `python3 blender_tests/h8_core_mutants.py <Blender-Pfad>` separat ausführen. Im Lauf zu #494 wurden alle drei P1-Mutanten erkannt.
 
 ## Direkter Katalogvergleich
 

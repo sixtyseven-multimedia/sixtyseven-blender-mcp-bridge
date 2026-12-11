@@ -4,7 +4,7 @@ Die Dateien sind lokale Entwürfe. Der Paketstand und seine Digests bleiben erha
 
 | Entwurf | Version | SHA-256 | Offen |
 | --- | --- | --- | --- |
-| [bridge-basics](../../skills-drafts/h8-full/bridge-basics/SKILL.md) | 0.2.0-draft | `14bca45220c45c786b74a7f59d7fbf4f83ad6c034e4fa8da7b7050719f19ec48` | Owner-Freigabe |
+| [bridge-basics](../../skills-drafts/h8-full/bridge-basics/SKILL.md) | 0.2.0-draft | `2d573f4cff68144671127aba0ea7e3cc28b59be46f9535bbd47afbdff839dc35` | Owner-Freigabe |
 | [director](../../skills-drafts/h8-full/director/SKILL.md) | 0.2.0-draft | `cf7109b22de29426e3bdb96ecad0ace1b626569e11d08af35ca3e4a76b82ddf1` | 8 Praxisläufe nach Installation |
 | [precision-and-spatial-planning](../../skills-drafts/h8-full/precision-and-spatial-planning/SKILL.md) | 0.2.0-draft | `cb2f248f81d91f1ca6ad89f0e1a12863741cd97ba5a6ded11c735d364be12932` | Owner-Freigabe |
 | [product-design-and-construction](../../skills-drafts/h8-full/product-design-and-construction/SKILL.md) | 0.2.0-draft | `6cd08578fd986850246be7a5fbf63da07acd57a99b63f6e895c2033f56a321e7` | Owner-Freigabe |
@@ -12,7 +12,7 @@ Die Dateien sind lokale Entwürfe. Der Paketstand und seine Digests bleiben erha
 
 ## Werkzeugabgleich
 
-- **bridge-basics** prüft `blender_select_elements (criteria, direction, extreme, rim, boundary, expected_count, mesh_revision)`, `blender_tag_elements (expected_tag_revision, expected_session_id)`.
+- **bridge-basics** prüft `blender_select_elements (criteria, direction, extreme, rim, boundary, expected_count, mesh_revision)`, `blender_tag_elements (expected_tag_revision, expected_session_id)`, `blender_organize_objects (join)`.
 - **director** prüft `blender_measure`, `blender_select_elements`.
 - **precision-and-spatial-planning** prüft `blender_measure (bounds, distance, intersects)`.
 - **product-design-and-construction** prüft `blender_create_solid`, `blender_create_sweep`, `blender_analyze_geometry`, `blender_measure`, `blender_add_modifier (modifier_type, weighted_normal)`, `blender_get_object (modifiers)`, `blender_select_elements`, `blender_mesh_construct (steps, cap, role)`, `blender_mesh_bevel (selection)`.
