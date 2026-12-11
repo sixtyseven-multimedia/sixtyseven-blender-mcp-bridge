@@ -1,0 +1,36 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "typography-and-lettering",
+  "version": "0.1.0-draft",
+  "description": "Design readable three-dimensional lettering and import bounded SVG outlines into Blender.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original workflow draft for the Typography and SVG feature review.",
+  "bridge_reference": "9c9cc8cb0cb337ea8bcf38085df4e310910afa9e",
+  "requires": {
+    "min_bridge_protocol": "1.3.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_convert_to_mesh",
+      "blender_create_text",
+      "blender_import_svg",
+      "blender_measure",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_assign_material",
+      "blender_show_preview"
+    ],
+    "skills": [
+      "bridge-basics",
+      "visual-and-geometry-qa"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 1936,
+      "sha256": "f6c99a3707b1078f67b11d23bfd26e777ac0bc8040871c038b27cec4b33a3a75"
+    }
+  ]
+}
