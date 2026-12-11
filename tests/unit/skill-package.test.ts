@@ -57,6 +57,7 @@ describe("skill packages", () => {
       "4402eae73458c8ebeccbe05874238b901bc0bc83cd2edd24127bc013bbc030ac",
       "a185114119003c2e28a5ba00d2008d1b0b6e612eb190f583c4cdf1623a29e6d3",
       "4c37b7eb0e8582133d5534299ca1b59f120ff2cc3c2747ae0cabeac38d165b0f",
+      "052dd483aa992664f5324451ee0703cfc1a91958ae22648f93644285e2c848f1",
       "6522d928127898e47fe863c62790d05e0ec6e39ef12c7f69085a1cb6c19135a3"
     ]);
     expect(canonicalJson(planned().index)).toBe(canonicalJson(planned().index));
@@ -76,10 +77,10 @@ describe("skill packages", () => {
     expect(() => planned(source)).toThrow();
   });
 
-  it("keeps all thirteen packages ready without preview and never rereads retrieved bytes", () => {
+  it("keeps all fourteen packages ready without preview and never rereads retrieved bytes", () => {
     const root = fixture();
     const registry = load(root);
-    expect(registry.listing.skills.map(({ status }) => status)).toEqual(Array(13).fill("ready"));
+    expect(registry.listing.skills.map(({ status }) => status)).toEqual(Array(14).fill("ready"));
     const file = registry.files.get("bridge-basics")?.get("SKILL.md");
     expect(file).toBeDefined();
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");

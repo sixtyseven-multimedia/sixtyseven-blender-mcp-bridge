@@ -90,6 +90,13 @@
       "package_sha256": "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
       "approved_by": "Andre (Owner)",
       "approved_on": "2026-12-11"
+    },
+    {
+      "name": "typography-and-lettering",
+      "version": "0.1.0-draft",
+      "package_sha256": "052dd483aa992664f5324451ee0703cfc1a91958ae22648f93644285e2c848f1",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-11"
     }
   ]
 }
