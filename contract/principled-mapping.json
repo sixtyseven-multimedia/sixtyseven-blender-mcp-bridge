@@ -1,0 +1,198 @@
+{
+  "ior": {
+    "target": "socket",
+    "identifier": "IOR",
+    "type": "VALUE",
+    "minimum": 1,
+    "maximum": 10
+  },
+  "diffuse_roughness": {
+    "target": "socket",
+    "identifier": "Diffuse Roughness",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "specular_tint": {
+    "target": "socket",
+    "identifier": "Specular Tint",
+    "type": "RGBA",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "anisotropic": {
+    "target": "socket",
+    "identifier": "Anisotropic",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "anisotropic_rotation": {
+    "target": "socket",
+    "identifier": "Anisotropic Rotation",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "coat_weight": {
+    "target": "socket",
+    "identifier": "Coat Weight",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "coat_roughness": {
+    "target": "socket",
+    "identifier": "Coat Roughness",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "coat_ior": {
+    "target": "socket",
+    "identifier": "Coat IOR",
+    "type": "VALUE",
+    "minimum": 1,
+    "maximum": 10
+  },
+  "coat_tint": {
+    "target": "socket",
+    "identifier": "Coat Tint",
+    "type": "RGBA",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "sheen_weight": {
+    "target": "socket",
+    "identifier": "Sheen Weight",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "sheen_roughness": {
+    "target": "socket",
+    "identifier": "Sheen Roughness",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "sheen_tint": {
+    "target": "socket",
+    "identifier": "Sheen Tint",
+    "type": "RGBA",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "subsurface_weight": {
+    "target": "socket",
+    "identifier": "Subsurface Weight",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "subsurface_radius": {
+    "target": "socket",
+    "identifier": "Subsurface Radius",
+    "type": "VECTOR",
+    "minimum": 0,
+    "maximum": 10000
+  },
+  "subsurface_scale": {
+    "target": "socket",
+    "identifier": "Subsurface Scale",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 10000
+  },
+  "subsurface_ior": {
+    "target": "socket",
+    "identifier": "Subsurface IOR",
+    "type": "VALUE",
+    "minimum": 1,
+    "maximum": 10
+  },
+  "subsurface_anisotropy": {
+    "target": "socket",
+    "identifier": "Subsurface Anisotropy",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "thin_film_thickness": {
+    "target": "socket",
+    "identifier": "Thin Film Thickness",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 10000
+  },
+  "thin_film_ior": {
+    "target": "socket",
+    "identifier": "Thin Film IOR",
+    "type": "VALUE",
+    "minimum": 1,
+    "maximum": 10
+  },
+  "thin_wall": {
+    "target": "socket",
+    "identifier": "Thin Wall",
+    "type": "BOOLEAN"
+  },
+  "transmission_dispersion_scale": {
+    "target": "socket",
+    "identifier": "Transmission Dispersion Scale",
+    "type": "VALUE",
+    "minimum": 0,
+    "maximum": 1
+  },
+  "distribution": {
+    "target": "shader",
+    "identifier": "distribution",
+    "type": "ENUM",
+    "choices": [
+      "GGX",
+      "MULTI_GGX"
+    ]
+  },
+  "subsurface_method": {
+    "target": "shader",
+    "identifier": "subsurface_method",
+    "type": "ENUM",
+    "choices": [
+      "BURLEY",
+      "RANDOM_WALK",
+      "RANDOM_WALK_SKIN",
+      "RANDOM_WALK_LEGACY"
+    ]
+  },
+  "displacement_method": {
+    "target": "material",
+    "identifier": "displacement_method",
+    "type": "ENUM",
+    "choices": [
+      "BUMP",
+      "DISPLACEMENT",
+      "BOTH"
+    ]
+  },
+  "use_backface_culling": {
+    "target": "material",
+    "identifier": "use_backface_culling",
+    "type": "BOOLEAN"
+  },
+  "thickness_mode": {
+    "target": "material",
+    "identifier": "thickness_mode",
+    "type": "ENUM",
+    "choices": [
+      "SPHERE",
+      "SLAB"
+    ]
+  },
+  "pass_index": {
+    "target": "material",
+    "identifier": "pass_index",
+    "type": "INT",
+    "minimum": 0,
+    "maximum": 32767
+  }
+}

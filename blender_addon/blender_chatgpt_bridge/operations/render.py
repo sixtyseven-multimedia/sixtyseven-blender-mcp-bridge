@@ -8,6 +8,7 @@ from typing import Any
 
 from ..protocol import MAX_PREVIEW_BYTES, BridgeError
 from .preview_views import modeling_scene
+from .material_preview import material_scene, statistics
 
 
 def _bpy() -> Any:
@@ -73,6 +74,9 @@ def _cleanup_stale(temp_dir: Path) -> None:
 def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
     bpy = _bpy()
     mode = args.get("view_mode", "scene")
+    if mode == "material":
+        with material_scene(bpy, args) as (scene, camera):
+            return _render(args, context, scene, camera)
     view_context = (
         nullcontext((bpy.context.scene, _camera(args.get("camera_name"))))
         if mode == "scene" else modeling_scene(bpy, mode, args.get("view", "iso"), args.get("focus_names"), args["samples"])
@@ -139,6 +143,8 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
             "render_duration_ms": int((time.monotonic() - started) * 1000),
             "camera_name": camera.name,
             "image_base64": base64.b64encode(data).decode("ascii"),
+            **({"statistics": statistics(bpy, target, args)}
+               if args.get("view_mode") == "material" and "max_bytes" not in args else {}),
         }
     except BridgeError:
         raise

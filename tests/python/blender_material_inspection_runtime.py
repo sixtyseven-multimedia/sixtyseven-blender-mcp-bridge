@@ -8,7 +8,6 @@ from blender_chatgpt_bridge.protocol import BridgeError
 
 def call(op, **args): return dispatch(op,args,BridgeContext())
 m=bpy.data.materials.new('Phase03_Runtime')
-m.use_nodes=True
 n=next(n for n in m.node_tree.nodes if n.bl_idname=='ShaderNodeBsdfPrincipled')
 n.name='Renamed Runtime Shader'
 n.inputs['Base Color'].default_value=(.125,.25,.5,1)

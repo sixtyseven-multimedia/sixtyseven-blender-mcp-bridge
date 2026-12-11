@@ -43,3 +43,18 @@ The operation-status request reads a bounded session registry from the authentic
 ## H8-Varianten und Journal
 
 Strikte TypeScript-Schemas und Blender-unabhängige Python-Validatoren prüfen die Aufrufe. Die Geometriearbeit läuft über die Blender-Hauptthread-Queue. Der H8-Variantenpfad ändert eine abgetrennte Mesh-Kopie, validiert sie und verknüpft das neue Objekt erst im Veröffentlichungsschritt. Das Journal erfasst die zur Rücknahme nötigen Blender-Datenblöcke und die Änderungen für die Quittung. Die Rezept- und Attributgrenzen sind in [Modellieren](MODELING.md) dokumentiert.
+
+## H9 shading and render state
+
+Bridge protocol 1.2.0 adds material graph authoring, lifecycle and slot
+operations, managed images, UV tools, material analysis and a reference
+library. The graph path uses a versioned snapshot and g2 revision.
+Publication of patches follows validation against a disposable copy.
+Material slots also have a separate digest because a mesh revision does
+not include slot material references. Slot and UV writes share the
+session and operation-ID replay mechanism.
+
+UV numerical operations use base-mesh data. Unwrap and pack edit a
+disposable mesh in a temporary scene and only copy the resulting loop
+coordinates back. Material preview similarly builds a temporary scene
+with its own camera, world, calibration meshes and lighting.

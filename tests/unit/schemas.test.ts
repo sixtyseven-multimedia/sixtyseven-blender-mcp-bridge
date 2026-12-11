@@ -14,7 +14,7 @@ import { TOOL_DEFINITIONS } from "../../src/tools/register-tools.js";
 
 describe("tool schemas", () => {
   it("requires all tool annotations", () => {
-    expect(TOOL_DEFINITIONS).toHaveLength(51);
+    expect(TOOL_DEFINITIONS).toHaveLength(59);
     for (const tool of TOOL_DEFINITIONS) {
       expect(tool.annotations.readOnlyHint).toEqual(expect.any(Boolean));
       expect(tool.annotations.destructiveHint).toEqual(expect.any(Boolean));
@@ -37,7 +37,7 @@ describe("tool schemas", () => {
 
   it.each([
     ["lone high surrogate", "\ud800"],
-    ["128 code points exceeding Blender’s byte limit", "\u{1f680}".repeat(128)]
+    ["128 code points exceeding Blenderâ€™s byte limit", "\u{1f680}".repeat(128)]
   ])("passes the exact name to the bridge for %s", (_label, name) => {
     const payload = { names: ["Cube", name] };
     expect(deleteObjectsSchema.parse(JSON.parse(JSON.stringify(payload)))).toEqual(payload);

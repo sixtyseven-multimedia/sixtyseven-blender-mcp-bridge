@@ -1,0 +1,345 @@
+{
+  "tool": "material_library",
+  "vectors": [
+    {
+      "id": "material_library/positive/list",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "list",
+        "offset": 0,
+        "limit": 24
+      },
+      "wire": {
+        "action": "list",
+        "offset": 0,
+        "limit": 24
+      }
+    },
+    {
+      "id": "material_library/positive/get",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "get",
+        "definition_name": "metal_polished"
+      },
+      "wire": {
+        "action": "get",
+        "definition_name": "metal_polished"
+      }
+    },
+    {
+      "id": "material_library/positive/validate",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "validate",
+        "definition": "{\"format\":\"bridge-material/1\",\"name\":\"example\",\"color_space\":\"scene_linear_rec709\"}",
+        "params": "{}"
+      },
+      "wire": {
+        "action": "validate",
+        "definition": "{\"format\":\"bridge-material/1\",\"name\":\"example\",\"color_space\":\"scene_linear_rec709\"}",
+        "params": "{}"
+      }
+    },
+    {
+      "id": "material_library/positive/save",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "save",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "example"
+      },
+      "wire": {
+        "action": "save",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "example"
+      }
+    },
+    {
+      "id": "material_library/positive/instantiate",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "instantiate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "metal_polished",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "if_exists": "update"
+      },
+      "wire": {
+        "action": "instantiate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "metal_polished",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "if_exists": "update"
+      }
+    },
+    {
+      "id": "material_library/positive/export",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "export",
+        "material_name": "M",
+        "definition_name": "example"
+      },
+      "wire": {
+        "action": "export",
+        "material_name": "M",
+        "definition_name": "example"
+      }
+    },
+    {
+      "id": "material_library/type/if_exists",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/instantiate",
+      "changed": [
+        "if_exists"
+      ],
+      "args": {
+        "action": "instantiate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "metal_polished",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "if_exists": []
+      }
+    },
+    {
+      "id": "material_library/type/definition",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/validate",
+      "changed": [
+        "definition"
+      ],
+      "args": {
+        "action": "validate",
+        "definition": [],
+        "params": "{}"
+      }
+    },
+    {
+      "id": "material_library/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/save",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "save",
+        "operation_id": [],
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "example"
+      }
+    },
+    {
+      "id": "material_library/type/definition_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/get",
+      "changed": [
+        "definition_name"
+      ],
+      "args": {
+        "action": "get",
+        "definition_name": []
+      }
+    },
+    {
+      "id": "material_library/type/params",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/validate",
+      "changed": [
+        "params"
+      ],
+      "args": {
+        "action": "validate",
+        "definition": "{\"format\":\"bridge-material/1\",\"name\":\"example\",\"color_space\":\"scene_linear_rec709\"}",
+        "params": []
+      }
+    },
+    {
+      "id": "material_library/type/offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/list",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "action": "list",
+        "offset": [],
+        "limit": 24
+      }
+    },
+    {
+      "id": "material_library/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/list",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": [],
+        "offset": 0,
+        "limit": 24
+      }
+    },
+    {
+      "id": "material_library/type/expected_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/instantiate",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "action": "instantiate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "definition_name": "metal_polished",
+        "expected_revision": [],
+        "if_exists": "update"
+      }
+    },
+    {
+      "id": "material_library/type/material_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/save",
+      "changed": [
+        "material_name"
+      ],
+      "args": {
+        "action": "save",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": [],
+        "definition_name": "example"
+      }
+    },
+    {
+      "id": "material_library/type/limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/list",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "action": "list",
+        "offset": 0,
+        "limit": []
+      }
+    },
+    {
+      "id": "material_library/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "material_library/positive/save",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "save",
+        "operation_id": "h9-proof",
+        "expected_session_id": [],
+        "material_name": "M",
+        "definition_name": "example"
+      }
+    },
+    {
+      "id": "material_library/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "material_library/positive/list",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "list",
+        "offset": 0,
+        "limit": 24,
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "material_library/limit/material_library.limit.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "action": "list",
+        "offset": 0,
+        "limit": 64
+      }
+    },
+    {
+      "id": "material_library/limit/material_library.limit.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "material_library/limit/material_library.limit.maximum/at",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "action": "list",
+        "offset": 0,
+        "limit": 65
+      }
+    },
+    {
+      "id": "material_library/rule/R-H9-LIBRARY-SOURCE",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H9-LIBRARY-SOURCE",
+      "base": "material_library/positive/validate",
+      "changed": [
+        "definition"
+      ],
+      "args": {
+        "action": "validate",
+        "params": "{}"
+      }
+    }
+  ]
+}

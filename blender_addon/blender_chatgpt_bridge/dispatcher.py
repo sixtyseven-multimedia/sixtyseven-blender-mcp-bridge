@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from .protocol import BridgeError
 from .validation import validate_operation_args
+from .operations import graph_editing, material_lifecycle, material_slots, images, uv, material_analysis, material_library, render_configuration
 from .operations import apply_transform, cleanup, construct, manage_modifiers, mesh_bevel, deform, organize, selection_tools, solid, sweep
 from .operations import camera, files, lights, materials, objects, render, scene, status, mesh, curves, forms, material_inspection, shader_inspection, measure
 
@@ -59,6 +60,13 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "list_materials": (material_inspection.list_materials, False),
     "get_material": (material_inspection.get_material, False),
     "get_material_graph": (material_inspection.get_material_graph, False),
+    "edit_material_graph": (graph_editing.edit_material_graph, True),
+    "manage_material_slots": (material_slots.manage_material_slots, True),
+    "material_library": (material_library.material_library, True),
+    "analyze_material": (material_analysis.analyze_material, False),
+    "manage_uv": (uv.manage_uv, True),
+    "manage_images": (images.manage_images, True),
+    "manage_materials": (material_lifecycle.manage_materials, True),
     "list_shader_capabilities": (shader_inspection.list_shader_capabilities, False),
     "get_shader_capabilities": (shader_inspection.get_shader_capabilities, False),
     "create_or_update_material": (materials.create_or_update_material, True),
@@ -70,6 +78,7 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "add_modifier": (objects.add_modifier, True),
     "remove_modifier": (objects.remove_modifier, True),
     "delete_objects": (objects.delete_objects, True),
+    "configure_render": (render_configuration.configure_render, True),
     "render_preview": (render.render_preview, False),
     "save_copy": (files.save_copy, True),
 }

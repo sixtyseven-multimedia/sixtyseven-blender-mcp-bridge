@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..principled_fields import principled_fields
 from ..protocol import BridgeError
 from ..serialization import material_slots
 
@@ -53,15 +54,14 @@ def create_or_update_material(args: dict[str, Any], _context: Any) -> dict[str, 
             material = bpy.data.materials.new(name)
             if material.name != name:
                 raise BridgeError("VALIDATION_ERROR", "Material name was changed by Blender.", status=409)
-            if not material.use_nodes:
-                material.use_nodes = True
-        if not material.use_nodes or material.node_tree is None:
+        tree = material.node_tree
+        if tree is None:
             raise BridgeError("VALIDATION_ERROR", "Existing material must have an enabled node tree.", status=409)
         if getattr(material, "library", None) is not None:
             raise BridgeError("VALIDATION_ERROR", "Linked library material is not writable.", status=409)
-        shaders = [n for n in material.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfPrincipled"]
+        shaders = [n for n in tree.nodes if n.bl_idname == "ShaderNodeBsdfPrincipled"]
         if len(shaders) != 1:
-            raise BridgeError("VALIDATION_ERROR", "Exactly one top-level Principled BSDF is required.", status=409)
+            raise BridgeError("VALIDATION_ERROR", "Exactly one top-level Principled BSDF is required. Use edit_material_graph for other graphs.", status=409)
         bsdf = shaders[0]
         fields = {"base_color": "Base Color", "metallic": "Metallic", "roughness": "Roughness",
                   "specular_ior_level": "Specular IOR Level", "transmission_weight": "Transmission Weight",
@@ -81,7 +81,26 @@ def create_or_update_material(args: dict[str, Any], _context: Any) -> dict[str, 
             if field == "emission_color":
                 value = (*value, 1.0)
             plan(socket, "default_value", value)
-            actual_fields[field] = socket
+            actual_fields[field] = (socket, 'default_value')
+        for field, spec in principled_fields().items():
+            if field not in args:
+                continue
+            value = args[field]
+            identifier = spec["identifier"]
+            if spec["target"] == "socket":
+                owner = next((socket for socket in bsdf.inputs if socket.identifier == identifier), None)
+                if owner is None or not hasattr(owner, "default_value") or owner.is_linked:
+                    raise BridgeError("VALIDATION_ERROR", f"Missing or linked shader input: {identifier}", status=409)
+                attr = "default_value"
+                if spec["type"] == "RGBA":
+                    value = (*value, 1)
+            else:
+                owner = bsdf if spec["target"] == "shader" else material
+                attr = identifier
+                if not hasattr(owner, attr):
+                    raise BridgeError("VALIDATION_ERROR", f"Material field is unavailable: {field}", status=409)
+            plan(owner, attr, value)
+            actual_fields[field] = (owner, attr)
         if "base_color" in args or "alpha" in args:
             color = list(args.get("base_color", material.diffuse_color))
             if "alpha" in args:
@@ -107,9 +126,9 @@ def create_or_update_material(args: dict[str, Any], _context: Any) -> dict[str, 
         return {"material_name": material.name, "base_color": list(material.diffuse_color),
                 "blend_method": getattr(material, "blend_method", None),
                 "surface_render_method": getattr(material, "surface_render_method", None),
-                "use_nodes": bool(material.use_nodes), "created": created,
+                "use_nodes": tree is not None, "created": created,
                 "shader_name": bsdf.name,
-                "shader_values": {f: _snapshot(s.default_value) for f, s in actual_fields.items()}}
+                "shader_values": {f: _snapshot(getattr(owner, attr)) for f, (owner, attr) in actual_fields.items()}}
     except Exception as exc:
         try:
             if created and material is not None:

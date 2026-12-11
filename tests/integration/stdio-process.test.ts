@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   baseEnv,
   createVault,
+  HARNESS_CEILING_MS,
   leaks,
   startChild,
   startMockBridge,
@@ -294,7 +295,7 @@ describe("stdio protocol channel", BLOCK, () => {
     child.call(2, "blender_get_status");
     expect((await child.reply(2))?.result?.structuredContent?.ok).toBe(true);
     child.write("a".repeat(32 * 1024 * 1024 + 4096));
-    expect(await child.exited(5000)).toBe(1);
+    expect(await child.exited(HARNESS_CEILING_MS)).toBe(1);
     expect(eventsOf(child, "protocol_error").map((e) => e.kind)).toContain("input_limit");
     expect(eventsOf(child, "shutdown_complete")[0]?.reason).toBe("input_limit");
   });

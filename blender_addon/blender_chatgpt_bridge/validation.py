@@ -49,6 +49,13 @@ OPERATION_NAMES = {
     "list_materials",
     "get_material",
     "get_material_graph",
+    "edit_material_graph",
+    "manage_materials",
+    "manage_images",
+    "manage_uv",
+    "analyze_material",
+    "material_library",
+    "manage_material_slots",
     "list_shader_capabilities",
     "get_shader_capabilities",
     "create_or_update_material",
@@ -61,6 +68,7 @@ OPERATION_NAMES = {
     "remove_modifier",
     "delete_objects",
     "render_preview",
+    "configure_render",
     "save_copy",
 }
 
@@ -97,22 +105,30 @@ def validate_request_envelope(payload: Any) -> tuple[str, str, dict[str, Any]]:
     if protocol_version is not None and not str(protocol_version).startswith(PROTOCOL_VERSION.split(".")[0] + "."):
         raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Protocol major version is not supported.", status=400)
     operation = payload.get("operation")
+    if operation == "get_status" and protocol_version is not None and protocol_version != PROTOCOL_VERSION:
+        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.2.0.",
+                          status=400, details={"expected": PROTOCOL_VERSION})
     if operation not in OPERATION_NAMES:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
     args = payload.get("args", {})
     if not isinstance(args, dict):
         raise BridgeError("INVALID_REQUEST", "args must be an object.", status=400)
-    reject_bad_scalars(args)
+    if operation == "material_library":
+        document_limits = {"definition": 262144, "params": 16384}
+        for key, value in args.items():
+            reject_bad_scalars(value, document_limits.get(key, 4096) if isinstance(value, str) else 4096)
+    else:
+        reject_bad_scalars(args)
     return request_id, operation, validate_operation_args(operation, args)
 
 
-def reject_bad_scalars(value: Any) -> None:
+def reject_bad_scalars(value: Any, max_string: int = 4096) -> None:
     if isinstance(value, float) and not math.isfinite(value):
         raise BridgeError("VALIDATION_ERROR", "NaN and Infinity are not allowed.", status=400)
     if isinstance(value, str):
         if "\0" in value:
             raise BridgeError("VALIDATION_ERROR", "Strings must not contain null bytes.", status=400)
-        if len(value) > 4096:
+        if len(value) > max_string:
             raise BridgeError("VALIDATION_ERROR", "String value is too long.", status=400)
     if isinstance(value, list):
         for item in value:
@@ -123,6 +139,29 @@ def reject_bad_scalars(value: Any) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation == "manage_material_slots":
+        from .material_slots_validation import validate_material_slots
+        return validate_material_slots(args)
+    if operation == "material_library":
+        from .material_library_validation import validate_material_library
+        return validate_material_library(args)
+    if operation == "analyze_material":
+        return _material_analysis(args)
+    if operation == "configure_render":
+        from .render_configuration_validation import validate_render_configuration
+        return validate_render_configuration(args)
+    if operation == "manage_uv":
+        from .uv_validation import validate_uv
+        return validate_uv(args)
+    if operation == "manage_images":
+        from .image_validation import validate_images
+        return validate_images(args)
+    if operation == "manage_materials":
+        from .material_lifecycle_validation import validate_material_lifecycle
+        return validate_material_lifecycle(args)
+    if operation == "edit_material_graph":
+        from .graph_validation import validate_graph_patch
+        return validate_graph_patch(args)
     if operation == "select_elements":
         from .selection_validation import validate_select_elements
         return validate_select_elements(args)
@@ -386,7 +425,9 @@ def _set_visibility(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _material(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"material_name", "create_if_missing", "base_color", "metallic", "roughness", "specular_ior_level", "transmission_weight", "alpha", "emission_color", "emission_strength", "blend_method"})
+    from .principled_fields import principled_fields
+    extension = principled_fields()
+    _allowed(args, {"material_name", "create_if_missing", "base_color", "metallic", "roughness", "specular_ior_level", "transmission_weight", "alpha", "emission_color", "emission_strength", "blend_method"} | extension.keys())
     result: dict[str, Any] = {"material_name": _name(args.get("material_name"), "material_name"), "create_if_missing": _bool(args.get("create_if_missing"), True)}
     if "base_color" in args:
         result["base_color"] = _color(args["base_color"], "base_color", 4)
@@ -399,6 +440,24 @@ def _material(args: dict[str, Any]) -> dict[str, Any]:
         result["emission_strength"] = _number(args["emission_strength"], "emission_strength", 0, 1000)
     if "blend_method" in args:
         result["blend_method"] = _enum(args["blend_method"], "blend_method", {"opaque", "blend", "hashed", "clip"})
+    for name in args.keys() & extension.keys():
+        item = extension[name]
+        value = args[name]
+        kind = item["type"]
+        if kind == "BOOLEAN":
+            result[name] = _bool(value)
+        elif kind == "ENUM":
+            result[name] = _enum(value, name, set(item["choices"]))
+        elif kind == "INT":
+            result[name] = _int(value, name, item["minimum"], item["maximum"])
+        elif kind == "RGBA":
+            result[name] = _color(value, name, 3)
+        elif kind == "VECTOR":
+            if not isinstance(value, list) or len(value) != 3:
+                raise BridgeError("VALIDATION_ERROR", f"{name} must contain three numbers.", status=400)
+            result[name] = [_number(component, name, item["minimum"], item["maximum"]) for component in value]
+        else:
+            result[name] = _number(value, name, item["minimum"], item["maximum"])
     return result
 
 
@@ -548,8 +607,9 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
+    material_fields = {"material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"}
     _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name",
-                    "transparent_background", "view_mode", "view", "focus_names", "max_bytes"})
+                    "transparent_background", "view_mode", "view", "focus_names", "max_bytes"} | material_fields)
     width = _int(args.get("width"), "width", 64, 2048, 512)
     height = _int(args.get("height"), "height", 64, 2048, 512)
     if width * height > 4_194_304:
@@ -568,7 +628,33 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
         mode != "scene" and (view == "camera" or "camera_name" in args)
     ):
         raise BridgeError("VALIDATION_ERROR", "Use a scene camera or a modeling view with optional focus objects.")
-    if "view_mode" in args or "view" in args:
+    if mode == "material":
+        from .graph_validation import choice
+        from .preview_geometry import LIGHTS
+
+        names = args.get("material_names")
+        if not isinstance(names, list) or not 1 <= len(names) <= 6 or "focus_names" in args or "view" in args:
+            raise BridgeError("VALIDATION_ERROR", "Supply material names for the calibration view.", status=400)
+        names = [_name(name, "material_names") for name in names]
+        if len(set(names)) != len(names) or (args.get("layout") == "single" and len(names) != 1):
+            raise BridgeError("VALIDATION_ERROR", "Material names must be distinct and sheets may contain multiple materials.", status=400)
+        result["material_names"] = names
+        options = {
+            "geometry": {"sphere", "chamfered_box", "curved_panel", "plane", "cylinder", "torus"},
+            "lighting": set(LIGHTS), "background": {"neutral_gray", "dark", "checker"},
+            "engine": {"eevee", "cycles"}, "layout": {"single", "sheet"},
+        }
+        for field, choices in options.items():
+            if field in args:
+                result[field] = choice(args[field], field, choices)
+        if "exposure_ev" in args:
+            result["exposure_ev"] = _number(args["exposure_ev"], "exposure_ev", -6, 6)
+        if "uv_test" in args:
+            result["uv_test"] = _bool(args["uv_test"])
+        result["view_mode"] = mode
+    elif material_fields & args.keys():
+        raise BridgeError("VALIDATION_ERROR", "Material fields require material view mode.", status=400)
+    if mode != "material" and ("view_mode" in args or "view" in args):
         result.update(view_mode=mode, view=view)
     if "focus_names" in args:
         names = args["focus_names"]
@@ -587,3 +673,20 @@ def _save_copy(args: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(path, str) or not path or "\0" in path or re.match(r"(?:[\\/]|[A-Za-z]:)", path) or ".." in re.split(r"[\\/]+", path) or not path.lower().endswith(".blend"):
         raise BridgeError("VALIDATION_ERROR", "relative_path must be a safe relative .blend path.", status=400)
     return {"relative_path": path, "compress": _bool(args.get("compress"), True), "create_directories": _bool(args.get("create_directories"), False)}
+
+
+def _material_analysis(args):
+    from .graph_validation import choice, invalid, record, string
+
+    record(args, (), ("target_kind", "target_name", "offset", "limit", "finding_limit"))
+    kind = choice(args.get("target_kind", "material"), "target_kind", {"material", "node_group", "world", "all"})
+    if "target_name" in args:
+        string(args["target_name"])
+    if (kind in {"material", "node_group"} and "target_name" not in args
+            or kind == "all" and "target_name" in args
+            or kind != "all" and ("limit" in args or "offset" in args)):
+        invalid("Supply a target name or paginate all targets.")
+    for field, lo, hi in (("offset", 0, 100000), ("limit", 1, 8), ("finding_limit", 1, 64)):
+        if field in args:
+            _int(args[field], field, lo, hi)
+    return dict(args)

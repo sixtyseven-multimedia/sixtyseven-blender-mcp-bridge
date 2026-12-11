@@ -16,7 +16,8 @@ export const listShaderCapabilities = z.object(
 export const getShaderCapabilities = z.object({
   material_name: materialNameSchema,
   node_name: materialNameSchema,
-  ...pagination
+  ...pagination,
+  include_authoring: z.boolean().optional()
 }).strict();
 
 const valueType = z.enum([
@@ -190,7 +191,8 @@ export const getShaderCapabilitiesOutput =
       node_name: z.string(),
       node_type: z.string(),
       material_editable: z.boolean().nullable(),
-      tree_editable: z.boolean().nullable()
+      tree_editable: z.boolean().nullable(),
+      authoring_supported: z.boolean().optional()
     }).superRefine((result, ctx) => {
       for (const [index, socket] of result.items.entries()) {
         if (

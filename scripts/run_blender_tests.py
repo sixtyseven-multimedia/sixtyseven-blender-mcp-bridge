@@ -62,6 +62,17 @@ def main() -> int:
         "blender_tests/h8_deform_test.py",
         "blender_tests/h8_construct_test.py",
         "blender_tests/h8_cleanup_test.py",
+        "blender_tests/h9_graph_patch_test.py",
+        "blender_tests/h9_material_lifecycle_test.py",
+        "blender_tests/h9_material_slots_test.py",
+        "blender_tests/h9_images_test.py",
+        "blender_tests/h9_uv_test.py",
+        "blender_tests/h9_library_test.py",
+        "blender_tests/h9_material_preview_test.py",
+        "blender_tests/h9_render_configuration_test.py",
+        "blender_tests/h9_practical_materials_test.py",
+        "blender_tests/h9_p12_test.py",
+        "blender_tests/h9_p13_test.py",
     )
 
     for test in tests:

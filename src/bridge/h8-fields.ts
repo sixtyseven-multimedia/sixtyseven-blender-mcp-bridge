@@ -1,5 +1,5 @@
 export const H8_FIELDS = {
-  PREVIEW_MODES: ["scene", "solid", "matcap", "wireframe", "solid_wire"],
+  PREVIEW_MODES: ["scene", "solid", "matcap", "wireframe", "solid_wire", "material"],
   PREVIEW_VIEWS: ["camera", "front", "back", "left", "right", "top", "iso"],
   MAX_FOCUS_NAMES: 32,
   MAX_OPERATION_ID: 64,

@@ -1,0 +1,496 @@
+{
+  "tool": "manage_materials",
+  "vectors": [
+    {
+      "id": "manage_materials/positive/create_empty",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "create_empty",
+        "material_name": "M",
+        "template": "principled"
+      },
+      "wire": {
+        "action": "create_empty",
+        "material_name": "M",
+        "template": "principled"
+      }
+    },
+    {
+      "id": "manage_materials/positive/duplicate",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": true
+      },
+      "wire": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": true
+      }
+    },
+    {
+      "id": "manage_materials/positive/rename",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "rename",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "rename",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_materials/positive/delete",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "delete",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "dry_run": false
+      },
+      "wire": {
+        "action": "delete",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "dry_run": false
+      }
+    },
+    {
+      "id": "manage_materials/positive/set_settings",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_settings",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "settings": {
+          "viewport_color": [
+            0.2,
+            0.3,
+            0.4,
+            1
+          ]
+        }
+      },
+      "wire": {
+        "action": "set_settings",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "settings": {
+          "viewport_color": [
+            0.2,
+            0.3,
+            0.4,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "manage_materials/positive/set_fake_user",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_fake_user",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fake_user": true
+      },
+      "wire": {
+        "action": "set_fake_user",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fake_user": true
+      }
+    },
+    {
+      "id": "manage_materials/positive/purge_unused",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "purge_unused",
+        "limit": 16,
+        "targets": [
+          {
+            "material_name": "M",
+            "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "dry_run": true
+      },
+      "wire": {
+        "action": "purge_unused",
+        "limit": 16,
+        "targets": [
+          {
+            "material_name": "M",
+            "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "dry_run": true
+      }
+    },
+    {
+      "id": "manage_materials/type/limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/purge_unused",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "action": "purge_unused",
+        "limit": [],
+        "targets": [
+          {
+            "material_name": "M",
+            "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "dry_run": true
+      }
+    },
+    {
+      "id": "manage_materials/type/deep",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/duplicate",
+      "changed": [
+        "deep"
+      ],
+      "args": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": []
+      }
+    },
+    {
+      "id": "manage_materials/type/targets",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/purge_unused",
+      "changed": [
+        "targets"
+      ],
+      "args": {
+        "action": "purge_unused",
+        "limit": 16,
+        "targets": {},
+        "dry_run": true
+      }
+    },
+    {
+      "id": "manage_materials/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/duplicate",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "duplicate",
+        "operation_id": [],
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": true
+      }
+    },
+    {
+      "id": "manage_materials/type/source_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/duplicate",
+      "changed": [
+        "source_name"
+      ],
+      "args": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": [],
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": true
+      }
+    },
+    {
+      "id": "manage_materials/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/create_empty",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": [],
+        "material_name": "M",
+        "template": "principled"
+      }
+    },
+    {
+      "id": "manage_materials/type/fake_user",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/set_fake_user",
+      "changed": [
+        "fake_user"
+      ],
+      "args": {
+        "action": "set_fake_user",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fake_user": []
+      }
+    },
+    {
+      "id": "manage_materials/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/duplicate",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "M",
+        "new_name": [],
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": true
+      }
+    },
+    {
+      "id": "manage_materials/type/settings",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/set_settings",
+      "changed": [
+        "settings"
+      ],
+      "args": {
+        "action": "set_settings",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "settings": []
+      }
+    },
+    {
+      "id": "manage_materials/type/expected_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/duplicate",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "M",
+        "new_name": "N",
+        "expected_revision": [],
+        "deep": true
+      }
+    },
+    {
+      "id": "manage_materials/type/material_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/create_empty",
+      "changed": [
+        "material_name"
+      ],
+      "args": {
+        "action": "create_empty",
+        "material_name": [],
+        "template": "principled"
+      }
+    },
+    {
+      "id": "manage_materials/type/template",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/create_empty",
+      "changed": [
+        "template"
+      ],
+      "args": {
+        "action": "create_empty",
+        "material_name": "M",
+        "template": []
+      }
+    },
+    {
+      "id": "manage_materials/type/dry_run",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/delete",
+      "changed": [
+        "dry_run"
+      ],
+      "args": {
+        "action": "delete",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "dry_run": []
+      }
+    },
+    {
+      "id": "manage_materials/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_materials/positive/duplicate",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "duplicate",
+        "operation_id": "h9-proof",
+        "expected_session_id": [],
+        "source_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "deep": true
+      }
+    },
+    {
+      "id": "manage_materials/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_materials/positive/create_empty",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "create_empty",
+        "material_name": "M",
+        "template": "principled",
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "manage_materials/limit/manage_materials.limit.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "action": "purge_unused",
+        "limit": 32,
+        "targets": [
+          {
+            "material_name": "M",
+            "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "dry_run": true
+      }
+    },
+    {
+      "id": "manage_materials/limit/manage_materials.limit.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "manage_materials/limit/manage_materials.limit.maximum/at",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "action": "purge_unused",
+        "limit": 33,
+        "targets": [
+          {
+            "material_name": "M",
+            "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "dry_run": true
+      }
+    },
+    {
+      "id": "manage_materials/rule/R-H9-MATERIAL-REPLAY",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H9-MATERIAL-REPLAY",
+      "base": "manage_materials/positive/rename",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "rename",
+        "operation_id": "h9-proof",
+        "material_name": "M",
+        "new_name": "N",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "H9-CALIBRATION": {
+    "type": "heuristic",
+    "title": "H9 visual calibration defaults",
+    "status": "illustrative, verify under the intended lighting"
+  }
+}

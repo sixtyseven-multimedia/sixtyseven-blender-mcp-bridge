@@ -85,8 +85,8 @@ describe("preview UI contract over real STDIO", () => {
       expect(h7Inputs.size).toBe(2);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");
       expect(status).toHaveLength(1);
-      expect(tools).toHaveLength(setting === "on" ? 54 : 53);
-      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel"].includes(name))
+      expect(tools).toHaveLength(setting === "on" ? 62 : 61);
+      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
         .map((tool) => {
           if (tool.name === "blender_loft_profiles") {
             const copy = structuredClone(tool) as typeof ref.tools[number];
@@ -123,7 +123,14 @@ describe("preview UI contract over real STDIO", () => {
           if (tool.name !== "blender_show_preview" && tool.name !== "blender_render_preview") return tool;
           const copy = structuredClone(tool) as typeof ref.tools[number];
           const properties = copy.inputSchema?.properties;
-          expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire"] });
+          expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire", "material"] });
+          const native = stdioReference.tools.find(entry => entry.name === "blender_render_preview")!.inputSchema as
+            { properties: Record<string, unknown> };
+          for (const field of ["material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
+            expect(native.properties[field]).toBeDefined();
+            expect(properties?.[field]).toEqual(native.properties[field]);
+            delete properties?.[field];
+          }
           delete properties?.view_mode;
           delete properties?.view;
           delete properties?.focus_names;

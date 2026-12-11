@@ -178,6 +178,33 @@ export const materialSchema = z
     alpha: boundedNumber(0, 1).optional(),
     emission_color: colorRgbSchema.optional(),
     emission_strength: boundedNumber(0, 1000).optional(),
+    ior: boundedNumber(1, 10).optional(),
+    diffuse_roughness: boundedNumber(0, 1).optional(),
+    specular_tint: colorRgbSchema.optional(),
+    anisotropic: boundedNumber(0, 1).optional(),
+    anisotropic_rotation: boundedNumber(0, 1).optional(),
+    coat_weight: boundedNumber(0, 1).optional(),
+    coat_roughness: boundedNumber(0, 1).optional(),
+    coat_ior: boundedNumber(1, 10).optional(),
+    coat_tint: colorRgbSchema.optional(),
+    sheen_weight: boundedNumber(0, 1).optional(),
+    sheen_roughness: boundedNumber(0, 1).optional(),
+    sheen_tint: colorRgbSchema.optional(),
+    subsurface_weight: boundedNumber(0, 1).optional(),
+    subsurface_radius: z.array(boundedNumber(0, 10000)).length(3).optional(),
+    subsurface_scale: boundedNumber(0, 10000).optional(),
+    subsurface_ior: boundedNumber(1, 10).optional(),
+    subsurface_anisotropy: boundedNumber(0, 1).optional(),
+    thin_film_thickness: boundedNumber(0, 10000).optional(),
+    thin_film_ior: boundedNumber(1, 10).optional(),
+    thin_wall: z.boolean().optional(),
+    transmission_dispersion_scale: boundedNumber(0, 1).optional(),
+    distribution: z.enum(["GGX", "MULTI_GGX"]).optional(),
+    subsurface_method: z.enum(["BURLEY", "RANDOM_WALK", "RANDOM_WALK_SKIN", "RANDOM_WALK_LEGACY"]).optional(),
+    displacement_method: z.enum(["BUMP", "DISPLACEMENT", "BOTH"]).optional(),
+    use_backface_culling: z.boolean().optional(),
+    thickness_mode: z.enum(["SPHERE", "SLAB"]).optional(),
+    pass_index: z.number().int().min(0).max(32767).optional(),
     blend_method: z.enum(blendMethods).optional()
   })
   .strict();
@@ -405,11 +432,31 @@ export const renderPreviewSchema = z
     transparent_background: z.boolean().default(false),
     view_mode: z.enum(H8_FIELDS.PREVIEW_MODES).optional(),
     view: z.enum(H8_FIELDS.PREVIEW_VIEWS).optional(),
-    focus_names: z.array(objectNameSchema).min(1).max(H8_FIELDS.MAX_FOCUS_NAMES).optional()
+    focus_names: z.array(objectNameSchema).min(1).max(H8_FIELDS.MAX_FOCUS_NAMES).optional(),
+    material_names: z.array(materialNameSchema).min(1).max(6).optional(),
+    geometry: z.enum(["sphere", "chamfered_box", "curved_panel", "plane", "cylinder", "torus"]).optional(),
+    lighting: z.enum(["studio_neutral", "three_point", "backlit_glass", "dark_room_emissive", "overhead_soft"]).optional(),
+    background: z.enum(["neutral_gray", "dark", "checker"]).optional(),
+    exposure_ev: z.number().min(-6).max(6).optional(),
+    engine: z.enum(["eevee", "cycles"]).optional(),
+    uv_test: z.boolean().optional(),
+    layout: z.enum(["single", "sheet"]).optional()
   })
   .strict()
   .superRefine((value, context) => {
     const sceneCamera = (value.view_mode ?? "scene") === "scene";
+    const material = value.view_mode === "material";
+    const materialFields = [value.material_names, value.geometry, value.lighting, value.background,
+      value.exposure_ev, value.engine, value.uv_test, value.layout];
+    if (material) {
+      if (!value.material_names || new Set(value.material_names).size !== value.material_names.length ||
+        (value.layout === "single" && value.material_names.length !== 1) ||
+        value.view !== undefined || value.focus_names !== undefined) {
+        context.addIssue({ code: "custom", path: ["material_names"], message: "Supply distinct material names and use sheet layout for multiple materials." });
+      }
+    } else if (materialFields.some(field => field !== undefined)) {
+      context.addIssue({ code: "custom", path: ["view_mode"], message: "Material fields require material view mode." });
+    }
     if (sceneCamera && (value.focus_names !== undefined || (value.view !== undefined && value.view !== "camera")) ||
         !sceneCamera && (value.view === "camera" || value.camera_name !== undefined)) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["view"], message: "Use a scene camera or a modeling view with optional focus objects." });

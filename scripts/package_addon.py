@@ -29,6 +29,8 @@ def main() -> None:
         for path in ADDON_DIR.rglob("*"):
             if path.is_file() and include(path):
                 archive.write(path, Path("blender_chatgpt_bridge") / path.relative_to(ADDON_DIR))
+        for name in ("shader-authoring-allowlist.json", "principled-mapping.json", "material-rules.json", "material-archetypes.json", "material-sources.json"):
+            archive.write(ROOT / "contract" / name, Path("blender_chatgpt_bridge") / name)
     print(OUT)
 
 

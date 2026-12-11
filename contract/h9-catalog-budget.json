@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "commit": "495700f",
+    "toolBytes": {
+      "blender_create_or_update_material": 1783,
+      "blender_get_material_graph": 3385,
+      "blender_get_shader_capabilities": 3879,
+      "blender_render_preview": 1813,
+      "blender_show_preview": 4746
+    },
+    "source": "Frozen WP-0, wp0-budget.log, real STDIO with preview enabled."
+  },
+  "catalogBytes": 210000,
+  "newToolBytes": 46000,
+  "extensionBytes": 9000,
+  "tools": {
+    "blender_edit_material_graph": 12000,
+    "blender_manage_materials": 4000,
+    "blender_manage_material_slots": 5000,
+    "blender_manage_images": 5000,
+    "blender_manage_uv": 7000,
+    "blender_material_library": 5000,
+    "blender_analyze_material": 4000,
+    "blender_configure_render": 4000
+  },
+  "extensions": {
+    "blender_create_or_update_material": 4000,
+    "blender_get_material_graph": 1500,
+    "blender_get_shader_capabilities": 500
+  },
+  "previewExtensions": {
+    "blender_render_preview": "material",
+    "blender_show_preview": "material"
+  },
+  "previewExtensionBytes": 3000
+}

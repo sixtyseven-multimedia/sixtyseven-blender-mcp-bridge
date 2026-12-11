@@ -1,8 +1,12 @@
-"""Read-only, bounded top-level material inspection; no recursive node groups."""
+"""Read-only, bounded material and shader graph inspection."""
 import hashlib
 import json
 import math
+from collections import Counter
+
+from ..graph_codec import graph_revision
 from ..protocol import BridgeError
+from ..shader_graph_state import snapshot_graph
 
 
 def _bpy():
@@ -70,21 +74,25 @@ def _node(n):
     return dict(name=n.name, type=n.bl_idname, active_output=bool(getattr(n, 'is_active_output', False)), inputs=[_socket(s) for s in n.inputs], outputs=[_socket(s) for s in n.outputs])
 
 
-def _state(m):
-    tree = m.node_tree
+def _tree_items(tree):
     if tree is not None and (len(tree.nodes) > 256 or len(tree.links) > 1024):
         raise BridgeError('VALIDATION_ERROR', 'Material graph inspection limit exceeded.', status=409)
     nodes = sorted((_node(n) for n in tree.nodes), key=lambda n: n['name']) if tree else []
     links = sorted([dict(from_node=l.from_node.name, from_socket=l.from_socket.identifier, to_node=l.to_node.name, to_socket=l.to_socket.identifier, valid=bool(l.is_valid), muted=bool(l.is_muted)) for l in tree.links], key=lambda l: tuple(l.values())) if tree else []
-    settings = dict(use_nodes=bool(m.use_nodes), diffuse_color=list(m.diffuse_color), surface_render_method=getattr(m, 'surface_render_method', None), blend_method=getattr(m, 'blend_method', None))
-    payload = dict(settings=settings, nodes=nodes, links=links)
+    return dict(nodes=nodes, links=links)
+
+
+def _state(m):
+    tree = m.node_tree
+    settings = dict(use_nodes=tree is not None, diffuse_color=list(m.diffuse_color), surface_render_method=getattr(m, 'surface_render_method', None), blend_method=getattr(m, 'blend_method', None))
+    payload = dict(settings=settings, **_tree_items(tree))
     revision = hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
     return payload, revision
 
 
 def _summary(m):
     tree = m.node_tree
-    return dict(name=m.name, users=m.users, fake_user=bool(m.use_fake_user), use_nodes=bool(m.use_nodes), node_count=len(tree.nodes) if tree else 0, shader_types=sorted({n.bl_idname for n in tree.nodes if n.bl_idname.startswith('ShaderNodeBsdf') or n.bl_idname == 'ShaderNodeEmission'}) if tree else [])
+    return dict(name=m.name, users=m.users, fake_user=bool(m.use_fake_user), use_nodes=tree is not None, node_count=len(tree.nodes) if tree else 0, shader_types=sorted({n.bl_idname for n in tree.nodes if n.bl_idname.startswith('ShaderNodeBsdf') or n.bl_idname == 'ShaderNodeEmission'}) if tree else [])
 
 
 def list_materials(args, _context):
@@ -103,6 +111,52 @@ def get_material(args, _context):
 
 
 def get_material_graph(args, _context):
-    m = _material(args['material_name'])
-    state, revision = _state(m)
-    return dict(material_name=m.name, revision=revision, domain=args['domain'], **_page(state[args['domain']], args))
+    kind = args.get('tree_kind', 'material')
+    domain = args['domain']
+    material = None
+    if kind == 'material':
+        material = _material(args['material_name'])
+        tree = material.node_tree
+        items, revision = _state(material)
+        result = dict(material_name=material.name, revision=revision, domain=domain)
+        if ('tree_kind' not in args and domain != 'frames'
+                and not (args.get('include_props') or args.get('include_foreign_summary'))):
+            return dict(**result, **_page(items[domain], args))
+    else:
+        if kind == 'node_group':
+            tree = _bpy().data.node_groups.get(args['group_name'])
+            if tree is None or tree.bl_idname != 'ShaderNodeTree':
+                raise BridgeError('VALIDATION_ERROR', 'Exact shader node group not found.', status=409)
+        else:
+            world = _bpy().context.scene.world
+            tree = world.node_tree if world else None
+            if tree is None:
+                raise BridgeError('VALIDATION_ERROR', 'Active world has no shader tree.', status=409)
+        items = _tree_items(tree)
+        result = dict(domain=domain)
+
+    state = snapshot_graph(tree, kind, material=material)
+    result['tree_kind'] = kind
+    if state is not None:
+        result['tree_name'] = tree.name
+        result['graph_revision'] = graph_revision(state)
+    nodes = {item['name']: item for item in state['nodes']} if state else {}
+    rows = items['nodes'] if domain == 'frames' else items[domain]
+    if domain == 'frames':
+        rows = [item for item in rows if item['type'] == 'NodeFrame']
+    page = _page(rows, args)
+    if domain != 'links':
+        for row in page['items']:
+            details = nodes[row['name']]
+            row['supported'] = 'props' in details
+            if row['supported']:
+                for name in ('label', 'mute', 'parent', 'location', 'group'):
+                    if name in details:
+                        row[name] = details[name]
+                if args.get('include_props'):
+                    row['props'] = details['props']
+    if args.get('include_foreign_summary'):
+        counts = Counter(item['type'] for item in nodes.values() if 'props' not in item)
+        result['foreign_summary'] = [{'type': name, 'count': counts[name]} for name in sorted(counts)[:16]]
+        result['foreign_type_count'] = len(counts)
+    return dict(**result, **page)

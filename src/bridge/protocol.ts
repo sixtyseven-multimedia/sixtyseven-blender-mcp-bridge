@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ERROR_CODES } from "../errors.js";
 
-export const PROTOCOL_VERSION = "1.1.0";
+export const PROTOCOL_VERSION = "1.2.0";
 export const MAX_BRIDGE_RESPONSE_BYTES = 16 * 1024 * 1024;
 export const MAX_BRIDGE_REQUEST_BYTES = 32 * 1024 * 1024;
 
@@ -92,6 +92,13 @@ export const operationNames = [
   "list_materials",
   "get_material",
   "get_material_graph",
+  "edit_material_graph",
+  "manage_materials",
+  "manage_images",
+  "manage_uv",
+  "analyze_material",
+  "material_library",
+  "manage_material_slots",
   "list_shader_capabilities",
   "get_shader_capabilities",
   "create_or_update_material",
@@ -104,6 +111,7 @@ export const operationNames = [
   "remove_modifier",
   "delete_objects",
   "render_preview",
+  "configure_render",
   "save_copy"
 ] as const;
 

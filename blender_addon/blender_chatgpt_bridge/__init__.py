@@ -93,6 +93,8 @@ def unregister() -> None:
         BLENDER_CHATGPT_PT_bridge,
     )
     bridge_server.stop_bridge()
+    if bpy.app.timers.is_registered(_auto_start):
+        bpy.app.timers.unregister(_auto_start)
     if _quit_pre in bpy.app.handlers.exit_pre:
         bpy.app.handlers.exit_pre.remove(_quit_pre)
     for cls in reversed(classes):

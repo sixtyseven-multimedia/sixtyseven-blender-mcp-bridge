@@ -1,0 +1,715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bridge-material/1 material definition",
+  "description": "Structural contract. The library validator additionally checks bound parameter values, settings, graph operations against the shader allowlist and image references.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "bridge-material/1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "color_space": {
+      "const": "scene_linear_rec709"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base_color": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "base_metalness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "specular_roughness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "specular_ior_level": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "transmission_weight": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "alpha": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "emission_color": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "emission_strength": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "coat_color": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "ior": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "diffuse_roughness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "specular_tint": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "anisotropic": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "anisotropic_rotation": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "coat_weight": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "coat_roughness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "coat_ior": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "coat_tint": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "sheen_weight": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "sheen_roughness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "sheen_tint": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "subsurface_weight": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "subsurface_radius": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "subsurface_scale": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "subsurface_ior": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "subsurface_anisotropy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "thin_film_thickness": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "thin_film_ior": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "thin_wall": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "transmission_dispersion_scale": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "distribution": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "GGX",
+                "MULTI_GGX"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "subsurface_method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "BURLEY",
+                "RANDOM_WALK",
+                "RANDOM_WALK_SKIN",
+                "RANDOM_WALK_LEGACY"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "displacement_method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "BUMP",
+                "DISPLACEMENT",
+                "BOTH"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "use_backface_culling": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "thickness_mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "SPHERE",
+                "SLAB"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        },
+        "pass_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32767
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$param:[a-z][a-z0-9_]{0,47}$"
+            }
+          ]
+        }
+      },
+      "required": []
+    },
+    "settings": {
+      "type": "object",
+      "description": "An explicit bounded subset of material RNA settings. See material_lifecycle_validation.py."
+    },
+    "parameters": {
+      "type": "object",
+      "maxProperties": 24,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "color",
+              "float"
+            ]
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            ]
+          },
+          "min": {
+            "type": "number",
+            "minimum": -1000000.0,
+            "maximum": 1000000.0
+          },
+          "max": {
+            "type": "number",
+            "minimum": -1000000.0,
+            "maximum": 1000000.0
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "type",
+          "default"
+        ]
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ops": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add_node",
+                  "set_node",
+                  "set_values",
+                  "link",
+                  "unlink",
+                  "remove_node",
+                  "set_ramp",
+                  "set_curve",
+                  "set_interface",
+                  "set_frame"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "ops"
+      ]
+    },
+    "images": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "color",
+              "data",
+              "normal",
+              "height",
+              "mask",
+              "hdri"
+            ]
+          },
+          "colorspace": {
+            "enum": [
+              "srgb",
+              "non_color",
+              "linear_rec709",
+              "scene_linear"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "image_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "role",
+          "colorspace",
+          "required"
+        ]
+      }
+    },
+    "learning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "parameters": {
+          "type": "array",
+          "maxItems": 24
+        },
+        "common_mistakes": {
+          "type": "array",
+          "maxItems": 24
+        },
+        "compare_with": {
+          "type": "array",
+          "maxItems": 24
+        }
+      },
+      "required": [
+        "purpose",
+        "parameters",
+        "common_mistakes",
+        "compare_with"
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "name",
+    "color_space"
+  ]
+}

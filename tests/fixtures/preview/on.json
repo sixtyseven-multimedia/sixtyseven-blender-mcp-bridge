@@ -2559,6 +2559,560 @@
       }
     },
     {
+      "name": "blender_edit_material_graph",
+      "title": "Edit shader graph",
+      "description": "Apply an atomic shader graph patch. Read the g2 revision first. Socket addresses are identifiers. A dry run edits a disposable copy. Pair operation_id with expected_session_id for a write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_kind": {
+            "type": "string",
+            "enum": [
+              "material",
+              "node_group",
+              "world"
+            ]
+          },
+          "target_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Exact Blender material name."
+          },
+          "expected_revision": {
+            "type": "string",
+            "pattern": "^g2:[0-9a-f]{64}$"
+          },
+          "validate_only": {
+            "default": false,
+            "type": "boolean"
+          },
+          "create_if_missing": {
+            "default": false,
+            "type": "boolean"
+          },
+          "operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "expected_session_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "ops": {
+            "minItems": 1,
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "add_node",
+                    "set_node",
+                    "set_values",
+                    "link",
+                    "unlink",
+                    "remove_node",
+                    "set_ramp",
+                    "set_curve",
+                    "set_interface",
+                    "set_frame"
+                  ]
+                },
+                "node": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_ .-]{0,62}$"
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "if_exists": {
+                  "type": "string",
+                  "enum": [
+                    "reuse",
+                    "error"
+                  ]
+                },
+                "group_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Exact Blender material name."
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_ .-]{0,63}$"
+                },
+                "location": {
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "parent": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z][A-Za-z0-9_ .-]{0,62})?$",
+                  "description": "Use an empty string to clear the parent."
+                },
+                "mute": {
+                  "type": "boolean"
+                },
+                "props": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "choice": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "number": {
+                        "type": "number"
+                      },
+                      "boolean": {
+                        "type": "boolean"
+                      },
+                      "text": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_ .-]{0,63}$"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "values": {
+                  "minItems": 1,
+                  "maxItems": 48,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "socket": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "number": {
+                        "type": "number"
+                      },
+                      "vector": {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "color": {
+                        "minItems": 3,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "boolean": {
+                        "type": "boolean"
+                      },
+                      "text": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_ .-]{0,63}$"
+                      },
+                      "image_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "description": "Exact Blender material name."
+                      }
+                    },
+                    "required": [
+                      "socket"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "from_node": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_ .-]{0,62}$"
+                },
+                "to_node": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_ .-]{0,62}$"
+                },
+                "from_socket": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_socket": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "replace": {
+                  "type": "boolean"
+                },
+                "ramp_interpolation": {
+                  "type": "string",
+                  "enum": [
+                    "CONSTANT",
+                    "LINEAR",
+                    "EASE",
+                    "CARDINAL",
+                    "B_SPLINE"
+                  ]
+                },
+                "ramp_elements": {
+                  "minItems": 2,
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "position": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "color": {
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "color"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "curve_points": {
+                  "minItems": 2,
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "interface_items": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9_ .-]{0,63}$"
+                      },
+                      "in_out": {
+                        "type": "string",
+                        "enum": [
+                          "input",
+                          "output"
+                        ]
+                      },
+                      "socket_type": {
+                        "type": "string",
+                        "enum": [
+                          "float",
+                          "integer",
+                          "boolean",
+                          "vector",
+                          "color",
+                          "shader",
+                          "string"
+                        ]
+                      },
+                      "default_number": {
+                        "type": "number"
+                      },
+                      "minimum": {
+                        "type": "number"
+                      },
+                      "maximum": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "in_out",
+                      "socket_type"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "op"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Variants(op=add_node): required node, type; optional if_exists, group_name, label, location, parent, mute, props, values. Variants(op=set_node): required node; optional group_name, label, location, parent, mute, props. Variants(op=set_values): required node, values; optional none. Variants(op=link): required from_node, from_socket, to_node, to_socket; optional replace. Variants(op=unlink): required from_node, from_socket, to_node, to_socket; optional none. Variants(op=remove_node): required node; optional none. Variants(op=set_ramp): required node, ramp_elements; optional ramp_interpolation. Variants(op=set_curve): required node, curve_points; optional none. Variants(op=set_interface): required interface_items; optional none. Variants(op=set_frame): required node; optional label, location, parent, mute."
+          }
+        },
+        "required": [
+          "target_kind",
+          "ops"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "material",
+                      "node_group",
+                      "world"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "revision_before": {
+                "type": "string",
+                "pattern": "^g2:[0-9a-f]{64}$"
+              },
+              "revision_after": {
+                "type": "string",
+                "pattern": "^g2:[0-9a-f]{64}$"
+              },
+              "changed": {
+                "type": "boolean"
+              },
+              "applied_ops": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 128
+              },
+              "created_nodes": {
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "removed_nodes": {
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "validation": {
+                "type": "object",
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rule": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "node": {
+                          "type": "string"
+                        },
+                        "socket": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rule",
+                        "severity",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "ok",
+                  "issues"
+                ],
+                "additionalProperties": false
+              },
+              "readback": {
+                "type": "object",
+                "properties": {
+                  "nodes": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  }
+                },
+                "required": [
+                  "nodes",
+                  "links"
+                ],
+                "additionalProperties": false
+              },
+              "dry_run": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "target",
+              "revision_before",
+              "revision_after",
+              "changed",
+              "applied_ops",
+              "created_nodes",
+              "removed_nodes",
+              "warnings",
+              "validation",
+              "readback",
+              "dry_run"
+            ],
+            "additionalProperties": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "blender_list_shader_capabilities",
       "title": "List shader capabilities",
       "description": "List registered shader node types and declared bridge support. Registration does not establish material context suitability or write eligibility.",
@@ -2728,6 +3282,9 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 16
+          },
+          "include_authoring": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2986,6 +3543,9 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "authoring_supported": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -3548,7 +4108,7 @@
     {
       "name": "blender_get_material_graph",
       "title": "Inspect material graph",
-      "description": "Page top-level nodes or links; no recursive group inspection. Revision covers inspected fields only.",
+      "description": "Page material, shader group, or active world nodes, links, or frames.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3575,13 +4135,31 @@
             "type": "string",
             "enum": [
               "nodes",
-              "links"
+              "links",
+              "frames"
             ]
+          },
+          "tree_kind": {
+            "type": "string",
+            "enum": [
+              "material",
+              "node_group",
+              "world"
+            ]
+          },
+          "group_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Exact Blender material name."
+          },
+          "include_props": {
+            "type": "boolean"
+          },
+          "include_foreign_summary": {
+            "type": "boolean"
           }
         },
-        "required": [
-          "material_name"
-        ],
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false
       },
@@ -3742,6 +4320,59 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "supported": {
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "mute": {
+                          "type": "boolean"
+                        },
+                        "parent": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "props": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": [
+                              "number",
+                              "boolean",
+                              "string"
+                            ]
+                          }
+                        },
+                        "group": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "revision": {
+                              "type": "string",
+                              "pattern": "^g2:[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "revision"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -3799,8 +4430,51 @@
                 "type": "string",
                 "enum": [
                   "nodes",
-                  "links"
+                  "links",
+                  "frames"
                 ]
+              },
+              "tree_kind": {
+                "type": "string",
+                "enum": [
+                  "material",
+                  "node_group",
+                  "world"
+                ]
+              },
+              "tree_name": {
+                "type": "string"
+              },
+              "graph_revision": {
+                "type": "string",
+                "pattern": "^g2:[0-9a-f]{64}$"
+              },
+              "foreign_summary": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "foreign_type_count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               }
             },
             "required": [
@@ -3808,8 +4482,6 @@
               "offset",
               "next_offset",
               "items",
-              "material_name",
-              "revision",
               "domain"
             ],
             "additionalProperties": false
@@ -3926,6 +4598,168 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000
+          },
+          "ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "diffuse_roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "specular_tint": {
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "anisotropic": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "anisotropic_rotation": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "coat_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "coat_roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "coat_ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "coat_tint": {
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "sheen_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "sheen_roughness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "sheen_tint": {
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "subsurface_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "subsurface_radius": {
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "subsurface_scale": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "subsurface_ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "subsurface_anisotropy": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "thin_film_thickness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "thin_film_ior": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "thin_wall": {
+            "type": "boolean"
+          },
+          "transmission_dispersion_scale": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "distribution": {
+            "type": "string",
+            "enum": [
+              "GGX",
+              "MULTI_GGX"
+            ]
+          },
+          "subsurface_method": {
+            "type": "string",
+            "enum": [
+              "BURLEY",
+              "RANDOM_WALK",
+              "RANDOM_WALK_SKIN",
+              "RANDOM_WALK_LEGACY"
+            ]
+          },
+          "displacement_method": {
+            "type": "string",
+            "enum": [
+              "BUMP",
+              "DISPLACEMENT",
+              "BOTH"
+            ]
+          },
+          "use_backface_culling": {
+            "type": "boolean"
+          },
+          "thickness_mode": {
+            "type": "string",
+            "enum": [
+              "SPHERE",
+              "SLAB"
+            ]
+          },
+          "pass_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32767
           },
           "blend_method": {
             "type": "string",

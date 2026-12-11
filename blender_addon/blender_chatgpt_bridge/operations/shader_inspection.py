@@ -1,5 +1,6 @@
 """Bounded read-only shader capability operations."""
 
+from ..graph_policy import authoring_supported
 from ..protocol import BridgeError
 from ..shader_capabilities import (
     registered_shader_types,
@@ -47,7 +48,7 @@ def get_shader_capabilities(args, _context):
 
     sockets = inspect_node(material, node)
 
-    return {
+    result = {
         "material_name": material.name,
         "node_name": node.name,
         "node_type": node.bl_idname,
@@ -55,3 +56,6 @@ def get_shader_capabilities(args, _context):
         "tree_editable": getattr(tree, "is_editable", None),
         **_page(sockets, args),
     }
+    if args.get("include_authoring"):
+        result["authoring_supported"] = authoring_supported(node.bl_idname)
+    return result

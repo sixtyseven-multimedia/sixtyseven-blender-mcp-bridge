@@ -1,47 +1,1096 @@
 {
   "tool": "render_preview",
   "vectors": [
-    {"id": "render_preview/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"width": 512, "height": 512, "samples": 16, "format": "jpeg", "quality": 85, "transparent_background": false}, "args": {}},
-    {"id": "render_preview/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "transparent_background": true, "camera_name": "C"}, "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/type/camera_name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["camera_name"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": 7, "transparent_background": true}},
-    {"id": "render_preview/null/camera_name", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["camera_name"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": null, "transparent_background": true}},
-    {"id": "render_preview/type/format", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["format"], "args": {"width": 800, "height": 600, "samples": 8, "format": 7, "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/enum/format", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "render_preview/positive/max", "changed": ["format"], "args": {"width": 800, "height": 600, "samples": 8, "format": "zz", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/null/format", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["format"], "args": {"width": 800, "height": 600, "samples": 8, "format": null, "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/type/height", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["height"], "args": {"width": 800, "height": "1", "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/null/height", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["height"], "args": {"width": 800, "height": null, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/type/quality", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["quality"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": "1", "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/null/quality", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["quality"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": null, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/type/samples", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["samples"], "args": {"width": 800, "height": 600, "samples": "1", "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/null/samples", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["samples"], "args": {"width": 800, "height": 600, "samples": null, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/type/transparent_background", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["transparent_background"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": "true"}},
-    {"id": "render_preview/null/transparent_background", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["transparent_background"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": null}},
-    {"id": "render_preview/type/width", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["width"], "args": {"width": "1", "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/null/width", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "render_preview/positive/max", "changed": ["width"], "args": {"width": null, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "render_preview/positive/min", "changed": ["zz_unknown"], "args": {"zz_unknown": 1}},
-    {"id": "render_preview/limit/render_preview.camera_name.minLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "x", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.camera_name.minLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.camera_name.minLength/at", "changed": ["camera_name"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.camera_name.maxLength/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": {"$chars": ["x", 128]}, "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.camera_name.maxLength/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.camera_name.maxLength/at", "changed": ["camera_name"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": {"$chars": ["x", 129]}, "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.width.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 64, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.width.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.width.minimum/at", "changed": ["width"], "args": {"width": 63, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.width.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 2048, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.width.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.width.maximum/at", "changed": ["width"], "args": {"width": 2049, "height": 600, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.height.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 64, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.height.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.height.minimum/at", "changed": ["height"], "args": {"width": 800, "height": 63, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.height.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 2048, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.height.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.height.maximum/at", "changed": ["height"], "args": {"width": 800, "height": 2049, "samples": 8, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.samples.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 1, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.samples.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.samples.minimum/at", "changed": ["samples"], "args": {"width": 800, "height": 600, "samples": 0, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.samples.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 64, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.samples.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.samples.maximum/at", "changed": ["samples"], "args": {"width": 800, "height": 600, "samples": 65, "format": "png", "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.quality.minimum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 30, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.quality.minimum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.quality.minimum/at", "changed": ["quality"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 29, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.quality.maximum/at", "expect": "accept", "kind": "boundary", "variant": "_", "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 95, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/limit/render_preview.quality.maximum/beyond", "expect": "reject", "kind": "boundary", "rule": "F-BOUND", "base": "render_preview/limit/render_preview.quality.maximum/at", "changed": ["quality"], "args": {"width": 800, "height": 600, "samples": 8, "format": "png", "quality": 96, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/unhashable/format", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/max", "changed": ["format"], "args": {"width": 800, "height": 600, "samples": 8, "format": [], "quality": 90, "camera_name": "C", "transparent_background": true}},
-    {"id": "render_preview/type/view_mode", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/min", "changed": ["view_mode"], "args": {"view_mode": 1}},
-    {"id": "render_preview/type/view", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/min", "changed": ["view"], "args": {"view": 1}},
-    {"id": "render_preview/type/focus_names", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "render_preview/positive/min", "changed": ["focus_names"], "args": {"focus_names": 1}}
+    {
+      "id": "render_preview/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "wire": {
+        "width": 512,
+        "height": 512,
+        "samples": 16,
+        "format": "jpeg",
+        "quality": 85,
+        "transparent_background": false
+      },
+      "args": {}
+    },
+    {
+      "id": "render_preview/positive/max",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "wire": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "transparent_background": true,
+        "camera_name": "C"
+      },
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/camera_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "camera_name"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": 7,
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/null/camera_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "camera_name"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": null,
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/format",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "format"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": 7,
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/enum/format",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-ENUM",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "format"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "zz",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/null/format",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "format"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": null,
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/height",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "height"
+      ],
+      "args": {
+        "width": 800,
+        "height": "1",
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/null/height",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "height"
+      ],
+      "args": {
+        "width": 800,
+        "height": null,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/quality",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "quality"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": "1",
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/null/quality",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "quality"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": null,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/samples",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "samples"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": "1",
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/null/samples",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "samples"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": null,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/transparent_background",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "transparent_background"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": "true"
+      }
+    },
+    {
+      "id": "render_preview/null/transparent_background",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "transparent_background"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": null
+      }
+    },
+    {
+      "id": "render_preview/type/width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "width": "1",
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/null/width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-NULL",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "width": null,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "render_preview/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.camera_name.minLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "x",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.camera_name.minLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.camera_name.minLength/at",
+      "changed": [
+        "camera_name"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.camera_name.maxLength/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": {
+          "$chars": [
+            "x",
+            128
+          ]
+        },
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.camera_name.maxLength/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.camera_name.maxLength/at",
+      "changed": [
+        "camera_name"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": {
+          "$chars": [
+            "x",
+            129
+          ]
+        },
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.width.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 64,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.width.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.width.minimum/at",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "width": 63,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.width.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 2048,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.width.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.width.maximum/at",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "width": 2049,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.height.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 64,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.height.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.height.minimum/at",
+      "changed": [
+        "height"
+      ],
+      "args": {
+        "width": 800,
+        "height": 63,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.height.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 2048,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.height.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.height.maximum/at",
+      "changed": [
+        "height"
+      ],
+      "args": {
+        "width": 800,
+        "height": 2049,
+        "samples": 8,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.samples.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 1,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.samples.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.samples.minimum/at",
+      "changed": [
+        "samples"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 0,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.samples.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 64,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.samples.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.samples.maximum/at",
+      "changed": [
+        "samples"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 65,
+        "format": "png",
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.quality.minimum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 30,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.quality.minimum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.quality.minimum/at",
+      "changed": [
+        "quality"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 29,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.quality.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 95,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.quality.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.quality.maximum/at",
+      "changed": [
+        "quality"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": "png",
+        "quality": 96,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/unhashable/format",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/max",
+      "changed": [
+        "format"
+      ],
+      "args": {
+        "width": 800,
+        "height": 600,
+        "samples": 8,
+        "format": [],
+        "quality": 90,
+        "camera_name": "C",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "render_preview/type/view_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/min",
+      "changed": [
+        "view_mode"
+      ],
+      "args": {
+        "view_mode": 1
+      }
+    },
+    {
+      "id": "render_preview/type/view",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/min",
+      "changed": [
+        "view"
+      ],
+      "args": {
+        "view": 1
+      }
+    },
+    {
+      "id": "render_preview/type/focus_names",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/min",
+      "changed": [
+        "focus_names"
+      ],
+      "args": {
+        "focus_names": 1
+      }
+    },
+    {
+      "id": "render_preview/positive/material",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      },
+      "wire": {
+        "width": 512,
+        "height": 512,
+        "samples": 16,
+        "format": "jpeg",
+        "quality": 85,
+        "transparent_background": false,
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/exposure_ev",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "exposure_ev"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": [],
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/engine",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "engine"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": [],
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/lighting",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "lighting"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": [],
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/background",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "background"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": [],
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/material_names",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "material_names"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": {},
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/geometry",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "geometry"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": [],
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/uv_test",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "uv_test"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": [],
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/type/layout",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "layout"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": []
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.exposure_ev.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 6,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.exposure_ev.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.exposure_ev.maximum/at",
+      "changed": [
+        "exposure_ev"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 7,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.material_names.maxItems/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/limit/render_preview.material_names.maxItems/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "render_preview/limit/render_preview.material_names.maxItems/at",
+      "changed": [
+        "material_names"
+      ],
+      "args": {
+        "view_mode": "material",
+        "material_names": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    },
+    {
+      "id": "render_preview/rule/R-H9-PREVIEW-MATERIAL",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H9-PREVIEW-MATERIAL",
+      "base": "render_preview/positive/material",
+      "changed": [
+        "material_names"
+      ],
+      "args": {
+        "view_mode": "material",
+        "geometry": "sphere",
+        "lighting": "three_point",
+        "background": "dark",
+        "exposure_ev": 1,
+        "engine": "cycles",
+        "uv_test": true,
+        "layout": "sheet"
+      }
+    }
   ]
 }

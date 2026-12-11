@@ -1,0 +1,1735 @@
+{
+  "tool": "edit_material_graph",
+  "vectors": [
+    {
+      "id": "edit_material_graph/positive/write",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      },
+      "wire": {
+        "create_if_missing": false,
+        "validate_only": false,
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/positive/dry",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ],
+        "validate_only": true
+      },
+      "wire": {
+        "create_if_missing": false,
+        "validate_only": true,
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/positive/new",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ],
+        "create_if_missing": true
+      },
+      "wire": {
+        "create_if_missing": true,
+        "validate_only": false,
+        "target_kind": "material",
+        "target_name": "M",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/type/target_kind",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "target_kind"
+      ],
+      "args": {
+        "target_kind": 7,
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/type/target_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "target_name"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": 7,
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/type/expected_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": 7,
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/type/validate_only",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "validate_only"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ],
+        "validate_only": 7
+      }
+    },
+    {
+      "id": "edit_material_graph/type/create_if_missing",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "create_if_missing"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ],
+        "create_if_missing": 7
+      }
+    },
+    {
+      "id": "edit_material_graph/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": 7,
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": 7,
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/type/ops",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "ops"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": 7
+      }
+    },
+    {
+      "id": "edit_material_graph/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ],
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "edit_material_graph/rule/target",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-T1-TARGET",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "target_name"
+      ],
+      "args": {
+        "target_kind": "material",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/rule/revision",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-T1-REVISION",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/rule/session",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-T1-SESSION",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/rule/remove-fields",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-T1-REMOVE-FIELDS",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "ops"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "remove_node",
+            "node": "Example",
+            "type": "ShaderNodeValue"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/limit/ops-128",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "set_node",
+            "node": "N0",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N1",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N2",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N3",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N4",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N5",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N6",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N7",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N8",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N9",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N10",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N11",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N12",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N13",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N14",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N15",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N16",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N17",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N18",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N19",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N20",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N21",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N22",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N23",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N24",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N25",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N26",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N27",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N28",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N29",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N30",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N31",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N32",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N33",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N34",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N35",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N36",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N37",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N38",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N39",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N40",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N41",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N42",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N43",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N44",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N45",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N46",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N47",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N48",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N49",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N50",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N51",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N52",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N53",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N54",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N55",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N56",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N57",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N58",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N59",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N60",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N61",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N62",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N63",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N64",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N65",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N66",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N67",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N68",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N69",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N70",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N71",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N72",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N73",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N74",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N75",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N76",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N77",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N78",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N79",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N80",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N81",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N82",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N83",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N84",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N85",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N86",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N87",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N88",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N89",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N90",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N91",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N92",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N93",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N94",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N95",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N96",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N97",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N98",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N99",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N100",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N101",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N102",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N103",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N104",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N105",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N106",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N107",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N108",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N109",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N110",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N111",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N112",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N113",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N114",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N115",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N116",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N117",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N118",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N119",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N120",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N121",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N122",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N123",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N124",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N125",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N126",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N127",
+            "mute": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_material_graph/limit/ops-0",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "edit_material_graph/positive/write",
+      "changed": [
+        "ops"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": []
+      }
+    },
+    {
+      "id": "edit_material_graph/limit/ops-129",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "edit_material_graph/limit/ops-128",
+      "changed": [
+        "ops"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "expected_revision": "g2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "wp4-test",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "ops": [
+          {
+            "op": "set_node",
+            "node": "N0",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N1",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N2",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N3",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N4",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N5",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N6",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N7",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N8",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N9",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N10",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N11",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N12",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N13",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N14",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N15",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N16",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N17",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N18",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N19",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N20",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N21",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N22",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N23",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N24",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N25",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N26",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N27",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N28",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N29",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N30",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N31",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N32",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N33",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N34",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N35",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N36",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N37",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N38",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N39",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N40",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N41",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N42",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N43",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N44",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N45",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N46",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N47",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N48",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N49",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N50",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N51",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N52",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N53",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N54",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N55",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N56",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N57",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N58",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N59",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N60",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N61",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N62",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N63",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N64",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N65",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N66",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N67",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N68",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N69",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N70",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N71",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N72",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N73",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N74",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N75",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N76",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N77",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N78",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N79",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N80",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N81",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N82",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N83",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N84",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N85",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N86",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N87",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N88",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N89",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N90",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N91",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N92",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N93",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N94",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N95",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N96",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N97",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N98",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N99",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N100",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N101",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N102",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N103",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N104",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N105",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N106",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N107",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N108",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N109",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N110",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N111",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N112",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N113",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N114",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N115",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N116",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N117",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N118",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N119",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N120",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N121",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N122",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N123",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N124",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N125",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N126",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N127",
+            "mute": true
+          },
+          {
+            "op": "set_node",
+            "node": "N128",
+            "mute": true
+          }
+        ]
+      }
+    }
+  ]
+}

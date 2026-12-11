@@ -1,0 +1,474 @@
+{
+  "tool": "manage_images",
+  "vectors": [
+    {
+      "id": "manage_images/positive/list",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "list",
+        "limit": 32,
+        "offset": 0
+      },
+      "wire": {
+        "action": "list",
+        "limit": 32,
+        "offset": 0
+      }
+    },
+    {
+      "id": "manage_images/positive/get",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "get",
+        "image_name": "Tex"
+      },
+      "wire": {
+        "action": "get",
+        "image_name": "Tex"
+      }
+    },
+    {
+      "id": "manage_images/positive/import_file",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "import_file",
+        "relative_path": "textures/red.png",
+        "image_name": "Tex",
+        "role": "color"
+      },
+      "wire": {
+        "action": "import_file",
+        "relative_path": "textures/red.png",
+        "image_name": "Tex",
+        "role": "color"
+      }
+    },
+    {
+      "id": "manage_images/positive/create_generated",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 256,
+        "height": 256,
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      },
+      "wire": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 256,
+        "height": 256,
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "manage_images/positive/set_colorspace",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_colorspace",
+        "image_name": "Tex",
+        "colorspace": "non_color"
+      },
+      "wire": {
+        "action": "set_colorspace",
+        "image_name": "Tex",
+        "colorspace": "non_color"
+      }
+    },
+    {
+      "id": "manage_images/positive/set_alpha_mode",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_alpha_mode",
+        "image_name": "Tex",
+        "alpha_mode": "STRAIGHT"
+      },
+      "wire": {
+        "action": "set_alpha_mode",
+        "image_name": "Tex",
+        "alpha_mode": "STRAIGHT"
+      }
+    },
+    {
+      "id": "manage_images/positive/rename",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "rename",
+        "image_name": "Tex",
+        "new_name": "Tex2"
+      },
+      "wire": {
+        "action": "rename",
+        "image_name": "Tex",
+        "new_name": "Tex2"
+      }
+    },
+    {
+      "id": "manage_images/positive/pack",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "pack",
+        "image_name": "Tex"
+      },
+      "wire": {
+        "action": "pack",
+        "image_name": "Tex"
+      }
+    },
+    {
+      "id": "manage_images/positive/remove",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "remove",
+        "image_name": "Tex"
+      },
+      "wire": {
+        "action": "remove",
+        "image_name": "Tex"
+      }
+    },
+    {
+      "id": "manage_images/type/kind",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/create_generated",
+      "changed": [
+        "kind"
+      ],
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": [],
+        "width": 256,
+        "height": 256,
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "manage_images/type/role",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/import_file",
+      "changed": [
+        "role"
+      ],
+      "args": {
+        "action": "import_file",
+        "relative_path": "textures/red.png",
+        "image_name": "Tex",
+        "role": []
+      }
+    },
+    {
+      "id": "manage_images/type/float",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/create_generated",
+      "changed": [
+        "float"
+      ],
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 256,
+        "height": 256,
+        "float": [],
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "manage_images/type/image_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/get",
+      "changed": [
+        "image_name"
+      ],
+      "args": {
+        "action": "get",
+        "image_name": []
+      }
+    },
+    {
+      "id": "manage_images/type/height",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/create_generated",
+      "changed": [
+        "height"
+      ],
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 256,
+        "height": [],
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "manage_images/type/relative_path",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/import_file",
+      "changed": [
+        "relative_path"
+      ],
+      "args": {
+        "action": "import_file",
+        "relative_path": [],
+        "image_name": "Tex",
+        "role": "color"
+      }
+    },
+    {
+      "id": "manage_images/type/color",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/create_generated",
+      "changed": [
+        "color"
+      ],
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 256,
+        "height": 256,
+        "float": false,
+        "color": {}
+      }
+    },
+    {
+      "id": "manage_images/type/offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/list",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "action": "list",
+        "limit": 32,
+        "offset": []
+      }
+    },
+    {
+      "id": "manage_images/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/list",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": [],
+        "limit": 32,
+        "offset": 0
+      }
+    },
+    {
+      "id": "manage_images/type/alpha_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/set_alpha_mode",
+      "changed": [
+        "alpha_mode"
+      ],
+      "args": {
+        "action": "set_alpha_mode",
+        "image_name": "Tex",
+        "alpha_mode": []
+      }
+    },
+    {
+      "id": "manage_images/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/rename",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "action": "rename",
+        "image_name": "Tex",
+        "new_name": []
+      }
+    },
+    {
+      "id": "manage_images/type/colorspace",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/set_colorspace",
+      "changed": [
+        "colorspace"
+      ],
+      "args": {
+        "action": "set_colorspace",
+        "image_name": "Tex",
+        "colorspace": []
+      }
+    },
+    {
+      "id": "manage_images/type/width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/create_generated",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": [],
+        "height": 256,
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "manage_images/type/limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_images/positive/list",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "action": "list",
+        "limit": [],
+        "offset": 0
+      }
+    },
+    {
+      "id": "manage_images/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_images/positive/list",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "list",
+        "limit": 32,
+        "offset": 0,
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "manage_images/limit/manage_images.width.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 4096,
+        "height": 256,
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "manage_images/limit/manage_images.width.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "manage_images/limit/manage_images.width.maximum/at",
+      "changed": [
+        "width"
+      ],
+      "args": {
+        "action": "create_generated",
+        "image_name": "Tex",
+        "kind": "color",
+        "width": 4097,
+        "height": 256,
+        "float": false,
+        "color": [
+          0.2,
+          0.3,
+          0.4,
+          1
+        ]
+      }
+    }
+  ]
+}

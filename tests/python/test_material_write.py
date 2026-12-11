@@ -20,7 +20,7 @@ class Socket:
 
 class DB(dict):
     def new(self,name):
-        m=NS(name=name,use_nodes=True,library=None,diffuse_color=(.8,.8,.8,1),surface_render_method='DITHERED',blend_method='HASHED')
+        m=NS(name=name,library=None,diffuse_color=(.8,.8,.8,1),surface_render_method='DITHERED',blend_method='HASHED')
         m.node_tree=NS(nodes=[NS(name='Renamed',bl_idname='ShaderNodeBsdfPrincipled',inputs={k:Socket(v) for k,v in {'Base Color':(.8,.8,.8,1),'Alpha':1.,'Roughness':.5,'Metallic':0.,'Emission Color':(1,1,1,1),'Emission Strength':0.}.items()})])
         self[name]=m; return m
     def remove(self,m): del self[m.name]
@@ -61,6 +61,8 @@ class MaterialWriteTests(unittest.TestCase):
         with self.assertRaises(BridgeError): dispatch('create_or_update_material',{'material_name':'new','blend_method':'clip'},BridgeContext())
         self.assertEqual(set(self.db),{'M'})
         r=dispatch('create_or_update_material',{'material_name':'new','metallic':.8},BridgeContext()); self.assertTrue(r['created']); self.assertEqual(self.db['new'].node_tree.nodes[0].inputs['Metallic'].value,.8)
-    def test_no_shader_or_disabled(self):
+    def test_no_shader_or_tree(self):
         self.m.node_tree.nodes[0].bl_idname='ShaderNodeEmission'; self.rejected(roughness=.8)
-        self.m.use_nodes=False; self.rejected(roughness=.8); self.assertFalse(self.m.use_nodes)
+        self.m.node_tree = None
+        self.rejected(roughness=.8)
+        self.assertIsNone(self.m.node_tree)

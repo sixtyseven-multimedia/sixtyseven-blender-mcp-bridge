@@ -159,3 +159,10 @@ The local candidate adds Measure, opt-in Analyze Geometry checks and structured 
 ## H8-Gesamtauftrag
 
 Der lokale [H8-Anforderungsabgleich](docs/evidence/h8-full/REQUIREMENTS.md) führt umgesetzte und offene Werkzeuge. Die [Abnahmeakte](docs/evidence/h8-full/REPORT.md) enthält den Prüfstand. Erweiterte Schnitt- und Mehrkörperkontaktabfragen hängen vom Gate für P1–P6 ab.
+
+## H9 Rev. 2 local candidate
+
+Material, shader, texture, UV and render tooling adds eight published
+tools and a material mode on both preview paths. Release status depends
+on the independent Q2 acceptance and the later connector Discovery
+check. See [the Discovery procedure](docs/evidence/h9/Q-B-discovery.md).

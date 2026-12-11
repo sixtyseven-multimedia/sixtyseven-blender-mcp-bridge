@@ -1127,7 +1127,8 @@
           },
           "limit": {
             "default": 8
-          }
+          },
+          "include_authoring": "optional"
         }
       }
     },
@@ -1162,7 +1163,7 @@
       "tag": null,
       "variants": {
         "_": {
-          "material_name": "required",
+          "material_name": "optional",
           "offset": {
             "default": 0
           },
@@ -1171,7 +1172,11 @@
           },
           "domain": {
             "default": "nodes"
-          }
+          },
+          "group_name": "optional",
+          "include_foreign_summary": "optional",
+          "include_props": "optional",
+          "tree_kind": "optional"
         }
       }
     },
@@ -1191,7 +1196,34 @@
           "alpha": "optional",
           "emission_color": "optional",
           "emission_strength": "optional",
-          "blend_method": "optional"
+          "blend_method": "optional",
+          "ior": "optional",
+          "diffuse_roughness": "optional",
+          "specular_tint": "optional",
+          "anisotropic": "optional",
+          "anisotropic_rotation": "optional",
+          "coat_weight": "optional",
+          "coat_roughness": "optional",
+          "coat_ior": "optional",
+          "coat_tint": "optional",
+          "sheen_weight": "optional",
+          "sheen_roughness": "optional",
+          "sheen_tint": "optional",
+          "subsurface_weight": "optional",
+          "subsurface_radius": "optional",
+          "subsurface_scale": "optional",
+          "subsurface_ior": "optional",
+          "subsurface_anisotropy": "optional",
+          "thin_film_thickness": "optional",
+          "thin_film_ior": "optional",
+          "thin_wall": "optional",
+          "transmission_dispersion_scale": "optional",
+          "distribution": "optional",
+          "subsurface_method": "optional",
+          "displacement_method": "optional",
+          "use_backface_culling": "optional",
+          "thickness_mode": "optional",
+          "pass_index": "optional"
         }
       }
     },
@@ -1319,7 +1351,15 @@
           },
           "view_mode": "optional",
           "view": "optional",
-          "focus_names": "optional"
+          "focus_names": "optional",
+          "material_names": "optional",
+          "geometry": "optional",
+          "lighting": "optional",
+          "background": "optional",
+          "exposure_ev": "optional",
+          "engine": "optional",
+          "uv_test": "optional",
+          "layout": "optional"
         }
       }
     },
@@ -1343,6 +1383,184 @@
         "_": {
           "operation_id": "optional",
           "request_id": "optional"
+        }
+      }
+    },
+    "edit_material_graph": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "target_kind": "required",
+          "target_name": "optional",
+          "expected_revision": "optional",
+          "validate_only": {
+            "default": false
+          },
+          "create_if_missing": {
+            "default": false
+          },
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "ops": "required"
+        }
+      }
+    },
+    "manage_materials": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "material_name": "optional",
+          "source_name": "optional",
+          "new_name": "optional",
+          "expected_revision": "optional",
+          "template": "optional",
+          "deep": "optional",
+          "dry_run": "optional",
+          "fake_user": "optional",
+          "settings": "optional",
+          "targets": "optional",
+          "limit": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional"
+        }
+      }
+    },
+    "manage_material_slots": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "object_name": "optional",
+          "material_name": "optional",
+          "replacement_material_name": "optional",
+          "source_name": "optional",
+          "expected_slots_revision": "optional",
+          "expected_mesh_revision": "optional",
+          "expected_tag_revision": "optional",
+          "face_tag": "optional",
+          "slot_index": "optional",
+          "replacement_index": "optional",
+          "to_index": "optional",
+          "link": "optional",
+          "targets": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "allow_shared": "optional"
+        }
+      }
+    },
+    "manage_images": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "image_name": "optional",
+          "new_name": "optional",
+          "relative_path": "optional",
+          "role": "optional",
+          "kind": "optional",
+          "colorspace": "optional",
+          "alpha_mode": "optional",
+          "width": "optional",
+          "height": "optional",
+          "offset": "optional",
+          "limit": "optional",
+          "float": "optional",
+          "color": "optional"
+        }
+      }
+    },
+    "manage_uv": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "object_name": "required",
+          "layer": "optional",
+          "new_name": "optional",
+          "expected_mesh_revision": "optional",
+          "expected_tag_revision": "optional",
+          "face_tag": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "allow_shared": "optional",
+          "method": "optional",
+          "axis": "optional",
+          "copy_active": "optional",
+          "use_seams": "optional",
+          "seam": "optional",
+          "rotate": "optional",
+          "angle_limit": "optional",
+          "rotation_degrees": "optional",
+          "margin": "optional",
+          "scale": "optional",
+          "offset_uv": "optional",
+          "texture_size": "optional",
+          "edge_indices": "optional"
+        }
+      }
+    },
+    "material_library": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "definition_name": "optional",
+          "definition": "optional",
+          "params": "optional",
+          "material_name": "optional",
+          "if_exists": "optional",
+          "expected_revision": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "offset": "optional",
+          "limit": "optional"
+        }
+      }
+    },
+    "configure_render": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "expected_revision": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "engine": "optional",
+          "view_transform": "optional",
+          "look": "optional",
+          "exposure": "optional",
+          "gamma": "optional",
+          "film_transparent": "optional",
+          "resolution_x": "optional",
+          "resolution_y": "optional",
+          "resolution_percentage": "optional",
+          "cycles_samples": "optional",
+          "cycles_denoise": "optional",
+          "cycles_max_bounces": "optional",
+          "cycles_transmission_bounces": "optional",
+          "cycles_transparent_bounces": "optional",
+          "cycles_reflective_caustics": "optional",
+          "cycles_refractive_caustics": "optional",
+          "eevee_samples": "optional",
+          "eevee_raytracing": "optional",
+          "eevee_shadows": "optional",
+          "eevee_fast_gi": "optional",
+          "eevee_fast_gi_method": "optional",
+          "eevee_fast_gi_quality": "optional"
+        }
+      }
+    },
+    "analyze_material": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "target_kind": "optional",
+          "target_name": "optional",
+          "offset": "optional",
+          "limit": "optional",
+          "finding_limit": "optional"
         }
       }
     }

@@ -13,8 +13,8 @@ class InspectionTests(unittest.TestCase):
         self.socket = NS(name='Base Color', identifier='Base Color', type='RGBA', is_linked=False, default_value=[.1,.2,.3,1.])
         self.node = NS(name='Renamed', bl_idname='ShaderNodeBsdfPrincipled', inputs=[self.socket], outputs=[])
         self.other = NS(name='Principled BSDF', bl_idname='ShaderNodeEmission', inputs=[], outputs=[])
-        self.material = NS(name='B', users=1, use_fake_user=False, use_nodes=True, diffuse_color=[1.,0.,0.,1.], node_tree=NS(nodes=[self.node,self.other],links=[]))
-        self.empty = NS(name='A', users=0, use_fake_user=True, use_nodes=False, diffuse_color=[0.,0.,0.,1.], node_tree=None)
+        self.material = NS(name='B', users=1, use_fake_user=False, diffuse_color=[1.,0.,0.,1.], node_tree=NS(nodes=[self.node,self.other],links=[]))
+        self.empty = NS(name='A', users=0, use_fake_user=True, diffuse_color=[0.,0.,0.,1.], node_tree=None)
         class Materials(list):
             def get(self, name): return next((m for m in self if m.name == name), None)
         self.db = Materials([self.material,self.empty])

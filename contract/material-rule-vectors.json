@@ -1,0 +1,295 @@
+{
+  "version": "1.0.0",
+  "vectors": [
+    {
+      "rule_id": "GRAPH_INVALID_LINK",
+      "expect": "reported",
+      "condition": "An invalid link exists."
+    },
+    {
+      "rule_id": "GRAPH_INVALID_LINK",
+      "expect": "absent",
+      "condition": "Every link is valid."
+    },
+    {
+      "rule_id": "GRAPH_OUTPUT_COUNT",
+      "expect": "reported",
+      "condition": "Zero or two output nodes."
+    },
+    {
+      "rule_id": "GRAPH_OUTPUT_COUNT",
+      "expect": "absent",
+      "condition": "Exactly one output node."
+    },
+    {
+      "rule_id": "GRAPH_OPEN_OUTPUT",
+      "expect": "reported",
+      "condition": "Surface is disconnected."
+    },
+    {
+      "rule_id": "GRAPH_OPEN_OUTPUT",
+      "expect": "absent",
+      "condition": "Surface has an incoming link."
+    },
+    {
+      "rule_id": "GRAPH_CYCLE",
+      "expect": "reported",
+      "condition": "A node reaches itself through links."
+    },
+    {
+      "rule_id": "GRAPH_CYCLE",
+      "expect": "absent",
+      "condition": "Links form a DAG."
+    },
+    {
+      "rule_id": "GRAPH_GROUP_RECURSION",
+      "expect": "reported",
+      "condition": "A group references an ancestor."
+    },
+    {
+      "rule_id": "GRAPH_GROUP_RECURSION",
+      "expect": "absent",
+      "condition": "All group references are acyclic."
+    },
+    {
+      "rule_id": "GRAPH_FOREIGN_NODE",
+      "expect": "reported",
+      "condition": "A foreign node is present."
+    },
+    {
+      "rule_id": "GRAPH_FOREIGN_NODE",
+      "expect": "absent",
+      "condition": "All nodes are allowlisted."
+    },
+    {
+      "rule_id": "GRAPH_ORPHAN",
+      "expect": "reported",
+      "condition": "An unused shader node exists."
+    },
+    {
+      "rule_id": "GRAPH_ORPHAN",
+      "expect": "absent",
+      "condition": "Every relevant node feeds another."
+    },
+    {
+      "rule_id": "PBR_METALLIC_MIX",
+      "expect": "reported",
+      "condition": "Metallic is 0.5."
+    },
+    {
+      "rule_id": "PBR_METALLIC_MIX",
+      "expect": "absent",
+      "condition": "Metallic is zero or one."
+    },
+    {
+      "rule_id": "PBR_BASE_RANGE",
+      "expect": "reported",
+      "condition": "A dielectric has linear peak reflectance 0.001."
+    },
+    {
+      "rule_id": "PBR_BASE_RANGE",
+      "expect": "absent",
+      "condition": "A dielectric has linear peak reflectance 0.4."
+    },
+    {
+      "rule_id": "PBR_ZERO_ROUGHNESS",
+      "expect": "reported",
+      "condition": "Dielectric roughness is zero."
+    },
+    {
+      "rule_id": "PBR_ZERO_ROUGHNESS",
+      "expect": "absent",
+      "condition": "Dielectric roughness is 0.2."
+    },
+    {
+      "rule_id": "PBR_IOR_RANGE",
+      "expect": "reported",
+      "condition": "Dielectric IOR is 4."
+    },
+    {
+      "rule_id": "PBR_IOR_RANGE",
+      "expect": "absent",
+      "condition": "Dielectric IOR is 1.5."
+    },
+    {
+      "rule_id": "PBR_COAT_WITHOUT_BASE",
+      "expect": "reported",
+      "condition": "Coated conductor base is nearly black."
+    },
+    {
+      "rule_id": "PBR_COAT_WITHOUT_BASE",
+      "expect": "absent",
+      "condition": "The conductor base has nonzero reflectance."
+    },
+    {
+      "rule_id": "PBR_EMISSION",
+      "expect": "reported",
+      "condition": "Emission is enabled with a black color, or strength exceeds 100."
+    },
+    {
+      "rule_id": "PBR_EMISSION",
+      "expect": "absent",
+      "condition": "Emission strength is zero or moderate with nonblack color."
+    },
+    {
+      "rule_id": "PBR_TRANSMISSION_ALPHA",
+      "expect": "reported",
+      "condition": "Transmission is 1 and alpha is 0.5."
+    },
+    {
+      "rule_id": "PBR_TRANSMISSION_ALPHA",
+      "expect": "absent",
+      "condition": "Transmission is 1 and alpha is 1."
+    },
+    {
+      "rule_id": "CONTEXT_TRANSPARENT_SORT",
+      "expect": "reported",
+      "condition": "Blended material has alpha 0.5."
+    },
+    {
+      "rule_id": "CONTEXT_TRANSPARENT_SORT",
+      "expect": "absent",
+      "condition": "Dithered material has alpha 0.5."
+    },
+    {
+      "rule_id": "CONTEXT_THIN_WALL",
+      "expect": "reported",
+      "condition": "A transmitting Principled enables Thin Wall."
+    },
+    {
+      "rule_id": "CONTEXT_THIN_WALL",
+      "expect": "absent",
+      "condition": "A transmitting Principled uses modeled thickness."
+    },
+    {
+      "rule_id": "CONTEXT_ENGINE",
+      "expect": "reported",
+      "condition": "Shader to RGB is analyzed in Cycles."
+    },
+    {
+      "rule_id": "CONTEXT_ENGINE",
+      "expect": "absent",
+      "condition": "Shader to RGB is analyzed in EEVEE."
+    },
+    {
+      "rule_id": "CONTEXT_DISPLACEMENT",
+      "expect": "reported",
+      "condition": "Displacement link with Bump."
+    },
+    {
+      "rule_id": "CONTEXT_DISPLACEMENT",
+      "expect": "absent",
+      "condition": "Displacement link with Both."
+    },
+    {
+      "rule_id": "TEXTURE_IMAGE_MISSING",
+      "expect": "reported",
+      "condition": "Image Texture has no image."
+    },
+    {
+      "rule_id": "TEXTURE_IMAGE_MISSING",
+      "expect": "absent",
+      "condition": "Image Texture has an image."
+    },
+    {
+      "rule_id": "TEXTURE_UV_MISSING",
+      "expect": "reported",
+      "condition": "A consumer lacks the named layer."
+    },
+    {
+      "rule_id": "TEXTURE_UV_MISSING",
+      "expect": "absent",
+      "condition": "All consumers have the named layer."
+    },
+    {
+      "rule_id": "TEXTURE_DOUBLE_NORMAL",
+      "expect": "reported",
+      "condition": "Normal Map connects into Bump."
+    },
+    {
+      "rule_id": "TEXTURE_DOUBLE_NORMAL",
+      "expect": "absent",
+      "condition": "Bump has no Normal Map upstream."
+    },
+    {
+      "rule_id": "TEXTURE_COLOR_SPACE",
+      "expect": "reported",
+      "condition": "Non-Color texture feeds Base Color."
+    },
+    {
+      "rule_id": "TEXTURE_COLOR_SPACE",
+      "expect": "absent",
+      "condition": "sRGB texture feeds Base Color."
+    },
+    {
+      "rule_id": "TEXTURE_DATA_SPACE",
+      "expect": "reported",
+      "condition": "sRGB image feeds Roughness."
+    },
+    {
+      "rule_id": "TEXTURE_DATA_SPACE",
+      "expect": "absent",
+      "condition": "Non-Color image feeds Roughness."
+    },
+    {
+      "rule_id": "TEXTURE_NORMAL_CONVENTION",
+      "expect": "reported",
+      "condition": "Unmarked image feeds Normal Map."
+    },
+    {
+      "rule_id": "TEXTURE_NORMAL_CONVENTION",
+      "expect": "absent",
+      "condition": "Normal-role image feeds Normal Map."
+    },
+    {
+      "rule_id": "USAGE_UNUSED",
+      "expect": "reported",
+      "condition": "Material has no slots."
+    },
+    {
+      "rule_id": "USAGE_UNUSED",
+      "expect": "absent",
+      "condition": "Material is assigned to a slot."
+    },
+    {
+      "rule_id": "COST_NODE",
+      "expect": "reported",
+      "condition": "Ambient Occlusion node exists."
+    },
+    {
+      "rule_id": "COST_NODE",
+      "expect": "absent",
+      "condition": "No listed expensive node is present."
+    },
+    {
+      "rule_id": "COST_GRAPH",
+      "expect": "reported",
+      "condition": "Graph has 49 nodes."
+    },
+    {
+      "rule_id": "COST_GRAPH",
+      "expect": "absent",
+      "condition": "Graph has 48 nodes."
+    },
+    {
+      "rule_id": "COST_TEXTURE_MEMORY",
+      "expect": "reported",
+      "condition": "Unique estimated texture memory is above 128 MiB."
+    },
+    {
+      "rule_id": "COST_TEXTURE_MEMORY",
+      "expect": "absent",
+      "condition": "Unique estimated memory is exactly 128 MiB."
+    },
+    {
+      "rule_id": "CONTEXT_METAL_WORLD",
+      "expect": "reported",
+      "condition": "Metallic 1 and roughness 0.05 with no scene world."
+    },
+    {
+      "rule_id": "CONTEXT_METAL_WORLD",
+      "expect": "absent",
+      "condition": "The same metal with a lit world background."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "GRAPH_INVALID_LINK",
+      "severity": "error",
+      "message": "Blender reports an invalid link.",
+      "suggestion": "Reconnect renderable socket types."
+    },
+    {
+      "id": "GRAPH_OUTPUT_COUNT",
+      "severity": "error",
+      "message": "Unexpected number of output nodes.",
+      "suggestion": "Keep one output for this graph."
+    },
+    {
+      "id": "GRAPH_OPEN_OUTPUT",
+      "severity": "warning",
+      "message": "The output surface is disconnected.",
+      "suggestion": "Connect a surface shader or verify that the omission is intentional."
+    },
+    {
+      "id": "GRAPH_CYCLE",
+      "severity": "error",
+      "message": "The directed socket graph contains a cycle.",
+      "suggestion": "Remove the link closing the cycle."
+    },
+    {
+      "id": "GRAPH_GROUP_RECURSION",
+      "severity": "error",
+      "message": "The group graph cannot be snapshotted because of recursion.",
+      "suggestion": "Remove the recursive group reference."
+    },
+    {
+      "id": "GRAPH_FOREIGN_NODE",
+      "severity": "warning",
+      "message": "A node is outside the authoring allowlist.",
+      "suggestion": "Inspect the node in Blender before editing around it."
+    },
+    {
+      "id": "GRAPH_ORPHAN",
+      "severity": "info",
+      "message": "A node has no outgoing connections.",
+      "suggestion": "Connect the node or remove it if unused."
+    },
+    {
+      "id": "PBR_METALLIC_MIX",
+      "severity": "info",
+      "message": "The Metallic default is between common homogeneous-material endpoints.",
+      "suggestion": "Compare pure conductor and dielectric settings; retain intermediate values if authored deliberately."
+    },
+    {
+      "id": "PBR_BASE_RANGE",
+      "severity": "info",
+      "message": "Default base color merits review for the chosen metallic setting.",
+      "suggestion": "Compare linear reflectance with a reference material."
+    },
+    {
+      "id": "PBR_ZERO_ROUGHNESS",
+      "severity": "warning",
+      "message": "A nonmetal uses near-zero roughness.",
+      "suggestion": "Compare a low but nonzero roughness if a perfect reflection is unintended."
+    },
+    {
+      "id": "PBR_IOR_RANGE",
+      "severity": "info",
+      "message": "The dielectric IOR default lies outside the common 1–3 range.",
+      "suggestion": "Confirm the IOR against the target material."
+    },
+    {
+      "id": "PBR_COAT_WITHOUT_BASE",
+      "severity": "info",
+      "message": "Coat sits on a nearly black conductor base.",
+      "suggestion": "Verify whether the base contribution is desired."
+    },
+    {
+      "id": "PBR_EMISSION",
+      "severity": "warning",
+      "message": "Emission strength and color merit review.",
+      "suggestion": "Verify the emission color and exposure in a reference render."
+    },
+    {
+      "id": "PBR_TRANSMISSION_ALPHA",
+      "severity": "warning",
+      "message": "Transmission and reduced alpha are both enabled.",
+      "suggestion": "Check whether transparency should come from transmission or coverage."
+    },
+    {
+      "id": "CONTEXT_TRANSPARENT_SORT",
+      "severity": "info",
+      "message": "Blended coverage may show sorting artifacts.",
+      "suggestion": "Compare Dithered coverage on overlapping surfaces."
+    },
+    {
+      "id": "CONTEXT_THIN_WALL",
+      "severity": "info",
+      "message": "Thin Wall is enabled with transmission.",
+      "suggestion": "Verify the setting against geometry thickness."
+    },
+    {
+      "id": "CONTEXT_ENGINE",
+      "severity": "warning",
+      "message": "The node requires EEVEE for its intended behavior.",
+      "suggestion": "Switch the target renderer or use a portable alternative."
+    },
+    {
+      "id": "CONTEXT_DISPLACEMENT",
+      "severity": "warning",
+      "message": "A displacement link is present with the Bump displacement method.",
+      "suggestion": "Compare dedicated displacement if the intent is to move the surface."
+    },
+    {
+      "id": "TEXTURE_IMAGE_MISSING",
+      "severity": "error",
+      "message": "A texture node has no image assigned.",
+      "suggestion": "Bind an existing managed image by exact name."
+    },
+    {
+      "id": "TEXTURE_UV_MISSING",
+      "severity": "warning",
+      "message": "At least one mesh consumer lacks the expected UV layer.",
+      "suggestion": "Create the named layer on each consumer or change its coordinate source."
+    },
+    {
+      "id": "TEXTURE_DOUBLE_NORMAL",
+      "severity": "info",
+      "message": "Normal Map and Bump stages are chained.",
+      "suggestion": "Verify each stage provides a distinct scale of surface detail."
+    },
+    {
+      "id": "TEXTURE_COLOR_SPACE",
+      "severity": "warning",
+      "message": "An image feeding a color socket is not marked sRGB.",
+      "suggestion": "Verify its source encoding and choose the matching color space."
+    },
+    {
+      "id": "TEXTURE_DATA_SPACE",
+      "severity": "warning",
+      "message": "An image feeding a data socket is marked sRGB.",
+      "suggestion": "Read texture data in Non-Color when it has no color encoding."
+    },
+    {
+      "id": "TEXTURE_NORMAL_CONVENTION",
+      "severity": "info",
+      "message": "The image feeding Normal Map lacks a declared normal role.",
+      "suggestion": "Verify tangent-space convention and orientation using an asymmetric test texture."
+    },
+    {
+      "id": "USAGE_UNUSED",
+      "severity": "info",
+      "message": "The material is not assigned to a material slot.",
+      "suggestion": "Assign it to a test object for scene-context checks."
+    },
+    {
+      "id": "COST_NODE",
+      "severity": "info",
+      "message": "The graph includes a potentially expensive node.",
+      "suggestion": "Measure with the intended renderer and sample budget."
+    },
+    {
+      "id": "COST_GRAPH",
+      "severity": "info",
+      "message": "The top-level graph has more than 48 nodes.",
+      "suggestion": "Measure compile and render time under a representative workload."
+    },
+    {
+      "id": "COST_TEXTURE_MEMORY",
+      "severity": "warning",
+      "message": "Estimated top-level decoded texture memory exceeds 128 MiB.",
+      "suggestion": "Measure resident memory and consider lower resolution."
+    },
+    {
+      "id": "CONTEXT_METAL_WORLD",
+      "severity": "warning",
+      "message": "Polished metal has no world fill to reflect.",
+      "suggestion": "Compare the object under a studio environment and review whether direct fixtures provide the intended reflections."
+    }
+  ]
+}

@@ -35,3 +35,19 @@ Public hosting, shared multi-user deployment, OAuth delegation, and production a
 ## H8-Werkzeuggrenzen
 
 Neue Variante-, Modifier- und Körperaufrufe arbeiten mit festen Parametern, Blender-Data-API und BMesh. Der Stand in [Modellieren](MODELING.md) erweitert den bestehenden, begrenzten Werkzeugkatalog. Er benötigt keine weiteren freigegebenen Blender-Operatoren. Eingabe- und Geometriebudgets begrenzen den Umfang einzelner Aufrufe.
+
+## H9 asset and shader boundaries
+
+Texture import accepts bounded relative names below project `textures/`.
+The resolver checks the canonical path and opened file identity, then
+validates extension, container signature and dimensions before passing
+the captured bytes to Blender. Pack rechecks the digest of file-backed
+images. Graph authoring binds image nodes to exact managed image names
+and rejects node classes outside its authoring allowlist. Library saves
+use a new file under `materials/`.
+
+UV writes require Object Mode for the target and its shared users and
+refuse shape-key meshes. The operators run on a disposable copy. The
+existing Join operation requires matching UV layouts and refuses
+unsupported attributes, including H9 face tags. For a combined workflow,
+finish Join before authoring face tags on the result.

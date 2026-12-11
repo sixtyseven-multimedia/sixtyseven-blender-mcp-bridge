@@ -16,7 +16,7 @@ sys.path.insert(0, str(root / "blender_addon"))
 from blender_chatgpt_bridge import bridge_server
 from blender_chatgpt_bridge.dispatcher import BridgeContext, dispatch
 from blender_chatgpt_bridge.operations import selection_tools
-from blender_chatgpt_bridge.protocol import BridgeError
+from blender_chatgpt_bridge.protocol import BridgeError, PROTOCOL_VERSION
 from blender_chatgpt_bridge.revision import mesh_revision, tag_revision
 
 assert bpy.app.background and not bpy.data.filepath
@@ -52,7 +52,7 @@ url = f"http://127.0.0.1:{port}/v1/commands"
 
 
 def send(operation, params):
-    payload = {"protocol_version": "1.1.0", "request_id": str(uuid4()), "operation": operation, "args": params}
+    payload = {"protocol_version": PROTOCOL_VERSION, "request_id": str(uuid4()), "operation": operation, "args": params}
     request = Request(url, data=json.dumps(payload).encode(),
                       headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:

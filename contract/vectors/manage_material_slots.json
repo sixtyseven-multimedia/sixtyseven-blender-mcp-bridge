@@ -1,0 +1,637 @@
+{
+  "tool": "manage_material_slots",
+  "vectors": [
+    {
+      "id": "manage_material_slots/positive/list",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "list",
+        "object_name": "Cube"
+      },
+      "wire": {
+        "action": "list",
+        "object_name": "Cube"
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/add_slot",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "allow_shared": true
+      },
+      "wire": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "allow_shared": true
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/remove_slot",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "remove_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "replacement_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "remove_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "replacement_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/move_slot",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "move_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "to_index": 0,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "move_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "to_index": 0,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/set_link",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_link",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "link": "OBJECT"
+      },
+      "wire": {
+        "action": "set_link",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "link": "OBJECT"
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/assign",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "assign",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "slot_index": 0
+      },
+      "wire": {
+        "action": "assign",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "slot_index": 0
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/assign_faces",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "assign_faces",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "assign_faces",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/remap",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "remap",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "replacement_material_name": "N",
+        "targets": [
+          {
+            "object_name": "Other",
+            "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "wire": {
+        "action": "remap",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "replacement_material_name": "N",
+        "targets": [
+          {
+            "object_name": "Other",
+            "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "id": "manage_material_slots/positive/copy_from",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "copy_from",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "Cube",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "targets": [
+          {
+            "object_name": "Other",
+            "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "wire": {
+        "action": "copy_from",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": "Cube",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "targets": [
+          {
+            "object_name": "Other",
+            "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "id": "manage_material_slots/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/remove_slot",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "action": "remove_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "replacement_index": 1,
+        "expected_mesh_revision": []
+      }
+    },
+    {
+      "id": "manage_material_slots/type/face_tag",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/assign_faces",
+      "changed": [
+        "face_tag"
+      ],
+      "args": {
+        "action": "assign_faces",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": [],
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/type/replacement_index",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/remove_slot",
+      "changed": [
+        "replacement_index"
+      ],
+      "args": {
+        "action": "remove_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "replacement_index": [],
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/add_slot",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": [],
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "allow_shared": true
+      }
+    },
+    {
+      "id": "manage_material_slots/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/list",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": [],
+        "object_name": "Cube"
+      }
+    },
+    {
+      "id": "manage_material_slots/type/replacement_material_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/remap",
+      "changed": [
+        "replacement_material_name"
+      ],
+      "args": {
+        "action": "remap",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "replacement_material_name": [],
+        "targets": [
+          {
+            "object_name": "Other",
+            "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "id": "manage_material_slots/type/expected_tag_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/assign_faces",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "action": "assign_faces",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": [],
+        "slot_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/type/object_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/list",
+      "changed": [
+        "object_name"
+      ],
+      "args": {
+        "action": "list",
+        "object_name": []
+      }
+    },
+    {
+      "id": "manage_material_slots/type/expected_slots_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/add_slot",
+      "changed": [
+        "expected_slots_revision"
+      ],
+      "args": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": [],
+        "material_name": "M",
+        "allow_shared": true
+      }
+    },
+    {
+      "id": "manage_material_slots/type/to_index",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/move_slot",
+      "changed": [
+        "to_index"
+      ],
+      "args": {
+        "action": "move_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "to_index": [],
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/type/targets",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/remap",
+      "changed": [
+        "targets"
+      ],
+      "args": {
+        "action": "remap",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "material_name": "M",
+        "replacement_material_name": "N",
+        "targets": {}
+      }
+    },
+    {
+      "id": "manage_material_slots/type/allow_shared",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/add_slot",
+      "changed": [
+        "allow_shared"
+      ],
+      "args": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "allow_shared": []
+      }
+    },
+    {
+      "id": "manage_material_slots/type/source_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/copy_from",
+      "changed": [
+        "source_name"
+      ],
+      "args": {
+        "action": "copy_from",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "source_name": [],
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "targets": [
+          {
+            "object_name": "Other",
+            "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "id": "manage_material_slots/type/material_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/add_slot",
+      "changed": [
+        "material_name"
+      ],
+      "args": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": [],
+        "allow_shared": true
+      }
+    },
+    {
+      "id": "manage_material_slots/type/slot_index",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/remove_slot",
+      "changed": [
+        "slot_index"
+      ],
+      "args": {
+        "action": "remove_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": [],
+        "replacement_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/type/link",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/set_link",
+      "changed": [
+        "link"
+      ],
+      "args": {
+        "action": "set_link",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 0,
+        "link": []
+      }
+    },
+    {
+      "id": "manage_material_slots/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_material_slots/positive/add_slot",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "add_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": [],
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "material_name": "M",
+        "allow_shared": true
+      }
+    },
+    {
+      "id": "manage_material_slots/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_material_slots/positive/list",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "list",
+        "object_name": "Cube",
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "manage_material_slots/limit/manage_material_slots.to_index.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "action": "move_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "to_index": 32766,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/limit/manage_material_slots.to_index.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "manage_material_slots/limit/manage_material_slots.to_index.maximum/at",
+      "changed": [
+        "to_index"
+      ],
+      "args": {
+        "action": "move_slot",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slot_index": 1,
+        "to_index": 32767,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_material_slots/rule/R-H9-SLOTS-TAG",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H9-SLOTS-TAG",
+      "base": "manage_material_slots/positive/assign_faces",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "action": "assign_faces",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_slots_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "slot_index": 1,
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}

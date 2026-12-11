@@ -13,14 +13,14 @@ CASES={'create_curve':{'name':'Path',**DEF},'get_curve':{'name':'Path'},'edit_cu
 def validate(op,args): return validate_request_envelope({'request_id':str(uuid4()),'operation':op,'args':args})[2]
 class TestCurveContract(unittest.TestCase):
     def test_registered(self):
-        self.assertEqual(len(OPERATIONS),51)
+        self.assertEqual(len(OPERATIONS),59)
         for op,a in CASES.items():
             with self.subTest(op=op):
                 self.assertTrue(validate(op,a)); self.assertEqual(is_mutating(op),op!='get_curve')
     def test_defaults(self):
         a=validate('create_curve',CASES['create_curve']); self.assertEqual(a['points'][0]['radius'],1); self.assertEqual(a['resolution'],12)
     def test_rejections(self):
-        negatives=[('create_curve',{'kind':'bad'}),('create_curve',{'cyclic':True}),('create_curve',{'points':[{'co':[0,0,0]}]*2}),('create_curve',{'points':[{'co':[0,0,0],'weight':2},{'co':[1,0,0]}]}),('create_curve',{'resolution':33}),('create_curve',{'name':'ä'*32}),('create_curve',{'points':[{'co':[True,0,0]},{'co':[0,0,1]}]}),('edit_curve',{'expected_revision':'bad'}),('edit_curve',{'new_name':'Path'}),('sweep_profile',{'radius':0}),('sweep_profile',{'bevel_resolution':5}),('loft_profiles',{'profiles':[ROWS[0],ROWS[1][:2]]}),('convert_to_mesh',{'code':'anything'})]
+        negatives=[('create_curve',{'kind':'bad'}),('create_curve',{'cyclic':True}),('create_curve',{'points':[{'co':[0,0,0]}]*2}),('create_curve',{'points':[{'co':[0,0,0],'weight':2},{'co':[1,0,0]}]}),('create_curve',{'resolution':33}),('create_curve',{'name':'Ã¤'*32}),('create_curve',{'points':[{'co':[True,0,0]},{'co':[0,0,1]}]}),('edit_curve',{'expected_revision':'bad'}),('edit_curve',{'new_name':'Path'}),('sweep_profile',{'radius':0}),('sweep_profile',{'bevel_resolution':5}),('loft_profiles',{'profiles':[ROWS[0],ROWS[1][:2]]}),('convert_to_mesh',{'code':'anything'})]
         for op,extra in negatives:
             with self.subTest(op=op,extra=extra), self.assertRaises(BridgeError) as cm: validate(op,{**CASES[op],**extra})
             self.assertEqual(cm.exception.code,'VALIDATION_ERROR')

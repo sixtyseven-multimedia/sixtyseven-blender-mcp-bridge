@@ -1,0 +1,168 @@
+{
+  "tool": "analyze_material",
+  "vectors": [
+    {
+      "id": "analyze_material/positive/one",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "finding_limit": 16
+      },
+      "wire": {
+        "target_kind": "material",
+        "target_name": "M",
+        "finding_limit": 16
+      }
+    },
+    {
+      "id": "analyze_material/positive/all",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "target_kind": "all",
+        "offset": 0,
+        "limit": 4
+      },
+      "wire": {
+        "target_kind": "all",
+        "offset": 0,
+        "limit": 4
+      }
+    },
+    {
+      "id": "analyze_material/type/target_kind",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "analyze_material/positive/one",
+      "changed": [
+        "target_kind"
+      ],
+      "args": {
+        "target_kind": [],
+        "target_name": "M",
+        "finding_limit": 16
+      }
+    },
+    {
+      "id": "analyze_material/type/offset",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "analyze_material/positive/all",
+      "changed": [
+        "offset"
+      ],
+      "args": {
+        "target_kind": "all",
+        "offset": [],
+        "limit": 4
+      }
+    },
+    {
+      "id": "analyze_material/type/finding_limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "analyze_material/positive/one",
+      "changed": [
+        "finding_limit"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "finding_limit": []
+      }
+    },
+    {
+      "id": "analyze_material/type/target_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "analyze_material/positive/one",
+      "changed": [
+        "target_name"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": [],
+        "finding_limit": 16
+      }
+    },
+    {
+      "id": "analyze_material/type/limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "analyze_material/positive/all",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "target_kind": "all",
+        "offset": 0,
+        "limit": []
+      }
+    },
+    {
+      "id": "analyze_material/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "analyze_material/positive/one",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "target_kind": "material",
+        "target_name": "M",
+        "finding_limit": 16,
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "analyze_material/limit/analyze_material.limit.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "target_kind": "all",
+        "offset": 0,
+        "limit": 8
+      }
+    },
+    {
+      "id": "analyze_material/limit/analyze_material.limit.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "analyze_material/limit/analyze_material.limit.maximum/at",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "target_kind": "all",
+        "offset": 0,
+        "limit": 9
+      }
+    },
+    {
+      "id": "analyze_material/rule/R-H9-ANALYSIS-TARGET",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H9-ANALYSIS-TARGET",
+      "base": "analyze_material/positive/one",
+      "changed": [
+        "target_name"
+      ],
+      "args": {
+        "target_kind": "material",
+        "finding_limit": 16
+      }
+    }
+  ]
+}

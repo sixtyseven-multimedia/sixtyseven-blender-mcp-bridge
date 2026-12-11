@@ -1,0 +1,917 @@
+{
+  "tool": "manage_uv",
+  "vectors": [
+    {
+      "id": "manage_uv/positive/list_layers",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "list_layers",
+        "object_name": "Cube"
+      },
+      "wire": {
+        "action": "list_layers",
+        "object_name": "Cube"
+      }
+    },
+    {
+      "id": "manage_uv/positive/analyze",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "analyze",
+        "object_name": "Cube",
+        "layer": "UVMap",
+        "texture_size": 1024
+      },
+      "wire": {
+        "action": "analyze",
+        "object_name": "Cube",
+        "layer": "UVMap",
+        "texture_size": 1024
+      }
+    },
+    {
+      "id": "manage_uv/positive/add_layer",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "copy_active": true,
+        "allow_shared": false
+      },
+      "wire": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "copy_active": true,
+        "allow_shared": false
+      }
+    },
+    {
+      "id": "manage_uv/positive/remove_layer",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "remove_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap"
+      },
+      "wire": {
+        "action": "remove_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap"
+      }
+    },
+    {
+      "id": "manage_uv/positive/rename_layer",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "rename_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "new_name": "new"
+      },
+      "wire": {
+        "action": "rename_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "new_name": "new"
+      }
+    },
+    {
+      "id": "manage_uv/positive/set_active",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_active",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap"
+      },
+      "wire": {
+        "action": "set_active",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap"
+      }
+    },
+    {
+      "id": "manage_uv/positive/set_render_active",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "set_render_active",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap"
+      },
+      "wire": {
+        "action": "set_render_active",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap"
+      }
+    },
+    {
+      "id": "manage_uv/positive/project",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      },
+      "wire": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/positive/unwrap",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "unwrap",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "method": "angle_based",
+        "angle_limit": 45,
+        "margin": 0.02,
+        "use_seams": true
+      },
+      "wire": {
+        "action": "unwrap",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "method": "angle_based",
+        "angle_limit": 45,
+        "margin": 0.02,
+        "use_seams": true
+      }
+    },
+    {
+      "id": "manage_uv/positive/mark_seams",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "mark_seams",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "edge_indices": [
+          0,
+          1
+        ],
+        "seam": true
+      },
+      "wire": {
+        "action": "mark_seams",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "edge_indices": [
+          0,
+          1
+        ],
+        "seam": true
+      }
+    },
+    {
+      "id": "manage_uv/positive/transform_islands",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "transform_islands",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scale": [
+          1,
+          0.7
+        ]
+      },
+      "wire": {
+        "action": "transform_islands",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scale": [
+          1,
+          0.7
+        ]
+      }
+    },
+    {
+      "id": "manage_uv/positive/pack_islands",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "pack_islands",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rotate": true,
+        "margin": 0.01
+      },
+      "wire": {
+        "action": "pack_islands",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rotate": true,
+        "margin": 0.01
+      }
+    },
+    {
+      "id": "manage_uv/positive/normalize_density",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "action": "normalize_density",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "normalize_density",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_uv/type/expected_mesh_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/add_layer",
+      "changed": [
+        "expected_mesh_revision"
+      ],
+      "args": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": [],
+        "layer": "UVMap",
+        "copy_active": true,
+        "allow_shared": false
+      }
+    },
+    {
+      "id": "manage_uv/type/edge_indices",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/mark_seams",
+      "changed": [
+        "edge_indices"
+      ],
+      "args": {
+        "action": "mark_seams",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "edge_indices": {},
+        "seam": true
+      }
+    },
+    {
+      "id": "manage_uv/type/face_tag",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "face_tag"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": [],
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/type/angle_limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/unwrap",
+      "changed": [
+        "angle_limit"
+      ],
+      "args": {
+        "action": "unwrap",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "method": "angle_based",
+        "angle_limit": [],
+        "margin": 0.02,
+        "use_seams": true
+      }
+    },
+    {
+      "id": "manage_uv/type/axis",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "axis"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": [],
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/type/offset_uv",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "offset_uv"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": {},
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/add_layer",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": [],
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "copy_active": true,
+        "allow_shared": false
+      }
+    },
+    {
+      "id": "manage_uv/type/scale",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "scale"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": {},
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/type/method",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "method"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": [],
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/list_layers",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": [],
+        "object_name": "Cube"
+      }
+    },
+    {
+      "id": "manage_uv/type/layer",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/analyze",
+      "changed": [
+        "layer"
+      ],
+      "args": {
+        "action": "analyze",
+        "object_name": "Cube",
+        "layer": [],
+        "texture_size": 1024
+      }
+    },
+    {
+      "id": "manage_uv/type/use_seams",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/unwrap",
+      "changed": [
+        "use_seams"
+      ],
+      "args": {
+        "action": "unwrap",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "method": "angle_based",
+        "angle_limit": 45,
+        "margin": 0.02,
+        "use_seams": []
+      }
+    },
+    {
+      "id": "manage_uv/type/expected_tag_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": [],
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    },
+    {
+      "id": "manage_uv/type/object_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/list_layers",
+      "changed": [
+        "object_name"
+      ],
+      "args": {
+        "action": "list_layers",
+        "object_name": []
+      }
+    },
+    {
+      "id": "manage_uv/type/rotation_degrees",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "rotation_degrees"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "expected_tag_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": []
+      }
+    },
+    {
+      "id": "manage_uv/type/margin",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/unwrap",
+      "changed": [
+        "margin"
+      ],
+      "args": {
+        "action": "unwrap",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "method": "angle_based",
+        "angle_limit": 45,
+        "margin": [],
+        "use_seams": true
+      }
+    },
+    {
+      "id": "manage_uv/type/seam",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/mark_seams",
+      "changed": [
+        "seam"
+      ],
+      "args": {
+        "action": "mark_seams",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "edge_indices": [
+          0,
+          1
+        ],
+        "seam": []
+      }
+    },
+    {
+      "id": "manage_uv/type/allow_shared",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/add_layer",
+      "changed": [
+        "allow_shared"
+      ],
+      "args": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "copy_active": true,
+        "allow_shared": []
+      }
+    },
+    {
+      "id": "manage_uv/type/copy_active",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/add_layer",
+      "changed": [
+        "copy_active"
+      ],
+      "args": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "copy_active": [],
+        "allow_shared": false
+      }
+    },
+    {
+      "id": "manage_uv/type/rotate",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/pack_islands",
+      "changed": [
+        "rotate"
+      ],
+      "args": {
+        "action": "pack_islands",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rotate": [],
+        "margin": 0.01
+      }
+    },
+    {
+      "id": "manage_uv/type/new_name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/rename_layer",
+      "changed": [
+        "new_name"
+      ],
+      "args": {
+        "action": "rename_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "new_name": []
+      }
+    },
+    {
+      "id": "manage_uv/type/texture_size",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/analyze",
+      "changed": [
+        "texture_size"
+      ],
+      "args": {
+        "action": "analyze",
+        "object_name": "Cube",
+        "layer": "UVMap",
+        "texture_size": []
+      }
+    },
+    {
+      "id": "manage_uv/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_uv/positive/add_layer",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "add_layer",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": [],
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "layer": "UVMap",
+        "copy_active": true,
+        "allow_shared": false
+      }
+    },
+    {
+      "id": "manage_uv/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_uv/positive/list_layers",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "list_layers",
+        "object_name": "Cube",
+        "zz_unknown": true
+      }
+    },
+    {
+      "id": "manage_uv/limit/manage_uv.texture_size.maximum/at",
+      "expect": "accept",
+      "kind": "boundary",
+      "variant": "_",
+      "args": {
+        "action": "analyze",
+        "object_name": "Cube",
+        "layer": "UVMap",
+        "texture_size": 16384
+      }
+    },
+    {
+      "id": "manage_uv/limit/manage_uv.texture_size.maximum/beyond",
+      "expect": "reject",
+      "kind": "boundary",
+      "rule": "F-BOUND",
+      "base": "manage_uv/limit/manage_uv.texture_size.maximum/at",
+      "changed": [
+        "texture_size"
+      ],
+      "args": {
+        "action": "analyze",
+        "object_name": "Cube",
+        "layer": "UVMap",
+        "texture_size": 16385
+      }
+    },
+    {
+      "id": "manage_uv/rule/R-H9-UV-TAG",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H9-UV-TAG",
+      "base": "manage_uv/positive/project",
+      "changed": [
+        "expected_tag_revision"
+      ],
+      "args": {
+        "action": "project",
+        "object_name": "Cube",
+        "operation_id": "h9-proof",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_mesh_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "face_tag": "patch",
+        "layer": "UVMap",
+        "method": "box",
+        "axis": "x",
+        "scale": [
+          1,
+          1
+        ],
+        "offset_uv": [
+          0,
+          0.5
+        ],
+        "rotation_degrees": 90
+      }
+    }
+  ]
+}

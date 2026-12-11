@@ -1,178 +1,762 @@
 {
   "gaps": [
-    {"vector":"analyze_geometry/negative/checks-unknown","rule":"F-NESTED-UNKNOWN","c1Projection":"A field used by a different checks variant remains visible in the flat public union of fields."},
-    {"vector":"analyze_geometry/negative/checks-thickness-required","rule":"F-NESTED-REQUIRED","c1Projection":"Thickness requires an argument that is optional for other checks; the published description explains the branch requirement."},
-    {"vector":"add_modifier/variant-required/boolean.operand_name","rule":"R-ADD-MODIFIER-BOOLEAN-OPERAND"},
-    {"vector":"measure/rule/R-MEASURE-UNIQUE-IDS","rule":"R-MEASURE-UNIQUE-IDS"},
-    {"vector": "get_object/rule/R-NAME-NULL-BYTE", "rule": "R-NAME-NULL-BYTE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cube", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/plane", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/uv_sphere", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/ico_sphere", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cylinder", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cone", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/torus", "rule": "R-PRIMITIVE-PER-TYPE"},
-    {"vector": "set_transform/rule/R-TRANSFORM-AT-LEAST-ONE", "rule": "R-TRANSFORM-AT-LEAST-ONE"},
-    {"vector": "set_transform/rule/R-TRANSFORM-ZERO-SCALE", "rule": "R-TRANSFORM-ZERO-SCALE"},
-    {"vector": "set_visibility/rule/R-VISIBILITY-AT-LEAST-ONE", "rule": "R-VISIBILITY-AT-LEAST-ONE"},
-    {"vector": "add_modifier/foreign/bevel+levels_viewport", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+levels_render", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+subdivision_type", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+thickness", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+offset", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+use_axis", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+merge", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+merge_threshold", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/bevel+mirror_object_name", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+width", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+segments", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+limit_method", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+thickness", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+offset", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+use_axis", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+merge", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+merge_threshold", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/subdivision_surface+mirror_object_name", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+width", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+segments", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+limit_method", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+levels_viewport", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+levels_render", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+subdivision_type", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+use_axis", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+merge", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+merge_threshold", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/solidify+mirror_object_name", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+width", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+segments", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+limit_method", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+levels_viewport", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+levels_render", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+subdivision_type", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+thickness", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "add_modifier/foreign/mirror+offset", "rule": "R-UNION-FOREIGN-FIELD-add_modifier"},
-    {"vector": "delete_objects/rule/R-DELETE-UNIQUE", "rule": "R-DELETE-UNIQUE"},
-    {"vector": "delete_objects/rule/R-DELETE-NULL-BYTE", "rule": "R-DELETE-NULL-BYTE"},
-    {"vector": "create_mesh/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "create_mesh/rule/R-MESH-INDEX-RANGE", "rule": "R-MESH-INDEX-RANGE"},
-    {"vector": "create_mesh/rule/R-MESH-UNIQUE-INDICES", "rule": "R-MESH-UNIQUE-INDICES"},
-    {"vector": "create_mesh/rule/R-MESH-UNIQUE-ELEMENTS", "rule": "R-MESH-UNIQUE-ELEMENTS"},
-    {"vector": "create_mesh/rule/R-MESH-CORNERS", "rule": "R-MESH-CORNERS"},
-    {"vector": "edit_mesh/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "edit_mesh/rule/R-NEW-NAME-DIFFERS", "rule": "R-NEW-NAME-DIFFERS"},
-    {"vector": "edit_mesh/rule/R-EDIT-NONZERO-DELTA/translate", "rule": "R-EDIT-NONZERO-DELTA"},
-    {"vector": "edit_mesh/rule/R-EDIT-NONZERO-DELTA/extrude", "rule": "R-EDIT-NONZERO-DELTA"},
-    {"vector": "edit_mesh/rule/R-EDIT-NONZERO-NORMAL", "rule": "R-EDIT-NONZERO-NORMAL"},
-    {"vector": "edit_mesh/rule/R-EDIT-UNIQUE-SELECTION", "rule": "R-EDIT-UNIQUE-SELECTION"},
-    {"vector": "edit_mesh/rule/R-SELECTION-ALL-NO-INDICES", "rule": "R-SELECTION-ALL-NO-INDICES"},
-    {"vector": "edit_mesh/rule/R-SELECTION-INDICES-REQUIRED", "rule": "R-SELECTION-INDICES-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/translate.selection", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/translate.delta", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/bevel.selection", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/bevel.offset", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/subdivide.selection", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/extrude.selection", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/extrude.delta", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/inset.selection", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/inset.thickness", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/smooth.selection", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/bisect.plane_point", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/variant-required/bisect.plane_normal", "rule": "R-UNION-VARIANT-REQUIRED"},
-    {"vector": "edit_mesh/foreign/translate+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/translate+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+delta", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bevel+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+delta", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/subdivide+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/extrude+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+delta", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/inset+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+delta", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/smooth+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+selection", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+delta", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+plane_point", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/recalculate_normals+plane_normal", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+selection", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+delta", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+offset", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+segments", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+cuts", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+thickness", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+factor", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "edit_mesh/foreign/bisect+iterations", "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"},
-    {"vector": "set_shading/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "set_shading/rule/R-NEW-NAME-DIFFERS", "rule": "R-NEW-NAME-DIFFERS"},
-    {"vector": "create_curve/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "create_curve/rule/R-CURVE-CYCLIC-MIN3", "rule": "R-CURVE-CYCLIC-MIN3"},
-    {"vector": "create_curve/rule/R-CURVE-WEIGHT-NURBS-ONLY", "rule": "R-CURVE-WEIGHT-NURBS-ONLY"},
-    {"vector": "create_curve/rule/R-CURVE-NO-COINCIDENT", "rule": "R-CURVE-NO-COINCIDENT"},
-    {"vector": "create_curve/rule/R-CURVE-NO-COINCIDENT/signed-zero", "rule": "R-CURVE-NO-COINCIDENT"},
-    {"vector": "edit_curve/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "edit_curve/rule/R-NEW-NAME-DIFFERS", "rule": "R-NEW-NAME-DIFFERS"},
-    {"vector": "sweep_profile/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "sweep_profile/rule/R-NEW-NAME-DIFFERS", "rule": "R-NEW-NAME-DIFFERS"},
-    {"vector": "loft_profiles/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "loft_profiles/rule/R-LOFT-EQUAL-ROWS", "rule": "R-LOFT-EQUAL-ROWS"},
-    {"vector": "loft_profiles/rule/R-LOFT-CLOSED-MIN3", "rule": "R-LOFT-CLOSED-MIN3"},
-    {"vector": "convert_to_mesh/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "convert_to_mesh/rule/R-NEW-NAME-DIFFERS", "rule": "R-NEW-NAME-DIFFERS"},
-    {"vector": "sweep_custom_profile/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "sweep_custom_profile/rule/R-SWEEP-CLOSED-MIN3", "rule": "R-SWEEP-CLOSED-MIN3"},
-    {"vector": "sweep_custom_profile/rule/R-SWEEP-CAPS-NEED-CLOSED", "rule": "R-SWEEP-CAPS-NEED-CLOSED"},
-    {"vector": "sweep_custom_profile/rule/R-SWEEP-UNIQUE-PROFILE", "rule": "R-SWEEP-UNIQUE-PROFILE"},
-    {"vector": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH", "rule": "R-SWEEP-NO-REPEATED-PATH"},
-    {"vector": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH/signed-zero", "rule": "R-SWEEP-NO-REPEATED-PATH"},
-    {"vector": "boolean/rule/R-NEW-NAME-BYTES", "rule": "R-NEW-NAME-BYTES"},
-    {"vector": "boolean/rule/R-BOOLEAN-DISTINCT", "rule": "R-BOOLEAN-DISTINCT"},
-    {"vector": "create_or_update_camera/rule/R-CAMERA-CLIP-ORDER", "rule": "R-CAMERA-CLIP-ORDER"},
-    {"vector": "set_world/rule/R-WORLD-AT-LEAST-ONE", "rule": "R-WORLD-AT-LEAST-ONE"},
-    {"vector": "save_copy/rule/R-PATH-RELATIVE", "rule": "R-PATH-RELATIVE"},
-    {"vector": "save_copy/rule/R-PATH-RELATIVE/drive-letter", "rule": "R-PATH-RELATIVE"},
-    {"vector": "save_copy/rule/R-PATH-RELATIVE/unc", "rule": "R-PATH-RELATIVE"},
-    {"vector": "save_copy/rule/R-PATH-NO-TRAVERSAL", "rule": "R-PATH-NO-TRAVERSAL"},
-    {"vector": "save_copy/rule/R-PATH-SUFFIX", "rule": "R-PATH-SUFFIX"},
-    {"vector": "save_copy/rule/R-PATH-NULL-BYTE", "rule": "R-PATH-NULL-BYTE"}
+    {
+      "vector": "edit_material_graph/rule/target",
+      "rule": "R-T1-TARGET"
+    },
+    {
+      "vector": "edit_material_graph/rule/revision",
+      "rule": "R-T1-REVISION"
+    },
+    {
+      "vector": "edit_material_graph/rule/session",
+      "rule": "R-T1-SESSION"
+    },
+    {
+      "vector": "edit_material_graph/rule/remove-fields",
+      "rule": "R-T1-REMOVE-FIELDS"
+    },
+    {
+      "vector": "get_material_graph/required/material_name",
+      "rule": "R-MATERIAL-GRAPH-TARGET"
+    },
+    {
+      "vector": "get_material_graph/rule/missing-group",
+      "rule": "R-MATERIAL-GRAPH-TARGET"
+    },
+    {
+      "vector": "get_material_graph/rule/foreign-material",
+      "rule": "R-MATERIAL-GRAPH-TARGET"
+    },
+    {
+      "vector": "get_material_graph/rule/foreign-group",
+      "rule": "R-MATERIAL-GRAPH-TARGET"
+    },
+    {
+      "vector": "analyze_geometry/negative/checks-unknown",
+      "rule": "F-NESTED-UNKNOWN",
+      "c1Projection": "A field used by a different checks variant remains visible in the flat public union of fields."
+    },
+    {
+      "vector": "analyze_geometry/negative/checks-thickness-required",
+      "rule": "F-NESTED-REQUIRED",
+      "c1Projection": "Thickness requires an argument that is optional for other checks; the published description explains the branch requirement."
+    },
+    {
+      "vector": "add_modifier/variant-required/boolean.operand_name",
+      "rule": "R-ADD-MODIFIER-BOOLEAN-OPERAND"
+    },
+    {
+      "vector": "measure/rule/R-MEASURE-UNIQUE-IDS",
+      "rule": "R-MEASURE-UNIQUE-IDS"
+    },
+    {
+      "vector": "get_object/rule/R-NAME-NULL-BYTE",
+      "rule": "R-NAME-NULL-BYTE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cube",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/plane",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/uv_sphere",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/ico_sphere",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cylinder",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/cone",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "create_primitive/rule/R-PRIMITIVE-PER-TYPE/torus",
+      "rule": "R-PRIMITIVE-PER-TYPE"
+    },
+    {
+      "vector": "set_transform/rule/R-TRANSFORM-AT-LEAST-ONE",
+      "rule": "R-TRANSFORM-AT-LEAST-ONE"
+    },
+    {
+      "vector": "set_transform/rule/R-TRANSFORM-ZERO-SCALE",
+      "rule": "R-TRANSFORM-ZERO-SCALE"
+    },
+    {
+      "vector": "set_visibility/rule/R-VISIBILITY-AT-LEAST-ONE",
+      "rule": "R-VISIBILITY-AT-LEAST-ONE"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+levels_viewport",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+levels_render",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+subdivision_type",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+use_axis",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+merge",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+merge_threshold",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/bevel+mirror_object_name",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+width",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+limit_method",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+use_axis",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+merge",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+merge_threshold",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/subdivision_surface+mirror_object_name",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+width",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+limit_method",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+levels_viewport",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+levels_render",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+subdivision_type",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+use_axis",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+merge",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+merge_threshold",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/solidify+mirror_object_name",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+width",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+limit_method",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+levels_viewport",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+levels_render",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+subdivision_type",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "add_modifier/foreign/mirror+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-add_modifier"
+    },
+    {
+      "vector": "delete_objects/rule/R-DELETE-UNIQUE",
+      "rule": "R-DELETE-UNIQUE"
+    },
+    {
+      "vector": "delete_objects/rule/R-DELETE-NULL-BYTE",
+      "rule": "R-DELETE-NULL-BYTE"
+    },
+    {
+      "vector": "create_mesh/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "create_mesh/rule/R-MESH-INDEX-RANGE",
+      "rule": "R-MESH-INDEX-RANGE"
+    },
+    {
+      "vector": "create_mesh/rule/R-MESH-UNIQUE-INDICES",
+      "rule": "R-MESH-UNIQUE-INDICES"
+    },
+    {
+      "vector": "create_mesh/rule/R-MESH-UNIQUE-ELEMENTS",
+      "rule": "R-MESH-UNIQUE-ELEMENTS"
+    },
+    {
+      "vector": "create_mesh/rule/R-MESH-CORNERS",
+      "rule": "R-MESH-CORNERS"
+    },
+    {
+      "vector": "edit_mesh/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "edit_mesh/rule/R-NEW-NAME-DIFFERS",
+      "rule": "R-NEW-NAME-DIFFERS"
+    },
+    {
+      "vector": "edit_mesh/rule/R-EDIT-NONZERO-DELTA/translate",
+      "rule": "R-EDIT-NONZERO-DELTA"
+    },
+    {
+      "vector": "edit_mesh/rule/R-EDIT-NONZERO-DELTA/extrude",
+      "rule": "R-EDIT-NONZERO-DELTA"
+    },
+    {
+      "vector": "edit_mesh/rule/R-EDIT-NONZERO-NORMAL",
+      "rule": "R-EDIT-NONZERO-NORMAL"
+    },
+    {
+      "vector": "edit_mesh/rule/R-EDIT-UNIQUE-SELECTION",
+      "rule": "R-EDIT-UNIQUE-SELECTION"
+    },
+    {
+      "vector": "edit_mesh/rule/R-SELECTION-ALL-NO-INDICES",
+      "rule": "R-SELECTION-ALL-NO-INDICES"
+    },
+    {
+      "vector": "edit_mesh/rule/R-SELECTION-INDICES-REQUIRED",
+      "rule": "R-SELECTION-INDICES-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/translate.selection",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/translate.delta",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/bevel.selection",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/bevel.offset",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/subdivide.selection",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/extrude.selection",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/extrude.delta",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/inset.selection",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/inset.thickness",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/smooth.selection",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/bisect.plane_point",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/variant-required/bisect.plane_normal",
+      "rule": "R-UNION-VARIANT-REQUIRED"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/translate+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+delta",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bevel+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+delta",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/subdivide+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/extrude+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+delta",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/inset+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+delta",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/smooth+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+selection",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+delta",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+plane_point",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/recalculate_normals+plane_normal",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+selection",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+delta",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+offset",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+segments",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+cuts",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+thickness",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+factor",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "edit_mesh/foreign/bisect+iterations",
+      "rule": "R-UNION-FOREIGN-FIELD-edit_mesh"
+    },
+    {
+      "vector": "set_shading/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "set_shading/rule/R-NEW-NAME-DIFFERS",
+      "rule": "R-NEW-NAME-DIFFERS"
+    },
+    {
+      "vector": "create_curve/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "create_curve/rule/R-CURVE-CYCLIC-MIN3",
+      "rule": "R-CURVE-CYCLIC-MIN3"
+    },
+    {
+      "vector": "create_curve/rule/R-CURVE-WEIGHT-NURBS-ONLY",
+      "rule": "R-CURVE-WEIGHT-NURBS-ONLY"
+    },
+    {
+      "vector": "create_curve/rule/R-CURVE-NO-COINCIDENT",
+      "rule": "R-CURVE-NO-COINCIDENT"
+    },
+    {
+      "vector": "create_curve/rule/R-CURVE-NO-COINCIDENT/signed-zero",
+      "rule": "R-CURVE-NO-COINCIDENT"
+    },
+    {
+      "vector": "edit_curve/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "edit_curve/rule/R-NEW-NAME-DIFFERS",
+      "rule": "R-NEW-NAME-DIFFERS"
+    },
+    {
+      "vector": "sweep_profile/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "sweep_profile/rule/R-NEW-NAME-DIFFERS",
+      "rule": "R-NEW-NAME-DIFFERS"
+    },
+    {
+      "vector": "loft_profiles/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "loft_profiles/rule/R-LOFT-EQUAL-ROWS",
+      "rule": "R-LOFT-EQUAL-ROWS"
+    },
+    {
+      "vector": "loft_profiles/rule/R-LOFT-CLOSED-MIN3",
+      "rule": "R-LOFT-CLOSED-MIN3"
+    },
+    {
+      "vector": "convert_to_mesh/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "convert_to_mesh/rule/R-NEW-NAME-DIFFERS",
+      "rule": "R-NEW-NAME-DIFFERS"
+    },
+    {
+      "vector": "sweep_custom_profile/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "sweep_custom_profile/rule/R-SWEEP-CLOSED-MIN3",
+      "rule": "R-SWEEP-CLOSED-MIN3"
+    },
+    {
+      "vector": "sweep_custom_profile/rule/R-SWEEP-CAPS-NEED-CLOSED",
+      "rule": "R-SWEEP-CAPS-NEED-CLOSED"
+    },
+    {
+      "vector": "sweep_custom_profile/rule/R-SWEEP-UNIQUE-PROFILE",
+      "rule": "R-SWEEP-UNIQUE-PROFILE"
+    },
+    {
+      "vector": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH",
+      "rule": "R-SWEEP-NO-REPEATED-PATH"
+    },
+    {
+      "vector": "sweep_custom_profile/rule/R-SWEEP-NO-REPEATED-PATH/signed-zero",
+      "rule": "R-SWEEP-NO-REPEATED-PATH"
+    },
+    {
+      "vector": "boolean/rule/R-NEW-NAME-BYTES",
+      "rule": "R-NEW-NAME-BYTES"
+    },
+    {
+      "vector": "boolean/rule/R-BOOLEAN-DISTINCT",
+      "rule": "R-BOOLEAN-DISTINCT"
+    },
+    {
+      "vector": "create_or_update_camera/rule/R-CAMERA-CLIP-ORDER",
+      "rule": "R-CAMERA-CLIP-ORDER"
+    },
+    {
+      "vector": "set_world/rule/R-WORLD-AT-LEAST-ONE",
+      "rule": "R-WORLD-AT-LEAST-ONE"
+    },
+    {
+      "vector": "save_copy/rule/R-PATH-RELATIVE",
+      "rule": "R-PATH-RELATIVE"
+    },
+    {
+      "vector": "save_copy/rule/R-PATH-RELATIVE/drive-letter",
+      "rule": "R-PATH-RELATIVE"
+    },
+    {
+      "vector": "save_copy/rule/R-PATH-RELATIVE/unc",
+      "rule": "R-PATH-RELATIVE"
+    },
+    {
+      "vector": "save_copy/rule/R-PATH-NO-TRAVERSAL",
+      "rule": "R-PATH-NO-TRAVERSAL"
+    },
+    {
+      "vector": "save_copy/rule/R-PATH-SUFFIX",
+      "rule": "R-PATH-SUFFIX"
+    },
+    {
+      "vector": "save_copy/rule/R-PATH-NULL-BYTE",
+      "rule": "R-PATH-NULL-BYTE"
+    },
+    {
+      "vector": "manage_materials/rule/R-H9-MATERIAL-REPLAY",
+      "rule": "R-H9-MATERIAL-REPLAY"
+    },
+    {
+      "vector": "manage_material_slots/rule/R-H9-SLOTS-TAG",
+      "rule": "R-H9-SLOTS-TAG"
+    },
+    {
+      "vector": "manage_uv/rule/R-H9-UV-TAG",
+      "rule": "R-H9-UV-TAG"
+    },
+    {
+      "vector": "material_library/rule/R-H9-LIBRARY-SOURCE",
+      "rule": "R-H9-LIBRARY-SOURCE"
+    },
+    {
+      "vector": "configure_render/rule/R-H9-RENDER-REPLAY",
+      "rule": "R-H9-RENDER-REPLAY"
+    },
+    {
+      "vector": "analyze_material/rule/R-H9-ANALYSIS-TARGET",
+      "rule": "R-H9-ANALYSIS-TARGET"
+    },
+    {
+      "vector": "render_preview/rule/R-H9-PREVIEW-MATERIAL",
+      "rule": "R-H9-PREVIEW-MATERIAL"
+    }
   ]
 }

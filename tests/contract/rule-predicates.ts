@@ -53,6 +53,13 @@ const foreignField = (args: Args, tool: string, inventory: Inventory): boolean =
 };
 
 export const PREDICATES: Record<string, RulePredicate> = {
+  "R-H9-MATERIAL-REPLAY": { tools: ["manage_materials"], violated: a => a.action === "rename" && a.expected_session_id === undefined },
+  "R-H9-SLOTS-TAG": { tools: ["manage_material_slots"], violated: a => a.action === "assign_faces" && a.expected_tag_revision === undefined },
+  "R-H9-UV-TAG": { tools: ["manage_uv"], violated: a => a.face_tag !== undefined && a.expected_tag_revision === undefined },
+  "R-H9-ANALYSIS-TARGET": { tools: ["analyze_material"], violated: a => (a.target_kind === undefined || a.target_kind === "material") && a.target_name === undefined },
+  "R-H9-LIBRARY-SOURCE": { tools: ["material_library"], violated: a => a.action === "validate" && absent(a, "definition", "definition_name") },
+  "R-H9-RENDER-REPLAY": { tools: ["configure_render"], violated: a => a.action === "set" && a.operation_id === undefined },
+  "R-H9-PREVIEW-MATERIAL": { tools: ["render_preview"], violated: a => a.view_mode === "material" && a.material_names === undefined },
   "R-NAME-NULL-BYTE": { tools: "*", violated: (a) => NAME_FIELDS.some((f) => text(a[f])?.includes("\0") === true) },
   "R-PRIMITIVE-PER-TYPE": {
     tools: ["create_primitive"],
@@ -122,6 +129,32 @@ export const PREDICATES: Record<string, RulePredicate> = {
   "R-SWEEP-CAPS-NEED-CLOSED": { tools: ["sweep_custom_profile"], violated: (a) => a.caps === true && a.closed_profile === false },
   "R-SWEEP-UNIQUE-PROFILE": { tools: ["sweep_custom_profile"], violated: (a) => hasDuplicates(list(a.profile)) },
   "R-SWEEP-NO-REPEATED-PATH": { tools: ["sweep_custom_profile"], violated: (a) => consecutiveEqual(list(a.path)) },
+  "R-T1-TARGET": {
+    tools: ["edit_material_graph"],
+    violated: (a) => a.target_kind === "world" ? a.create_if_missing === true : a.target_name === undefined
+  },
+  "R-T1-REVISION": {
+    tools: ["edit_material_graph"],
+    violated: (a) => a.create_if_missing !== true && a.expected_revision === undefined
+  },
+  "R-T1-SESSION": {
+    tools: ["edit_material_graph"],
+    violated: (a) => (a.operation_id === undefined) !== (a.expected_session_id === undefined) ||
+      (a.validate_only !== true && a.operation_id === undefined)
+  },
+  "R-T1-REMOVE-FIELDS": {
+    tools: ["edit_material_graph"],
+    violated: (a) => list(a.ops).some(item => isObject(item) && item.op === "remove_node" &&
+      Object.keys(item).some(key => key !== "op" && key !== "node"))
+  },
+  "R-MATERIAL-GRAPH-TARGET": {
+    tools: ["get_material_graph"],
+    violated: (args) => {
+      const kind = args.tree_kind ?? "material";
+      return (args.material_name !== undefined) !== (kind === "material") ||
+        (args.group_name !== undefined) !== (kind === "node_group");
+    }
+  },
   "R-MEASURE-UNIQUE-IDS": {
     tools: ["measure"],
     violated: (a) => hasDuplicates(list(a.queries).flatMap(query =>

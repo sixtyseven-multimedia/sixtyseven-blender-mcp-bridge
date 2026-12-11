@@ -1,0 +1,2811 @@
+{
+  "blender": "5.3.0",
+  "build_hash": "02f0899d78e3",
+  "nodes": {
+    "NodeFrame": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {},
+      "properties": {}
+    },
+    "NodeGroupInput": {
+      "inputs": {},
+      "kinds": [
+        "node_group"
+      ],
+      "outputs": {},
+      "properties": {}
+    },
+    "NodeGroupOutput": {
+      "inputs": {},
+      "kinds": [
+        "node_group"
+      ],
+      "outputs": {},
+      "properties": {}
+    },
+    "NodeReroute": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {},
+      "properties": {}
+    },
+    "ShaderNodeAddShader": {
+      "inputs": {
+        "Shader": {
+          "type": "SHADER"
+        },
+        "Shader_001": {
+          "type": "SHADER"
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Shader": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeAmbientOcclusion": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Distance": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "AO": {
+          "type": "VALUE"
+        },
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {
+        "inside": {
+          "type": "BOOLEAN"
+        },
+        "only_local": {
+          "type": "BOOLEAN"
+        }
+      }
+    },
+    "ShaderNodeBackground": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Strength": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Background": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBevel": {
+      "inputs": {
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Radius": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Normal": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBrightContrast": {
+      "inputs": {
+        "Bright": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Contrast": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBsdfAnisotropic": {
+      "inputs": {
+        "Anisotropy": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "signed_anisotropy",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Rotation": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "normalized_turn",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Tangent": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {
+        "distribution": {
+          "choices": [
+            "BECKMANN",
+            "GGX",
+            "ASHIKHMIN_SHIRLEY",
+            "MULTI_GGX"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeBsdfDiffuse": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBsdfGlass": {
+      "inputs": {
+        "Anisotropy": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Rotation": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "normalized_turn",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Tangent": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Thin Film IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Thin Film Thickness": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {
+        "distribution": {
+          "choices": [
+            "BECKMANN",
+            "GGX",
+            "MULTI_GGX"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeBsdfPrincipled": {
+      "inputs": {
+        "Alpha": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Anisotropic": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Anisotropic Rotation": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Base Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Coat IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Coat Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Coat Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Coat Tint": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Coat Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Diffuse Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Emission Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Emission Strength": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Metallic": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Sheen Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Sheen Tint": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Sheen Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Specular IOR Level": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Specular Tint": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Subsurface Anisotropy": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Subsurface IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Subsurface Radius": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Subsurface Scale": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Subsurface Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Tangent": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Thin Film IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Thin Film Thickness": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Thin Wall": {
+          "type": "BOOLEAN",
+          "writable": true
+        },
+        "Transmission Dispersion Abbe Number": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Transmission Dispersion Scale": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Transmission Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {
+        "distribution": {
+          "choices": [
+            "GGX",
+            "MULTI_GGX"
+          ],
+          "type": "ENUM"
+        },
+        "subsurface_method": {
+          "choices": [
+            "BURLEY",
+            "RANDOM_WALK",
+            "RANDOM_WALK_SKIN",
+            "RANDOM_WALK_LEGACY"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeBsdfRefraction": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {
+        "distribution": {
+          "choices": [
+            "BECKMANN",
+            "GGX"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeBsdfSheen": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBsdfTranslucent": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBsdfTransparent": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "BSDF": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeBump": {
+      "inputs": {
+        "Distance": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Filter Width": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Height": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Strength": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Normal": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "invert": {
+          "type": "BOOLEAN"
+        }
+      }
+    },
+    "ShaderNodeCombineColor": {
+      "inputs": {
+        "Blue": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Green": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Red": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {
+        "mode": {
+          "choices": [
+            "RGB",
+            "HSV",
+            "HSL"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeCombineXYZ": {
+      "inputs": {
+        "X": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Y": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Z": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Vector": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeEmission": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Strength": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Emission": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeFresnel": {
+      "inputs": {
+        "IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Fac": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeGamma": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Gamma": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeGroup": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {},
+      "properties": {}
+    },
+    "ShaderNodeHueSaturation": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Fac": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Hue": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Saturation": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Value": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_color_gain",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeInvert": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Fac": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeLayerWeight": {
+      "inputs": {
+        "Blend": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Normal": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "direction_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Facing": {
+          "type": "VALUE"
+        },
+        "Fresnel": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeLightPath": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Diffuse Depth": {
+          "type": "VALUE"
+        },
+        "Glossy Depth": {
+          "type": "VALUE"
+        },
+        "Is Camera Ray": {
+          "type": "VALUE"
+        },
+        "Is Diffuse Ray": {
+          "type": "VALUE"
+        },
+        "Is Glossy Ray": {
+          "type": "VALUE"
+        },
+        "Is Reflection Ray": {
+          "type": "VALUE"
+        },
+        "Is Shadow Ray": {
+          "type": "VALUE"
+        },
+        "Is Singular Ray": {
+          "type": "VALUE"
+        },
+        "Is Transmission Ray": {
+          "type": "VALUE"
+        },
+        "Is Volume Scatter Ray": {
+          "type": "VALUE"
+        },
+        "Portal Depth": {
+          "type": "VALUE"
+        },
+        "Ray Depth": {
+          "type": "VALUE"
+        },
+        "Ray Length": {
+          "type": "VALUE"
+        },
+        "Transmission Depth": {
+          "type": "VALUE"
+        },
+        "Transparent Depth": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeMapRange": {
+      "inputs": {
+        "From Max": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "From Min": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "From_Max_FLOAT3": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "From_Min_FLOAT3": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Steps": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Steps_FLOAT3": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_components",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "To Max": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "To Min": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "To_Max_FLOAT3": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "To_Min_FLOAT3": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Value": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Result": {
+          "type": "VALUE"
+        },
+        "Vector": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "clamp": {
+          "type": "BOOLEAN"
+        },
+        "data_type": {
+          "choices": [
+            "FLOAT",
+            "FLOAT_VECTOR"
+          ],
+          "type": "ENUM"
+        },
+        "interpolation_type": {
+          "choices": [
+            "LINEAR",
+            "STEPPED",
+            "SMOOTHSTEP",
+            "SMOOTHERSTEP"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeMapping": {
+      "inputs": {
+        "Location": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Rotation": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Vector": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "vector_type": {
+          "choices": [
+            "POINT",
+            "TEXTURE",
+            "VECTOR",
+            "NORMAL"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeMath": {
+      "inputs": {
+        "Value": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Value_001": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Value_002": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Value": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {
+        "operation": {
+          "choices": [
+            "ADD",
+            "SUBTRACT",
+            "MULTIPLY",
+            "DIVIDE",
+            "MULTIPLY_ADD",
+            "POWER",
+            "LOGARITHM",
+            "SQRT",
+            "INVERSE_SQRT",
+            "ABSOLUTE",
+            "EXPONENT",
+            "MINIMUM",
+            "MAXIMUM",
+            "LESS_THAN",
+            "GREATER_THAN",
+            "SIGN",
+            "COMPARE",
+            "SMOOTH_MIN",
+            "SMOOTH_MAX",
+            "ROUND",
+            "FLOOR",
+            "CEIL",
+            "TRUNC",
+            "FRACT",
+            "MODULO",
+            "FLOORED_MODULO",
+            "WRAP",
+            "SNAP",
+            "PINGPONG",
+            "SINE",
+            "COSINE",
+            "TANGENT",
+            "ARCSINE",
+            "ARCCOSINE",
+            "ARCTANGENT",
+            "ARCTAN2",
+            "SINH",
+            "COSH",
+            "TANH",
+            "RADIANS",
+            "DEGREES"
+          ],
+          "type": "ENUM"
+        },
+        "use_clamp": {
+          "type": "BOOLEAN"
+        }
+      }
+    },
+    "ShaderNodeMix": {
+      "inputs": {
+        "A_Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "A_Float": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "A_Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "B_Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "B_Float": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "B_Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Factor_Float": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Factor_Vector": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Result_Color": {
+          "type": "RGBA"
+        },
+        "Result_Float": {
+          "type": "VALUE"
+        },
+        "Result_Vector": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "blend_type": {
+          "choices": [
+            "MIX",
+            "DARKEN",
+            "MULTIPLY",
+            "BURN",
+            "LIGHTEN",
+            "SCREEN",
+            "DODGE",
+            "ADD",
+            "OVERLAY",
+            "SOFT_LIGHT",
+            "LINEAR_LIGHT",
+            "DIFFERENCE",
+            "EXCLUSION",
+            "SUBTRACT",
+            "DIVIDE",
+            "HUE",
+            "SATURATION",
+            "COLOR",
+            "VALUE"
+          ],
+          "type": "ENUM"
+        },
+        "clamp_factor": {
+          "type": "BOOLEAN"
+        },
+        "clamp_result": {
+          "type": "BOOLEAN"
+        },
+        "data_type": {
+          "choices": [
+            "FLOAT",
+            "VECTOR",
+            "RGBA",
+            "ROTATION"
+          ],
+          "type": "ENUM"
+        },
+        "factor_mode": {
+          "choices": [
+            "UNIFORM",
+            "NON_UNIFORM"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeMixShader": {
+      "inputs": {
+        "Fac": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Shader": {
+          "type": "SHADER"
+        },
+        "Shader_001": {
+          "type": "SHADER"
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Shader": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeNewGeometry": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Backfacing": {
+          "type": "VALUE"
+        },
+        "Incoming": {
+          "type": "VECTOR"
+        },
+        "Normal": {
+          "type": "VECTOR"
+        },
+        "Parametric": {
+          "type": "VECTOR"
+        },
+        "Pointiness": {
+          "type": "VALUE"
+        },
+        "Position": {
+          "type": "VECTOR"
+        },
+        "Random Per Island": {
+          "type": "VALUE"
+        },
+        "Tangent": {
+          "type": "VECTOR"
+        },
+        "True Normal": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeNormalMap": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Strength": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Normal": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "space": {
+          "choices": [
+            "TANGENT",
+            "OBJECT",
+            "WORLD",
+            "BLENDER_OBJECT",
+            "BLENDER_WORLD"
+          ],
+          "type": "ENUM"
+        },
+        "uv_map": {
+          "type": "STRING"
+        }
+      }
+    },
+    "ShaderNodeObjectInfo": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Alpha": {
+          "type": "VALUE"
+        },
+        "Color": {
+          "type": "RGBA"
+        },
+        "Location": {
+          "type": "VECTOR"
+        },
+        "Material Index": {
+          "type": "VALUE"
+        },
+        "Object Index": {
+          "type": "VALUE"
+        },
+        "Random": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeOutputMaterial": {
+      "inputs": {
+        "Displacement": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Surface": {
+          "type": "SHADER"
+        },
+        "Thickness": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Volume": {
+          "type": "SHADER"
+        }
+      },
+      "kinds": [
+        "material"
+      ],
+      "outputs": {},
+      "properties": {
+        "is_active_output": {
+          "type": "BOOLEAN"
+        },
+        "target": {
+          "choices": [
+            "ALL",
+            "EEVEE",
+            "CYCLES"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeOutputWorld": {
+      "inputs": {
+        "Surface": {
+          "type": "SHADER"
+        },
+        "Volume": {
+          "type": "SHADER"
+        }
+      },
+      "kinds": [
+        "world"
+      ],
+      "outputs": {},
+      "properties": {
+        "is_active_output": {
+          "type": "BOOLEAN"
+        },
+        "target": {
+          "choices": [
+            "ALL",
+            "EEVEE",
+            "CYCLES"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeRGB": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeRGBCurve": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Fac": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeSeparateColor": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Blue": {
+          "type": "VALUE"
+        },
+        "Green": {
+          "type": "VALUE"
+        },
+        "Red": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {
+        "mode": {
+          "choices": [
+            "RGB",
+            "HSV",
+            "HSL"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeSeparateXYZ": {
+      "inputs": {
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "X": {
+          "type": "VALUE"
+        },
+        "Y": {
+          "type": "VALUE"
+        },
+        "Z": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeTexChecker": {
+      "inputs": {
+        "Color1": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Color2": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        },
+        "Fac": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeTexCoord": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Camera": {
+          "type": "VECTOR"
+        },
+        "Generated": {
+          "type": "VECTOR"
+        },
+        "Normal": {
+          "type": "VECTOR"
+        },
+        "Object": {
+          "type": "VECTOR"
+        },
+        "Reflection": {
+          "type": "VECTOR"
+        },
+        "UV": {
+          "type": "VECTOR"
+        },
+        "Window": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeTexEnvironment": {
+      "inputs": {
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {
+        "interpolation": {
+          "choices": [
+            "Linear",
+            "Closest",
+            "Cubic",
+            "Smart"
+          ],
+          "type": "ENUM"
+        },
+        "projection": {
+          "choices": [
+            "EQUIRECTANGULAR",
+            "MIRROR_BALL"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeTexGradient": {
+      "inputs": {
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        },
+        "Fac": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {
+        "gradient_type": {
+          "choices": [
+            "LINEAR",
+            "QUADRATIC",
+            "EASING",
+            "DIAGONAL",
+            "SPHERICAL",
+            "QUADRATIC_SPHERE",
+            "RADIAL"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeTexImage": {
+      "inputs": {
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Alpha": {
+          "type": "VALUE"
+        },
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {
+        "extension": {
+          "choices": [
+            "REPEAT",
+            "EXTEND",
+            "CLIP",
+            "MIRROR"
+          ],
+          "type": "ENUM"
+        },
+        "interpolation": {
+          "choices": [
+            "Linear",
+            "Closest",
+            "Cubic",
+            "Smart"
+          ],
+          "type": "ENUM"
+        },
+        "projection": {
+          "choices": [
+            "FLAT",
+            "BOX",
+            "SPHERE",
+            "TUBE"
+          ],
+          "type": "ENUM"
+        },
+        "projection_blend": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "FLOAT"
+        }
+      }
+    },
+    "ShaderNodeTexNoise": {
+      "inputs": {
+        "Detail": {
+          "maximum": 15,
+          "minimum": 0,
+          "semantics": "cycles_octaves",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Distortion": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Gain": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Lacunarity": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Offset": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "W": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        },
+        "Fac": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {
+        "noise_dimensions": {
+          "choices": [
+            "1D",
+            "2D",
+            "3D",
+            "4D"
+          ],
+          "type": "ENUM"
+        },
+        "normalize": {
+          "type": "BOOLEAN"
+        }
+      }
+    },
+    "ShaderNodeTexVoronoi": {
+      "inputs": {
+        "Detail": {
+          "maximum": 15,
+          "minimum": 0,
+          "semantics": "cycles_octaves",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Exponent": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Lacunarity": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Randomness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Smoothness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "W": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        },
+        "Distance": {
+          "type": "VALUE"
+        },
+        "Position": {
+          "type": "VECTOR"
+        },
+        "Radius": {
+          "type": "VALUE"
+        },
+        "W": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {
+        "distance": {
+          "choices": [
+            "EUCLIDEAN",
+            "MANHATTAN",
+            "CHEBYCHEV",
+            "MINKOWSKI"
+          ],
+          "type": "ENUM"
+        },
+        "feature": {
+          "choices": [
+            "F1",
+            "F2",
+            "SMOOTH_F1",
+            "DISTANCE_TO_EDGE",
+            "N_SPHERE_RADIUS"
+          ],
+          "type": "ENUM"
+        },
+        "voronoi_dimensions": {
+          "choices": [
+            "1D",
+            "2D",
+            "3D",
+            "4D"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeTexWave": {
+      "inputs": {
+        "Detail": {
+          "maximum": 15,
+          "minimum": 0,
+          "semantics": "cycles_octaves",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Detail Roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Detail Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Distortion": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Phase Offset": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Color": {
+          "type": "RGBA"
+        },
+        "Fac": {
+          "type": "VALUE"
+        }
+      },
+      "properties": {
+        "bands_direction": {
+          "choices": [
+            "X",
+            "Y",
+            "Z",
+            "DIAGONAL"
+          ],
+          "type": "ENUM"
+        },
+        "rings_direction": {
+          "choices": [
+            "X",
+            "Y",
+            "Z",
+            "SPHERICAL"
+          ],
+          "type": "ENUM"
+        },
+        "wave_profile": {
+          "choices": [
+            "SIN",
+            "SAW",
+            "TRI"
+          ],
+          "type": "ENUM"
+        },
+        "wave_type": {
+          "choices": [
+            "BANDS",
+            "RINGS"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeUVMap": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "UV": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "uv_map": {
+          "type": "STRING"
+        }
+      }
+    },
+    "ShaderNodeValToRGB": {
+      "inputs": {
+        "Fac": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Alpha": {
+          "type": "VALUE"
+        },
+        "Color": {
+          "type": "RGBA"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeValue": {
+      "inputs": {},
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Value": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeVectorMath": {
+      "inputs": {
+        "Scale": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_calculation_or_coordinate",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Vector": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Vector_001": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        },
+        "Vector_002": {
+          "maximum": 10000,
+          "minimum": -10000,
+          "semantics": "signed_coordinate_or_calculation",
+          "size": 3,
+          "type": "VECTOR",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Value": {
+          "type": "VALUE"
+        },
+        "Vector": {
+          "type": "VECTOR"
+        }
+      },
+      "properties": {
+        "operation": {
+          "choices": [
+            "ADD",
+            "SUBTRACT",
+            "MULTIPLY",
+            "DIVIDE",
+            "MULTIPLY_ADD",
+            "CROSS_PRODUCT",
+            "PROJECT",
+            "REFLECT",
+            "REFRACT",
+            "FACEFORWARD",
+            "DOT_PRODUCT",
+            "DISTANCE",
+            "LENGTH",
+            "SCALE",
+            "NORMALIZE",
+            "ABSOLUTE",
+            "POWER",
+            "SIGN",
+            "MINIMUM",
+            "MAXIMUM",
+            "ROUND",
+            "FLOOR",
+            "CEIL",
+            "FRACTION",
+            "MODULO",
+            "WRAP",
+            "SNAP",
+            "SINE",
+            "COSINE",
+            "TANGENT"
+          ],
+          "type": "ENUM"
+        }
+      }
+    },
+    "ShaderNodeVolumeAbsorption": {
+      "inputs": {
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Density": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Volume": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    },
+    "ShaderNodeVolumeScatter": {
+      "inputs": {
+        "Alpha": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Anisotropy": {
+          "maximum": 1,
+          "minimum": -1,
+          "semantics": "signed_anisotropy",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Backscatter": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Color": {
+          "maximum": 100,
+          "minimum": 0,
+          "semantics": "nonnegative_hdr_color",
+          "size": 4,
+          "type": "RGBA",
+          "writable": true
+        },
+        "Density": {
+          "maximum": 1000,
+          "minimum": 0,
+          "semantics": "nonnegative_intensity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Diameter": {
+          "maximum": 10000,
+          "minimum": 0,
+          "semantics": "nonnegative_quantity",
+          "type": "VALUE",
+          "writable": true
+        },
+        "IOR": {
+          "maximum": 10,
+          "minimum": 1,
+          "semantics": "index_of_refraction",
+          "type": "VALUE",
+          "writable": true
+        },
+        "Weight": {
+          "maximum": 1,
+          "minimum": 0,
+          "semantics": "unit_interval",
+          "type": "VALUE",
+          "writable": true
+        }
+      },
+      "kinds": [
+        "material",
+        "node_group",
+        "world"
+      ],
+      "outputs": {
+        "Volume": {
+          "type": "SHADER"
+        }
+      },
+      "properties": {}
+    }
+  }
+}

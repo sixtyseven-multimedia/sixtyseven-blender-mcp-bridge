@@ -14,6 +14,14 @@ Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warn
 | `blender_set_visibility` | write | exact `name`, `hide_viewport` and/or `hide_render` |
 | `blender_create_or_update_material` | write | Principled BSDF material fields only |
 | `blender_assign_material` | write | `object_name`, existing `material_name`, optional slot |
+| `blender_edit_material_graph` | write | Graph target, g2 revision, replay IDs, bounded patch ops, optional dry run |
+| `blender_manage_materials` | read/write | Create, duplicate, rename, delete, settings, fake user, explicitly bound purge |
+| `blender_manage_material_slots` | read/write | Slot list, add, remove, move, link mode, assign, tagged faces, remap, copy |
+| `blender_manage_images` | read/write | Managed images, imports under `textures/`, generated grids, color, alpha, pack, remove |
+| `blender_manage_uv` | read/write | Base-mesh UV layers, projections, seams, unwrap, pack, density and analysis |
+| `blender_analyze_material` | read-only | Exact material, group, world or a page of graph diagnostics |
+| `blender_material_library` | read/write | Reference definitions, validation, bounded project save, instantiate, export |
+| `blender_configure_render` | read/write | Current-scene render settings, revision-bound updates, RNA readback |
 | `blender_create_light` | write | point/sun/spot/area with bounded settings |
 | `blender_update_light` | write | exact light object and typed settings |
 | `blender_create_or_update_camera` | write | camera name, type, transform, optics, clipping |
@@ -183,3 +191,26 @@ For Measure and Analyze Geometry, invalid input returns `VALIDATION_ERROR` with 
 ## Lokaler H8-Katalog
 
 Die Felder für die im lokalen H8-Stand angebotenen Auswahlen, Varianten und Körper stehen in [Auswahl](SELECTION.md) und [Modellieren](MODELING.md). `blender_get_status` nennt die angebotenen Fähigkeiten und geladenen Operationen. Die bestehenden Aufrufe für Modifier, Boolean und Loft behalten ihre bisherigen Vorgaben, wenn die neuen Felder fehlen.
+
+## H9 material workflows
+
+Use `blender_create_or_update_material` for exactly one Principled BSDF. It
+retains previous fields and adds typed socket and material settings. Use
+`blender_material_library` for parameterized reference definitions. Send an
+inline `definition` or `params` as JSON text and pass the name for a stored
+definition. Use `blender_edit_material_graph` for graph topology and
+allowlisted node properties.
+
+A slot list returns `slots_revision`; a mesh also returns `mesh_revision` and
+`tag_revision`. Bind the slot revision on writes and the mesh revision when
+a slot operation reindexes polygon assignments. Bind all three for
+`assign_faces`. Shared mesh writes require `allow_shared: true`. UV writes
+bind the mesh revision and require the tag revision when `face_tag` is used.
+The legacy assign tool retains its existing call shape.
+
+Both preview tools accept `view_mode: "material"` with one to six exact
+`material_names`. The available geometries are `sphere`, `chamfered_box`,
+`curved_panel`, `plane`, `cylinder` and `torus`. Choose a lighting preset
+such as `studio_neutral`, `backlit_glass` or `dark_room_emissive`.
+The native tool returns statistics from decoded preview cells, including
+the background. Render a real object using `view_mode: "scene"`.

@@ -99,8 +99,8 @@ const CONTROLS: { id: string; file: string; find: string; replace: string }[] = 
   {
     id: "NC-9 SM-B2 plus a second defect in the same tool",
     file: "src/bridge/schemas.ts",
-    find: "samples: z.number().int().min(1).max(64).default(16),\n    format: z.enum([\"jpeg\", \"png\"]).default(\"jpeg\"),\n    quality: z.number().int().min(30).max(95).default(85),",
-    replace: "samples: z.number().int().min(1).max(63).default(16),\n    format: z.enum([\"jpeg\", \"png\"]).default(\"jpeg\"),\n    quality: z.number().int().min(30).max(94).default(85),"
+    find: "samples: z.number().int().min(1).max(64).default(16),\n    format: z.enum(NATIVE_PREVIEW.formats).default(\"jpeg\"),\n    quality: z.number().int().min(30).max(95).default(85),",
+    replace: "samples: z.number().int().min(1).max(63).default(16),\n    format: z.enum(NATIVE_PREVIEW.formats).default(\"jpeg\"),\n    quality: z.number().int().min(30).max(94).default(85),"
   }
 ];
 

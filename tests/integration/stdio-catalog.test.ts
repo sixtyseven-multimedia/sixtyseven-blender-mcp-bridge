@@ -1,6 +1,6 @@
-// Vertragsprüfung der Veröffentlichung: Was der echte STDIO-Prozess meldet, muss der getrennt gepflegten
-// Referenz entsprechen (Werkzeugnamen, Titel, Beschreibungen, Schemas, Annotationen und Fähigkeiten).
-// Die Referenz wird nie aus dem Prüfling erneuert. Jede Änderung ist ein eigener, gelesener Unterschied.
+// VertragsprÃ¼fung der VerÃ¶ffentlichung: Was der echte STDIO-Prozess meldet, muss der getrennt gepflegten
+// Referenz entsprechen (Werkzeugnamen, Titel, Beschreibungen, Schemas, Annotationen und FÃ¤higkeiten).
+// Die Referenz wird nie aus dem PrÃ¼fling erneuert. Jede Ã„nderung ist ein eigener, gelesener Unterschied.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
@@ -20,7 +20,7 @@ const reference = JSON.parse(
   readFileSync(fileURLToPath(new URL("../reference/stdio-publication.json", import.meta.url)), "utf8")
 ) as Publication;
 
-/** Auf der Rohliste prüfen: Eine Zuordnung nach Namen würde Duplikate verschlucken. */
+/** Auf der Rohliste prÃ¼fen: Eine Zuordnung nach Namen wÃ¼rde Duplikate verschlucken. */
 const duplicates = (tools: Tool[]): string[] =>
   tools.map((tool) => tool.name).filter((name, index, names) => names.indexOf(name) !== index);
 
@@ -47,7 +47,7 @@ describe("STDIO catalog publication", () => {
 
     expect(listed.nextCursor).toBeUndefined();
     expect(duplicates(listed.tools)).toEqual([]);
-    // Fehlende und zusätzliche Werkzeuge zeigen sich hier namentlich.
+    // Fehlende und zusÃ¤tzliche Werkzeuge zeigen sich hier namentlich.
     expect(names(listed.tools)).toEqual([...names(reference.tools), "blender_get_skill", "blender_list_skills"].sort());
     for (const expected of reference.tools) {
       expect(listed.tools.find((tool) => tool.name === expected.name), expected.name).toStrictEqual(expected);
@@ -56,14 +56,14 @@ describe("STDIO catalog publication", () => {
     expect(bridge.requests).toHaveLength(0);
   });
 
-  it("defaults to 54 tools without MCP Apps declarations and only reaches Blender for an explicit normal call", async () => {
+  it("defaults to 62 tools with the preview widget and only reaches Blender for an explicit normal call", async () => {
     bridge = await startMockBridge();
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url }));
     const initialize = await child.initialize();
     expect(initialize.error).toBeUndefined();
     child.send({ jsonrpc: "2.0", id: "list", method: "tools/list", params: {} });
     const listed = (await child.reply("list")).result as { tools: Tool[] };
-    expect(listed.tools).toHaveLength(54);
+    expect(listed.tools).toHaveLength(62);
     expect(listed.tools.filter(({ name }) => name === "blender_show_preview")).toHaveLength(1);
     expect(names(listed.tools.filter(({ name }) => name !== "blender_show_preview"))).toEqual([...names(reference.tools), "blender_get_skill", "blender_list_skills"].sort());
     expect(bridge.requests).toHaveLength(0);
