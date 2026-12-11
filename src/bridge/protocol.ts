@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ERROR_CODES } from "../errors.js";
 
-export const PROTOCOL_VERSION = "1.2.0";
+export const PROTOCOL_VERSION = "1.3.0";
 export const MAX_BRIDGE_RESPONSE_BYTES = 16 * 1024 * 1024;
 export const MAX_BRIDGE_REQUEST_BYTES = 32 * 1024 * 1024;
 
@@ -70,6 +70,8 @@ export const operationNames = [
   "mesh_bevel",
   "apply_transform",
   "boolean",
+  "create_text",
+  "import_svg",
   "create_curve",
   "get_curve",
   "edit_curve",

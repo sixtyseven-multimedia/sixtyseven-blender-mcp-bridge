@@ -1563,6 +1563,101 @@
           "finding_limit": "optional"
         }
       }
+    },
+    "create_text": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "resolution": {
+            "default": 8
+          },
+          "extrude": {
+            "default": 0
+          },
+          "bevel_depth": {
+            "default": 0
+          },
+          "bevel_resolution": {
+            "default": 2
+          },
+          "text": "required",
+          "font": {
+            "default": "builtin"
+          },
+          "size": {
+            "default": 1
+          },
+          "fit_width": "optional",
+          "align_x": {
+            "default": "LEFT"
+          },
+          "align_y": {
+            "default": "BASELINE"
+          },
+          "character_spacing": {
+            "default": 1
+          },
+          "word_spacing": {
+            "default": 1
+          },
+          "line_spacing": {
+            "default": 1
+          },
+          "shear": {
+            "default": 0
+          },
+          "result": {
+            "default": "mesh"
+          }
+        }
+      }
+    },
+    "import_svg": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required",
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "resolution": {
+            "default": 8
+          },
+          "extrude": {
+            "default": 0
+          },
+          "bevel_depth": {
+            "default": 0
+          },
+          "bevel_resolution": {
+            "default": 2
+          },
+          "path": "required",
+          "target_width": "optional",
+          "units": "optional",
+          "dpi": {
+            "default": 96
+          },
+          "mode": {
+            "default": "curves"
+          },
+          "join": {
+            "default": true
+          }
+        }
+      }
     }
   },
   "nested": {

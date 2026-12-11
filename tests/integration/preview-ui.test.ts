@@ -85,9 +85,13 @@ describe("preview UI contract over real STDIO", () => {
       expect(h7Inputs.size).toBe(2);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");
       expect(status).toHaveLength(1);
-      expect(tools).toHaveLength(setting === "on" ? 62 : 61);
-      const legacyTools = tools.filter(({ name }) => !["blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
+      expect(tools).toHaveLength(setting === "on" ? 64 : 63);
+      const legacyTools = tools.filter(({ name }) => !["blender_create_text", "blender_import_svg", "blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
         .map((tool) => {
+          if (tool.name === "blender_convert_to_mesh") {
+            const expected = ref.tools.find(({ name }) => name === tool.name)! as { name: string; title: string; description: string };
+            return { ...tool, title: expected.title, description: expected.description };
+          }
           if (tool.name === "blender_loft_profiles") {
             const copy = structuredClone(tool) as typeof ref.tools[number];
             for (const field of ["caps", "resample", "alignment", "interpolation"]) {

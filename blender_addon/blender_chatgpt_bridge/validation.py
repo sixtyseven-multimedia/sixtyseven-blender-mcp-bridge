@@ -27,6 +27,8 @@ OPERATION_NAMES = {
     "mesh_bevel",
     "apply_transform",
     "boolean",
+    "create_text",
+    "import_svg",
     "create_curve",
     "get_curve",
     "edit_curve",
@@ -207,6 +209,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
     from .form_validation import OPS as FORM_OPS, validate_form_args
     if operation in FORM_OPS:
         return validate_form_args(operation, args)
+    if operation in {"create_text", "import_svg"}:
+        from .typography_validation import validate as validate_typography
+        return validate_typography(operation, args)
     from .curve_validation import OPS, validate_curve_args
     if operation in OPS:
         return validate_curve_args(operation, args)

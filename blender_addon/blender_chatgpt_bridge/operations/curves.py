@@ -113,6 +113,10 @@ def loft_profiles(a,c):
                                  location=a["location"], shading=a["shading"]), c)
 
 def convert_to_mesh(a,c):
+    from .typography import convert
+    result = convert(a)
+    if result is not None:
+        return result
     bpy=mesh._bpy(); source=_checked(a)
     # Bound native evaluation before allocating mesh: conservative upper bound.
     if len(_summary(source)['points'])*max(1, source.data.resolution_u, source.data.splines[0].resolution_u, source.data.render_resolution_u)*(4*source.data.bevel_resolution+8)>262144: mesh._fail('Curve exceeds conversion budget.')

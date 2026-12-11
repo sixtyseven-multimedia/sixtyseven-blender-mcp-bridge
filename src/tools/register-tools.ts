@@ -18,6 +18,7 @@ import { lightTools } from "./lights.js";
 import { materialTools } from "./materials.js";
 import { formTools } from "./forms.js";
 import { curveTools } from "./curves.js";
+import { typographyTools } from "./typography.js";
 import { meshTools } from "./mesh.js";
 import { objectTools } from "./objects.js";
 import { renderTools } from "./render.js";
@@ -35,6 +36,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...objectTools,
   ...meshTools,
   ...curveTools,
+  ...typographyTools,
   ...formTools,
   ...materialTools,
   ...lightTools,

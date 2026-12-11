@@ -1,0 +1,274 @@
+{
+  "tool": "import_svg",
+  "vectors": [
+    {
+      "id": "import_svg/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg"
+      },
+      "wire": {
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "resolution": 8,
+        "extrude": 0,
+        "bevel_depth": 0,
+        "bevel_resolution": 2,
+        "dpi": 96,
+        "mode": "curves",
+        "join": true,
+        "name": "Logo",
+        "path": "svg/logo.svg"
+      }
+    },
+    {
+      "id": "import_svg/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "path": "svg/logo.svg"
+      }
+    },
+    {
+      "id": "import_svg/required/path",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "path"
+      ],
+      "args": {
+        "name": "Logo"
+      }
+    },
+    {
+      "id": "import_svg/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": {
+          "wrong": true
+        },
+        "path": "svg/logo.svg"
+      }
+    },
+    {
+      "id": "import_svg/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "location": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/resolution",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "resolution"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "resolution": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/extrude",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "extrude"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "extrude": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/bevel_depth",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "bevel_depth"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "bevel_depth": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/bevel_resolution",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "bevel_resolution"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "bevel_resolution": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/path",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "path"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/target_width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "target_width"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "target_width": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/units",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "units"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "units": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/dpi",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "dpi"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "dpi": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "mode"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "mode": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/type/join",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "join"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "join": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "import_svg/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "zz_unknown": 1
+      }
+    }
+  ]
+}

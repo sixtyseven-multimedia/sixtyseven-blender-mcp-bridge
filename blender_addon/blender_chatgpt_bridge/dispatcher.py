@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .protocol import BridgeError
+from .operations import typography
 from .validation import validate_operation_args
 from .operations import graph_editing, material_lifecycle, material_slots, images, uv, material_analysis, material_library, render_configuration
 from .operations import apply_transform, cleanup, construct, manage_modifiers, mesh_bevel, deform, organize, selection_tools, solid, sweep
@@ -38,6 +39,8 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "apply_transform": (apply_transform.apply_transform, True),
     "analyze_geometry": (forms.analyze_geometry, False),
     "boolean": (forms.boolean, True),
+    "create_text": (typography.create_text, True),
+    "import_svg": (typography.import_svg, True),
     "create_curve": (curves.create_curve, True),
     "get_curve": (curves.get_curve, False),
     "edit_curve": (curves.edit_curve, True),

@@ -21,7 +21,9 @@
     "blender_manage_uv": 7000,
     "blender_material_library": 5000,
     "blender_analyze_material": 4000,
-    "blender_configure_render": 4000
+    "blender_configure_render": 4000,
+    "blender_create_text": 4500,
+    "blender_import_svg": 3500
   },
   "extensions": {
     "blender_create_or_update_material": 4000,

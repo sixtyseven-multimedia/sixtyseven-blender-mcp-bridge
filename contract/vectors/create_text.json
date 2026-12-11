@@ -1,0 +1,365 @@
+{
+  "tool": "create_text",
+  "vectors": [
+    {
+      "id": "create_text/positive/min",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67"
+      },
+      "wire": {
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "resolution": 8,
+        "extrude": 0,
+        "bevel_depth": 0,
+        "bevel_resolution": 2,
+        "font": "builtin",
+        "size": 1,
+        "align_x": "LEFT",
+        "align_y": "BASELINE",
+        "character_spacing": 1,
+        "word_spacing": 1,
+        "line_spacing": 1,
+        "shear": 0,
+        "result": "mesh",
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67"
+      }
+    },
+    {
+      "id": "create_text/required/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_text/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "text": "Rock'n'Rolla 67"
+      }
+    },
+    {
+      "id": "create_text/required/text",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "create_text/positive/min",
+      "changed": [
+        "text"
+      ],
+      "args": {
+        "name": "Lettering"
+      }
+    },
+    {
+      "id": "create_text/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "name": {
+          "wrong": true
+        },
+        "text": "Rock'n'Rolla 67"
+      }
+    },
+    {
+      "id": "create_text/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "location": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/resolution",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "resolution"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "resolution": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/extrude",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "extrude"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "extrude": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/bevel_depth",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "bevel_depth"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "bevel_depth": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/bevel_resolution",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "bevel_resolution"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "bevel_resolution": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/text",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "text"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/font",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "font"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "font": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/size",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "size"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "size": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/fit_width",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "fit_width"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "fit_width": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/align_x",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "align_x"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "align_x": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/align_y",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "align_y"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "align_y": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/character_spacing",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "character_spacing"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "character_spacing": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/word_spacing",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "word_spacing"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "word_spacing": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/line_spacing",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "line_spacing"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "line_spacing": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/shear",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "shear"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "shear": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/type/result",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "create_text/positive/min",
+      "changed": [
+        "result"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "result": {
+          "wrong": true
+        }
+      }
+    },
+    {
+      "id": "create_text/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "create_text/positive/min",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "name": "Lettering",
+        "text": "Rock'n'Rolla 67",
+        "zz_unknown": 1
+      }
+    }
+  ]
+}

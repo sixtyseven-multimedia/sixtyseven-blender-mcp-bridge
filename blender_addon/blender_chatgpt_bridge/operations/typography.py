@@ -1,0 +1,374 @@
+"""Bounded text and SVG geometry, with transactional Blender publication."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from . import mesh
+from ..path_sandbox import SafeReadResolver
+from ..protocol import BridgeError
+from ..svg_preflight import MAX_BYTES, MAX_SEGMENTS, preflight
+
+MAX_VERTICES = 100_000
+WELD_METERS = 1e-5
+STATE = "_bridge_typography"
+
+
+def _fail(code, message):
+    raise BridgeError(code, message, status=409)
+
+
+def _require_mode(bpy):
+    if bpy.context.mode != "OBJECT":
+        _fail("GEOMETRY_REJECTED", "Typography requires Object Mode.")
+
+
+def _style(data, args):
+    data.resolution_u = args["resolution"]
+    data.render_resolution_u = args["resolution"]
+    data.extrude = args["extrude"]
+    data.bevel_depth = args["bevel_depth"]
+    data.bevel_resolution = args["bevel_resolution"]
+
+
+def _bounds(objects):
+    from mathutils import Vector
+    points = [obj.matrix_world @ Vector(point) for obj in objects for point in obj.bound_box]
+    if not points or any(not math.isfinite(x) or abs(x) > 1e6 for p in points for x in p):
+        _fail("GEOMETRY_REJECTED", "Typography bounds are outside the permitted range.")
+    return [[min(p[i] for p in points) for i in range(3)], [max(p[i] for p in points) for i in range(3)]]
+
+
+def _revision(obj):
+    data = obj.data
+    payload = [obj.type, [list(row) for row in obj.matrix_world], data.dimensions, data.extrude,
+               data.bevel_depth, data.bevel_resolution, data.resolution_u, data.render_resolution_u,
+               data.fill_mode, data.offset, [slot.material.name if slot.material else None for slot in obj.material_slots]]
+    if obj.type == "FONT":
+        payload += [data.body, data.size, data.align_x, data.align_y, data.space_character,
+                    data.space_word, data.space_line, data.shear, data.font.name]
+    else:
+        payload += [[s.use_cyclic_u, s.resolution_u, s.material_index,
+                     [[list(p.co), list(p.handle_left), list(p.handle_right), p.radius, p.tilt]
+                      for p in s.bezier_points]] for s in data.splines]
+    return hashlib.sha256(json.dumps(payload, allow_nan=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def _estimated_points(obj):
+    if obj.type == "FONT":
+        return len(obj.data.body) * 144
+    return sum(len(s.bezier_points) for s in obj.data.splines)
+
+
+def _mesh_data(bpy, source):
+    import bmesh
+
+    data = source.data
+    # Limit the native allocation separately from the welded publication limit.
+    estimate = _estimated_points(source) * max(1, data.resolution_u) * (4 * data.bevel_resolution + 8)
+    if estimate > 1_500_000:
+        _fail("RESULT_TOO_LARGE", "Typography evaluation exceeds its allocation budget.")
+    evaluated = source.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    result = bpy.data.meshes.new_from_object(evaluated)
+    try:
+        if len(result.vertices) > 400_000:
+            _fail("RESULT_TOO_LARGE", "Raw typography mesh exceeds its limit.")
+        bm = bmesh.new()
+        try:
+            bm.from_mesh(result)
+            if data.extrude > 0:
+                tolerance = min(WELD_METERS, data.extrude / 10)
+                bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=tolerance)
+                bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+                if not bm.faces or any(not edge.is_manifold for edge in bm.edges) or bm.calc_volume(signed=True) <= 0:
+                    _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
+            if len(bm.verts) > MAX_VERTICES:
+                _fail("RESULT_TOO_LARGE", "Typography mesh exceeds its vertex limit.")
+            bm.to_mesh(result)
+        finally:
+            bm.free()
+        mesh._check_geometry(result)
+        return result
+    except Exception:
+        bpy.data.meshes.remove(result)
+        raise
+
+
+def _create_mesh(bpy, source, name):
+    data = _mesh_data(bpy, source)
+    try:
+        return mesh._publish(data, name, source)
+    except Exception:
+        bpy.data.meshes.remove(data)
+        raise
+
+
+def _summary(obj):
+    return {"name": obj.name, "revision": _revision(obj), "type": obj.type, "bounds_m": _bounds([obj])}
+
+
+def _fit(bpy, objects, width):
+    bpy.context.view_layer.update()
+    low, high = _bounds(objects)
+    if high[0] <= low[0]:
+        _fail("GEOMETRY_REJECTED", "Cannot fit geometry of zero width.")
+    return width / (high[0] - low[0])
+
+
+def _font_for_text(_bpy, args, _context):
+    # Bfont has documented support here for this intentionally conservative repertoire.
+    if any(not (0x20 <= ord(c) <= 0x7E or 0xA1 <= ord(c) <= 0xFF or c in "’‘“”–—€")
+           for c in args["text"]):
+        _fail("GLYPH_MISSING", "Built-in font coverage is limited to the supported character repertoire.")
+    return None, {"kind": "builtin", "name": "Bfont"}
+
+
+def create_text(args, context):
+    bpy = mesh._bpy()
+    _require_mode(bpy)
+    name = args["name"]
+    mesh._name_available(name)
+    data = bpy.data.curves.new(name, "FONT")
+    obj = None
+    try:
+        font, font_info = _font_for_text(bpy, args, context)
+        if font is not None:
+            data.font = font
+        data.body = args["text"]
+        data.size = args["size"]
+        data.align_x = args["align_x"]
+        data.align_y = "TOP_BASELINE" if args["align_y"] == "BASELINE" else args["align_y"]
+        data.space_character = args["character_spacing"]
+        data.space_word = args["word_spacing"]
+        data.space_line = args["line_spacing"]
+        data.shear = args["shear"]
+        _style(data, args)
+        obj = bpy.data.objects.new(name, data)
+        bpy.context.scene.collection.objects.link(obj)
+        if "fit_width" in args:
+            factor = _fit(bpy, [obj], args["fit_width"])
+            if not .001 <= data.size * factor <= 10:
+                _fail("GEOMETRY_REJECTED", "Fitted font size exceeds its range.")
+            data.size *= factor
+        obj.location = args["location"]
+        bpy.context.view_layer.update()
+        if args["result"] == "curve":
+            obj[STATE] = True
+            return dict(_summary(obj), font=font_info)
+        obj.name = "_Bridge typography source"
+        summary = _create_mesh(bpy, obj, name)
+        return dict(summary, font=font_info, bounds_m=_bounds([bpy.context.scene.objects[name]]))
+    finally:
+        if obj is not None and (args["result"] == "mesh" or not obj.get(STATE)):
+            bpy.data.objects.remove(obj, do_unlink=True)
+        if data.users == 0:
+            bpy.data.curves.remove(data)
+
+
+
+def _orientation(a, b, p):
+    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+
+
+def _segments_overlap(a, b, c, d):
+    if (max(a.x, b.x) < min(c.x, d.x) or max(c.x, d.x) < min(a.x, b.x) or
+            max(a.y, b.y) < min(c.y, d.y) or max(c.y, d.y) < min(a.y, b.y)):
+        return False
+    return (_orientation(a, b, c) * _orientation(a, b, d) <= 0 and
+            _orientation(c, d, a) * _orientation(c, d, b) <= 0)
+
+
+def _inside(point, ring):
+    return sum((a.y > point.y) != (b.y > point.y) and
+               point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x
+               for a, b in zip(ring, ring[1:] + ring[:1])) % 2
+
+
+def _normalized_splines(source, rule):
+    """For nonzero, preserve only winding transitions verified on simple linear rings."""
+    splines = list(source.data.splines)
+    if rule != "nonzero" or source.data.dimensions != "2D" or len(splines) == 1:
+        return splines
+    if sum(len(s.bezier_points) for s in splines) > 256 or any(
+        not s.use_cyclic_u or any(p.handle_left_type != "VECTOR" or p.handle_right_type != "VECTOR"
+                                 for p in s.bezier_points) for s in splines
+    ):
+        _fail("SVG_UNSUPPORTED_ELEMENT", "Compound nonzero SVG requires simple closed linear contours; use evenodd for compound Bezier paths.")
+    rings = [[p.co.copy() for p in spline.bezier_points] for spline in splines]
+    edges = [list(zip(ring, ring[1:] + ring[:1])) for ring in rings]
+    signs = []
+    for index, ring in enumerate(rings):
+        segments = edges[index]
+        area = sum(a.x * b.y - a.y * b.x for a, b in segments)
+        if len(ring) < 3 or area == 0:
+            _fail("SVG_UNSUPPORTED_ELEMENT", "Compound nonzero SVG has a degenerate contour.")
+        signs.append(1 if area > 0 else -1)
+        for i, (a, b) in enumerate(segments):
+            if a == b or any(_segments_overlap(a, b, c, d) for j, (c, d) in enumerate(segments)
+                             if i + 1 < j and not (i == 0 and j == len(segments) - 1)):
+                _fail("SVG_UNSUPPORTED_ELEMENT", "Self-intersecting SVG contour is unsupported.")
+            if any(_segments_overlap(a, b, c, d) for prior in edges[:index] for c, d in prior):
+                _fail("SVG_UNSUPPORTED_ELEMENT", "Intersecting nonzero SVG contours are unsupported.")
+    result = []
+    for i, spline in enumerate(splines):
+        outer = sum(signs[j] for j, ring in enumerate(rings) if i != j and _inside(rings[i][0], ring))
+        if (outer == 0) != (outer + signs[i] == 0):
+            result.append(spline)
+    return result
+
+
+def _guard_join(sources):
+    filled = [_bounds([obj]) for obj in sources if obj.data.dimensions == "2D"]
+    for i, (low, high) in enumerate(filled):
+        for other_low, other_high in filled[:i]:
+            if all(low[axis] < other_high[axis] and other_low[axis] < high[axis] for axis in (0, 1)):
+                _fail("SVG_UNSUPPORTED_ELEMENT", "Overlapping filled shapes require separate objects.")
+
+def _copy_splines(target, sources, factor, rules):
+    for obj in sources:
+        matrix = obj.matrix_world
+        for source in _normalized_splines(obj, rules[obj.name]):
+            if source.type != "BEZIER":
+                _fail("GEOMETRY_REJECTED", "Unexpected native SVG spline type.")
+            spline = target.splines.new("BEZIER")
+            spline.bezier_points.add(len(source.bezier_points) - 1)
+            spline.use_cyclic_u = source.use_cyclic_u
+            spline.resolution_u = target.resolution_u
+            for point, original in zip(spline.bezier_points, source.bezier_points):
+                point.handle_left_type = point.handle_right_type = "FREE"
+                point.co = (matrix @ original.co) * factor
+                point.handle_left = (matrix @ original.handle_left) * factor
+                point.handle_right = (matrix @ original.handle_right) * factor
+                point.handle_left_type = original.handle_left_type
+                point.handle_right_type = original.handle_right_type
+
+
+def _svg_curve(bpy, name, sources, args, factor, rules):
+    data = bpy.data.curves.new(name, "CURVE")
+    obj = None
+    try:
+        filled = {source.data.dimensions == "2D" for source in sources}
+        if len(filled) != 1 or (False in filled and args["extrude"] > 0):
+            _fail("GEOMETRY_REJECTED", "Import filled and unfilled paths separately; extrusion requires filled paths.")
+        data.dimensions = "2D" if True in filled else "3D"
+        data.fill_mode = "BOTH" if data.dimensions == "2D" else "FULL"
+        _style(data, args)
+        _copy_splines(data, sources, factor, rules)
+        obj = bpy.data.objects.new(name, data)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.location = args["location"]
+        obj[STATE] = True
+        return obj
+    except Exception:
+        if obj is not None:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.curves.remove(data)
+        raise
+
+
+def _remove_curve(bpy, obj):
+    data = obj.data
+    bpy.data.objects.remove(obj, do_unlink=True)
+    if data.users == 0:
+        bpy.data.curves.remove(data)
+
+
+def import_svg(args, context):
+    bpy = mesh._bpy()
+    _require_mode(bpy)
+    _, snapshot = SafeReadResolver(context.project_root).read(
+        args["path"], directory="svg", suffixes={".svg"}, max_bytes=MAX_BYTES)
+    safe = preflight(snapshot, units=args.get("units"), dpi=args["dpi"])
+    name = args["name"]
+    mesh._name_available(name)
+    tracked = {kind: {x.as_pointer() for x in getattr(bpy.data, kind)}
+               for kind in ("objects", "curves", "materials", "collections")}
+    scratch = bpy.data.scenes.new("_Bridge SVG import")
+    sources = []
+    output = []
+    success = False
+    try:
+        with TemporaryDirectory(prefix="bridge-svg-", dir=context.temp_dir) as directory:
+            filename = Path(directory) / "geometry.svg"
+            filename.write_bytes(safe.xml)
+            with bpy.context.temp_override(scene=scratch, view_layer=scratch.view_layers[0]):
+                bpy.context.view_layer.update()
+                try:
+                    result = bpy.ops.import_curve.svg(filepath=str(filename))
+                except (AttributeError, RuntimeError):
+                    _fail("SVG_PARSE_ERROR", "The native SVG importer could not read the sanitized document.")
+                if "FINISHED" not in result:
+                    _fail("SVG_PARSE_ERROR", "The native SVG importer rejected the sanitized document.")
+                bpy.context.view_layer.update()
+                sources = list(scratch.objects)
+        if len(sources) != safe.paths or any(obj.type != "CURVE" for obj in sources):
+            _fail("SVG_EMPTY", "Native import did not produce every validated SVG shape.")
+        if sum(_estimated_points(obj) for obj in sources) > MAX_SEGMENTS * 2:
+            _fail("SVG_TOO_COMPLEX", "Native SVG spline count exceeds its limit.")
+        if any(not obj.data.splines for obj in sources):
+            _fail("SVG_EMPTY", "Native import produced an empty SVG shape.")
+        low, high = _bounds(sources)
+        rules = {obj.name: rule for obj, rule in zip(sources, safe.shape_rules)}
+        factor = safe.geometry_scale
+        if "target_width" in args:
+            if high[0] <= low[0]:
+                _fail("GEOMETRY_REJECTED", "Cannot fit SVG geometry of zero width.")
+            factor = args["target_width"] / (high[0] - low[0])
+        if args["join"]:
+            _guard_join(sources)
+        groups = [sources] if args["join"] else [[source] for source in sources]
+        names = [name] if len(groups) == 1 else [f"{name} {i + 1}" for i in range(len(groups))]
+        for new_name in names:
+            mesh._name_available(new_name)
+        summaries = []
+        for new_name, group in zip(names, groups):
+            obj = _svg_curve(bpy, new_name, group, args, factor, rules)
+            output.append(obj)
+            bpy.context.view_layer.update()
+            if args["mode"] == "mesh":
+                obj.name = "_Bridge SVG source"
+                summaries.append(_create_mesh(bpy, obj, new_name))
+                output.pop()
+                output.append(bpy.context.scene.objects[new_name])
+                _remove_curve(bpy, obj)
+            else:
+                summaries.append(_summary(obj))
+        bpy.context.view_layer.update()
+        summary = {"objects": summaries, "source_unit": safe.source_unit, "scale_applied": factor,
+                   "bounds_m": _bounds(output), "segments": safe.segments, "warnings": ["svg_fill_color_not_imported"]}
+        success = True
+        return summary
+    finally:
+        keep = {obj.as_pointer() for obj in output} if success else set()
+        for obj in list(bpy.data.objects):
+            if obj.as_pointer() not in tracked["objects"] | keep:
+                data = obj.data if obj.type == "MESH" else None
+                bpy.data.objects.remove(obj, do_unlink=True)
+                if data is not None and data.users == 0:
+                    bpy.data.meshes.remove(data)
+        bpy.data.scenes.remove(scratch)
+        for kind in ("collections", "curves", "materials"):
+            blocks = getattr(bpy.data, kind)
+            for block in list(blocks):
+                if block.as_pointer() not in tracked[kind] and block.users == 0:
+                    blocks.remove(block)
+
+
+def convert(args):
+    bpy = mesh._bpy()
+    _require_mode(bpy)
+    source = bpy.context.scene.objects.get(args["name"])
+    if source is None or not source.get(STATE):
+        return None
+    if (source.type not in {"FONT", "CURVE"} or source.modifiers or source.data.shape_keys or
+            source.data.bevel_object or source.data.taper_object or source.data.bevel_mode != "ROUND"):
+        _fail("GEOMETRY_REJECTED", "Unsupported modifiers or profiles on typography source.")
+    if source.type == "CURVE" and any(s.type != "BEZIER" for s in source.data.splines):
+        _fail("GEOMETRY_REJECTED", "Typography conversion requires supported splines.")
+    if _revision(source) != args["expected_revision"]:
+        _fail("REVISION_CONFLICT", "Typography source revision changed.")
+    mesh._name_available(args["new_name"])
+    return _create_mesh(bpy, source, args["new_name"])

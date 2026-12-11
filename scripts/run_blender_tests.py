@@ -73,6 +73,7 @@ def main() -> int:
         "blender_tests/h9_practical_materials_test.py",
         "blender_tests/h9_p12_test.py",
         "blender_tests/h9_p13_test.py",
+        "blender_tests/typography_test.py",
     )
 
     for test in tests:

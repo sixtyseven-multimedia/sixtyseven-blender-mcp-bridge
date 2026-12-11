@@ -2694,8 +2694,8 @@
     },
     {
       "name": "blender_convert_to_mesh",
-      "title": "Convert swept curve",
-      "description": "Create new mesh from bounded evaluated swept curve; source unchanged. Requires revision.",
+      "title": "Convert curve or lettering",
+      "description": "Create a new mesh from a bounded swept curve or Bridge lettering and SVG curve. Requires source revision.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -2721,6 +2721,345 @@
           "name",
           "new_name",
           "expected_revision"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "result": {},
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "blender_create_text",
+      "title": "Create lettering",
+      "description": "Create editable text or welded mesh lettering. Size, fit width, extrusion and bevel are in meters. Return the new object and revision.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Exact Blender object name."
+          },
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "resolution": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 8
+          },
+          "extrude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0
+          },
+          "bevel_depth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5,
+            "default": 0
+          },
+          "bevel_resolution": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "default": 2
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "font": {
+            "type": "string",
+            "const": "builtin",
+            "default": "builtin"
+          },
+          "size": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 10,
+            "default": 1
+          },
+          "fit_width": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 10
+          },
+          "align_x": {
+            "type": "string",
+            "enum": [
+              "LEFT",
+              "CENTER",
+              "RIGHT"
+            ],
+            "default": "LEFT"
+          },
+          "align_y": {
+            "type": "string",
+            "enum": [
+              "BASELINE",
+              "TOP",
+              "CENTER",
+              "BOTTOM"
+            ],
+            "default": "BASELINE"
+          },
+          "character_spacing": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 3,
+            "default": 1
+          },
+          "word_spacing": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 3,
+            "default": 1
+          },
+          "line_spacing": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 3,
+            "default": 1
+          },
+          "shear": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1,
+            "default": 0
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "curve",
+              "mesh"
+            ],
+            "default": "mesh"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "result": {},
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "blender_import_svg",
+      "title": "Import bounded SVG",
+      "description": "Import validated vector outlines from the project svg directory as curves or meshes. Optional width, extrusion and bevel in meters. No strokes, CSS or references.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Exact Blender object name."
+          },
+          "location": {
+            "default": [
+              0,
+              0,
+              0
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "resolution": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "default": 8
+          },
+          "extrude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0
+          },
+          "bevel_depth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5,
+            "default": 0
+          },
+          "bevel_resolution": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "default": 2
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "target_width": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 10
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "px"
+            ]
+          },
+          "dpi": {
+            "type": "number",
+            "minimum": 36,
+            "maximum": 600,
+            "default": 96
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "curves",
+              "mesh"
+            ],
+            "default": "curves"
+          },
+          "join": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "path"
         ],
         "additionalProperties": false
       },
