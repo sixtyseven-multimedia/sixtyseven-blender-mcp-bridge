@@ -151,8 +151,10 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
     except Exception as exc:
         raise BridgeError("RENDER_FAILED", "Preview render failed.", status=500, details={"type": type(exc).__name__}) from exc
     finally:
-        _restore(scene, snapshot)
         try:
-            target.unlink(missing_ok=True)
-        except OSError:
-            pass
+            _restore(scene, snapshot)
+        finally:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass

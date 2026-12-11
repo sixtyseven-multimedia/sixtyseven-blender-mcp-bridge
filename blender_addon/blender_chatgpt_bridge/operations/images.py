@@ -59,7 +59,7 @@ def resolved_texture(context, path):
 
 def import_file(bpy, args, context):
     path = args["relative_path"].replace("\\", "/")
-    target, payload = resolved_texture(context, path)
+    _, payload = resolved_texture(context, path)
     suffix = Path(path).suffix.lower()
     header = inspect_header(suffix, payload)
     digest = hashlib.sha256(payload).hexdigest()
@@ -78,8 +78,8 @@ def import_file(bpy, args, context):
         image.pack(data=payload, data_len=len(payload))
         if tuple(image.size) != (header.width, header.height):
             fail("VALIDATION_ERROR", "Blender could not decode the expected texture dimensions.")
-        image.unpack(method="REMOVE")
-        image.filepath_raw = str(target)
+        # Keep the verified bytes embedded. Blender reload must not reopen an unchecked disk path.
+        image.filepath_raw = ""
         set_colorspace(image, "srgb" if role == "color" else "non_color")
         image[MANAGED], image[RELATIVE], image[DIGEST], image[ROLE] = True, path, digest, role
         return {**describe(image), "reused": False, "warnings": []}

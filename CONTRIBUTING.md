@@ -30,3 +30,21 @@ npm run test:blender
 ## Pull Requests
 
 Describe what changed, why it changed, and which checks you ran. Include screenshots or preview renders only when they are small and intentionally added as documentation assets.
+
+## Admitting a shader node to H9 authoring
+
+1. Reproduce the RNA inventory on the supported Blender build in a
+   disposable scene. Record the build hash and the node's exact identifiers,
+   modes and available sockets.
+2. Establish allowed tree kinds, safe properties and enum values. Justify
+   writable numeric bounds independently of Blender's RNA maxima. Classify
+   unknown numeric sockets explicitly instead of inheriting raw bounds.
+3. Review the allowlist generator and regenerate the pinned data. Confirm
+   runtime introspection, publication invariants and numeric-policy
+   evidence. Script nodes, executable content and unbounded asset
+   references stay excluded.
+4. Add focused graph tests for valid and invalid sockets, properties and
+   link directions. Exercise dry run, replay and rollback as applicable.
+   Re-run contract/C1 and the affected isolated Blender suites.
+5. Update [the H9 ADRs](docs/H9_ADRS.md) if the decision changes, and
+   prepare the evidence for independent review before release.

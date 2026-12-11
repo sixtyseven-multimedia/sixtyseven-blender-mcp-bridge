@@ -39,7 +39,7 @@ const operations = {
 const operation = z.strictObject({
   op: z.enum(Object.keys(operations) as Array<keyof typeof operations>),
   node: nodeName.optional(), type: token.optional(), if_exists: z.enum(["reuse", "error"]).optional(),
-  group_name: materialNameSchema.optional(), label: text.optional(), location: vec(2).optional(),
+  group_name: materialNameSchema.describe("Exact Blender shader node group name.").optional(), label: text.optional(), location: vec(2).optional(),
   parent: z.string().regex(/^(?:[A-Za-z][A-Za-z0-9_ .-]{0,62})?$/).describe("Use an empty string to clear the parent.").optional(), mute: z.boolean().optional(),
   props: z.array(property).min(1).max(16).optional(), values: z.array(value).min(1).max(48).optional(),
   from_node: nodeName.optional(), to_node: nodeName.optional(), from_socket: token.optional(), to_socket: token.optional(),

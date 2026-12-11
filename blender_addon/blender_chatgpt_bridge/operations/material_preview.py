@@ -135,9 +135,19 @@ def material_scene(bpy, args):
         camera.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
         yield scene, camera
     finally:
-        bpy.data.scenes.remove(scene)
-        for collection, datablock in reversed(owned):
+        cleanup_scene(bpy.data.scenes, scene, owned)
+
+
+def cleanup_scene(scenes, scene, owned):
+    errors = []
+    for collection, datablock in [(scenes, scene), *reversed(owned)]:
+        try:
             collection.remove(datablock)
+        except Exception as error:
+            errors.append(error)
+    if errors:
+        fail("RENDER_FAILED", "Temporary material preview cleanup did not complete.",
+             cleanup_failures=len(errors))
 
 
 def statistics(bpy, path, args):

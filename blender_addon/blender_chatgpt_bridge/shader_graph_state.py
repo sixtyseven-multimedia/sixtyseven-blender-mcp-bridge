@@ -37,8 +37,9 @@ def _image_state(image):
         "alpha_mode": image.alpha_mode, "source": image.source, "size": list(image.size),
     }
     # Bind the image's configured source through a digest without exporting its path.
+    source = image.get("bridge_image_sha256") or image.filepath
     metadata["source_digest"] = hashlib.sha256(json.dumps(
-        [image.filepath, metadata], sort_keys=True, ensure_ascii=False
+        [source, metadata], sort_keys=True, ensure_ascii=False
     ).encode()).hexdigest()
     return metadata
 

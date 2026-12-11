@@ -15,3 +15,11 @@
 - UV commands target authored base meshes, ignore modifiers, and refuse
   shape-key writes. Named face tags use the FACE domain and must have a
   current tag revision.
+
+## H9 Rev. 2 verification
+
+The H9 Rev. 2 candidate has been tested exclusively with Blender 5.3.0
+(build 02f0899d78e3). See [material workflows](MATERIAL_WORKFLOWS.md),
+[the material definition format](BRIDGE_MATERIAL_FORMAT.md) and
+[H9 architecture decisions](H9_ADRS.md). A connector-specific production
+discovery check and Linux CI require separate executed runs.

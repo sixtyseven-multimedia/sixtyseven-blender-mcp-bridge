@@ -10,7 +10,7 @@ export const getMaterialGraph = z.object({
   ...pagination,
   domain: graphDomain.default("nodes"),
   tree_kind: treeKind.optional(),
-  group_name: materialNameSchema.optional(),
+  group_name: materialNameSchema.describe("Exact Blender shader node group name.").optional(),
   include_props: z.boolean().optional(),
   include_foreign_summary: z.boolean().optional()
 }).strict().superRefine((args, ctx) => {

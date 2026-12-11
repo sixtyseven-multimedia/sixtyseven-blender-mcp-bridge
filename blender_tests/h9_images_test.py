@@ -29,11 +29,15 @@ with tempfile.TemporaryDirectory() as work:
 
     (textures / "red.png").write_bytes(png())
     imported = image("import_file", relative_path="textures/red.png")
-    assert imported["width"] == 1 and not imported["packed"] and not imported["reused"]
+    assert imported["width"] == 1 and imported["packed"] and not imported["reused"]
     loaded = bpy.data.images[imported["image_name"]]
     assert loaded.pixels[:][0] == 1.0, loaded.pixels[:]
     reused = image("import_file", relative_path="textures/red.png", role="normal")
     assert reused["reused"] and reused["warnings"] == ["ROLE_CONFLICT"]
+    assert not loaded.filepath_raw
+    (textures / "red.png").write_bytes(png(8193))
+    loaded.reload()
+    assert loaded.size[:] == (1, 1) and loaded.pixels[:][0] == 1.0
     assert image("pack", image_name=loaded.name)["packed"]
     assert image("remove", image_name=loaded.name)["removed"]
     assert image("create_generated", image_name="Grid", width=16, height=16, kind="checker")["width"] == 16

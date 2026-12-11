@@ -313,3 +313,7 @@ See [LICENSE](LICENSE) and the included third-party license notices.
   <em>From imagination to geometry.</em><br>
   Independent by design. Connected by choice.
 </p>
+
+H9 Rev. 2 has been tested exclusively with Blender 5.3.0
+(build 02f0899d78e3). See [material workflows](docs/MATERIAL_WORKFLOWS.md)
+and [H9 limitations](docs/LIMITATIONS.md).

@@ -4378,7 +4378,7 @@
          "type": "string",
          "minLength": 1,
          "maxLength": 128,
-         "description": "Exact Blender material name."
+         "description": "Exact Blender shader node group name."
         },
         "label": {
          "type": "string",
@@ -5887,7 +5887,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128,
-      "description": "Exact Blender material name."
+      "description": "Exact Blender shader node group name."
      },
      "include_props": {
       "type": "boolean"
@@ -12702,7 +12702,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 128,
-        "description": "Exact Blender material name."
+        "description": "Exact Blender shader node group name."
        },
        "label": {
         "type": "string",
@@ -22521,7 +22521,7 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 128,
-     "description": "Exact Blender material name."
+     "description": "Exact Blender shader node group name."
     },
     "include_props": {
      "type": "boolean"
