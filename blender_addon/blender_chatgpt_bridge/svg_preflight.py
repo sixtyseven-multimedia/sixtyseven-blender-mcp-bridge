@@ -10,6 +10,7 @@ from .protocol import BridgeError
 
 MAX_BYTES = 512 * 1024
 MAX_SEGMENTS = 3000
+MAX_PATH_CHARS = 32768
 NS = "http://www.w3.org/2000/svg"
 NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 TOKEN = re.compile(rf"{NUMBER}|[A-Za-z]|[\s,]+")
@@ -56,7 +57,7 @@ def tokens(text):
 
 
 def path_segments(text):
-    if len(text) > 16384:
+    if len(text) > MAX_PATH_CHARS:
         fail("SVG_TOO_COMPLEX", "SVG path data is too long.")
     parts = tokens(text)
     if not parts or parts[0] not in ("M", "m"):

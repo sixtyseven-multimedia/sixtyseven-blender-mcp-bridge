@@ -75,6 +75,23 @@ def _check_extrusion_volume(volume, span):
         _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
 
 
+def _retessellate_svg_caps(bm):
+    """Rotate only internal cap diagonals when native tessellation leaves slivers."""
+    import bmesh
+
+    caps = [f for f in bm.faces if len(f.verts) == 3 and len({v.co.z for v in f.verts}) == 1]
+    if not any(f.calc_area() <= 1e-12 for f in caps):
+        return
+    original = math.fsum(f.calc_area() for f in caps)
+    cap_set = set(caps)
+    edges = [e for e in bm.edges if e.is_manifold and all(f in cap_set for f in e.link_faces)]
+    bmesh.ops.beautify_fill(bm, faces=caps, edges=edges, use_restrict_tag=False, method="AREA")
+    area = math.fsum(f.calc_area() for f in bm.faces
+                     if len(f.verts) == 3 and len({v.co.z for v in f.verts}) == 1)
+    if not math.isclose(original, area, rel_tol=1e-5, abs_tol=1e-12):
+        _fail("GEOMETRY_REJECTED", "SVG cap area changed during tessellation.")
+
+
 def _mesh_data(bpy, source, weld_limit=WELD_METERS):
     import bmesh
 
@@ -99,6 +116,10 @@ def _mesh_data(bpy, source, weld_limit=WELD_METERS):
                     _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
                 span = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)]
                 _check_extrusion_volume(bm.calc_volume(signed=True), span)
+            if source.type == "CURVE" and len(data.splines) > 1:
+                _retessellate_svg_caps(bm)
+                if data.extrude > 0 and any(not e.is_manifold for e in bm.edges):
+                    _fail("GEOMETRY_REJECTED", "SVG caps must preserve manifold edges.")
             if len(bm.verts) > MAX_VERTICES:
                 _fail("RESULT_TOO_LARGE", "Typography mesh exceeds its vertex limit.")
             bm.to_mesh(result)
