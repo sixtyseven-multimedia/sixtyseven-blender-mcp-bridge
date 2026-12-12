@@ -130,7 +130,7 @@ describe("preview UI contract over real STDIO", () => {
           expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire", "material", "lighting"] });
           const native = stdioReference.tools.find(entry => entry.name === "blender_render_preview")!.inputSchema as
             { properties: Record<string, unknown> };
-          for (const field of ["stats", "rois", "evaluate_modifiers", "material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
+          for (const field of ["view", "views", "matcap", "section", "frame_names", "cavity", "azimuth_deg", "elevation_deg", "stats", "rois", "evaluate_modifiers", "material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
             expect(native.properties[field]).toBeDefined();
             expect(properties?.[field]).toEqual(native.properties[field]);
             delete properties?.[field];
@@ -151,6 +151,8 @@ describe("preview UI contract over real STDIO", () => {
             expect(properties?.height).toEqual(properties?.width);
             expect(ui?.result?.properties?.mime_type).toEqual({ type: "string", const: "image/jpeg" });
             expect(ui?.result?.properties?.byte_size).toEqual({ type: "integer", minimum: 1, maximum: 262144 });
+            expect(ui?.result?.properties?.cells).toMatchObject({type:"array", maxItems:4});
+            expect(ui?.result?.properties?.section_uncapped).toEqual({type:"boolean"});
             const expected = ref.tools.find(t => t.name === "blender_show_preview") as typeof actual;
             // Undo only the independently asserted UI profile differences for the legacy comparison.
             actual.description = expected.description;

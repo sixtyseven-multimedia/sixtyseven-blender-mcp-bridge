@@ -1,0 +1,34 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "modeling-core",
+  "version": "0.1.0-draft",
+  "description": "Read before creating or changing any geometry of a designed or manufactured object. Decides how each part is constructed, how it is corrected and when it may be called finished.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "H9.1 candidate based on the project Modeling Intelligence draft. Pending owner approval.",
+  "bridge_reference": "d224ca428e2a7a53e9983cc305a25e4f829496ee",
+  "requires": {
+    "min_bridge_protocol": "1.4.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_measure",
+      "blender_mesh_deform",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_create_solid",
+      "blender_import_svg",
+      "blender_manage_images",
+      "blender_manage_uv",
+      "blender_material_library"
+    ],
+    "skills": []
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 8187,
+      "sha256": "840ee8a783fa33913e4cb08e2db68a18999a7404da3242324d3a75806472c269"
+    }
+  ]
+}

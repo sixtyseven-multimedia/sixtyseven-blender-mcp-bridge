@@ -469,7 +469,16 @@ export const renderPreviewSchema = z
     }).refine(r => r.x0 < r.x1 && r.y0 < r.y1)).max(8).optional(),
     evaluate_modifiers: z.boolean().optional(),
     view_mode: z.enum(H8_FIELDS.PREVIEW_MODES).optional(),
-    view: z.enum(H8_FIELDS.PREVIEW_VIEWS).optional(),
+    view: z.enum([...H8_FIELDS.PREVIEW_VIEWS, "custom"]).optional(),
+    azimuth_deg: boundedNumber(-180, 180).optional(),
+    elevation_deg: boundedNumber(-89, 89).optional(),
+    matcap: z.enum(["clay", "stripes_h", "stripes_v", "normals"]).optional(),
+    cavity: z.boolean().optional(),
+    frame_names: z.array(objectNameSchema).min(1).max(32).optional(),
+    section: z.strictObject({
+      axis: z.enum(["x", "y", "z"]), offset: boundedNumber(-1e6, 1e6), keep: z.enum(["positive", "negative"])
+    }).optional(),
+    views: z.array(z.enum(["front","back","left","right","top","iso","custom"])).min(2).max(4).optional(),
     focus_names: z.array(objectNameSchema).min(1).max(H8_FIELDS.MAX_FOCUS_NAMES).optional(),
     material_names: z.array(materialNameSchema).min(1).max(6).optional(),
     geometry: z.enum(["sphere", "chamfered_box", "curved_panel", "plane", "cylinder", "torus"]).optional(),
@@ -484,6 +493,15 @@ export const renderPreviewSchema = z
   .superRefine((value, context) => {
     const sceneCamera = ["scene", "lighting"].includes(value.view_mode ?? "scene");
     const material = value.view_mode === "material";
+    const custom = value.view === "custom" || value.views?.includes("custom");
+    const invalidAngles = custom ? value.azimuth_deg === undefined || value.elevation_deg === undefined
+      : value.azimuth_deg !== undefined || value.elevation_deg !== undefined;
+    if (invalidAngles || value.views && value.view !== undefined ||
+        value.frame_names && (value.focus_names || new Set(value.frame_names).size !== value.frame_names.length) ||
+        value.matcap && value.view_mode !== "matcap" ||
+        (material || sceneCamera) && [value.cavity, value.frame_names, value.section, value.views].some(v => v !== undefined)) {
+      context.addIssue({ code: "custom", path: ["view"], message: "Use modeling options, one view or views, both angles for custom, and either frame or focus." });
+    }
     const materialFields = [value.material_names, value.geometry, value.lighting, value.background,
       value.exposure_ev, value.engine, value.uv_test, value.layout];
     if (material) {

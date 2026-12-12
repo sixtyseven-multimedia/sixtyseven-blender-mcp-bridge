@@ -79,6 +79,8 @@ def _cleanup_stale(temp_dir: Path) -> None:
 def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
     bpy = _bpy()
     mode = args.get("view_mode", "scene")
+    if "views" in args:
+        return _sheet(bpy, args, context)
     if mode == "lighting":
         with neutral(bpy) as scene:
             return _render(args, context, scene, _camera(args.get("camera_name")))
@@ -89,8 +91,10 @@ def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
     view_context = (
         nullcontext((bpy.context.scene, _camera(args.get("camera_name"))))
         if mode == "scene" else modeling_scene(bpy, mode, args.get("view", "iso"), args.get("focus_names"), args["samples"],
-                                               args.get("evaluate_modifiers", True), info)
+                                               args.get("evaluate_modifiers", True), info, args)
     )
+    if args.get("view") == "custom":
+        info["cells"] = [_cell(args, "custom")]
     with view_context as (scene, camera):
         return {**_render(args, context, scene, camera), **info}
 
@@ -182,3 +186,68 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
                 target.unlink(missing_ok=True)
             except OSError:
                 pass
+
+
+def _cell(args, view):
+    return {"view": view, **({k: args[k] for k in ("azimuth_deg","elevation_deg")} if view == "custom" else {})}
+
+
+def _sheet(bpy, args, context):
+    """Render cells sequentially. The requested size and byte budget cover the whole sheet."""
+    import numpy as np
+    from tempfile import TemporaryDirectory
+    started = time.monotonic()
+    views = args["views"]
+    width, height = args["width"], args["height"]
+    rows = (len(views) + 1) // 2
+    w, h = width // 2, height // rows
+    pixels = np.zeros((height, width, 4), dtype=np.float32)
+    pixels[:, :, 3] = 1
+    warnings = set()
+    sheet = bpy.data.images.new("Bridge contact sheet", width=width, height=height, alpha=True, float_buffer=True)
+    scene = None
+    try:
+        scene = bpy.data.scenes.new("Bridge sheet encoding")
+        scene.view_settings.view_transform = "Standard"
+        jpeg = args["format"] == "jpeg"
+        scene.render.image_settings.file_format = "JPEG" if jpeg else "PNG"
+        with TemporaryDirectory(dir=context.temp_dir) as directory:
+            target = Path(directory) / "cell.png"
+            for i, view in enumerate(views):
+                budgets.check()
+                cell = {k:v for k,v in args.items() if k not in {"views","max_bytes","stats","rois"}}
+                cell.update(view=view, width=w, height=h, format="png", _sheet_cell=True)
+                result = render_preview(cell, context)
+                warnings.update(result.get("warnings", []))
+                target.write_bytes(base64.b64decode(result["image_base64"]))
+                image = bpy.data.images.load(str(target), check_existing=False)
+                try:
+                    values = np.empty(w*h*4, dtype=np.float32)
+                    image.pixels.foreach_get(values)
+                    x, y = (i%2)*w, height-(i//2+1)*h
+                    pixels[y:y+h, x:x+w] = values.reshape(h,w,4)
+                finally:
+                    bpy.data.images.remove(image)
+            sheet.pixels.foreach_set(pixels.ravel())
+            sheet.update()
+            target = Path(directory) / ("sheet.jpg" if jpeg else "sheet.png")
+            limit = args.get("max_bytes", MAX_PREVIEW_BYTES)
+            for quality in [args["quality"]] + [q for q in (70,55,40,30) if jpeg and q < args["quality"]]:
+                budgets.check()
+                scene.render.image_settings.quality = quality
+                sheet.save_render(filepath=str(target), scene=scene)
+                data = target.read_bytes()
+                if len(data) <= limit:
+                    break
+            else:
+                raise BridgeError("BUDGET_EXCEEDED", "Contact sheet exceeds preview budget.", status=409)
+            return dict(width=width, height=height, byte_size=len(data), image_base64=base64.b64encode(data).decode("ascii"),
+                        mime_type="image/jpeg" if jpeg else "image/png", cells=[_cell(args,v) for v in views],
+                        render_duration_ms=int((time.monotonic()-started)*1000), warnings=sorted(warnings),
+                        section_uncapped="SECTION_UNCAPPED" in warnings, camera_name="Contact sheet",
+                        evaluation_mode=result["evaluation_mode"],
+                        **({"stats":measure(bpy,target,args.get("rois",[]))} if args.get("stats") else {}))
+    finally:
+        if scene is not None:
+            bpy.data.scenes.remove(scene)
+        bpy.data.images.remove(sheet)

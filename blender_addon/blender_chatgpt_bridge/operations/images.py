@@ -57,12 +57,14 @@ def resolved_texture(context, path):
                                                        max_bytes=MAX_FILE_BYTES)
 
 
-def import_file(bpy, args, context):
+def import_file(bpy, args, context, *, expected_hash=None):
     path = args["relative_path"].replace("\\", "/")
     _, payload = resolved_texture(context, path)
     suffix = Path(path).suffix.lower()
-    header = inspect_header(suffix, payload)
     digest = hashlib.sha256(payload).hexdigest()
+    if expected_hash is not None and digest != expected_hash:
+        fail("TEXTURE_CHANGED", "Texture content changed.", expected_relative_path=path)
+    header = inspect_header(suffix, payload)
     role = args.get("role", "color")
     for image in bpy.data.images:
         if image.get(MANAGED) and image.get(RELATIVE) == path and image.get(DIGEST) == digest:
@@ -133,6 +135,9 @@ def pack(image, context):
 def manage_images(args, context):
     import bpy
     action = args["action"]
+    if action == "scan":
+        from ..texture_sets import scan
+        return scan(context, args)
     if action == "list":
         ordered = sorted((image for image in bpy.data.images if image.get(MANAGED)), key=lambda image: image.name)
         offset, limit = args.get("offset", 0), args.get("limit", 32)

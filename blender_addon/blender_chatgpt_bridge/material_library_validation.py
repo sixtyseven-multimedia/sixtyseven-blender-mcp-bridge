@@ -6,6 +6,8 @@ from .material_definition import KEY
 from .validation import _int
 
 ACTIONS = {
+    "from_texture_set": (("set_key", "name", "real_size_m", "mapping"),
+                         ("validate_only", "height", "object_name", "operation_id", "expected_session_id")),
     "list": ((), ("offset", "limit")),
     "get": (("definition_name",), ()),
     "validate": ((), ("definition_name", "definition", "params")),
@@ -45,7 +47,22 @@ def validate_material_library(args):
     for field, lo, hi in (("offset", 0, 100000), ("limit", 1, 64)):
         if field in args:
             _int(args[field], field, lo, hi)
-    if action in {"instantiate", "save"}:
+    if action == "from_texture_set":
+        from .validation import _bool, _number
+        string(args["name"])
+        string(args["set_key"], 512)
+        if "object_name" in args:
+            string(args["object_name"])
+        choice(args["mapping"], "mapping", {"uv", "box"})
+        choice(args.get("height", "off"), "height", {"off", "bump"})
+        if "validate_only" in args:
+            _bool(args["validate_only"])
+        size = args["real_size_m"]
+        if not isinstance(size, list) or len(size) != 2:
+            invalid("Supply width and height in metres.")
+        for value in size:
+            _number(value, "real_size_m", 0.0001, 10000)
+    if action in {"instantiate", "save"} or (action == "from_texture_set" and not args.get("validate_only", True)):
         op = args.get("operation_id")
         session = args.get("expected_session_id")
         if not isinstance(op, str) or not OPERATION_ID.fullmatch(op):

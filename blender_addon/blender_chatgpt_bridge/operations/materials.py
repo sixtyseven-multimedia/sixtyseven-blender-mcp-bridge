@@ -169,4 +169,9 @@ def assign_material(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         if obj.data.materials[slot_index] is not None and not replace_existing:
             raise BridgeError("VALIDATION_ERROR", "Material slot is occupied and replace_existing is false.", status=409)
         obj.data.materials[slot_index] = material
-    return {"object_name": obj.name, "material_slots": material_slots(obj)}
+    result = {"object_name": obj.name, "material_slots": material_slots(obj)}
+    if material.node_tree and any(n.bl_idname == "ShaderNodeTexCoord" and n.outputs["UV"].is_linked
+                                  for n in material.node_tree.nodes):
+        from .texture_material import uv_warning
+        result["warnings"] = uv_warning(obj)
+    return result

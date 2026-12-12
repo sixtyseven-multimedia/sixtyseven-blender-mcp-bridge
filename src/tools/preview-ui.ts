@@ -56,7 +56,12 @@ const metadata = z.object({
   width: z.number().int().min(64).max(UI_PREVIEW.maxEdge),
   height: z.number().int().min(64).max(UI_PREVIEW.maxEdge),
   byte_size: z.number().int().min(1).max(UI_PREVIEW.maxBytes),
-  render_duration_ms: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
+  render_duration_ms: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  cells: z.array(z.strictObject({
+    view: z.enum(["front","back","left","right","top","iso","custom"]),
+    azimuth_deg: z.number().min(-180).max(180).optional(), elevation_deg: z.number().min(-89).max(89).optional()
+  })).max(4).optional(),
+  section_uncapped: z.boolean().optional()
 }).strict();
 export const previewOutputSchema = z.object({
   ok: z.boolean(),
@@ -116,6 +121,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       const raw = z.object({
         mime_type: metadata.shape.mime_type, width: metadata.shape.width, height: metadata.shape.height,
         byte_size: metadata.shape.byte_size, render_duration_ms: metadata.shape.render_duration_ms,
+        cells: metadata.shape.cells, section_uncapped: metadata.shape.section_uncapped,
         evaluation_mode: z.enum(["base_mesh", "viewport"]).optional().catch(undefined),
         image_base64: z.string().min(4).max(UI_PREVIEW.maxBase64)
       }).safeParse(bridge.result);
@@ -135,7 +141,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
           ? PREVIEW_SUCCESS + " Base meshes only. Modifiers were skipped." : PREVIEW_SUCCESS }],
         structuredContent: { ok: true, result: metadata.parse({
           mime_type: r.mime_type, width: r.width, height: r.height,
-          byte_size: r.byte_size, render_duration_ms: r.render_duration_ms
+          byte_size: r.byte_size, render_duration_ms: r.render_duration_ms, cells: r.cells, section_uncapped: r.section_uncapped
         }), warnings: bridge.warnings.length ? [WARNING] : [], ...requestId(id) },
         _meta: { "blenderBridge/image": {
           base64: r.image_base64, mimeType: r.mime_type,

@@ -345,7 +345,18 @@ def save_definition(context, definition):
 
 def material_library(args, context):
     import bpy
+    from .texture_material import compile_set, source_images
     action = args["action"]
+    if action == "from_texture_set":
+        plan = compile_set(bpy, args, context)
+        dry = args.get("validate_only", True)
+        if dry:
+            return {**plan, "validate_only": True}
+        definition = plan["definition"]
+        bound = check_definition(definition)
+        with source_images(bpy, definition, context, keep=True):
+            result = instantiate(bpy, {"material_name": args["name"]}, definition, bound)
+        return {**plan, **result, "validate_only": False}
     if action == "list":
         return list_definitions(args, context)
     if action == "export":
@@ -365,9 +376,12 @@ def material_library(args, context):
     if action == "get":
         return {"definition": definition, "definition_sha256": bound["definition_sha256"]}
     if action == "validate":
-        verify_definition(bpy, definition, bound)
+        with source_images(bpy, definition, context):
+            verify_definition(bpy, definition, bound)
         return {"valid": True, "definition_sha256": bound["definition_sha256"], "parameters": bound["parameters"]}
     if action == "save":
-        verify_definition(bpy, definition, bound)
+        with source_images(bpy, definition, context):
+            verify_definition(bpy, definition, bound)
         return save_definition(context, definition)
-    return instantiate(bpy, args, definition, bound)
+    with source_images(bpy, definition, context, keep=True):
+        return instantiate(bpy, args, definition, bound)

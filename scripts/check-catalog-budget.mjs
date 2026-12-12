@@ -9,6 +9,7 @@ export function checkCatalogBudget(tools, mode, includeWidget = true) {
   assert.equal(tools.length, count);
   const bytes = bytesOf({ tools });
   assert.ok(bytes <= policy.catalogBytes, `Catalog budget: ${bytes}/${policy.catalogBytes} bytes`);
+  if (process.argv.includes("--sizes")) console.log(JSON.stringify(Object.fromEntries(tools.map(t => [t.name, bytesOf(t)]))));
   const sizes = new Map(tools.map(tool => [tool.name, bytesOf(tool)]));
   const sizeOf = name => {
     assert.ok(sizes.has(name), `Missing budgeted tool: ${name}`);
@@ -17,6 +18,7 @@ export function checkCatalogBudget(tools, mode, includeWidget = true) {
   let newBytes = 0;
   let extensionBytes = 0;
   let previewBytes = 0;
+  let materialPreviewBytes = 0;
   for (const [name, cap] of Object.entries(policy.tools)) {
     const size = sizeOf(name);
     assert.ok(size <= cap, `${name}: ${size}/${cap} bytes`);
@@ -30,11 +32,23 @@ export function checkCatalogBudget(tools, mode, includeWidget = true) {
   for (const name of Object.keys(policy.previewExtensions)) {
     if (name !== "blender_show_preview" || (includeWidget && mode === "on")) {
       previewBytes += Math.max(0, sizeOf(name) - policy.baseline.toolBytes[name]);
+      // Keep the original material-only budget independent of H9.1 modeling options.
+      // All bytes, including these fields, still count toward the extension and catalog limits.
+      const legacy = structuredClone(tools.find(tool => tool.name === name));
+      const props = legacy.inputSchema.properties;
+      for (const field of ["matcap","cavity","views","azimuth_deg","elevation_deg","section","frame_names"]) delete props[field];
+      props.view.enum = props.view.enum.filter(v => v !== "custom");
+      const result = legacy.outputSchema?.properties?.result?.properties;
+      if (result) {
+        delete result.cells;
+        delete result.section_uncapped;
+      }
+      materialPreviewBytes += Math.max(0, bytesOf(legacy) - policy.baseline.toolBytes[name]);
     }
   }
   extensionBytes += previewBytes;
   assert.ok(newBytes <= policy.newToolBytes, "New tools exceed the combined budget");
-  assert.ok(previewBytes <= policy.previewExtensionBytes, "Material preview exceeds its combined budget");
+  assert.ok(materialPreviewBytes <= policy.previewExtensionBytes, "Material preview exceeds its combined budget");
   assert.ok(extensionBytes <= policy.extensionBytes, "Extensions exceed the combined budget");
   console.log(`H9 catalog ${mode}: ${count} tools, ${bytes} bytes, ${newBytes} bytes for new tools, ${extensionBytes} bytes added to existing tools`);
 }

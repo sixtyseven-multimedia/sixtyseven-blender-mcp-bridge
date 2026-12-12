@@ -2,6 +2,7 @@ import { z } from "zod";
 import { materialNameSchema as name } from "./schemas.js";
 
 const actions = {
+  scan: { required: [], optional: ["relative_path", "offset", "limit"] },
   list: { required: [], optional: ["offset", "limit"] },
   get: { required: ["image_name"], optional: [] },
   import_file: { required: ["relative_path"], optional: ["image_name", "role"] },

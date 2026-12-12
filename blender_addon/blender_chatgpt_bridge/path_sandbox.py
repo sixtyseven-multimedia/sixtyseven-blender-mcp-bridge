@@ -66,17 +66,30 @@ class SafeReadResolver(SafePathResolver):
             raise BridgeError("VALIDATION_ERROR", "Unsupported file extension.", status=400)
         lexical = self.root.joinpath(*parts)
         try:
+            if directory == "textures":
+                entry = self.root
+                for part in parts:
+                    entry /= part
+                    if entry.is_symlink() or getattr(entry.lstat(), "st_file_attributes", 0) & 1024:
+                        raise BridgeError("PATH_OUTSIDE_PROJECT_ROOT", "Texture links are not allowed.", status=400)
             target = lexical.resolve(strict=True)
             if not target.is_relative_to(self.root / directory):
                 raise BridgeError("PATH_OUTSIDE_PROJECT_ROOT", "Path exits the allowed project directory.", status=400)
             if not target.is_file() or target.suffix.lower() not in suffixes:
                 raise BridgeError("VALIDATION_ERROR", "Expected a supported regular file.", status=400)
+        except FileNotFoundError as error:
+            if directory != "textures":
+                raise BridgeError("VALIDATION_ERROR", "Project file is unavailable.", status=400) from error
+            missing = not (self.root / directory).is_dir()
+            raise BridgeError("TEXTURE_DIR_MISSING" if missing else "FILE_NOT_FOUND",
+                              "Texture directory missing." if missing else "Texture file missing.",
+                              details={"expected_relative_path": directory if missing else "/".join(parts)}, status=404) from error
         except (OSError, RuntimeError) as error:
             raise BridgeError("VALIDATION_ERROR", "Project file is unavailable.", status=400) from error
         return target
 
 
-    def read(self, relative_path, *, directory, suffixes, max_bytes):
+    def read(self, relative_path, *, directory, suffixes, max_bytes, header_bytes=None):
         import stat
 
         target = self.resolve(relative_path, directory=directory, suffixes=suffixes)
@@ -90,15 +103,15 @@ class SafeReadResolver(SafePathResolver):
                 actual = self._opened_path(stream.fileno())
                 if actual != target or not actual.is_relative_to(self.root / directory):
                     raise BridgeError("PATH_OUTSIDE_PROJECT_ROOT", "Project file changed during open.", status=400)
-                data = stream.read(max_bytes + 1)
+                data = stream.read(header_bytes or max_bytes + 1)
                 final = os.fstat(stream.fileno())
                 if len(data) > max_bytes:
                     raise BridgeError("BUDGET_EXCEEDED", "Project file exceeds the byte limit.", status=409)
-                if (final.st_size, final.st_mtime_ns) != (info.st_size, info.st_mtime_ns) or len(data) != info.st_size:
+                if (final.st_size, final.st_mtime_ns) != (info.st_size, info.st_mtime_ns) or len(data) != min(info.st_size, header_bytes or info.st_size):
                     raise BridgeError("REVISION_CONFLICT", "Project file changed during read.", status=409)
         except OSError as error:
             raise BridgeError("VALIDATION_ERROR", "Project file is unavailable.", status=400) from error
-        return target, data
+        return (target, data, info.st_size) if header_bytes else (target, data)
 
     @staticmethod
     def _opened_path(fd):

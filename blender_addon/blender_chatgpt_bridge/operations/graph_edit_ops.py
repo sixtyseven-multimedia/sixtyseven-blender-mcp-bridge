@@ -219,7 +219,7 @@ class NodeOperations:
             key, value = next((name, value) for name, value in entry.items() if name != "socket")
             if key == "image_name":
                 if identifier != "Image" or node.bl_idname not in {"ShaderNodeTexImage", "ShaderNodeTexEnvironment"}:
-                    fail("NODE_PROPERTY_NOT_ALLOWED", "Image names apply only to allowlisted image texture nodes.")
+                    fail("NODE_PROPERTY_NOT_ALLOWED", "Use socket 'Image' (case sensitive) on an allowed image texture node.")
                 from .images import managed_image
 
                 image = managed_image(self.bpy, value)

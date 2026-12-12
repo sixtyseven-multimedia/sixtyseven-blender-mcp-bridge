@@ -50,6 +50,15 @@ def edit(source, steps, name, **kwargs):
         "expected_mesh_revision": mesh_revision(source.data), "steps": steps, **kwargs}, context)
 
 
+# A bent L: opposite displacements sum to zero and keep the best-fit plane at z=0.
+lpoints = [(0,0,0),(1,0,0),(2,0,0),(2,1,0),(1,1,0),(1,2,0),(0,2,0),(0,1,0)]
+lpoints[1], lpoints[7] = (1,0,-.162),(0,1,-.162)
+lshape = make("L Probe", lpoints, faces=[tuple(range(8))])
+rev = mesh_revision(lshape.data)
+raise_step = step("translate", delta=[0,0,.162], indices=[0,4], revision=rev)
+bent = edit(lshape,[raise_step],"Bent L")
+assert bent["planarity"]["count"] == 1 and abs(bent["planarity"]["max_deviation"]-.162)<1e-6, bent
+
 chain = make("Chain", [(0, 0, 0), (1, 0, 0), (3, 0, 0)], [(0, 1), (1, 2)])
 outline = make("Outline", [(1, 0, 0), (0, 2, 0), (-1, 0, 0), (0, -2, 0)], (), [(0, 1, 2, 3)])
 square = make("Plane", [(0, 0, 0), (2, 0, 0), (2, 2, 0), (0, 2, 0)], (), [(0, 1, 2, 3)])

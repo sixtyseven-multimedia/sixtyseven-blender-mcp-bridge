@@ -7,6 +7,7 @@ ALPHA = {"STRAIGHT", "PREMUL", "CHANNEL_PACKED", "NONE"}
 ROLES = {"color", "data", "normal", "height", "mask", "hdri"}
 KINDS = {"color", "uv_grid", "color_grid", "checker"}
 ACTIONS = {
+    "scan": ((), ("relative_path", "offset", "limit")),
     "list": ((), ("offset", "limit")),
     "get": (("image_name",), ()),
     "import_file": (("relative_path",), ("image_name", "role")),

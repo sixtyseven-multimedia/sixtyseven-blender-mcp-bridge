@@ -118,7 +118,7 @@ def check_definition(definition, supplied=None):
 def validated(definition, supplied):
     encode(definition)
     record(definition, ("format", "name", "color_space"),
-           ("description", "license", "surface", "settings", "parameters", "graph", "images", "learning"))
+           ("description", "license", "surface", "settings", "parameters", "graph", "images", "learning", "mapping", "real_size_m"))
     if definition["format"] != FORMAT or definition["color_space"] != "scene_linear_rec709":
         invalid_definition("Unsupported material format or color space.")
     name = definition["name"]
@@ -173,11 +173,26 @@ def validated(definition, supplied):
         for operation in ops:
             if operation["op"] == "add_node":
                 node_rule(operation["type"], "material")
+    if "real_size_m" in definition or "mapping" in definition:
+        size = definition.get("real_size_m")
+        if definition.get("mapping") not in ("uv", "box") or not isinstance(size, list) or len(size) != 2:
+            invalid_definition("Expected a mapping and real texture dimensions.")
+        for v in size:
+            number(v, 0.0001, 10000)
     images = definition.get("images", [])
     if not isinstance(images, list) or len(images) > 32:
         invalid_definition("Image declarations must form a bounded array.")
     for image in images:
-        record(image, ("role", "colorspace", "required"), ("image_name",))
+        record(image, ("role", "colorspace", "required"), ("image_name", "sources"))
+        if "sources" in image:
+            source = image["sources"]
+            record(source, ("relative_path", "sha256", "origin", "license"), ())
+            if not image.get("image_name") or not re.fullmatch("[0-9a-f]{64}", str(source["sha256"])):
+                invalid_definition("An image source requires a name and a SHA-256 digest.")
+            for key in ("relative_path","origin","license"):
+                string(source[key], 512)
+            if not re.fullmatch(r"textures/[A-Za-z0-9_./ -]+", source["relative_path"]) or ".." in source["relative_path"].split("/"):
+                invalid_definition("Expected a project texture path.")
         if image["role"] not in ("color", "data", "normal", "height", "mask", "hdri") or type(image["required"]) is not bool:
             invalid_definition("Invalid image role or required flag.")
         if image["colorspace"] not in ("srgb", "non_color", "linear_rec709", "scene_linear"):
