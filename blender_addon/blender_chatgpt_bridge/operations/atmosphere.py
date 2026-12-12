@@ -132,7 +132,7 @@ def local(scene,a,j):
         result = remove_group(j,col,key,"volume")
         for fog in col.objects:
             if "h10_shaft_token" in fog:
-                result.update(restore_shaft(scene, fog, j))
+                result.update(restore_shaft(scene, fog, j, removing=True))
         return result
     if a["action"]=="local_fog_update":
         obj=members(col,key,"volume")[0]
@@ -307,14 +307,21 @@ def world(scene,a,j):
 SHAFT_KEYS = ("h10_shaft_token", "h10_emitter", "h10_initial", "h10_applied", "h10_light_data")
 
 
-def restore_shaft(scene, fog, journal):
+def restore_shaft(scene, fog, journal, *, removing=False):
     light = fog.get("h10_emitter")
     data = fog.get("h10_light_data")
     if (light is None or data is None or scene.objects.get(light.name) != light or light.data != data
             or not data.is_editable or data.users != 2):
-        fail("FOREIGN_TARGET", "Shaft emitter was removed, replaced or shared.")
-    if data.volume_factor != fog["h10_applied"]:
-        fail("REVISION_CONFLICT", "The emitter was edited after creating the shaft.")
+        conflict = ("FOREIGN_TARGET", "Shaft emitter was removed, replaced or shared.")
+    elif data.volume_factor != fog["h10_applied"]:
+        conflict = ("REVISION_CONFLICT", "The emitter was edited after creating the shaft.")
+    else:
+        conflict = None
+    if conflict:
+        if removing:
+            # The pending group cleanup also drops the fog's restore references.
+            return {"warnings": ["RESTORE_SKIPPED"]}
+        fail(*conflict)
     assign(journal, data, "volume_factor", fog["h10_initial"])
     for key in SHAFT_KEYS:
         journal.cleanup_after_commit(key, lambda k=key: fog.__delitem__(k))

@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as root:
         assert d.objects["UserSpot"].data.volume_factor == 3
         reopen()
         d.objects["UserSpot"].data.volume_factor = 2
-        rejected("REVISION_CONFLICT", A, "local_fog_remove", name="Beam")
+        rejected("REVISION_CONFLICT", A, "restore_light_shafts", restore_token=result["restore_token"])
         assert "Beam" in d.objects and d.objects["UserSpot"].data.volume_factor == 2
         d.objects["UserSpot"].data.volume_factor = 3
         write(A, "restore_light_shafts", restore_token=result["restore_token"], validate_only=True)
@@ -87,6 +87,25 @@ with tempfile.TemporaryDirectory() as root:
         assert d.objects["UserSpot"].data.volume_factor == 1
         assert d.objects["UserSpot"].data.users == 1
         rejected("FOREIGN_TARGET", A, "restore_light_shafts", restore_token=result["restore_token"])
+    for case in ("edited", "shared", "deleted"):
+        write(A, "light_shafts", name="Beam", light="UserSpot", volume_factor=3)
+        emitter = d.objects["UserSpot"]
+        if case == "edited":
+            emitter.data.volume_factor = 5
+        elif case == "shared":
+            other = emitter.copy()
+            bpy.context.scene.collection.objects.link(other)
+        else:
+            d.objects.remove(emitter, do_unlink=True)
+            dispatch("create_light", dict(name="UserSpot", light_type="spot"), ctx)
+        expected = d.objects["UserSpot"].data.volume_factor
+        for dry in (True, False):
+            result = write(A, "local_fog_remove", name="Beam", validate_only=dry)
+            assert result["warnings"] == ["RESTORE_SKIPPED"], result
+            assert ("Beam" in d.objects) == dry
+            assert d.objects["UserSpot"].data.volume_factor == expected
+        if case == "shared":
+            d.objects.remove(other, do_unlink=True)
     print("B3 OK")
 
     d.objects["Cube"].modifiers.new("Bevel","BEVEL")
