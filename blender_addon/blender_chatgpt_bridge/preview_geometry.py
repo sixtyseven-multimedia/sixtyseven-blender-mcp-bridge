@@ -42,6 +42,8 @@ def geometry(mesh, kind):
         return
     bm = bmesh.new()
     try:
+        # calc_uvs populates an existing loop layer on these BMesh primitives.
+        bm.loops.layers.uv.verify()
         if kind == "chamfered_box":
             bmesh.ops.create_cube(bm, size=1.5, calc_uvs=True)
             bmesh.ops.bevel(bm, geom=[*bm.verts, *bm.edges], offset=0.16, segments=5,

@@ -212,5 +212,8 @@ Both preview tools accept `view_mode: "material"` with one to six exact
 `material_names`. The available geometries are `sphere`, `chamfered_box`,
 `curved_panel`, `plane`, `cylinder` and `torus`. Choose a lighting preset
 such as `studio_neutral`, `backlit_glass` or `dark_room_emissive`.
+For lacquered wood, try `studio_neutral` to keep the grain visible.
+The flat front of `chamfered_box` spans about one fifth of the UV width.
+Use `plane` to see the full texture tile when comparing scale.
 The native tool returns statistics from decoded preview cells, including
 the background. Render a real object using `view_mode: "scene"`.
