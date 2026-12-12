@@ -1,0 +1,760 @@
+{
+  "tool": "manage_atmosphere",
+  "vectors": [
+    {
+      "id": "manage_atmosphere/positive/get",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "get"
+      },
+      "wire": {
+        "action": "get"
+      }
+    },
+    {
+      "id": "manage_atmosphere/positive/set_haze",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/expected_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": {},
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": {},
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/validate_only",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "validate_only"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "validate_only": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": {},
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/replace_foreign",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "replace_foreign"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "replace_foreign": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/sun_elevation_deg",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "sun_elevation_deg"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sun_elevation_deg": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/sun_rotation_deg",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "sun_rotation_deg"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sun_rotation_deg": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/sun_size_deg",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "sun_size_deg"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sun_size_deg": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/sun_intensity",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "sun_intensity"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sun_intensity": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/air",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "air"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "air": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/aerosols",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "aerosols"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aerosols": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/ozone",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "ozone"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ozone": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/altitude_m",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "altitude_m"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "altitude_m": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/strength",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "strength"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "strength": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/add_sun_light",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "add_sun_light"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "add_sun_light": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/image",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "image"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "image": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/rotation_deg",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "rotation_deg"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rotation_deg": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/visible_to_camera",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "visible_to_camera"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "visible_to_camera": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/density",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "density"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": {},
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/anisotropy",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "anisotropy"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "anisotropy": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/color",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "color"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "color": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/absorption",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "absorption"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "absorption": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/force",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "force"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "force": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/shape",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "shape"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "shape": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/size",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "size"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/falloff",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "falloff"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "falloff": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/falloff_scale",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "falloff_scale"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "falloff_scale": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/noise_scale",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "noise_scale"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "noise_scale": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/noise_detail",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "noise_detail"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "noise_detail": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/light",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "light"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "light": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/fog",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "fog"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fog": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/volume_factor",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "volume_factor"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "volume_factor": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/target",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "target"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/temperature_k",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/set_haze",
+      "changed": [
+        "temperature_k"
+      ],
+      "args": {
+        "action": "set_haze",
+        "density": 0.01,
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "temperature_k": {}
+      }
+    },
+    {
+      "id": "manage_atmosphere/required/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_atmosphere/positive/get",
+      "changed": [
+        "action"
+      ],
+      "args": {}
+    },
+    {
+      "id": "manage_atmosphere/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_atmosphere/positive/get",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "get",
+        "zz_unknown": 1
+      }
+    },
+    {
+      "id": "manage_atmosphere/positive/restore_light_shafts",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "restore_light_shafts",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "restore_light_shafts",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/restore_token",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/restore_light_shafts",
+      "changed": [
+        "restore_token"
+      ],
+      "expect": "reject",
+      "args": {
+        "action": "restore_light_shafts",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": 42
+      }
+    }
+  ]
+}

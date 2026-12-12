@@ -5,7 +5,7 @@ const policy = JSON.parse(readFileSync(new URL("../contract/h9-catalog-budget.js
 const bytesOf = value => Buffer.byteLength(JSON.stringify(value));
 
 export function checkCatalogBudget(tools, mode, includeWidget = true) {
-  const count = mode === "on" ? 64 : 63;
+  const count = mode === "on" ? 67 : 66;
   assert.equal(tools.length, count);
   const bytes = bytesOf({ tools });
   assert.ok(bytes <= policy.catalogBytes, `Catalog budget: ${bytes}/${policy.catalogBytes} bytes`);

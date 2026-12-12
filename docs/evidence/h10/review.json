@@ -1,0 +1,18 @@
+{
+  "BLENDER_EEVEE": {
+    "shadow_to_lit_floor": [
+      0.7035221513056301,
+      0.9957607624065824
+    ],
+    "panel_luma_delta": 0.00024009602410452954,
+    "floor_hue_error_deg": 0.7296677302189032
+  },
+  "CYCLES": {
+    "shadow_to_lit_floor": [
+      0.6727428649528387,
+      0.9942602434251796
+    ],
+    "panel_luma_delta": 0.0002378286557538148,
+    "floor_hue_error_deg": 14.442460435873326
+  }
+}

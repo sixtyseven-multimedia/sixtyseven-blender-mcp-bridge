@@ -166,3 +166,7 @@ Material, shader, texture, UV and render tooling adds eight published
 tools and a material mode on both preview paths. Release status depends
 on the independent Q2 acceptance and the later connector Discovery
 check. See [the Discovery procedure](docs/evidence/h9/Q-B-discovery.md).
+
+## After H10 — complex SVG geometry
+
+Open follow-up for round grilles above 16 × 16 and rounded arc exports. Compare tessellation approaches on the H10 regression matrix, including aligned extrema, different pitches and radii, and chords rounded separately from the diameter. Record CPU time, memory, refusal rates and area error. Verify hole count, triangle area, vertex fans, manifold edges and volume after mesh conversion. Keep existing safety limits until measurements justify a separate change. See [H10 validation](docs/H10.md#round-grille-validation-b4b).

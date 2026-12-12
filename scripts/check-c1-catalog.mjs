@@ -58,7 +58,7 @@ for (const preview of ["on", "off"]) {
     await client.connect(new StdioServerTransport(output, input));
     const { tools, nextCursor } = await client.listTools();
     const widget = preview === "on";
-    const count = widget ? 64 : 63;
+    const count = widget ? 67 : 66;
     assert.equal(nextCursor, undefined);
     assert.equal(tools.some(tool => tool.name === "blender_show_preview"), widget);
     checkCatalog(tools, count);

@@ -75,7 +75,35 @@ def _check_extrusion_volume(volume, span):
         _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
 
 
-def _mesh_data(bpy, source, weld_limit=WELD_METERS):
+def _unsafe_svg_triangle(face):
+    if len(face.verts) != 3:
+        return False
+    # Compare Blender's polygon area with a translation-independent cross
+    # product. A very small altitude relative to the span is also unsafe.
+    a, b, c = (v.co for v in face.verts)
+    u, v = b-a, c-a
+    limit = max(1e-12, 1e-6 * max(u.length_squared, v.length_squared, (c-b).length_squared))
+    return not (face.calc_area() > limit and u.cross(v).length > 2*limit)
+
+
+def _retessellate_svg_caps(bm):
+    """Rotate only internal cap diagonals when native tessellation leaves slivers."""
+    import bmesh
+
+    caps = [f for f in bm.faces if len(f.verts) == 3 and len({v.co.z for v in f.verts}) == 1]
+    if not any(_unsafe_svg_triangle(f) for f in caps):
+        return
+    original = math.fsum(f.calc_area() for f in caps)
+    cap_set = set(caps)
+    edges = [e for e in bm.edges if e.is_manifold and all(f in cap_set for f in e.link_faces)]
+    bmesh.ops.beautify_fill(bm, faces=caps, edges=edges, use_restrict_tag=False, method="AREA")
+    area = math.fsum(f.calc_area() for f in bm.faces
+                     if len(f.verts) == 3 and len({v.co.z for v in f.verts}) == 1)
+    if not math.isclose(original, area, rel_tol=1e-5, abs_tol=1e-12):
+        _fail("GEOMETRY_REJECTED", "SVG cap area changed during tessellation.")
+
+
+def _mesh_data(bpy, source, weld_limit=WELD_METERS, *, holes=0, inverse=None):
     import bmesh
 
     data = source.data
@@ -86,6 +114,8 @@ def _mesh_data(bpy, source, weld_limit=WELD_METERS):
     evaluated = source.evaluated_get(bpy.context.evaluated_depsgraph_get())
     result = bpy.data.meshes.new_from_object(evaluated)
     try:
+        if inverse is not None:
+            result.transform(inverse)
         if len(result.vertices) > 400_000:
             _fail("RESULT_TOO_LARGE", "Raw typography mesh exceeds its limit.")
         bm = bmesh.new()
@@ -99,9 +129,25 @@ def _mesh_data(bpy, source, weld_limit=WELD_METERS):
                     _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
                 span = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)]
                 _check_extrusion_volume(bm.calc_volume(signed=True), span)
+            if source.type == "CURVE" and len(data.splines) > 1:
+                _retessellate_svg_caps(bm)
+                if data.extrude > 0 and any(not e.is_manifold for e in bm.edges):
+                    _fail("GEOMETRY_REJECTED", "SVG caps must preserve manifold edges.")
+            if holes:
+                expected = (1-holes) * (2 if data.extrude else 1)
+                if (len(bm.verts)-len(bm.edges)+len(bm.faces) != expected or
+                        any(not v.is_manifold for v in bm.verts)):
+                    _fail("GEOMETRY_REJECTED", "SVG cap topology does not preserve the openings.")
             if len(bm.verts) > MAX_VERTICES:
                 _fail("RESULT_TOO_LARGE", "Typography mesh exceeds its vertex limit.")
             bm.to_mesh(result)
+            if source.type == "CURVE" and len(data.splines) > 1:
+                # Read back the published loop order. BMesh area can round
+                # differently after conversion, even after a successful flip.
+                bm.clear()
+                bm.from_mesh(result)
+                if any(_unsafe_svg_triangle(face) for face in bm.faces):
+                    _fail("GEOMETRY_REJECTED", "SVG contains a zero-area or nearly collinear triangle after tessellation. Reduce the grid size or adjust hole spacing.")
         finally:
             bm.free()
         mesh._check_geometry(result)
@@ -111,7 +157,33 @@ def _mesh_data(bpy, source, weld_limit=WELD_METERS):
         raise
 
 
+def _round_grille_mesh(bpy, source):
+    from mathutils import Matrix
+
+    holes = len(source.data.splines)-1
+    try:
+        return _mesh_data(bpy, source, holes=holes)
+    except BridgeError as error:
+        if error.code not in {"GEOMETRY_REJECTED", "VALIDATION_ERROR"}:
+            raise
+
+    # Blender's planar scan fill can connect aligned extrema incorrectly.
+    # Retry once with a different sweep direction on disposable curve data.
+    rotation = Matrix.Rotation(math.radians(11), 4, "Z")
+    temp = bpy.data.objects.new("_Bridge SVG retry", source.data.copy())
+    try:
+        temp.data.transform(rotation)
+        bpy.context.scene.collection.objects.link(temp)
+        bpy.context.view_layer.update()
+        return _mesh_data(bpy, temp, holes=holes, inverse=rotation.transposed())
+    finally:
+        _remove_curve(bpy, temp)
+
+
 def _lettering_mesh(bpy, source):
+    if (source.type == "CURVE" and source.data.dimensions == "2D" and
+            not source.data.bevel_depth and _separated_round_holes(list(source.data.splines))):
+        return _round_grille_mesh(bpy, source)
     if source.type != "FONT" or source.data.bevel_depth <= 0 or source.data.extrude <= 0:
         return _mesh_data(bpy, source)
     for tolerance in (WELD_METERS, 1e-6, 3e-7):
@@ -277,7 +349,70 @@ def _flat_svg_ring(spline):
     return ring[:-1], tolerance
 
 
+def _separated_round_holes(splines):
+    """Certify a rectangular frame and disjoint, radially ordered cubic loops."""
+    if len(splines) < 2:
+        return False
+    frame = splines[0]
+    corners = list(frame.bezier_points)
+    if not frame.use_cyclic_u or len(corners) != 4 or any(
+        p.handle_left_type != "VECTOR" or p.handle_right_type != "VECTOR" for p in corners
+    ):
+        return False
+    xy = [(p.co.x, p.co.y) for p in corners]
+    if len(set(xy)) != 4 or any(a != x and b != y for (a,b),(x,y) in zip(xy, xy[1:]+xy[:1])):
+        return False
+    xs, ys = zip(*xy)
+    if len(set(xs)) != 2 or len(set(ys)) != 2:
+        return False
+    margin = max(1e-10, max(max(xs)-min(xs), max(ys)-min(ys))*1e-5)
+    boxes = []
+    for spline in splines[1:]:
+        points = list(spline.bezier_points)
+        if not spline.use_cyclic_u or len(points) not in (8, 10):
+            return False
+        controls = [v for p in points for v in (p.handle_left, p.co, p.handle_right)]
+        left, right = min(v.x for v in controls), max(v.x for v in controls)
+        low, high = min(v.y for v in controls), max(v.y for v in controls)
+        if not (min(xs)+2*margin < left < right < max(xs)-2*margin and
+                min(ys)+2*margin < low < high < max(ys)-2*margin):
+            return False
+        cx, cy = (left+right)/2, (low+high)/2
+        radius = max(right-left, high-low)/2
+        if radius <= 10*margin:
+            return False
+        # Each span's four controls must be angularly ordered within a
+        # sector narrower than pi. Bernstein weights then give a strictly
+        # monotone polar angle. One revolution excludes self intersections.
+        turn = 0
+        for p, q in zip(points, points[1:]+points[:1]):
+            angles = []
+            for v in (p.co, p.handle_right, q.handle_left, q.co):
+                if math.hypot(v.x-cx, v.y-cy) < radius/2:
+                    return False
+                angles.append(math.atan2(v.y-cy, v.x-cx))
+            steps = [math.remainder(b-a, math.tau) for a,b in zip(angles, angles[1:])]
+            direction = math.copysign(1, turn or steps[0])
+            if not all(.05 < direction*step < .5 for step in steps):
+                return False
+            turn += sum(steps)
+        if not math.isclose(abs(turn), math.tau):
+            return False
+        # Cubics lie inside their control boxes. Bound the pair count even
+        # for adversarial inputs with every box in one column.
+        if len(boxes) >= 400:
+            return False
+        for x0,x1,y0,y1 in boxes:
+            if not (right+2*margin < x0 or x1+2*margin < left or
+                    high+2*margin < y0 or y1+2*margin < low):
+                return False
+        boxes.append((left,right,low,high))
+    return True
+
+
 def _check_svg_rings(splines):
+    if _separated_round_holes(splines):
+        return
     entries = []
     for index, spline in enumerate(splines):
         ring, tolerance = _flat_svg_ring(spline)
@@ -411,8 +546,11 @@ def import_svg(args, context):
 
     bpy = mesh._bpy()
     _require_mode(bpy)
-    _, snapshot = SafeReadResolver(context.project_root).read(
-        args["path"], directory="svg", suffixes={".svg"}, max_bytes=MAX_BYTES)
+    if "svg_content" in args:
+        snapshot = args["svg_content"].encode("utf-8")
+    else:
+        _, snapshot = SafeReadResolver(context.project_root).read(
+            args["path"], directory="svg", suffixes={".svg"}, max_bytes=MAX_BYTES)
     prefix = "BridgeSVG" + uuid4().hex[:16] + "-"
     safe = preflight(snapshot, units=args.get("units"), dpi=args["dpi"], shape_prefix=prefix)
     name = args["name"]
@@ -444,6 +582,11 @@ def import_svg(args, context):
             _fail("SVG_TOO_COMPLEX", "Native SVG spline count exceeds its limit.")
         if any(not obj.data.splines for obj in sources):
             _fail("SVG_EMPTY", "Native import produced an empty SVG shape.")
+        if safe.segments > MAX_SEGMENTS and (
+            len(sources) != 1 or sources[0].data.dimensions != "2D" or
+            not _separated_round_holes(list(sources[0].data.splines))
+        ):
+            _fail("SVG_TOO_COMPLEX", "Extended arc budget requires separated round openings.")
         low, high = _bounds(sources)
         rules = {obj.name: rule for obj, rule in zip(sources, safe.shape_rules)}
         factor = safe.geometry_scale
@@ -475,7 +618,9 @@ def import_svg(args, context):
             else:
                 summaries.append(_summary(obj))
         bpy.context.view_layer.update()
-        summary = {"objects": summaries, "source_unit": safe.source_unit, "scale_applied": factor,
+        summary = {"source": "inline" if "svg_content" in args else "file",
+                   "source_sha256": hashlib.sha256(snapshot).hexdigest(), "paths": safe.paths,
+                   "objects": summaries, "source_unit": safe.source_unit, "scale_applied": factor,
                    "bounds_m": _bounds(output), "segments": safe.segments, "warnings": ["svg_fill_color_not_imported"]}
         success = True
         return summary

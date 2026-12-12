@@ -26,7 +26,7 @@ describe("bridge isolation, in-memory MCP transport", () => {
   });
 
   it("positive control: a valid call per tool produces exactly one bridge request", async () => {
-    expect(oneValidPerTool).toHaveLength(61);
+    expect(oneValidPerTool).toHaveLength(64);
     for (const vector of oneValidPerTool) {
       const seen = await session.call(vector.tool, vector.args);
       expect([vector.id, seen.requestCount, seen.operation]).toEqual([vector.id, 1, vector.tool]);

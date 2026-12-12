@@ -10,6 +10,32 @@ ENGINE = {"EEVEE": "BLENDER_EEVEE", "CYCLES": "CYCLES", "WORKBENCH": "BLENDER_WO
 TRANSFORMS = {"Standard", "AgX", "Khronos PBR Neutral", "Filmic", "ACES 1.3", "ACES 2.0", "Raw"}
 FAST_GI = {"AMBIENT_OCCLUSION_ONLY", "GLOBAL_ILLUMINATION"}
 FIELDS = {
+    "volumetric_tile_size": ("eevee", "volumetric_tile_size"),
+    "volumetric_samples": ("eevee", "volumetric_samples"),
+    "volumetric_distribution": ("eevee", "volumetric_sample_distribution"),
+    "volumetric_ray_depth": ("eevee", "volumetric_ray_depth"),
+    "volumetric_start": ("eevee", "volumetric_start"),
+    "volumetric_end": ("eevee", "volumetric_end"),
+    "use_volume_custom_range": ("eevee", "use_volume_custom_range"),
+    "volumetric_light_clamp": ("eevee", "volumetric_light_clamp"),
+    "use_volumetric_shadows": ("eevee", "use_volumetric_shadows"),
+    "volumetric_shadow_samples": ("eevee", "volumetric_shadow_samples"),
+    "shadow_ray_count": ("eevee", "shadow_ray_count"),
+    "shadow_step_count": ("eevee", "shadow_step_count"),
+    "light_threshold": ("eevee", "light_threshold"),
+    "dof_max_size": ("eevee", "bokeh_max_size"),
+    "dof_jitter": ("eevee", "use_bokeh_jittered"),
+    "dof_overblur": ("eevee", "bokeh_overblur"),
+    "diffuse_bounces": ("cycles", "diffuse_bounces"),
+    "glossy_bounces": ("cycles", "glossy_bounces"),
+    "volume_bounces": ("cycles", "volume_bounces"),
+    "use_light_tree": ("cycles", "use_light_tree"),
+    "sample_clamp_direct": ("cycles", "sample_clamp_direct"),
+    "sample_clamp_indirect": ("cycles", "sample_clamp_indirect"),
+    "denoiser": ("cycles", "denoiser"),
+    "volume_step_rate": ("cycles", "volume_step_rate"),
+    "volume_max_steps": ("cycles", "volume_max_steps"),
+    "dither_intensity": ("render", "dither_intensity"),
     "engine": ("render", "engine"),
     "view_transform": ("view_settings", "view_transform"),
     "look": ("view_settings", "look"),
@@ -78,6 +104,9 @@ def configure_render(args, _context):
     if args["expected_revision"] != current:
         fail("REVISION_CONFLICT", "The render configuration changed.", current_revision=current)
     requested = dict(args)
+    if {"volumetric_start","volumetric_end"} & args.keys():
+        if args.get("volumetric_start",before.get("volumetric_start",0)) >= args.get("volumetric_end",before.get("volumetric_end",1e5)):
+            fail("VALIDATION_ERROR","Volume start must precede volume end.")
     if requested.get("view_transform", before["view_transform"]) != before["view_transform"]:
         requested.setdefault("look", "None")
     with Journal() as journal:

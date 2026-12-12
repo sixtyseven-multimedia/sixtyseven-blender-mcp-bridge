@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 from typing import Any, Callable, Literal
 
+from . import budgets
 from .h8_fields import H8_FIELDS
 from .protocol import BridgeError, error_response, success_response
 from .transaction import Checkpoints, CommitCleanupError
@@ -47,6 +48,9 @@ class CommandJob:
     event: threading.Event = field(default_factory=threading.Event)
     started: bool = False
     canceled: bool = False
+    budget: tuple[str,float,float] = ("read",2.,10.)
+    clock_start: float = 0.
+    slow: bool = False
     response: dict[str, Any] | None = None
 
     def set_error(self, error: BridgeError) -> None:
@@ -180,6 +184,8 @@ class CommandQueue:
             if job.response is not None:
                 return None
             if job.started:
+                if job.operation in budgets.H10 or job.operation == "render_preview":
+                    job.canceled = True
                 return "running"
             job.canceled = True
             return "not_started"
@@ -209,8 +215,13 @@ class CommandQueue:
                 count += 1
                 continue
             try:
-                result = dispatcher(job.operation, job.args)
-                job.set_result(result)
+                with budgets.scope(job):
+                    result = dispatcher(job.operation, job.args)
+                    if not job.mutating:
+                        budgets.check()
+                    job.set_result(result)
+                    if job.slow:
+                        job.response["warnings"].append("SOFT_BUDGET_EXCEEDED")
             except CommitCleanupError as exc:
                 job.set_result({"recovery": "committed_cleanup_failed", "leftover_names": exc.leftover_names})
             except BridgeError as exc:
@@ -236,6 +247,8 @@ class CommandQueue:
     def _finish(self, job: CommandJob) -> None:
         with self._lock:
             self._inflight.pop(job.request_id, None)
+            if job.operation == "import_svg" and "svg_content" in job.args:
+                job.args = {k:v for k,v in job.args.items() if k != "svg_content"}
             if job.response is not None:
                 job.finished_at = _timestamp()
                 try:

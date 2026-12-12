@@ -1,7 +1,33 @@
 import { commonOutputSchema, createLightSchema, updateLightSchema } from "../bridge/schemas.js";
 import { textFromObject, writeAnnotations, type ToolDefinition } from "./common.js";
 
+import * as h10 from "../bridge/h10.js";
+
 export const lightTools: ToolDefinition[] = [
+  {
+    name: "blender_manage_lighting",
+    operation: "manage_lighting",
+    title: "Manage lighting",
+    description: "Get revision before writing. Manage light rigs, flags, linking and reversible ray visibility.",
+    inputSchema: h10.manage_lighting, outputSchema: commonOutputSchema, annotations: writeAnnotations,
+    readOnly: false, text: () => "Lighting operation processed."
+  },
+  {
+    name: "blender_manage_atmosphere",
+    operation: "manage_atmosphere",
+    title: "Manage atmosphere",
+    description: "Get revision before writing. Manage sky, environment images, haze and local volumes.",
+    inputSchema: h10.manage_atmosphere, outputSchema: commonOutputSchema, annotations: writeAnnotations,
+    readOnly: false, text: () => "Lighting operation processed."
+  },
+  {
+    name: "blender_configure_compositor",
+    operation: "configure_compositor",
+    title: "Configure compositor",
+    description: "Get revision before writing. Manage owned Glare effects independently for preview and render.",
+    inputSchema: h10.configure_compositor, outputSchema: commonOutputSchema, annotations: writeAnnotations,
+    readOnly: false, text: () => "Lighting operation processed."
+  },
   {
     name: "blender_create_light",
     title: "Create Blender Light",

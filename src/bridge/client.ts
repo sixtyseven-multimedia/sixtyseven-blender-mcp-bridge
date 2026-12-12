@@ -183,7 +183,7 @@ export class BlenderBridgeClient {
             "protocol_version" in payload.result && payload.result.protocol_version !== PROTOCOL_VERSION) {
           throw new BridgeError({
             code: "PROTOCOL_VERSION_MISMATCH",
-            message: "Restart with a server and add-on using protocol 1.3.0.",
+            message: "Restart with a server and add-on using protocol 1.4.0.",
             details: { expected: PROTOCOL_VERSION },
             requestId
           });

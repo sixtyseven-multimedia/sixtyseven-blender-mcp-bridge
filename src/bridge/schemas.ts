@@ -218,6 +218,28 @@ export const assignMaterialSchema = z
   })
   .strict();
 
+const lightExtras = {
+  temperature_k: boundedNumber(1000, 40000).optional(),
+  sun_angle_deg: boundedNumber(0, 180).optional(),
+  area_shape: z.enum(["SQUARE","RECTANGLE","DISK","ELLIPSE"]).optional(),
+  size_y: boundedNumber(0.001, 10000).optional(),
+  spread_deg: boundedNumber(0, 180).optional(),
+  soft_falloff: z.boolean().optional(),
+  show_cone: z.boolean().optional(),
+  cast_shadow: z.boolean().optional(),
+  cutoff_distance: boundedNumber(0, 1000000).optional(),
+  normalize: z.boolean().optional(),
+  exposure_ev: boundedNumber(-10, 10).optional(),
+  diffuse_factor: boundedNumber(0, 10).optional(),
+  specular_factor: boundedNumber(0, 10).optional(),
+  transmission_factor: boundedNumber(0, 10).optional(),
+  volume_factor: boundedNumber(0, 10).optional(),
+  cycles_max_bounces: z.number().int().min(0).max(1024).optional(),
+  cycles_mis: z.boolean().optional(),
+  cycles_portal: z.boolean().optional(),
+  cycles_caustics: z.boolean().optional()
+};
+
 export const createLightSchema = z
   .object({
     name: nameSchema,
@@ -229,6 +251,7 @@ export const createLightSchema = z
     size: boundedNumber(0.001, 10000).optional(),
     radius: boundedNumber(0.001, 10000).optional(),
     spot_size: boundedNumber(0.001, Math.PI).optional(),
+    ...lightExtras,
     spot_blend: boundedNumber(0, 1).optional()
   })
   .strict();
@@ -243,12 +266,20 @@ export const updateLightSchema = z
     size: boundedNumber(0.001, 10000).optional(),
     radius: boundedNumber(0.001, 10000).optional(),
     spot_size: boundedNumber(0.001, Math.PI).optional(),
+    ...lightExtras,
     spot_blend: boundedNumber(0, 1).optional()
   })
   .strict();
 
 export const cameraSchema = z
   .object({
+    dof_enabled: z.boolean().optional(),
+    dof_focus_object: z.string().max(63).optional(),
+    dof_focus_distance_m: boundedNumber(0.001, 1000000).optional(),
+    dof_fstop: boundedNumber(0.1, 128).optional(),
+    dof_blades: z.number().int().min(0).max(16).refine(n => n === 0 || n >= 3).optional(),
+    dof_rotation_deg: boundedNumber(-180, 180).optional(),
+    dof_ratio: boundedNumber(0.1, 10).optional(),
     camera_name: nameSchema,
     create_if_missing: z.boolean().default(true),
     set_active: z.boolean().default(true),
@@ -430,6 +461,13 @@ export const renderPreviewSchema = z
     quality: z.number().int().min(30).max(95).default(85),
     camera_name: objectNameSchema.optional(),
     transparent_background: z.boolean().default(false),
+    stats: z.boolean().optional(),
+    rois: z.array(z.strictObject({
+      x0: boundedNumber(0, 1), y0: boundedNumber(0, 1),
+      x1: boundedNumber(0, 1), y1: boundedNumber(0, 1),
+      sharpness: z.boolean().optional()
+    }).refine(r => r.x0 < r.x1 && r.y0 < r.y1)).max(8).optional(),
+    evaluate_modifiers: z.boolean().optional(),
     view_mode: z.enum(H8_FIELDS.PREVIEW_MODES).optional(),
     view: z.enum(H8_FIELDS.PREVIEW_VIEWS).optional(),
     focus_names: z.array(objectNameSchema).min(1).max(H8_FIELDS.MAX_FOCUS_NAMES).optional(),
@@ -444,7 +482,7 @@ export const renderPreviewSchema = z
   })
   .strict()
   .superRefine((value, context) => {
-    const sceneCamera = (value.view_mode ?? "scene") === "scene";
+    const sceneCamera = ["scene", "lighting"].includes(value.view_mode ?? "scene");
     const material = value.view_mode === "material";
     const materialFields = [value.material_names, value.geometry, value.lighting, value.background,
       value.exposure_ev, value.engine, value.uv_test, value.layout];

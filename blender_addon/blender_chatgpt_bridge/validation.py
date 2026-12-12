@@ -70,7 +70,7 @@ OPERATION_NAMES = {
     "remove_modifier",
     "delete_objects",
     "render_preview",
-    "configure_render",
+    "manage_lighting", "manage_atmosphere", "configure_compositor", "configure_render",
     "save_copy",
 }
 
@@ -108,14 +108,17 @@ def validate_request_envelope(payload: Any) -> tuple[str, str, dict[str, Any]]:
         raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Protocol major version is not supported.", status=400)
     operation = payload.get("operation")
     if operation == "get_status" and protocol_version is not None and protocol_version != PROTOCOL_VERSION:
-        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.3.0.",
+        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.4.0.",
                           status=400, details={"expected": PROTOCOL_VERSION})
     if operation not in OPERATION_NAMES:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
     args = payload.get("args", {})
     if not isinstance(args, dict):
         raise BridgeError("INVALID_REQUEST", "args must be an object.", status=400)
-    if operation == "material_library":
+    if operation == "import_svg":
+        for key, value in args.items():
+            reject_bad_scalars(value, 524288 if key == "svg_content" else 4096)
+    elif operation == "material_library":
         document_limits = {"definition": 262144, "params": 16384}
         for key, value in args.items():
             reject_bad_scalars(value, document_limits.get(key, 4096) if isinstance(value, str) else 4096)
@@ -149,6 +152,9 @@ def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, A
         return validate_material_library(args)
     if operation == "analyze_material":
         return _material_analysis(args)
+    if operation in {"manage_lighting", "manage_atmosphere", "configure_compositor"}:
+        from .h10_validation import validate
+        return validate(operation, args)
     if operation == "configure_render":
         from .render_configuration_validation import validate_render_configuration
         return validate_render_configuration(args)
@@ -474,8 +480,35 @@ def _assign_material(args: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+LIGHT_EXTRAS = {"temperature_k":[1000,40000],"sun_angle_deg":[0,180],"area_shape":["SQUARE","RECTANGLE","DISK","ELLIPSE"],"size_y":[0.001,10000],"spread_deg":[0,180],"soft_falloff":True,"show_cone":True,"cast_shadow":True,"cutoff_distance":[0,1000000],"normalize":True,"exposure_ev":[-10,10],"diffuse_factor":[0,10],"specular_factor":[0,10],"transmission_factor":[0,10],"volume_factor":[0,10],"cycles_max_bounces":[0,1024,1],"cycles_mis":True,"cycles_portal":True,"cycles_caustics":True}
+DOF_EXTRAS = {"dof_enabled":True,"dof_focus_object":"name","dof_focus_distance_m":[0.001,1000000],"dof_fstop":[0.1,128],"dof_blades":[0,16,1],"dof_rotation_deg":[-180,180],"dof_ratio":[0.1,10]}
+
+
+def _extras(args, specs):
+    result = {}
+    for key, spec in specs.items():
+        if key not in args:
+            continue
+        value = args[key]
+        if spec is True:
+            result[key] = _bool(value)
+        elif spec == "name":
+            result[key] = _name(value, key) if value != "" else ""
+        elif isinstance(spec[0], str):
+            if not isinstance(value, str):
+                raise BridgeError("VALIDATION_ERROR", f"{key} must be a string.")
+            result[key] = _enum(value, key, set(spec))
+        elif len(spec) == 3:
+            result[key] = _int(value, key, *spec[:2])
+        else:
+            result[key] = _number(value, key, *spec)
+    if result.get("dof_blades") in (1, 2):
+        raise BridgeError("VALIDATION_ERROR", "Use 0 or 3–16 blades.")
+    return result
+
+
 def _create_light(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"name", "light_type", "location", "rotation_euler", "energy", "color", "size", "radius", "spot_size", "spot_blend"})
+    _allowed(args, {"name", "light_type", "location", "rotation_euler", "energy", "color", "size", "radius", "spot_size", "spot_blend"} | set(LIGHT_EXTRAS))
     result = {"name": _name(args.get("name")), "light_type": _enum(args.get("light_type"), "light_type", LIGHT_TYPES), "location": _vec3(args.get("location"), "location", [0, 0, 0]), "rotation_euler": _vec3(args.get("rotation_euler"), "rotation_euler", [0, 0, 0]), "energy": _number(args.get("energy"), "energy", 0, 1_000_000, 10), "color": _color(args.get("color"), "color", 3, [1, 1, 1])}
     for field in ("size", "radius"):
         if field in args:
@@ -483,11 +516,12 @@ def _create_light(args: dict[str, Any]) -> dict[str, Any]:
     for field in ("spot_size", "spot_blend"):
         if field in args:
             result[field] = _number(args[field], field, 0 if field == "spot_blend" else 0.001, 1 if field == "spot_blend" else math.pi)
+    result.update(_extras(args, LIGHT_EXTRAS))
     return result
 
 
 def _update_light(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"name", "location", "rotation_euler", "energy", "color", "size", "radius", "spot_size", "spot_blend"})
+    _allowed(args, {"name", "location", "rotation_euler", "energy", "color", "size", "radius", "spot_size", "spot_blend"} | set(LIGHT_EXTRAS))
     result: dict[str, Any] = {"name": _name(args.get("name"))}
     for field in ("location", "rotation_euler"):
         if field in args:
@@ -503,11 +537,12 @@ def _update_light(args: dict[str, Any]) -> dict[str, Any]:
         result["spot_size"] = _number(args["spot_size"], "spot_size", 0.001, math.pi)
     if "spot_blend" in args:
         result["spot_blend"] = _number(args["spot_blend"], "spot_blend", 0, 1)
+    result.update(_extras(args, LIGHT_EXTRAS))
     return result
 
 
 def _camera(args: dict[str, Any]) -> dict[str, Any]:
-    _allowed(args, {"camera_name", "create_if_missing", "set_active", "location", "rotation_euler", "lens_mm", "sensor_width_mm", "clip_start", "clip_end", "camera_type", "ortho_scale"})
+    _allowed(args, {"camera_name", "create_if_missing", "set_active", "location", "rotation_euler", "lens_mm", "sensor_width_mm", "clip_start", "clip_end", "camera_type", "ortho_scale"} | set(DOF_EXTRAS))
     result: dict[str, Any] = {"camera_name": _name(args.get("camera_name"), "camera_name"), "create_if_missing": _bool(args.get("create_if_missing"), True), "set_active": _bool(args.get("set_active"), True)}
     if "camera_type" in args:
         result["camera_type"] = _enum(args["camera_type"], "camera_type", {"perspective", "orthographic"})
@@ -520,6 +555,7 @@ def _camera(args: dict[str, Any]) -> dict[str, Any]:
             result[field] = _number(args[field], field, minimum, maximum)
     if "clip_start" in result and "clip_end" in result and result["clip_start"] >= result["clip_end"]:
         raise BridgeError("VALIDATION_ERROR", "clip_start must be less than clip_end.", status=400)
+    result.update(_extras(args, DOF_EXTRAS))
     return result
 
 
@@ -614,7 +650,7 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     material_fields = {"material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"}
     _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name",
-                    "transparent_background", "view_mode", "view", "focus_names", "max_bytes"} | material_fields)
+                    "transparent_background", "view_mode", "view", "focus_names", "stats", "rois", "evaluate_modifiers", "max_bytes"} | material_fields)
     width = _int(args.get("width"), "width", 64, 2048, 512)
     height = _int(args.get("height"), "height", 64, 2048, 512)
     if width * height > 4_194_304:
@@ -627,10 +663,10 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     if "camera_name" in args:
         result["camera_name"] = _name(args["camera_name"], "camera_name")
     mode = _enum(args.get("view_mode", "scene"), "view_mode", set(H8_FIELDS["PREVIEW_MODES"]))
-    view = _enum(args.get("view", "camera" if mode == "scene" else "iso"), "view",
+    view = _enum(args.get("view", "camera" if mode in {"scene", "lighting"} else "iso"), "view",
                  set(H8_FIELDS["PREVIEW_VIEWS"]))
-    if mode == "scene" and (view != "camera" or "focus_names" in args) or (
-        mode != "scene" and (view == "camera" or "camera_name" in args)
+    if mode in {"scene", "lighting"} and (view != "camera" or "focus_names" in args) or (
+        mode not in {"scene", "lighting"} and (view == "camera" or "camera_name" in args)
     ):
         raise BridgeError("VALIDATION_ERROR", "Use a scene camera or a modeling view with optional focus objects.")
     if mode == "material":
@@ -659,6 +695,25 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
         result["view_mode"] = mode
     elif material_fields & args.keys():
         raise BridgeError("VALIDATION_ERROR", "Material fields require material view mode.", status=400)
+    if "stats" in args:
+        result["stats"] = _bool(args["stats"])
+    if "rois" in args:
+        regions = args["rois"]
+        if not isinstance(regions, list) or len(regions) > 8:
+            raise BridgeError("VALIDATION_ERROR", "Supply up to eight preview regions.")
+        for region in regions:
+            if not isinstance(region, dict):
+                raise BridgeError("VALIDATION_ERROR", "Expected a region object.")
+            _allowed(region, {"x0", "y0", "x1", "y1", "sharpness"})
+            for field in ("x0","y0","x1","y1"):
+                _number(region.get(field), field, 0, 1)
+            if region["x0"] >= region["x1"] or region["y0"] >= region["y1"]:
+                raise BridgeError("VALIDATION_ERROR","Empty preview region.")
+            if "sharpness" in region:
+                _bool(region["sharpness"])
+        result.update(stats=True, rois=regions)
+    if "evaluate_modifiers" in args:
+        result["evaluate_modifiers"] = _bool(args["evaluate_modifiers"])
     if mode != "material" and ("view_mode" in args or "view" in args):
         result.update(view_mode=mode, view=view)
     if "focus_names" in args:

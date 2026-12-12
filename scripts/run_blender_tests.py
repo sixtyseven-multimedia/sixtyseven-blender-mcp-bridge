@@ -80,6 +80,9 @@ def main() -> int:
         "blender_tests/h9_p13_test.py",
         "blender_tests/typography_test.py",
         "blender_tests/typography_guards_test.py",
+        "scripts/h10_smoke.py",
+        "scripts/h10_grid_test.py",
+        "scripts/h10_delta.py",
     )
 
     if options.suite == "typography":

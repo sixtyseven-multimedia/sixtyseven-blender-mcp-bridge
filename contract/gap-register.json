@@ -1,5 +1,7 @@
 {
   "gaps": [
+    {"vector":"import_svg/required/path","rule":"R-H10-SVG-SOURCE"},
+    {"vector":"import_svg/rule/both","rule":"R-H10-SVG-SOURCE"},
     {
       "vector": "edit_material_graph/rule/target",
       "rule": "R-T1-TARGET"
