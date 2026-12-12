@@ -86,6 +86,24 @@ test("separate components and merge", () => {
   sound(s.boxes([[0, 1, 0, 1, 0, 1], [2, 3, 0, 1, 0, 1]]), 2);
   sound(s.merge(s.extrude(square(0, 0, 1), 0, 1), s.extrude(square(3, 0, 1), 0, 1)), 2);
 });
+test("loft caps: concave or double wound sections are refused, star shaped ones are not", () => {
+  const at = (outline, z) => outline.map(([x, y]) => [x, y, z]);
+  const u = [[0, 0], [3, 0], [3, 3], [2, 3], [2, 1], [1, 1], [1, 3], [0, 3]];
+  const star = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * i / 5, r = i % 2 ? 0.4 : 1; return [r * Math.cos(a), r * Math.sin(a)]; });
+  const twice = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * 2 * i / 5, r = i < 5 ? 1 : 0.6; return [r * Math.cos(a), r * Math.sin(a)]; });
+  const other = Array.from({ length: 8 }, (_, i) => [Math.cos(Math.PI * i / 4), Math.sin(Math.PI * i / 4)]);
+  for (const size of [1, 0.001]) {
+    const scaled = o => o.map(([x, y]) => [x * size, y * size]);
+    for (const bad of [u, [...u].reverse()]) assert.throws(() => s.loft([at(scaled(bad), 0), at(scaled(bad), size)]), /first section cannot be capped/);
+    assert.throws(() => s.loft([at(scaled(other), 0), at(scaled(u), size)]), /last section cannot be capped/);
+    assert.throws(() => s.loft([at(scaled(twice), 0), at(scaled(twice), size)]), /more than once/);
+    for (const good of [star, [...star].reverse()]) assert.equal(s.selfIntersections(s.loft([at(scaled(good), 0), at(scaled(good), size)])).length, 0);
+    assert.ok(s.loft([at(scaled(u), 0), at(scaled(u), size)], { caps: false }).F.length);
+    // curved (non planar) sections stay allowed
+    const wavy = star.map(([x, y], i) => [x * size, y * size, (i % 2) * 0.1 * size]);
+    assert.ok(s.loft([wavy, wavy.map(([x, y, z]) => [x, y, z + size])]).F.length);
+  }
+});
 test("deterministic", () => {
   const make = () => s.sweep(s.smoothPath([[0, 0, 0], [0.2, 0.1, 0.3], [0, 0.2, 0.6]], 12), s.profiles.dome(0.02, 0.04));
   assert.deepEqual(make(), make());
