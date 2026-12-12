@@ -33,6 +33,7 @@ import numpy as np, base64
 pictures=[]
 for enabled in (False,True):
     result=run('render_preview',view_mode='solid',view='iso',focus_names=names,width=768,height=768,samples=1,evaluate_modifiers=enabled)
+    assert result['evaluation_mode'] == ('viewport' if enabled else 'base_mesh')
     assert result['modifier_count']==4*enabled
     assert state()==before
     with tempfile.TemporaryDirectory() as tmp:

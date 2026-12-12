@@ -36,6 +36,10 @@ def _sources(bpy, names, mode, evaluate=True, info=None):
     if any(obj.mode != "OBJECT" for obj in objects):
         raise BridgeError("VALIDATION_ERROR", "Use object mode for previews.")
     modified = [obj for obj in objects if obj.data.shape_keys or any(m.show_viewport for m in obj.modifiers)]
+    if info is not None:
+        info["evaluation_mode"] = "viewport" if evaluate else "base_mesh"
+        if modified and not evaluate:
+            info["warnings"] = ["MODIFIERS_SKIPPED"]
     if evaluate and modified:
         if info is not None:
             info.update(evaluated=[obj.name for obj in modified],

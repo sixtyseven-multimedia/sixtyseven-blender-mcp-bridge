@@ -7331,6 +7331,7 @@
               "local_fog_update",
               "local_fog_remove",
               "light_shafts",
+              "restore_light_shafts",
               "emissive_volume",
               "remove"
             ]
@@ -7508,6 +7509,11 @@
             "type": "number",
             "minimum": 1000,
             "maximum": 40000
+          },
+          "restore_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 63
           }
         },
         "required": [

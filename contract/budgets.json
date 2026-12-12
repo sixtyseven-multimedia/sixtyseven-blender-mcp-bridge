@@ -142,8 +142,16 @@
           "SVG path or segment limit exceeded."
         ],
         "peak_python_bytes": 195544
+      },
+      "rotated_20x20": {
+        "bytes": 24464,
+        "flat_seconds": 3.1044,
+        "extruded_seconds": 3.4482,
+        "peak_python_bytes": 1446367,
+        "source": "scripts/h10_grid_test.py"
       }
-    }
+    },
+    "max_path_chars": 32768
   },
   "timing": {
     "units": "seconds",

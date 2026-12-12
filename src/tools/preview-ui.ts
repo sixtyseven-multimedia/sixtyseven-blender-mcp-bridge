@@ -116,6 +116,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       const raw = z.object({
         mime_type: metadata.shape.mime_type, width: metadata.shape.width, height: metadata.shape.height,
         byte_size: metadata.shape.byte_size, render_duration_ms: metadata.shape.render_duration_ms,
+        evaluation_mode: z.enum(["base_mesh", "viewport"]).optional().catch(undefined),
         image_base64: z.string().min(4).max(UI_PREVIEW.maxBase64)
       }).safeParse(bridge.result);
       if (!raw.success) return previewFailure("RENDER_FAILED", id);
@@ -130,7 +131,8 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
         return previewFailure("RENDER_FAILED", id);
       }
       return {
-        content: [{ type: "text", text: PREVIEW_SUCCESS }],
+        content: [{ type: "text", text: r.evaluation_mode === "base_mesh"
+          ? PREVIEW_SUCCESS + " Base meshes only. Modifiers were skipped." : PREVIEW_SUCCESS }],
         structuredContent: { ok: true, result: metadata.parse({
           mime_type: r.mime_type, width: r.width, height: r.height,
           byte_size: r.byte_size, render_duration_ms: r.render_duration_ms

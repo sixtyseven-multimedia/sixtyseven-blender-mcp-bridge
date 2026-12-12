@@ -1,6 +1,7 @@
 """Owned scene effects and isolated world and volume graphs."""
 import json
 import math
+from uuid import uuid4
 from .h10 import MARK, assign, group, members, new_object, own, owned, remove_group, require
 from .graph_edit_ops import fail
 from .images import managed_image
@@ -128,7 +129,11 @@ def local(scene,a,j):
     key=a.get("name","Fog")
     col=bpy.data.collections.get("H10/"+key)
     if a["action"]=="local_fog_remove":
-        return remove_group(j,col,key,"volume")
+        result = remove_group(j,col,key,"volume")
+        for fog in col.objects:
+            if "h10_shaft_token" in fog:
+                result.update(restore_shaft(scene, fog, j))
+        return result
     if a["action"]=="local_fog_update":
         obj=members(col,key,"volume")[0]
         if len(obj.data.materials)!=1 or not owned(obj.active_material,key,"volume"):
@@ -213,6 +218,8 @@ def world(scene,a,j):
     out=next((x for x in g.nodes if x.type=="OUTPUT_WORLD" and x.is_active_output),None)
     if not out:
         out=g.nodes.new("ShaderNodeOutputWorld")
+    if a["action"] in {"set_sky", "set_environment"} and out.inputs["Volume"].is_linked:
+        fail("HAZE_KILLS_SUN", "Remove the global volume or use local fog before adding distant light.")
     channel = "Volume" if a["action"]=="set_haze" else "Surface"
     for previous in list(g.nodes):
         if previous.get(MARK)==key and previous.get("h10_channel")==channel:
@@ -297,6 +304,23 @@ def world(scene,a,j):
     return {"world":w.name}
 
 
+SHAFT_KEYS = ("h10_shaft_token", "h10_emitter", "h10_initial", "h10_applied", "h10_light_data")
+
+
+def restore_shaft(scene, fog, journal):
+    light = fog.get("h10_emitter")
+    data = fog.get("h10_light_data")
+    if (light is None or data is None or scene.objects.get(light.name) != light or light.data != data
+            or not data.is_editable or data.users != 2):
+        fail("FOREIGN_TARGET", "Shaft emitter was removed, replaced or shared.")
+    if data.volume_factor != fog["h10_applied"]:
+        fail("REVISION_CONFLICT", "The emitter was edited after creating the shaft.")
+    assign(journal, data, "volume_factor", fog["h10_initial"])
+    for key in SHAFT_KEYS:
+        journal.cleanup_after_commit(key, lambda k=key: fog.__delitem__(k))
+    return {"restored": light.name, "volume_factor": data.volume_factor}
+
+
 def atmosphere(scene,a,j):
     from mathutils import Vector
     action=a["action"]
@@ -314,6 +338,12 @@ def atmosphere(scene,a,j):
         target=require(scene,a["target"],"MESH")
         result=local(scene,dict(a,name=a.get("name","Glow-"+target.name),shape="cylinder",
                                 location=list(target.matrix_world.translation),_rotation=list(target.matrix_world.to_euler()),size=[max(.001,x*.95) for x in target.dimensions]),j)
+    elif action=="restore_light_shafts":
+        matches = [o for o in scene.objects if o.get("h10_shaft_token") == a["restore_token"]
+                   and o.get(MARK) and o.get("h10_role") == "volume"]
+        if len(matches) != 1:
+            fail("FOREIGN_TARGET", "Missing or ambiguous shaft restore token.")
+        result = restore_shaft(scene, matches[0], j)
     elif action=="light_shafts":
         light=require(scene,a["light"],"LIGHT")
         if light.data.type not in {"SPOT","AREA"}:
@@ -333,8 +363,16 @@ def atmosphere(scene,a,j):
             result={"objects":[fog.name]}
         if light.data.users != 1:
             fail("FOREIGN_TARGET","Use an unshared emitter for shaft settings.")
-        result["previous"]={"volume_factor":light.data.volume_factor}
-        assign(j,light.data,"volume_factor",a.get("volume_factor",1))
+        fog = require(scene, result["objects"][0])
+        if "h10_shaft_token" in fog:
+            fail("REVISION_CONFLICT", "Restore the existing shaft before reusing its fog.")
+        original = light.data.volume_factor
+        token = uuid4().hex
+        result.update(previous={"volume_factor": original}, restore_token=token)
+        assign(j, light.data, "volume_factor", a.get("volume_factor", 1))
+        for prop, value in zip(SHAFT_KEYS, (token, light, original, light.data.volume_factor, light.data)):
+            fog[prop] = value
+            j.rollback_with(prop, lambda k=prop: fog.__delitem__(k))
     else:
         result=world(scene,a,j)
         if action=="set_sky":

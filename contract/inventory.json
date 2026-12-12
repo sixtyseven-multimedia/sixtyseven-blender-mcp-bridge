@@ -1816,7 +1816,8 @@
           "fog": "optional",
           "volume_factor": "optional",
           "target": "optional",
-          "temperature_k": "optional"
+          "temperature_k": "optional",
+          "restore_token": "optional"
         }
       }
     },

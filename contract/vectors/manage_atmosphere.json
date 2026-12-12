@@ -718,6 +718,43 @@
         "action": "get",
         "zz_unknown": 1
       }
+    },
+    {
+      "id": "manage_atmosphere/positive/restore_light_shafts",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "restore_light_shafts",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "restore_light_shafts",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_atmosphere/type/restore_token",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_atmosphere/positive/restore_light_shafts",
+      "changed": [
+        "restore_token"
+      ],
+      "expect": "reject",
+      "args": {
+        "action": "restore_light_shafts",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": 42
+      }
     }
   ]
 }

@@ -26,6 +26,7 @@ const options: Record<string, string> = {
   "local_fog_create": "name shape location size density anisotropy color falloff falloff_scale noise_scale noise_detail absorption",
   "local_fog_remove": "name",
   "emissive_volume": "target name color strength temperature_k density",
+  "restore_light_shafts": "restore_token",
   "light_shafts": "light fog name volume_factor density anisotropy size color",
   "set_bloom": "name type threshold smoothness strength size quality clamp_max enable_for_render enable_for_preview",
   "remove": "name",
@@ -38,7 +39,7 @@ const required: Record<string, string[]> = {
   restore_ray_visibility: ["restore_token"], rig_create: ["name", "rig", "targets"],
   rig_update: ["name"], rig_remove: ["name"], shaper_create: ["name", "kind"],
   shaper_remove: ["name"], set_environment: ["image"], local_fog_create: ["name"],
-  local_fog_remove: ["name"], local_fog_update: ["name"], light_shafts: ["light"], emissive_volume: ["target"]
+  local_fog_remove: ["name"], local_fog_update: ["name"], light_shafts: ["light"], restore_light_shafts: ["restore_token"], emissive_volume: ["target"]
 };
 
 function valid(v: Record<string, unknown> & { action: string }) {
@@ -90,7 +91,7 @@ export const manage_lighting = z.strictObject({
 
 export const manage_atmosphere = z.strictObject({
   ...common,
-  action: z.enum(["get","set_sky","set_environment","set_haze","local_fog_create","local_fog_update","local_fog_remove","light_shafts","emissive_volume","remove"]),
+  action: z.enum(["get","set_sky","set_environment","set_haze","local_fog_create","local_fog_update","local_fog_remove","light_shafts","restore_light_shafts","emissive_volume","remove"]),
   name: name.optional(),
   replace_foreign: z.boolean().optional(),
   sun_elevation_deg: boundedNumber(-10, 90).optional(),
@@ -120,6 +121,7 @@ export const manage_atmosphere = z.strictObject({
   noise_detail: boundedNumber(0, 15).optional(),
   light: name.optional(),
   fog: name.optional(),
+  restore_token: name.optional(),
   volume_factor: boundedNumber(0, 10).optional(),
   target: name.optional(),
   temperature_k: boundedNumber(1000, 40000).optional()

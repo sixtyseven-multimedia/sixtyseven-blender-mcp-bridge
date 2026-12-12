@@ -253,6 +253,9 @@ describe("preview UI contract over real STDIO", () => {
       expect((reply._meta as Record<string, { base64: string }>)["blenderBridge/image"]?.base64).toBe(value.image_base64);
     }
     const good = imageResult(jpeg, "image/jpeg");
+    result = { ...good, evaluation_mode: "base_mesh" };
+    child.call(++id, "blender_show_preview");
+    expect(JSON.stringify((await child.reply(id)).result?.content)).toContain("Base meshes only");
     for (const value of [imageResult(png), { ...good, image_base64: "%%%=" },
       { ...good, byte_size: jpeg.length + 1 }, { ...imageResult(png), mime_type: "image/jpeg" },
       { ...good, image_base64: "QUJD" }, { ...good, width: 2049 },

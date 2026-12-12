@@ -159,10 +159,13 @@ def visibility(scene,a,j):
         key = "h10_ray_" + a["restore_token"]
         if key not in scene:
             fail("FOREIGN_TARGET", "Unknown visibility restore token.")
-        previous = json.loads(scene[key])
-        for row in previous:
-            obj = require(scene,row["name"])
-            if obj.session_uid != row["uid"] or not obj.is_editable:
+        record = scene[key]
+        legacy = isinstance(record, str)
+        previous = json.loads(record if legacy else record["values"])
+        for index, row in enumerate(previous):
+            obj = require(scene, row["name"]) if legacy else record.get(str(index))
+            if (obj is None or not obj.is_editable or scene.objects.get(obj.name) != obj
+                    or (legacy and obj.session_uid != row["uid"])):
                 fail("FOREIGN_TARGET", "Restore target has changed.")
             for k, v in row["values"].items():
                 assign(j,obj,RAYS[k],v)
@@ -181,7 +184,10 @@ def visibility(scene,a,j):
             assign(j,o,RAYS[k],a[k])
     token = uuid4().hex
     key = "h10_ray_" + token
-    scene[key] = json.dumps(previous)
+    # Blender remaps ID references on file load and clears them on deletion.
+    # A same-name replacement must never receive the original object's flags.
+    scene[key] = {"values": json.dumps(previous),
+                  **{str(i): scene.objects[row["name"]] for i, row in enumerate(previous)}}
     j.rollback_with(key,lambda: scene.__delitem__(key))
     return dict(previous=previous,restore_token=token)
 
