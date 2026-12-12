@@ -34,5 +34,11 @@
     "blender_render_preview": "material",
     "blender_show_preview": "material"
   },
-  "previewExtensionBytes": 3000
+  "previewExtensionBytes": 3000,
+  "modelingPreviewException": {
+    "reason": "H9.1 B4 (2026-12-12): modeling fields are excluded only from the material preview limit. All bytes count toward the extension and catalog limits.",
+    "inputProperties": ["matcap", "cavity", "views", "azimuth_deg", "elevation_deg", "section", "frame_names"],
+    "viewValues": ["custom"],
+    "resultProperties": ["cells", "section_uncapped"]
+  }
 }

@@ -55,7 +55,7 @@ export const skillTools: readonly LocalTool[] = [
       const result = registry.files.get(name)?.get(path);
       if (!result) return error("SKILL_FILE_NOT_FOUND");
       if (expected !== undefined && expected !== result.package_sha256) return error("SKILL_VERSION_MISMATCH");
-      logger?.info("skill_get", { outcome: "ok", name: result.name, version: result.version,
+      logger?.info("skill_get", { outcome: "ok", path, name: result.name, version: result.version,
         package_sha256: result.package_sha256, status: "ready" });
       return Promise.resolve({ structuredContent: { ok: true, result, warnings: [] }, content: [{ type: "text", text: result.content }] });
     }

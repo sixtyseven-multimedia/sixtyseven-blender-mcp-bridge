@@ -649,7 +649,8 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     material_fields = {"material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"}
-    _allowed(args, {"width", "height", "samples", "format", "quality", "camera_name",
+    modeling = {"matcap", "cavity", "section", "frame_names", "views", "azimuth_deg", "elevation_deg"}
+    _allowed(args, modeling | {"width", "height", "samples", "format", "quality", "camera_name",
                     "transparent_background", "view_mode", "view", "focus_names", "stats", "rois", "evaluate_modifiers", "max_bytes"} | material_fields)
     width = _int(args.get("width"), "width", 64, 2048, 512)
     height = _int(args.get("height"), "height", 64, 2048, 512)
@@ -664,7 +665,40 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
         result["camera_name"] = _name(args["camera_name"], "camera_name")
     mode = _enum(args.get("view_mode", "scene"), "view_mode", set(H8_FIELDS["PREVIEW_MODES"]))
     view = _enum(args.get("view", "camera" if mode in {"scene", "lighting"} else "iso"), "view",
-                 set(H8_FIELDS["PREVIEW_VIEWS"]))
+                 set(H8_FIELDS["PREVIEW_VIEWS"]) | {"custom"})
+    if modeling.intersection(args):
+        if mode in {"scene", "lighting", "material"}:
+            raise BridgeError("VALIDATION_ERROR", "These fields require a modeling preview.")
+        if "matcap" in args:
+            if mode != "matcap":
+                raise BridgeError("VALIDATION_ERROR", "Select matcap mode.")
+            result["matcap"] = _enum(args["matcap"], "matcap", {"clay", "stripes_h", "stripes_v", "normals"})
+        if "cavity" in args:
+            result["cavity"] = _bool(args["cavity"])
+        if "frame_names" in args:
+            names = args["frame_names"]
+            if "focus_names" in args or not isinstance(names, list) or not 1 <= len(names) <= 32:
+                raise BridgeError("VALIDATION_ERROR", "Use frame or focus names.")
+            result["frame_names"] = [_name(n, "frame_names") for n in names]
+            if len(set(names)) != len(names):
+                raise BridgeError("VALIDATION_ERROR", "Frame names must be distinct.")
+        if "section" in args:
+            section = args["section"]
+            if not isinstance(section, dict) or set(section) != {"axis","offset","keep"}:
+                raise BridgeError("VALIDATION_ERROR", "Supply section axis, offset and keep.")
+            result["section"] = dict(axis=_enum(section["axis"], "axis", set("xyz")),
+                                     keep=_enum(section["keep"], "keep", {"positive","negative"}),
+                                     offset=_number(section["offset"], "offset", -1e6, 1e6))
+        if "views" in args:
+            views = args["views"]
+            if "view" in args or not isinstance(views,list) or not 2 <= len(views) <= 4:
+                raise BridgeError("VALIDATION_ERROR", "Use two to four views instead of view.")
+            result["views"] = [_enum(v, "views", (set(H8_FIELDS["PREVIEW_VIEWS"])-{"camera"}) | {"custom"}) for v in views]
+    if "custom" in result.get("views", [view]):
+        result["azimuth_deg"] = _number(args.get("azimuth_deg"), "azimuth_deg", -180, 180)
+        result["elevation_deg"] = _number(args.get("elevation_deg"), "elevation_deg", -89, 89)
+    elif {"azimuth_deg","elevation_deg"}.intersection(args):
+        raise BridgeError("VALIDATION_ERROR", "Angles require a custom view.")
     if mode in {"scene", "lighting"} and (view != "camera" or "focus_names" in args) or (
         mode not in {"scene", "lighting"} and (view == "camera" or "camera_name" in args)
     ):
@@ -715,7 +749,9 @@ def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     if "evaluate_modifiers" in args:
         result["evaluate_modifiers"] = _bool(args["evaluate_modifiers"])
     if mode != "material" and ("view_mode" in args or "view" in args):
-        result.update(view_mode=mode, view=view)
+        result.update(view_mode=mode)
+        if "views" not in args:
+            result["view"] = view
     if "focus_names" in args:
         names = args["focus_names"]
         if not isinstance(names, list) or not 1 <= len(names) <= H8_FIELDS["MAX_FOCUS_NAMES"]:

@@ -117,7 +117,7 @@ export const LOG_ALLOWLIST: Record<string, Record<string, Check>> = {
     outcome: oneOf(OUTCOMES),
     error_code: oneOf(ERROR_CODES)
   },
-  skill_get: skillFields,
+  skill_get: { ...skillFields, path: matches(/^(?:SKILL\.md|references\/[a-z0-9_-]{1,64}\.md)$/) },
   skill_list: skillFields,
   skill_catalog: skillFields,
   skill_unlisted: skillFields,

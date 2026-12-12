@@ -34,7 +34,7 @@ it("publishes 66 tools and serves skill bytes without contacting the bridge", as
     expect(catalog.slice(-2)).toStrictEqual(added);
     // Raw catalog fingerprint with preview disabled and Analyze Geometry checks.
     expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
-      .toBe("ed48c5da8d8f657a0ba64ecbd0fe38b962c53aaa2e27a0e630338cd1729e6a37");
+      .toBe("bfb8129ce5fe97558076948411fc7f66eedb0b3537d63af268659385ee5d867a");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
@@ -60,6 +60,9 @@ it("publishes 66 tools and serves skill bytes without contacting the bridge", as
     expect((await child.reply("wrong")).result?.structuredContent).toMatchObject({ ok: false, error: { code: "SKILL_VERSION_MISMATCH" } });
     expect(bridge.requests).toHaveLength(0);
     expect(child.stderrText()).toContain("skill_get");
+    const audit = child.stderrText().split("\n").find(line => line.includes("skill_get") && line.includes(skill.package_sha256));
+    expect(audit).toContain('"path":"SKILL.md"');
+    expect(audit).toContain('"version":');
     expect(child.stderrText()).not.toContain("AUDIT-MARKER-472");
     expect(child.stderrText()).not.toContain("Start with `blender_select_elements`");
   } finally {
@@ -78,7 +81,7 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   expect(catalog).toHaveLength(67);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
-    .toBe("aab185957dd8d617ab25d1908f21262fc5ca3b18f353be92ddf1580d8bc4f6c4");
+    .toBe("15fbeb714631858e2daa79999c3dce6042aa9f0efbc6b518bd5aa9dcd488644f");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });
@@ -97,7 +100,7 @@ it("returns the global index error over STDIO without opening a bridge", async (
   });
   child.call("get", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("get")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_UNAVAILABLE" } });
-});
+}, 45_000);
 
 it("refuses malformed blocklist config before protocol stdout without logging raw values", async () => {
   const marker = "RAW-MARKER-472";

@@ -62,20 +62,27 @@ def _sources(bpy, names, mode, evaluate=True, info=None):
 
 
 @contextmanager
-def modeling_scene(bpy, mode, view, names, samples, evaluate=True, info=None):
+def modeling_scene(bpy, mode, view, names, samples, evaluate=True, info=None, options=None):
     from mathutils import Vector
 
     sources = _sources(bpy, names, mode, evaluate, info)
-    corners = [obj.matrix_world @ Vector(corner) for obj in sources for corner in obj.bound_box]
+    options = options or {}
+    framed = set(options.get("frame_names", ()))
+    selected = [source for source in sources if not framed or source.name in framed]
+    if framed and len(selected) != len(framed):
+        raise BridgeError("VALIDATION_ERROR", "Frame objects must be visible meshes.")
+    corners = [obj.matrix_world @ Vector(corner) for obj in selected for corner in obj.bound_box]
+    matcap = {"clay": MATCAP, "stripes_h": "check_reflection_horizontal.exr",
+              "stripes_v": "check_reflection_vertical.exr", "normals": "check_normal+y.exr"}[options.get("matcap", "clay")]
     if not all(math.isfinite(value) and abs(value) <= 1_000_000 for corner in corners for value in corner):
         raise BridgeError("VALIDATION_ERROR", "Modeling view requires bounded finite coordinates.")
     lo = Vector(tuple(min(corner[i] for corner in corners) for i in range(3)))
     hi = Vector(tuple(max(corner[i] for corner in corners) for i in range(3)))
     center = (lo + hi) / 2
     diameter = max((hi - lo).length, 0.1)
-    if mode == "matcap" and not any(light.name == MATCAP and light.type == "MATCAP"
+    if mode == "matcap" and not any(light.name == matcap and light.type == "MATCAP"
                                      for light in bpy.context.preferences.studio_lights):
-        raise BridgeError("RENDER_FAILED", "The fixed preview Matcap is unavailable.", status=500)
+        raise BridgeError("RENDER_FAILED", f"Preview Matcap {matcap} is unavailable.", status=500)
 
     scene = bpy.data.scenes.new("Bridge Modeling Preview")
     owned = []
@@ -95,24 +102,28 @@ def modeling_scene(bpy, mode, view, names, samples, evaluate=True, info=None):
         shading.background_type = "WORLD"
         shading.light = "MATCAP" if mode == "matcap" else "STUDIO"
         shading.show_shadows = False
-        shading.show_cavity = False
+        shading.show_cavity = options.get("cavity", False)
         shading.show_object_outline = False
         if mode == "matcap":
-            shading.studio_light = MATCAP
+            shading.studio_light = matcap
 
         for source in sources:
             mesh = own(bpy.data.meshes, bpy.data.meshes.new_from_object(source) if source.is_evaluated else source.data.copy())
             mesh.name = "Bridge Preview Mesh"
             body = own(bpy.data.objects, bpy.data.objects.new("Bridge Preview Body", mesh))
             scene.collection.objects.link(body)
-            body.matrix_world = source.matrix_world.copy()
+            if "section" in options:
+                from .preview_section import cut
+                cut(mesh, source.matrix_world, options["section"], info, bpy, scene, own)
+            else:
+                body.matrix_world = source.matrix_world.copy()
             body.color = (0.38, 0.67, 0.92, 1)
             if mode in {"wireframe", "solid_wire"}:
                 wire = body
                 if mode == "solid_wire":
                     wire = own(bpy.data.objects, bpy.data.objects.new("Bridge Preview Wire", mesh))
                     scene.collection.objects.link(wire)
-                    wire.matrix_world = source.matrix_world.copy()
+                    wire.matrix_world = body.matrix_world.copy()
                     wire.color = (0.025, 0.035, 0.05, 1)
                 modifier = wire.modifiers.new("Bridge Preview Wire", "WIREFRAME")
                 modifier.thickness = max(min(diameter * 0.005, 0.1), 0.0001)
@@ -126,7 +137,13 @@ def modeling_scene(bpy, mode, view, names, samples, evaluate=True, info=None):
         data.clip_end = max(100.0, diameter * 8)
         camera = own(bpy.data.objects, bpy.data.objects.new("Bridge Preview Camera", data))
         scene.collection.objects.link(camera)
-        direction = Vector(DIRECTIONS[view]).normalized()
+        if view == "custom":
+            az, el = (math.radians(options[k]) for k in ("azimuth_deg", "elevation_deg"))
+            direction = Vector((math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)))
+        else:
+            direction = Vector(DIRECTIONS[view]).normalized()
+        if framed or view == "custom" or options.get("_sheet_cell"):
+            data.ortho_scale *= max(options["width"],options["height"]) / min(options["width"],options["height"])
         camera.location = center + direction * diameter * 2
         camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
         scene.camera = camera

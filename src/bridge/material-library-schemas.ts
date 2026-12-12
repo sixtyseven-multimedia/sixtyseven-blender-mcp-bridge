@@ -3,6 +3,7 @@ import { materialNameSchema } from "./schemas.js";
 
 const ids = ["operation_id", "expected_session_id"];
 const actions = {
+  from_texture_set: { required: ["set_key", "name", "real_size_m", "mapping"], optional: ["validate_only", "height", "object_name", ...ids] },
   list: { required: [], optional: ["offset", "limit"] },
   get: { required: ["definition_name"], optional: [] },
   validate: { required: [], optional: ["definition_name", "definition", "params"] },
@@ -13,6 +14,13 @@ const actions = {
 
 export const materialLibrary = z.strictObject({
   action: z.enum(Object.keys(actions) as Array<keyof typeof actions>),
+  set_key: z.string().min(1).max(512).optional(),
+  name: materialNameSchema.optional(),
+  real_size_m: z.array(z.number().min(0.0001).max(10000)).length(2).optional(),
+  mapping: z.enum(["box", "uv"]).optional(),
+  height: z.enum(["off", "bump"]).optional(),
+  validate_only: z.boolean().optional(),
+  object_name: materialNameSchema.optional(),
   definition_name: z.string().regex(/^[a-z][a-z0-9_]{0,47}$/).optional(),
   definition: z.string().min(2).max(262144).describe("Inline bridge-material/1 document as UTF-8 JSON text.").optional(),
   params: z.string().min(2).max(16384).describe("Parameter bindings as a UTF-8 JSON object.").optional(),
@@ -32,6 +40,9 @@ export const materialLibrary = z.strictObject({
   }
   for (const field of Object.keys(args)) {
     if (!allowed.has(field)) reject(field, "Field is unavailable for this library action.");
+  }
+  if (args.action === "from_texture_set" && args.validate_only === false && (!args.operation_id || !args.expected_session_id)) {
+    reject("operation_id", "Application requires operation_id and expected_session_id.");
   }
   if ((args.action === "validate" || args.action === "instantiate") && !!args.definition === !!args.definition_name) {
     reject("definition", "Specify either an inline definition or a definition key.");

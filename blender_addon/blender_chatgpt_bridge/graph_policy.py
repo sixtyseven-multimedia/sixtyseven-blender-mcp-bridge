@@ -65,7 +65,8 @@ def _valid_value(value, rule):
 def check_property(rule: dict, name: str, value) -> None:
     prop = rule["properties"].get(name)
     if prop is None:
-        raise BridgeError("NODE_PROPERTY_NOT_ALLOWED", "Node property is not enabled for authoring.", status=409,
+        hint = "Use socket 'Image' with image_name in values." if name.lower() == "image" else "Node property is not enabled for authoring."
+        raise BridgeError("NODE_PROPERTY_NOT_ALLOWED", hint, status=409,
                           details={"property": name})
     if not _valid_value(value, prop):
         raise BridgeError("VALIDATION_ERROR", "Node property value is invalid.", status=409,

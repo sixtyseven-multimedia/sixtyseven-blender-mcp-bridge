@@ -86,6 +86,9 @@ with tempfile.TemporaryDirectory() as work, tempfile.TemporaryDirectory() as out
     else:
         link.symlink_to(outside,target_is_directory=True)
     try:
+        scanned = dispatch("manage_images", {"action":"scan"}, context)
+        assert {"relative_path":"textures/escape","reason":"PATH_OUTSIDE_PROJECT_ROOT"} in scanned["skipped"]
+        assert not any(item["relative_path"].startswith("textures/escape/") for item in scanned["files"])
         dispatch("manage_images",{"action":"import_file","relative_path":"textures/escape/outside.png"},context)
     except BridgeError as error:
         assert error.code == "PATH_OUTSIDE_PROJECT_ROOT", (error.code,error.details)

@@ -40,6 +40,8 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
     scene = bpy.context.scene
     active_object = bpy.context.view_layer.objects.active
     active_camera = scene.camera
+    from pathlib import Path
+    root = Path(context.project_root) if context.project_root else None
     filepath = bpy.data.filepath
     from ..dispatcher import OPERATIONS
     return {
@@ -58,6 +60,8 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
         "object_count": len(bpy.data.objects),
         "active_object_name": active_object.name if active_object else None,
         "active_camera_name": active_camera.name if active_camera else None,
+        "project_root_name": root.name if root else None,
+        "textures_dir_exists": bool(root and (root / "textures").is_dir()),
         "project_root_configured": bool(context.project_root),
     }
 
