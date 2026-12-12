@@ -1,6 +1,11 @@
 # Tool Reference
 
-Every tool returns `structuredContent` with `ok`, `result` or `error`, and `warnings` when available. Every tool has `openWorldHint: false`.
+Tools with the common response envelope publish `{"type":"object"}` as their output schema.
+Read `structuredContent.ok` first. Success returns `result` and may include `warnings`.
+A tool failure sets `isError` and returns `ok: false` with `error.code`, `error.message`
+and optional `error.details`. Use `request_id` when present to correlate bridge calls.
+MCP `content` carries the human-readable response and any native preview image.
+Every tool has `openWorldHint: false`.
 
 | Tool | Access | Parameters |
 | --- | --- | --- |
