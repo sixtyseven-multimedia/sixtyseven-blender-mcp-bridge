@@ -31,6 +31,43 @@ def prepare_factory(owner, bound):
             node.name = name
 
 
+def remap_nodes(ops, aliases):
+    return [{key: aliases.get(value, value) if key in NODE_FIELDS else value
+             for key, value in op.items()} for op in ops]
+
+
+def existing_defaults(bpy, owner, ops):
+    """Resolve reusable factory declarations before replaying a portable material graph."""
+    nodes = owner.node_tree.nodes
+    aliases = {}
+    removed = {op["node"] for op in ops if op["op"] == "remove_node"}
+    redundant = set()
+    for op in ops:
+        if (op["op"] != "add_node" or op.get("if_exists") != "reuse"
+                or not {"label", "mute", "location"} <= op.keys()):
+            continue
+        kind, name = op["type"], op["node"]
+        canonical = FACTORY.get(kind)
+        if not canonical:
+            continue
+        # Older exports removed the English default before declaring its translation.
+        if (canonical in removed and canonical not in nodes and name in nodes
+                and nodes[name].bl_idname == kind and name == bpy.app.translations.pgettext_data(canonical)):
+            redundant.add(canonical)
+        if canonical != name or name in nodes or name in removed:
+            continue
+        matches = [node for node in nodes if node.bl_idname == kind]
+        if not matches:
+            continue
+        if (len(matches) != 1 or matches[0].name != bpy.app.translations.pgettext_data(canonical)
+                or any(step.get(key) == matches[0].name for step in ops for key in NODE_FIELDS)):
+            invalid_definition("Portable factory node conflicts with an existing graph address.")
+        aliases[name] = matches[0].name
+    if redundant:
+        ops = [op for op in ops if op["op"] != "remove_node" or op["node"] not in redundant]
+    return remap_nodes(ops, aliases) if aliases else ops
+
+
 def library_ops(owner, bound):
     ops = bound["ops"]
     if not ops:
@@ -122,7 +159,7 @@ def apply_definition(bpy, owner, bound, expected):
     try:
         temporary = LibraryGraph(bpy, dry, owner.node_tree.name, bound["settings"], original=owner.node_tree)
         temporary.logical_material_name = owner.name
-        ops = library_ops(dry, bound)
+        ops = existing_defaults(bpy, dry, library_ops(dry, bound))
         temporary.patch({"ops": ops}, expected)
         return live.patch({"ops": ops}, expected)
     finally:
@@ -256,18 +293,14 @@ def export(bpy, material_name, definition_name=None):
             ops.append({"op": "link", "replace": True, **{key: value for key, value in link.items() if key != "mute"}})
         else:
             unsupported.append({"node": link["to_node"], "reason": "muted_or_foreign_link"})
-    # Native non-ASCII defaults cannot be encoded by the portable graph grammar.
-    # Map only exact translated defaults in the export, never mutate the source.
+    # Use portable addresses for translated defaults, including ASCII translations.
     aliases = {}
     for name, record in objects.items():
         canonical = FACTORY.get(record["type"])
-        if (canonical and not name.isascii() and canonical not in owner.node_tree.nodes
+        if (canonical and canonical not in owner.node_tree.nodes
                 and name == bpy.app.translations.pgettext_data(canonical)):
             aliases[name] = canonical
-    for op in ops:
-        for field in NODE_FIELDS:
-            if op.get(field) in aliases:
-                op[field] = aliases[op[field]]
+    ops = remap_nodes(ops, aliases)
     for kind, name in FACTORY.items():
         if name not in aliases.values() and (name not in objects or objects[name]["type"] != kind):
             # Factory material contains these nodes; remove them if absent in the source.

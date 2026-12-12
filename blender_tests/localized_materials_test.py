@@ -10,6 +10,7 @@ assert bpy.app.background and not bpy.data.filepath
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blender_addon"))
 from blender_chatgpt_bridge.dispatcher import BridgeContext, dispatch
 from blender_chatgpt_bridge.operations.preview_stats import neutral
+from blender_chatgpt_bridge.protocol import BridgeError
 
 
 def call(op, action, **args):
@@ -20,6 +21,20 @@ def call(op, action, **args):
 
 def library(action, **args):
     return call("material_library", action, **args)
+
+
+def check_existing(target, payload):
+    tree = target.node_tree
+    before = {node.name: node.as_pointer() for node in tree.nodes}
+    shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shader.inputs["Roughness"].default_value = 0.875
+    revision = library("export", material_name=target.name)["graph_revision"]
+    library("instantiate", definition=payload, material_name=target.name,
+            if_exists="update", expected_revision=revision)
+    assert {node.name: node.as_pointer() for node in tree.nodes} == before, list(tree.nodes.keys())
+    assert len(tree.nodes) == 2 and len(tree.links) == 1
+    assert tree.links[0].from_node == shader and tree.links[0].to_node.is_active_output
+    assert shader.inputs["Roughness"].default_value == 0.375
 
 
 def check_language(lang):
@@ -37,9 +52,34 @@ def check_language(lang):
         assert output.name != "Material Output"
     if lang in {"fr_FR", "es", "ja_JP"}:
         assert shader.name != "Principled BSDF"
+    shader.inputs["Roughness"].default_value = 0.375
     native = library("export", material_name=source.name)
     assert not native["unsupported"], native["unsupported"]
-    revision = native["graph_revision"]
+    payload = json.dumps(native["definition"])
+    check_existing(source, payload)
+    if lang == "de_DE":
+        legacy = json.loads(payload.replace('"Material Output"', '"Material-Ausgabe"'))
+        legacy["graph"]["ops"].insert(0, {"op": "remove_node", "node": "Material Output"})
+        check_existing(source, json.dumps(legacy))
+    if lang == "fr_FR":
+        extra = nodes.new("ShaderNodeBsdfPrincipled")
+        before = library("export", material_name=source.name)["graph_revision"]
+        try:
+            library("instantiate", definition=payload, material_name=source.name,
+                    if_exists="update", expected_revision=before)
+        except BridgeError as error:
+            assert error.code == "DEFINITION_INVALID", error
+        else:
+            raise AssertionError("Ambiguous target was accepted")
+        assert library("export", material_name=source.name)["graph_revision"] == before
+        nodes.remove(extra)
+    for locale in languages:
+        prefs.language = locale
+        other = bpy.data.materials.new("Other")
+        check_existing(other, payload)
+        bpy.data.materials.remove(other)
+    prefs.language = lang
+    revision = library("export", material_name=source.name)["graph_revision"]
     library("instantiate", definition=json.dumps(native["definition"]), material_name="Copy " + lang)
     copy = bpy.data.materials["Copy " + lang]
     assert sorted(n.type for n in copy.node_tree.nodes) == ["BSDF_PRINCIPLED", "OUTPUT_MATERIAL"]
@@ -109,7 +149,8 @@ def check_language(lang):
 context = BridgeContext()
 session = str(uuid4())
 prefs = bpy.context.preferences.view
-for lang in ("en_US", "de_DE", "fr_FR", "es", "ja_JP"):
+languages = ("en_US", "de_DE", "fr_FR", "es", "ja_JP")
+for lang in languages:
     payload, revision = check_language(lang)
     bpy.data.materials.remove(bpy.data.materials[lang])
     prefs.language = "de_DE" if lang == "en_US" else "en_US"

@@ -14,7 +14,8 @@ portable Namen, sofern die Definition keinen lokalen Standardnamen vorgibt.
 Bestehende Knoten werden nicht umbenannt. Beim Export werden nicht in ASCII
 darstellbare Standardnamen in der Definition auf portable Namen abgebildet,
 wenn Typ und aktuelle Übersetzung übereinstimmen und der Name frei ist.
-Die Quellrevision bleibt auf den Originalgraphen bezogen. Fremdsprachige
+Auch übersetzte ASCII-Standardnamen wie Material-Ausgabe erhalten im
+Export portable Adressen. Die Quellrevision bleibt auf den Originalgraphen bezogen. Fremdsprachige
 Namen außerhalb der aktiven Übersetzung, Namenskollisionen und freie
 Unicode-Namen bleiben den bisherigen Grenzen des Graphformats unterworfen.
 Die Validierungsregeln des Protokolls bleiben unverändert.
@@ -38,3 +39,19 @@ Die Validierungsregeln des Protokolls bleiben unverändert.
 Der gemeinsame Rollout enthält auch #633. set_world lehnt indirekte,
 stummgeschaltete und fehlende Hintergründe sowie verknüpfte angeforderte
 Eingänge ab, bevor es Werte ändert. Das gilt auch für Reroute und Mix.
+
+## Nachprüfung #640
+
+Auf 46f9d21 erzeugte das Update eines nativen deutschen Zielmaterials
+aus einem englischen Export einen zweiten Ausgang. Beim Aktualisieren werden
+wiederverwendbare Standarddeklarationen aus dem Export auf die eindeutigen
+typgleichen Standardknoten der aktiven Sprache abgebildet. Bei unklarer
+Zuordnung wird die Änderung vor dem Schreiben abgelehnt. Alte deutsche
+Exporte mit Entfernung des nicht vorhandenen englischen Ausgangs werden
+bei vorhandenem deutschem Ausgang berücksichtigt.
+
+Der Regressionstest prüft Updates auf fünf Quellmaterialien und alle 25
+Sprachpaare mit einem zweiten vorhandenen Ziel. Namen, Knotenidentitäten,
+Anzahl, Verbindung und geänderte Rauheit werden geprüft. Hinzu kommen ein
+älterer deutscher Export sowie ein mehrdeutiger französischer Graph, dessen
+Revision nach der Ablehnung unverändert bleiben muss.
