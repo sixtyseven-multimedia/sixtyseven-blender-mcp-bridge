@@ -340,7 +340,22 @@ function sweep(path3, profile, { closed = false, stations, up, miter = false, al
 }
 const tube = (path, r, opts) => sweep(path, profiles.circle(r), opts);
 
-/** connect equally long 3D cross sections; caps only for planar convex or star-shaped sections */
+// An end cap is a fan around the section's centre. That only works if the centre sees every edge,
+// going once around, when viewed along the section's own normal.
+function checkCap(section, centre, which) {
+  const spokes = section.map(p => sub(p, centre)), next = i => spokes[(i + 1) % spokes.length];
+  const turns = spokes.map((a, i) => cross(a, next(i)));
+  const n = unit(turns.reduce(add)), size = Math.max(...spokes.map(norm));
+  let around = 0;
+  for (let i = 0; i < spokes.length; i++) {
+    const sin = dot(turns[i], n);
+    if (!(sin > size * size * 1e-12)) fail(`loft: the ${which} section cannot be capped, its centre does not see every edge (concave outline). Use extrude for flat outlines, or caps: false.`);
+    around += Math.atan2(sin, dot(spokes[i], next(i)) - dot(spokes[i], n) * dot(next(i), n));
+  }
+  if (Math.abs(around - 2 * PI) > 1e-6) fail(`loft: the ${which} section winds around its centre more than once, it cannot be capped`);
+}
+
+/** connect equally long 3D cross sections; caps need sections that are convex or star-shaped around their centre */
 function loft(sections, { caps = true } = {}) {
   if (!Array.isArray(sections) || sections.length < 2) fail("loft: need at least 2 sections");
   const M = sections[0].length;
@@ -349,7 +364,8 @@ function loft(sections, { caps = true } = {}) {
   for (let i = 0; i + 1 < sections.length; i++) for (let j = 0; j < M; j++) F.push([i * M + j, i * M + (j + 1) % M, (i + 1) * M + (j + 1) % M, (i + 1) * M + j]);
   if (!caps) return assertMesh({ V, F });
   for (const [s, base, flip] of [[sections[0], 0, true], [sections[sections.length - 1], (sections.length - 1) * M, false]]) {
-    const c = V.length; V.push(mul(s.reduce(add), 1 / M));
+    const c = V.length, centre = mul(s.reduce(add), 1 / M); V.push(centre);
+    checkCap(s, centre, flip ? "first" : "last");
     for (let j = 0; j < M; j++) { const f = [c, base + j, base + (j + 1) % M]; F.push(flip ? f.reverse() : f); }
   }
   return closedMesh(V, F);

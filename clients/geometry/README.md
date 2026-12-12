@@ -25,3 +25,5 @@ const mesh = shapes.tube(shapes.smoothPath([[0, 0, 0], [0.2, 0, 0.2], [0.4, 0, 0
 `extrude` (outlines with holes), `sweep` and `tube` (profiles along paths), `loft`, `lathe` (with flutes), `boxes`, `mirror`, `merge`, `smoothPath`, `arc`, `circle`, `spiral`, `fanOutline`, `mirrorHalf`, `onFront`, `profiles`, `diagnose`, `selfIntersections`, `assertMesh`.
 
 Coordinates: x right, y away from the viewer, z up. Front outlines are (x, z).
+
+`loft` closes its ends with a fan around the section centre. Sections must be convex or star-shaped around that centre, otherwise it throws `GeometryError`. For concave flat outlines use `extrude`; for concave curved ones pass `{ caps: false }` and close them yourself.
