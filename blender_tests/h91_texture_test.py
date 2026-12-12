@@ -50,10 +50,16 @@ reject("AMBIGUOUS_TEXTURE_SET","material_library",**args)
 cube=bpy.data.objects["Cube"]
 while cube.data.uv_layers:
     cube.data.uv_layers.remove(cube.data.uv_layers[0])
+call("manage_images", action="import_file", relative_path="textures/test_rough.png")
 before=counts()
 plan=call("material_library",**args)
 assert counts()==before
 assert {"UV_MISSING","NORMAL_DIRECTX","NORMAL_CONVENTION_UNKNOWN","HEIGHT_DISABLED","PACKED_UNUSED"} <= set(plan["warnings"])
+rough = next(i["image_name"] for i in plan["imports"] if i["target"]=="Roughness")
+assert rough != "test_rough.png"
+occupied = bpy.data.images.new(rough, width=1, height=1)
+reject("TARGET_ALREADY_EXISTS", "material_library", **args)
+bpy.data.images.remove(occupied)
 apply=dict(args,validate_only=False,**ids())
 from unittest.mock import patch
 with patch("blender_chatgpt_bridge.operations.material_library.apply_definition",
@@ -62,6 +68,16 @@ with patch("blender_chatgpt_bridge.operations.material_library.apply_definition"
 assert counts()==before
 result=call("material_library",**apply)
 assert result["imports"]==plan["imports"]
+assert bpy.data.images[rough].colorspace_settings.name=="Non-Color"
+assert bpy.data.images["test_rough.png"].colorspace_settings.name=="sRGB"
+reject("TARGET_ALREADY_EXISTS","material_library",**args)
+names = {rough}
+for version in (2,3):
+    (folder/"test_rough.png").write_bytes(payload+bytes([version]))
+    changed = call("material_library",**dict(apply,name=f"Wood{version}",**ids()))
+    names.add(next(i["image_name"] for i in changed["imports"] if i["target"]=="Roughness"))
+assert len(names)==3
+(folder/"test_rough.png").write_bytes(payload)
 assert "UV_MISSING" in call("assign_material",object_name="Cube",material_name="Wood")["warnings"]
 import json
 doc=json.dumps(plan["definition"])
@@ -69,7 +85,8 @@ call("material_library",action="save",definition=doc,**ids())
 for mat in list(bpy.data.materials):
     if mat.name=="Wood": bpy.data.materials.remove(mat)
 for im in list(bpy.data.images):
-    if im.name.startswith("test_"): bpy.data.images.remove(im)
+    if im.name.startswith("test_") or im.name in names: bpy.data.images.remove(im)
+call("manage_images",action="import_file",relative_path="textures/test_diff.png",image_name="Alias")
 before=counts()
 (folder/"test_rough.png").write_bytes(payload+b"changed")
 reject("TEXTURE_CHANGED","material_library",action="instantiate",definition_name="wood",material_name="Replay",**ids())

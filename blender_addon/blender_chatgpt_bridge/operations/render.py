@@ -208,7 +208,9 @@ def _sheet(bpy, args, context):
     scene = None
     try:
         scene = bpy.data.scenes.new("Bridge sheet encoding")
-        scene.view_settings.view_transform = "Standard"
+        # PNG cells already contain display-encoded RGB. Preserve their bytes.
+        scene.view_settings.view_transform = "Raw"
+        scene.render.dither_intensity = 0
         jpeg = args["format"] == "jpeg"
         scene.render.image_settings.file_format = "JPEG" if jpeg else "PNG"
         with TemporaryDirectory(dir=context.temp_dir) as directory:

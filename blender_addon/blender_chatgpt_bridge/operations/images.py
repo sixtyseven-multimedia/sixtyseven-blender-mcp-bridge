@@ -67,7 +67,8 @@ def import_file(bpy, args, context, *, expected_hash=None):
     header = inspect_header(suffix, payload)
     role = args.get("role", "color")
     for image in bpy.data.images:
-        if image.get(MANAGED) and image.get(RELATIVE) == path and image.get(DIGEST) == digest:
+        # Definition replay needs a new, exact graph binding if its name is absent.
+        if expected_hash is None and image.get(MANAGED) and image.get(RELATIVE) == path and image.get(DIGEST) == digest:
             warnings = ["ROLE_CONFLICT"] if image.get(ROLE) != role else []
             return {**describe(image), "reused": True, "warnings": warnings}
     make_space(bpy)

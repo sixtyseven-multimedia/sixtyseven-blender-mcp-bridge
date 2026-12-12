@@ -36,12 +36,12 @@ export function checkCatalogBudget(tools, mode, includeWidget = true) {
       // All bytes, including these fields, still count toward the extension and catalog limits.
       const legacy = structuredClone(tools.find(tool => tool.name === name));
       const props = legacy.inputSchema.properties;
-      for (const field of ["matcap","cavity","views","azimuth_deg","elevation_deg","section","frame_names"]) delete props[field];
-      props.view.enum = props.view.enum.filter(v => v !== "custom");
+      const exception = policy.modelingPreviewException;
+      for (const field of exception.inputProperties) delete props[field];
+      props.view.enum = props.view.enum.filter(v => !exception.viewValues.includes(v));
       const result = legacy.outputSchema?.properties?.result?.properties;
       if (result) {
-        delete result.cells;
-        delete result.section_uncapped;
+        for (const field of exception.resultProperties) delete result[field];
       }
       materialPreviewBytes += Math.max(0, bytesOf(legacy) - policy.baseline.toolBytes[name]);
     }

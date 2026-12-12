@@ -192,15 +192,24 @@ def mesh_deform(args, _context):
         from .geometry_checks import _Budget, _Snapshot, _planarity
         budget = _Budget()
         budget.deadline = deadline
-        bad, metrics = _planarity(_Snapshot(data, np), {}, 1e-5, budget)
+        try:
+            budget.check_time()
+            bad, metrics = _planarity(_Snapshot(data, np), {}, 1e-5, budget)
+        except BridgeError as error:
+            if error.code != "BUDGET_EXCEEDED":
+                raise
+            return  # Advisory only. The transaction still runs mandatory geometry checks.
+        except np.linalg.LinAlgError:
+            return
         planarity.update(count=len(bad), tolerance=1e-5, space="object_local", **metrics)
 
     result, revision, changes = build_mesh_variant(bpy, source, args["expected_mesh_revision"], edit,
         mesh._check_geometry, new_name=args.get("new_name"), retire_source=args["retire_source"],
         expected_object_revision=args.get("expected_object_revision"))
     return {"name": result.name, "mesh_revision": revision, "object_revision": object_revision(result),
-            "changes": changes, "steps": changes_by_step, "planarity": planarity,
-            "warnings": ["NON_PLANAR_FACES"] if planarity["count"] else []}
+            "changes": changes, "steps": changes_by_step, **({"planarity": planarity} if planarity else {}),
+            "warnings": (["PLANARITY_SKIPPED"] if not planarity else
+                         ["NON_PLANAR_FACES"] if planarity["count"] else [])}
 
 
 def _apply_step(data, target, step, adjacency, roles, linear, offset, expected_digest, np, reports):

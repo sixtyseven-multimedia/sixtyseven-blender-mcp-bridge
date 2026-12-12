@@ -50,6 +50,20 @@ def decoded(name):
     finally:
         bpy.data.images.remove(image)
 assert decoded("default")==decoded("explicit")
+import numpy as np
+for label, opts in [("single", dict(view="front")), ("pair", dict(views=["front", "top"]))]:
+    result = dispatch("render_preview", dict(width=256 if label=="single" else 512, height=256,
+                      view_mode="solid", samples=4, format="png", **opts), context)
+    (destination/(label+".png")).write_bytes(base64.b64decode(result["image_base64"]))
+    loaded = bpy.data.images.load(str((destination/(label+".png")).resolve()), check_existing=False)
+    try:
+        cell = np.array(loaded.pixels[:]).reshape(256,-1,4)[:,:256,:3]
+        if label == "single":
+            reference = cell
+        else:
+            np.testing.assert_array_equal(cell, reference)
+    finally:
+        bpy.data.images.remove(loaded)
 render("section",section=section,view="front",matcap="clay")
 bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=32,location=(3,0,0))
 sphere=bpy.context.object

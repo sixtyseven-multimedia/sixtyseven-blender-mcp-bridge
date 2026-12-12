@@ -7,7 +7,7 @@ import re
 from ..material_definition import FORMAT, check_definition
 from ..texture_sets import scan, TARGET
 from .graph_edit_ops import fail
-from .images import resolved_texture, import_file, DIGEST, RELATIVE, ROLE, COLORS
+from .images import resolved_texture, import_file, DIGEST, RELATIVE, ROLE, COLORS, MANAGED, MAX_IMAGES
 
 
 def uv_warning(obj):
@@ -61,6 +61,10 @@ def compile_set(bpy, args, context):
                        and item["set_key"].startswith(key + "_"))
     if not entries:
         fail("FILE_NOT_FOUND", "No matching texture set.")
+    if bpy.data.materials.get(args["name"]) is not None:
+        fail("TARGET_ALREADY_EXISTS", "Material name already exists.", material_name=args["name"])
+    reserved = set()
+    available = MAX_IMAGES - sum(bool(im.get(MANAGED)) for im in bpy.data.images)
     ops, images, warnings, imports = [], [], [], []
     roles = {}
     for item in entries:
@@ -109,14 +113,22 @@ def compile_set(bpy, args, context):
         _, data = resolved_texture(context, path)
         digest = hashlib.sha256(data).hexdigest()
         image_name = Path(path).name
-        if len(image_name) > 63:
-            image_name = "Texture_" + digest[:32]
         image_role = role if role in {"color", "normal", "height"} else "data"
-        matches = [im for im in bpy.data.images if im.get(RELATIVE) == path and im.get(DIGEST) == digest]
-        if matches:
-            image_name = matches[0].name
-        elif bpy.data.images.get(image_name):
-            image_name = "Texture_" + hashlib.sha256(path.encode()).hexdigest()[:32]
+        match = next((im for im in bpy.data.images
+                      if im.library is None and im.get(MANAGED) and im.packed_file
+                      and im.get(RELATIVE) == path and im.get(DIGEST) == digest
+                      and im.get(ROLE) == image_role and im.colorspace_settings.name == COLORS[space]), None)
+        if match is not None:
+            image_name = match.name
+        else:
+            if len(image_name.encode()) > 63 or image_name in reserved or bpy.data.images.get(image_name):
+                identity = f"{path}:{digest}:{image_role}:{space}"
+                image_name = "Texture_" + hashlib.sha256(identity.encode()).hexdigest()[:32]
+            if image_name in reserved or bpy.data.images.get(image_name):
+                fail("TARGET_ALREADY_EXISTS", "Texture binding name occupied.", image_name=image_name)
+            reserved.add(image_name)
+            if len(reserved) > available:
+                fail("BUDGET_EXCEEDED", "The managed image limit would be exceeded.")
         imports[-1].update(image_name=image_name, sha256=digest)
         images.append(dict(image_name=image_name, role=image_role,
                            colorspace=space, required=True, sources=dict(relative_path=path, sha256=digest,

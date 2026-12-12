@@ -59,6 +59,12 @@ raise_step = step("translate", delta=[0,0,.162], indices=[0,4], revision=rev)
 bent = edit(lshape,[raise_step],"Bent L")
 assert bent["planarity"]["count"] == 1 and abs(bent["planarity"]["max_deviation"]-.162)<1e-6, bent
 
+with patch("blender_chatgpt_bridge.operations.geometry_checks._planarity",
+           side_effect=BridgeError("BUDGET_EXCEEDED", "Diagnostic deadline")):
+    moved = edit(lshape, [step("translate", delta=[0,0,1])], "Diagnostic timeout")
+    assert "planarity" not in moved and moved["warnings"] == ["PLANARITY_SKIPPED"]
+    nearly(positions(bpy.data.objects[moved["name"]]), [(x,y,z+1) for x,y,z in lpoints])
+
 chain = make("Chain", [(0, 0, 0), (1, 0, 0), (3, 0, 0)], [(0, 1), (1, 2)])
 outline = make("Outline", [(1, 0, 0), (0, 2, 0), (-1, 0, 0), (0, -2, 0)], (), [(0, 1, 2, 3)])
 square = make("Plane", [(0, 0, 0), (2, 0, 0), (2, 2, 0), (0, 2, 0)], (), [(0, 1, 2, 3)])

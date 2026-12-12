@@ -59,7 +59,8 @@ cover the new texture and modeling properties and widget metadata.
 
 Build and both C1 modes passed. With the widget the combined preview increase
 is 4181 bytes versus WP0, exceeding the former unpartitioned check by 1181.
-Review the material-only accounting above explicitly before integration.
+The approved B4 exception is recorded in contract/h9-catalog-budget.json.
+Its input fields, view values and output fields apply only to the material sublimit.
 
 The first check stopped on the S2 pin. Python and integration ran separately.
 The reviewed S2 file passed 7/7 on rerun. Three integration assertions required
@@ -67,3 +68,17 @@ the updated publication reference and widget comparison. Both affected files
 passed 11/11 on rerun. Combined results are 105 unit passes and one skip,
 53 integration passes, 124 Python passes and one skip, 45/45 Blender suites.
 TypeScript and lint passed. No second full pass was performed.
+
+## Follow-up to QS 673-675
+
+The lossless contact sheet test compares every RGB pixel of a square cell to
+its standalone render. Texture plans check the material name and image slots.
+They reuse local packed images by path, digest, role and color space. A saved
+graph requires its exact image name, so replay can pack a separate copy when
+only an alias exists. Existing images are left intact.
+
+PLANARITY_SKIPPED means no measurement is available. The response omits
+planarity in that case. Mandatory geometry and step checks still apply.
+The 40,401-vertex grid completed both three and four translations with this
+warning. Targeted runs of h91_views, h91_texture, h9_images, h8_deform and
+both C1 catalog modes passed.
