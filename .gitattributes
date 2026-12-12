@@ -4,6 +4,7 @@ tests/fixtures/preview/*.sha256 text eol=lf
 ui/preview/licenses/*.txt -text
 
 skills/** text eol=lf
+clients/geometry/** text eol=lf
 docs/evidence/typography/typography-and-lettering/** text eol=lf
 
 docs/h10-skill-drafts/** text eol=lf
