@@ -104,6 +104,13 @@
       "package_sha256": "bf45e60c49827aa6a49d30f0aad5f23c55b32bf568768b56fc77ae729f65e469",
       "approved_by": "Andre (Owner)",
       "approved_on": "2026-12-12"
+    },
+    {
+      "name": "modeling-core",
+      "version": "0.1.0-draft",
+      "package_sha256": "0ffb15041a38bf0b44fbc7324de8625a0b0dd4e97f63776cb1b74b5aa0182072",
+      "approved_by": "Andre (Owner)",
+      "approved_on": "2026-12-12"
     }
   ]
 }

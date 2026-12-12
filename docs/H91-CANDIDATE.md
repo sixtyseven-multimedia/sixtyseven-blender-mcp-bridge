@@ -3,7 +3,7 @@
 Base d224ca4. The running bridge, release, approval registry and deployment are unchanged.
 The optional modeling-core draft is in docs/h91-skill-drafts. Its package digest is
 `0ffb15041a38bf0b44fbc7324de8625a0b0dd4e97f63776cb1b74b5aa0182072`.
-The owner has not approved that digest. The installed set stays at 15. Promoting this draft would fill slot 16 and requires a separate approval, catalog tests and deployment decision.
+On 2026-12-12 the owner approved this exact digest for deployment with ffc9c5e. The identical package in skills/modeling-core fills slot 16. The original review notes below describe the pre-approval candidate.
 
 ## Texture workflow
 
