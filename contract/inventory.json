@@ -1273,7 +1273,26 @@
           "size": "optional",
           "radius": "optional",
           "spot_size": "optional",
-          "spot_blend": "optional"
+          "spot_blend": "optional",
+          "temperature_k": "optional",
+          "area_shape": "optional",
+          "sun_angle_deg": "optional",
+          "size_y": "optional",
+          "spread_deg": "optional",
+          "soft_falloff": "optional",
+          "show_cone": "optional",
+          "cast_shadow": "optional",
+          "normalize": "optional",
+          "cutoff_distance": "optional",
+          "exposure_ev": "optional",
+          "diffuse_factor": "optional",
+          "specular_factor": "optional",
+          "transmission_factor": "optional",
+          "volume_factor": "optional",
+          "cycles_max_bounces": "optional",
+          "cycles_mis": "optional",
+          "cycles_portal": "optional",
+          "cycles_caustics": "optional"
         }
       }
     },
@@ -1289,7 +1308,26 @@
           "size": "optional",
           "radius": "optional",
           "spot_size": "optional",
-          "spot_blend": "optional"
+          "spot_blend": "optional",
+          "temperature_k": "optional",
+          "area_shape": "optional",
+          "sun_angle_deg": "optional",
+          "size_y": "optional",
+          "spread_deg": "optional",
+          "soft_falloff": "optional",
+          "show_cone": "optional",
+          "cast_shadow": "optional",
+          "normalize": "optional",
+          "cutoff_distance": "optional",
+          "exposure_ev": "optional",
+          "diffuse_factor": "optional",
+          "specular_factor": "optional",
+          "transmission_factor": "optional",
+          "volume_factor": "optional",
+          "cycles_max_bounces": "optional",
+          "cycles_mis": "optional",
+          "cycles_portal": "optional",
+          "cycles_caustics": "optional"
         }
       }
     },
@@ -1313,7 +1351,14 @@
           "camera_type": {
             "default": "perspective"
           },
-          "ortho_scale": "optional"
+          "ortho_scale": "optional",
+          "dof_enabled": "optional",
+          "dof_focus_object": "optional",
+          "dof_focus_distance_m": "optional",
+          "dof_fstop": "optional",
+          "dof_blades": "optional",
+          "dof_rotation_deg": "optional",
+          "dof_ratio": "optional"
         }
       }
     },
@@ -1359,7 +1404,10 @@
           "exposure_ev": "optional",
           "engine": "optional",
           "uv_test": "optional",
-          "layout": "optional"
+          "layout": "optional",
+          "stats": "optional",
+          "evaluate_modifiers": "optional",
+          "rois": "optional"
         }
       }
     },
@@ -1548,7 +1596,33 @@
           "eevee_shadows": "optional",
           "eevee_fast_gi": "optional",
           "eevee_fast_gi_method": "optional",
-          "eevee_fast_gi_quality": "optional"
+          "eevee_fast_gi_quality": "optional",
+          "volumetric_tile_size": "optional",
+          "volumetric_samples": "optional",
+          "volumetric_distribution": "optional",
+          "volumetric_ray_depth": "optional",
+          "volumetric_start": "optional",
+          "volumetric_end": "optional",
+          "use_volume_custom_range": "optional",
+          "volumetric_light_clamp": "optional",
+          "use_volumetric_shadows": "optional",
+          "volumetric_shadow_samples": "optional",
+          "shadow_ray_count": "optional",
+          "shadow_step_count": "optional",
+          "light_threshold": "optional",
+          "dof_max_size": "optional",
+          "dof_jitter": "optional",
+          "dof_overblur": "optional",
+          "diffuse_bounces": "optional",
+          "glossy_bounces": "optional",
+          "volume_bounces": "optional",
+          "use_light_tree": "optional",
+          "sample_clamp_direct": "optional",
+          "sample_clamp_indirect": "optional",
+          "denoiser": "optional",
+          "volume_step_rate": "optional",
+          "volume_max_steps": "optional",
+          "dither_intensity": "optional"
         }
       }
     },
@@ -1644,7 +1718,7 @@
           "bevel_resolution": {
             "default": 2
           },
-          "path": "required",
+          "path": "optional",
           "target_width": "optional",
           "units": "optional",
           "dpi": {
@@ -1655,7 +1729,116 @@
           },
           "join": {
             "default": true
-          }
+          },
+          "svg_content": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional"
+        }
+      }
+    },
+    "manage_lighting": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "expected_revision": "optional",
+          "expected_session_id": "optional",
+          "operation_id": "optional",
+          "validate_only": "optional",
+          "action": "required",
+          "name": "optional",
+          "names": "optional",
+          "cursor": "optional",
+          "limit": "optional",
+          "light": "optional",
+          "receivers": "optional",
+          "blockers": "optional",
+          "receiver_mode": "optional",
+          "blocker_mode": "optional",
+          "targets": "optional",
+          "camera": "optional",
+          "diffuse": "optional",
+          "glossy": "optional",
+          "transmission": "optional",
+          "volume_scatter": "optional",
+          "shadow": "optional",
+          "holdout": "optional",
+          "shadow_catcher": "optional",
+          "restore_token": "optional",
+          "rig": "optional",
+          "intensity": "optional",
+          "temperature_k": "optional",
+          "exposure_ev": "optional",
+          "visible_to_camera": "optional",
+          "kind": "optional",
+          "size": "optional",
+          "location": "optional",
+          "rotation_euler": "optional"
+        }
+      }
+    },
+    "manage_atmosphere": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "expected_revision": "optional",
+          "expected_session_id": "optional",
+          "operation_id": "optional",
+          "validate_only": "optional",
+          "action": "required",
+          "name": "optional",
+          "replace_foreign": "optional",
+          "sun_elevation_deg": "optional",
+          "sun_rotation_deg": "optional",
+          "sun_size_deg": "optional",
+          "sun_intensity": "optional",
+          "air": "optional",
+          "aerosols": "optional",
+          "ozone": "optional",
+          "altitude_m": "optional",
+          "strength": "optional",
+          "add_sun_light": "optional",
+          "image": "optional",
+          "rotation_deg": "optional",
+          "visible_to_camera": "optional",
+          "density": "optional",
+          "anisotropy": "optional",
+          "color": "optional",
+          "absorption": "optional",
+          "force": "optional",
+          "shape": "optional",
+          "location": "optional",
+          "size": "optional",
+          "falloff": "optional",
+          "falloff_scale": "optional",
+          "noise_scale": "optional",
+          "noise_detail": "optional",
+          "light": "optional",
+          "fog": "optional",
+          "volume_factor": "optional",
+          "target": "optional",
+          "temperature_k": "optional"
+        }
+      }
+    },
+    "configure_compositor": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "expected_revision": "optional",
+          "expected_session_id": "optional",
+          "operation_id": "optional",
+          "validate_only": "optional",
+          "action": "required",
+          "name": "optional",
+          "type": "optional",
+          "threshold": "optional",
+          "smoothness": "optional",
+          "strength": "optional",
+          "size": "optional",
+          "quality": "optional",
+          "clamp_max": "optional",
+          "enable_for_render": "optional",
+          "enable_for_preview": "optional"
         }
       }
     }

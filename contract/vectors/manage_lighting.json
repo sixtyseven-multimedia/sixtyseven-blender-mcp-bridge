@@ -1,0 +1,787 @@
+{
+  "tool": "manage_lighting",
+  "vectors": [
+    {
+      "id": "manage_lighting/positive/get",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "get"
+      },
+      "wire": {
+        "action": "get"
+      }
+    },
+    {
+      "id": "manage_lighting/positive/rig_create",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/expected_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": {},
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": {},
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/validate_only",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "validate_only"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "validate_only": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": {},
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": {},
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/names",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "names"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "names": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/cursor",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "cursor"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "cursor": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/limit",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "limit"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "limit": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/light",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "light"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "light": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/receivers",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "receivers"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receivers": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/blockers",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "blockers"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "blockers": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/receiver_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "receiver_mode"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receiver_mode": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/blocker_mode",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "blocker_mode"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "blocker_mode": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/targets",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "targets"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": {},
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/camera",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "camera"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "camera": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/diffuse",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "diffuse"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "diffuse": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/glossy",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "glossy"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "glossy": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/transmission",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "transmission"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "transmission": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/volume_scatter",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "volume_scatter"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "volume_scatter": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/shadow",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "shadow"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "shadow": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/holdout",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "holdout"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "holdout": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/shadow_catcher",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "shadow_catcher"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "shadow_catcher": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/restore_token",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "restore_token"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "restore_token": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/rig",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "rig"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": {},
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "manage_lighting/type/intensity",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "intensity"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "intensity": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/temperature_k",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "temperature_k"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "temperature_k": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/exposure_ev",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "exposure_ev"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "exposure_ev": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/visible_to_camera",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "visible_to_camera"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "visible_to_camera": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/kind",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "kind"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/size",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "size"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/location",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "location"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": {}
+      }
+    },
+    {
+      "id": "manage_lighting/type/rotation_euler",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "manage_lighting/positive/rig_create",
+      "changed": [
+        "rotation_euler"
+      ],
+      "args": {
+        "action": "rig_create",
+        "targets": [
+          "Cube"
+        ],
+        "name": "Studio",
+        "rig": "three_point",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rotation_euler": {}
+      }
+    },
+    {
+      "id": "manage_lighting/required/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "manage_lighting/positive/get",
+      "changed": [
+        "action"
+      ],
+      "args": {}
+    },
+    {
+      "id": "manage_lighting/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "manage_lighting/positive/get",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "get",
+        "zz_unknown": 1
+      }
+    }
+  ]
+}

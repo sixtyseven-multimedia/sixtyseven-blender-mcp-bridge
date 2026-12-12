@@ -411,8 +411,11 @@ def import_svg(args, context):
 
     bpy = mesh._bpy()
     _require_mode(bpy)
-    _, snapshot = SafeReadResolver(context.project_root).read(
-        args["path"], directory="svg", suffixes={".svg"}, max_bytes=MAX_BYTES)
+    if "svg_content" in args:
+        snapshot = args["svg_content"].encode("utf-8")
+    else:
+        _, snapshot = SafeReadResolver(context.project_root).read(
+            args["path"], directory="svg", suffixes={".svg"}, max_bytes=MAX_BYTES)
     prefix = "BridgeSVG" + uuid4().hex[:16] + "-"
     safe = preflight(snapshot, units=args.get("units"), dpi=args["dpi"], shape_prefix=prefix)
     name = args["name"]
@@ -475,7 +478,9 @@ def import_svg(args, context):
             else:
                 summaries.append(_summary(obj))
         bpy.context.view_layer.update()
-        summary = {"objects": summaries, "source_unit": safe.source_unit, "scale_applied": factor,
+        summary = {"source": "inline" if "svg_content" in args else "file",
+                   "source_sha256": hashlib.sha256(snapshot).hexdigest(), "paths": safe.paths,
+                   "objects": summaries, "source_unit": safe.source_unit, "scale_applied": factor,
                    "bounds_m": _bounds(output), "segments": safe.segments, "warnings": ["svg_fill_color_not_imported"]}
         success = True
         return summary

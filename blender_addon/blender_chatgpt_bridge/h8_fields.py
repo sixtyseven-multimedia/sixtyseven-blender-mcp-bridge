@@ -1,6 +1,6 @@
 """H8 field vocabulary mirrored by src/bridge/h8-fields.ts."""
 H8_FIELDS = {
-    "PREVIEW_MODES": ["scene", "solid", "matcap", "wireframe", "solid_wire", "material"],
+    "PREVIEW_MODES": ["scene", "solid", "matcap", "wireframe", "solid_wire", "material", "lighting"],
     "PREVIEW_VIEWS": ["camera", "front", "back", "left", "right", "top", "iso"],
     "MAX_FOCUS_NAMES": 32,
     "MAX_OPERATION_ID": 64,

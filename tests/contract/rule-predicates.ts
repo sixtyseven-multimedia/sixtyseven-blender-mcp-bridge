@@ -58,6 +58,7 @@ export const PREDICATES: Record<string, RulePredicate> = {
   "R-H9-UV-TAG": { tools: ["manage_uv"], violated: a => a.face_tag !== undefined && a.expected_tag_revision === undefined },
   "R-H9-ANALYSIS-TARGET": { tools: ["analyze_material"], violated: a => (a.target_kind === undefined || a.target_kind === "material") && a.target_name === undefined },
   "R-H9-LIBRARY-SOURCE": { tools: ["material_library"], violated: a => a.action === "validate" && absent(a, "definition", "definition_name") },
+  "R-H10-SVG-SOURCE": { tools: ["import_svg"], violated: a => (a.path === undefined) === (a.svg_content === undefined) },
   "R-H9-RENDER-REPLAY": { tools: ["configure_render"], violated: a => a.action === "set" && a.operation_id === undefined },
   "R-H9-PREVIEW-MATERIAL": { tools: ["render_preview"], violated: a => a.view_mode === "material" && a.material_names === undefined },
   "R-NAME-NULL-BYTE": { tools: "*", violated: (a) => NAME_FIELDS.some((f) => text(a[f])?.includes("\0") === true) },

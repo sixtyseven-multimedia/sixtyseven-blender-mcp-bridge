@@ -6,7 +6,9 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
+from .. import budgets
 from ..protocol import MAX_PREVIEW_BYTES, BridgeError
+from .preview_stats import neutral, measure
 from .preview_views import modeling_scene
 from .material_preview import material_scene, statistics
 
@@ -42,6 +44,7 @@ def _snapshot(scene: Any) -> dict[str, Any]:
         "quality": image_settings.quality,
         "camera": scene.camera,
         "engine": render.engine,
+        "eevee_samples": getattr(getattr(scene, "eevee", None), "taa_render_samples", None),
         "cycles_samples": getattr(getattr(scene, "cycles", None), "samples", None),
     }
 
@@ -57,6 +60,8 @@ def _restore(scene: Any, snapshot: dict[str, Any]) -> None:
     image_settings.file_format = snapshot["file_format"]
     image_settings.quality = snapshot["quality"]
     scene.camera = snapshot["camera"]
+    if snapshot["eevee_samples"] is not None:
+        scene.eevee.taa_render_samples = snapshot["eevee_samples"]
     if snapshot["cycles_samples"] is not None and hasattr(scene, "cycles"):
         scene.cycles.samples = snapshot["cycles_samples"]
 
@@ -74,15 +79,20 @@ def _cleanup_stale(temp_dir: Path) -> None:
 def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
     bpy = _bpy()
     mode = args.get("view_mode", "scene")
+    if mode == "lighting":
+        with neutral(bpy) as scene:
+            return _render(args, context, scene, _camera(args.get("camera_name")))
     if mode == "material":
         with material_scene(bpy, args) as (scene, camera):
             return _render(args, context, scene, camera)
+    info = {"evaluated": [], "modifier_count": 0} if mode != "scene" else {}
     view_context = (
         nullcontext((bpy.context.scene, _camera(args.get("camera_name"))))
-        if mode == "scene" else modeling_scene(bpy, mode, args.get("view", "iso"), args.get("focus_names"), args["samples"])
+        if mode == "scene" else modeling_scene(bpy, mode, args.get("view", "iso"), args.get("focus_names"), args["samples"],
+                                               args.get("evaluate_modifiers", True), info)
     )
     with view_context as (scene, camera):
-        return _render(args, context, scene, camera)
+        return {**_render(args, context, scene, camera), **info}
 
 
 def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict[str, Any]:
@@ -94,7 +104,11 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
     target = temp_dir / f"preview-{time.time_ns()}{suffix}"
     snapshot = _snapshot(scene)
     started = time.monotonic()
+    effects = [(e,e.enable_for_render) for e in getattr(scene,"compositor_effects",[])
+               if e.node_group and e.node_group.get("h10_role") == "glare" and e.node_group.get("bridge_h10")]
     try:
+        for effect,_ in effects:
+            effect.enable_for_render = effect.enable_for_preview
         scene.camera = camera
         scene.render.resolution_x = args["width"]
         scene.render.resolution_y = args["height"]
@@ -103,9 +117,14 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
         scene.render.film_transparent = args.get("transparent_background", False)
         scene.render.image_settings.file_format = "JPEG" if args["format"] == "jpeg" else "PNG"
         scene.render.image_settings.quality = args["quality"]
+        if hasattr(scene, "eevee"):
+            scene.eevee.taa_render_samples = args["samples"]
         if hasattr(scene, "cycles"):
             scene.cycles.samples = args["samples"]
+        budgets.render_budget(scene)
+        budgets.check()
         bpy.ops.render.render(scene=scene.name, write_still=True)
+        budgets.check()
         if not target.exists():
             raise BridgeError("RENDER_FAILED", "Preview file was not produced.", status=500)
         data = target.read_bytes()
@@ -136,6 +155,7 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
             raise BridgeError("RENDER_FAILED", "Preview image exceeded the 4 MB output limit.", status=500)
         mime_type = "image/jpeg" if args["format"] == "jpeg" else "image/png"
         return {
+            **({"stats": measure(bpy,target,args.get("rois", []))} if args.get("stats") else {}),
             "mime_type": mime_type,
             "width": args["width"],
             "height": args["height"],
@@ -152,7 +172,11 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
         raise BridgeError("RENDER_FAILED", "Preview render failed.", status=500, details={"type": type(exc).__name__}) from exc
     finally:
         try:
-            _restore(scene, snapshot)
+            try:
+                for effect,enabled in effects:
+                    effect.enable_for_render = enabled
+            finally:
+                _restore(scene, snapshot)
         finally:
             try:
                 target.unlink(missing_ok=True)

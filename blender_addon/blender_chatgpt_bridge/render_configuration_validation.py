@@ -17,6 +17,34 @@ FLAGS = {"film_transparent", "cycles_denoise", "cycles_reflective_caustics", "cy
          "eevee_raytracing", "eevee_shadows", "eevee_fast_gi"}
 
 
+ENUMS["volumetric_tile_size"] = ["1","2","4","8","16"]
+INTS["volumetric_samples"] = (1, 256)
+NUMBERS["volumetric_distribution"] = (0, 1)
+INTS["volumetric_ray_depth"] = (1, 16)
+NUMBERS["volumetric_start"] = (0.001, 10000)
+NUMBERS["volumetric_end"] = (0.001, 100000)
+FLAGS.add("use_volume_custom_range")
+NUMBERS["volumetric_light_clamp"] = (0, 100000)
+FLAGS.add("use_volumetric_shadows")
+INTS["volumetric_shadow_samples"] = (1, 128)
+INTS["shadow_ray_count"] = (1, 4)
+INTS["shadow_step_count"] = (1, 16)
+NUMBERS["light_threshold"] = (0, 1)
+NUMBERS["dof_max_size"] = (0, 2000)
+FLAGS.add("dof_jitter")
+NUMBERS["dof_overblur"] = (0, 100)
+INTS["diffuse_bounces"] = (0, 64)
+INTS["glossy_bounces"] = (0, 64)
+INTS["volume_bounces"] = (0, 64)
+FLAGS.add("use_light_tree")
+NUMBERS["sample_clamp_direct"] = (0, 100000)
+NUMBERS["sample_clamp_indirect"] = (0, 100000)
+ENUMS["denoiser"] = ["OPENIMAGEDENOISE","OPTIX"]
+NUMBERS["volume_step_rate"] = (0.01, 100)
+INTS["volume_max_steps"] = (1, 65536)
+NUMBERS["dither_intensity"] = (0, 2)
+
+
 def validate_render_configuration(args):
     action = args.get("action") if isinstance(args, dict) else None
     if action == "get":

@@ -1091,6 +1091,9 @@
         "uv_test": true,
         "layout": "sheet"
       }
-    }
+    },
+    {"id":"render_preview/type/stats","expect":"reject","kind":"field","rule":"F-TYPE","base":"render_preview/positive/min","changed":["stats"],"args":{"stats":{}}},
+    {"id":"render_preview/type/evaluate_modifiers","expect":"reject","kind":"field","rule":"F-TYPE","base":"render_preview/positive/min","changed":["evaluate_modifiers"],"args":{"evaluate_modifiers":{}}},
+    {"id":"render_preview/type/rois","expect":"reject","kind":"field","rule":"F-TYPE","base":"render_preview/positive/min","changed":["rois"],"args":{"rois":{}}}
   ]
 }

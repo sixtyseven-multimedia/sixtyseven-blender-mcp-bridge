@@ -20,7 +20,7 @@ afterEach(async () => {
   scratch = undefined;
 });
 
-it("publishes 63 tools and serves skill bytes without contacting the bridge", async () => {
+it("publishes 66 tools and serves skill bytes without contacting the bridge", async () => {
   const bridge = await startMockBridge();
   try {
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
@@ -28,13 +28,13 @@ it("publishes 63 tools and serves skill bytes without contacting the bridge", as
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
     const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-    expect(catalog).toHaveLength(63);
+    expect(catalog).toHaveLength(66);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
     // Raw catalog fingerprint with preview disabled and Analyze Geometry checks.
     expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
-      .toBe("dc358f39a2289599a3773ec1ed6cc97653130204fe5abd18a94d89dcfbaf46fd");
+      .toBe("ec784790083eb8d37b8e4786fe5c2d3f5b4e8a9350125292c8f7fd40c5d43102");
 
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
@@ -74,10 +74,10 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
   const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-  expect(catalog).toHaveLength(64);
+  expect(catalog).toHaveLength(67);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
-    .toBe("46613d2ac30a1723e15f926d2a826e6f5411e833355c332b84cb8e91028f570e");
+    .toBe("5f13cddd0bd34a4d6b56b128ef6f77d314f4d9f14e5a31ec5b3e9ebd92195261");
   child.call("blocked", "blender_get_skill", { name: "bridge-basics" });
   expect((await child.reply("blocked")).result?.structuredContent).toMatchObject({ error: { code: "SKILL_BLOCKED" } });
 });

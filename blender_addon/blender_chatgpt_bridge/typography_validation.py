@@ -15,7 +15,7 @@ def validate(operation, args):
     common = {"name", "resolution", "extrude", "bevel_depth", "bevel_resolution", "location"}
     fields = ({"text", "font", "size", "fit_width", "align_x", "align_y", "character_spacing",
                "word_spacing", "line_spacing", "shear", "result"} if operation == "create_text"
-              else {"path", "target_width", "units", "dpi", "mode", "join"})
+              else {"operation_id", "expected_session_id", "svg_content", "path", "target_width", "units", "dpi", "mode", "join"})
     _allowed(args, common | fields)
     if any(value is None for value in args.values()):
         raise BridgeError("VALIDATION_ERROR", "Typography fields cannot be null.", status=400)
@@ -52,10 +52,33 @@ def validate(operation, args):
         if "fit_width" in args:
             result["fit_width"] = _number(args["fit_width"], "fit_width", .001, 10)
     else:
-        path = args.get("path")
-        if not isinstance(path, str) or not 1 <= len(path) <= 512:
-            raise BridgeError("VALIDATION_ERROR", "Provide a bounded SVG project path.", status=400)
-        result.update(path=path, dpi=_number(args.get("dpi", 96), "dpi", 36, 600),
+        from .svg_preflight import MAX_BYTES
+        from .graph_validation import OPERATION_ID
+        from uuid import UUID
+        if "operation_id" in args or "expected_session_id" in args:
+            op = args.get("operation_id")
+            session = args.get("expected_session_id")
+            try:
+                if not isinstance(op, str) or not OPERATION_ID.fullmatch(op) or str(UUID(str(session))) != session:
+                    raise ValueError
+            except ValueError:
+                raise BridgeError("VALIDATION_ERROR", "Supply valid operation and session IDs.", status=400)
+            result.update(operation_id=op, expected_session_id=session)
+        if ("path" in args) == ("svg_content" in args):
+            raise BridgeError("VALIDATION_ERROR", "Supply exactly one SVG source.", status=400)
+        if "svg_content" in args:
+            value = args["svg_content"]
+            if (not isinstance(value, str) or not 1 <= len(value) <= MAX_BYTES or
+                    any(unicodedata.category(c) in {"Cc", "Cs"} and c not in "\t\r\n" for c in value) or
+                    len(value.encode("utf-8")) > MAX_BYTES):
+                raise BridgeError("VALIDATION_ERROR", "Invalid inline SVG encoding or length.", status=400)
+            result["svg_content"] = value
+        else:
+            path = args.get("path")
+            if not isinstance(path, str) or not 1 <= len(path) <= 512:
+                raise BridgeError("VALIDATION_ERROR", "Provide a bounded SVG project path.", status=400)
+            result["path"] = path
+        result.update(dpi=_number(args.get("dpi", 96), "dpi", 36, 600),
                       mode=choice(args.get("mode", "curves"), {"curves", "mesh"}),
                       join=_bool(args.get("join"), True))
         if "units" in args:

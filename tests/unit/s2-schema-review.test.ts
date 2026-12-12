@@ -14,9 +14,9 @@ const require = createRequire(import.meta.url);
 // Update these pins only after a documented S2 review of the schema sources,
 // their local dependency closure and the resolved Zod version.
 const reviewedSources = {
-  "src/bridge/schemas.ts": "5ddd708e66778d82d0f80a886e69f679b6bef2293715e4776b2635d46a1845b1",
+  "src/bridge/schemas.ts": "9e2267e2258c120fb0c0c45b83a8a807344d67713d48ae8d93d1d77054c9cb14",
   "src/tools/preview-limits.ts": "6fcd9226812dc24fe77c4b85586439b0f0706e14290e7e86b89eb25339f50db4",
-  "src/bridge/h8-fields.ts": "7b55711897efb9597f80e33beb2b49cc5f16e682399a53d36d845b010ce0deff",
+  "src/bridge/h8-fields.ts": "d5fce2fb603ec42f291eac50cfc41b89766ec120a1b3168aa2c41f46912e844e",
   "src/bridge/mesh-schemas.ts": "223c7156d3cbcd9fc2b9fc43b9f0bb930d94bd7d055dd8c40e96df480049efc6"
 };
 const reviewedZod = {

@@ -994,7 +994,7 @@
        "type": "array",
        "items": {
         "type": "number",
-        "minimum": 1e-06,
+        "minimum": 0.000001,
         "maximum": 0.999999
        }
       }
@@ -1845,7 +1845,7 @@
      },
      "offset": {
       "type": "number",
-      "minimum": 1e-06,
+      "minimum": 0.000001,
       "maximum": 100,
       "description": "bevel: required. Omit for other variants. Variants(operation): {\"bevel\":\"required\"}"
      },
@@ -1863,7 +1863,7 @@
      },
      "thickness": {
       "type": "number",
-      "minimum": 1e-06,
+      "minimum": 0.000001,
       "maximum": 100,
       "description": "inset: required. Omit for other variants. Variants(operation): {\"inset\":\"required\"}"
      },
@@ -3041,11 +3041,24 @@
      "join": {
       "type": "boolean",
       "default": true
+     },
+     "svg_content": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 524288
+     },
+     "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+     },
+     "expected_session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
      }
     },
     "required": [
-     "name",
-     "path"
+     "name"
     ],
     "additionalProperties": false
    },
@@ -7000,6 +7013,695 @@
    }
   },
   {
+   "name": "blender_manage_lighting",
+   "title": "Manage lighting",
+   "description": "Get revision before writing. Manage light rigs, flags, linking and reversible ray visibility.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+     },
+     "validate_only": {
+      "type": "boolean"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "get",
+       "set_linking",
+       "clear_linking",
+       "set_ray_visibility",
+       "restore_ray_visibility",
+       "rig_create",
+       "rig_update",
+       "rig_remove",
+       "shaper_create",
+       "shaper_remove"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "names": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 63
+      }
+     },
+     "cursor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+     },
+     "light": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "receivers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 63
+      }
+     },
+     "blockers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 63
+      }
+     },
+     "receiver_mode": {
+      "type": "string",
+      "enum": [
+       "include",
+       "exclude"
+      ]
+     },
+     "blocker_mode": {
+      "type": "string",
+      "enum": [
+       "include",
+       "exclude"
+      ]
+     },
+     "targets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 63
+      }
+     },
+     "camera": {
+      "type": "boolean"
+     },
+     "diffuse": {
+      "type": "boolean"
+     },
+     "glossy": {
+      "type": "boolean"
+     },
+     "transmission": {
+      "type": "boolean"
+     },
+     "volume_scatter": {
+      "type": "boolean"
+     },
+     "shadow": {
+      "type": "boolean"
+     },
+     "holdout": {
+      "type": "boolean"
+     },
+     "shadow_catcher": {
+      "type": "boolean"
+     },
+     "restore_token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "rig": {
+      "type": "string",
+      "enum": [
+       "three_point",
+       "product_softbox",
+       "backlight_rim",
+       "chrome_softboxes",
+       "record_chamber_fill"
+      ]
+     },
+     "intensity": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 20
+     },
+     "temperature_k": {
+      "type": "number",
+      "minimum": 1000,
+      "maximum": 40000
+     },
+     "exposure_ev": {
+      "type": "number",
+      "minimum": -10,
+      "maximum": 10
+     },
+     "visible_to_camera": {
+      "type": "boolean"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "flag",
+       "reflector",
+       "softbox_panel",
+       "gobo_flag"
+      ]
+     },
+     "size": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -100000,
+       "maximum": 100000
+      }
+     },
+     "location": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -100000,
+       "maximum": 100000
+      }
+     },
+     "rotation_euler": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -100000,
+       "maximum": 100000
+      }
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_manage_atmosphere",
+   "title": "Manage atmosphere",
+   "description": "Get revision before writing. Manage sky, environment images, haze and local volumes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+     },
+     "validate_only": {
+      "type": "boolean"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "get",
+       "set_sky",
+       "set_environment",
+       "set_haze",
+       "local_fog_create",
+       "local_fog_update",
+       "local_fog_remove",
+       "light_shafts",
+       "emissive_volume",
+       "remove"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "replace_foreign": {
+      "type": "boolean"
+     },
+     "sun_elevation_deg": {
+      "type": "number",
+      "minimum": -10,
+      "maximum": 90
+     },
+     "sun_rotation_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 360
+     },
+     "sun_size_deg": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 10
+     },
+     "sun_intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "air": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "aerosols": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "ozone": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "altitude_m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60000
+     },
+     "strength": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+     },
+     "add_sun_light": {
+      "type": "boolean"
+     },
+     "image": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "rotation_deg": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360
+     },
+     "visible_to_camera": {
+      "type": "boolean"
+     },
+     "density": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "anisotropy": {
+      "type": "number",
+      "minimum": -0.9,
+      "maximum": 0.9
+     },
+     "color": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "absorption": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "force": {
+      "type": "boolean"
+     },
+     "shape": {
+      "type": "string",
+      "enum": [
+       "box",
+       "sphere",
+       "cylinder"
+      ]
+     },
+     "location": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -100000,
+       "maximum": 100000
+      }
+     },
+     "size": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -100000,
+       "maximum": 100000
+      }
+     },
+     "falloff": {
+      "type": "string",
+      "enum": [
+       "none",
+       "linear_z",
+       "radial",
+       "noise"
+      ]
+     },
+     "falloff_scale": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100
+     },
+     "noise_scale": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100
+     },
+     "noise_detail": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 15
+     },
+     "light": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "fog": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "volume_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "target": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "temperature_k": {
+      "type": "number",
+      "minimum": 1000,
+      "maximum": 40000
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "blender_configure_compositor",
+   "title": "Configure compositor",
+   "description": "Get revision before writing. Manage owned Glare effects independently for preview and render.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "expected_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "expected_session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+     },
+     "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+     },
+     "validate_only": {
+      "type": "boolean"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "get",
+       "set_bloom",
+       "remove"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "bloom",
+       "fog_glow",
+       "streaks"
+      ]
+     },
+     "threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+     },
+     "smoothness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "strength": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "size": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "quality": {
+      "type": "string",
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ]
+     },
+     "clamp_max": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+     },
+     "enable_for_render": {
+      "type": "boolean"
+     },
+     "enable_for_preview": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "request_id": {
+      "type": "string"
+     },
+     "result": {},
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "details": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      },
+      "required": [
+       "code",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
    "name": "blender_create_light",
    "title": "Create Blender Light",
    "description": "Create a point, sun, spot, or area light with bounded transform and light settings.",
@@ -7090,6 +7792,91 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+     },
+     "temperature_k": {
+      "type": "number",
+      "minimum": 1000,
+      "maximum": 40000
+     },
+     "area_shape": {
+      "type": "string",
+      "enum": [
+       "SQUARE",
+       "RECTANGLE",
+       "DISK",
+       "ELLIPSE"
+      ]
+     },
+     "sun_angle_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180
+     },
+     "size_y": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "spread_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180
+     },
+     "soft_falloff": {
+      "type": "boolean"
+     },
+     "show_cone": {
+      "type": "boolean"
+     },
+     "cast_shadow": {
+      "type": "boolean"
+     },
+     "normalize": {
+      "type": "boolean"
+     },
+     "cutoff_distance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "exposure_ev": {
+      "type": "number",
+      "minimum": -10,
+      "maximum": 10
+     },
+     "diffuse_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "specular_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "transmission_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "volume_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "cycles_max_bounces": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024
+     },
+     "cycles_mis": {
+      "type": "boolean"
+     },
+     "cycles_portal": {
+      "type": "boolean"
+     },
+     "cycles_caustics": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -7221,6 +8008,91 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+     },
+     "temperature_k": {
+      "type": "number",
+      "minimum": 1000,
+      "maximum": 40000
+     },
+     "area_shape": {
+      "type": "string",
+      "enum": [
+       "SQUARE",
+       "RECTANGLE",
+       "DISK",
+       "ELLIPSE"
+      ]
+     },
+     "sun_angle_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180
+     },
+     "size_y": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "spread_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 180
+     },
+     "soft_falloff": {
+      "type": "boolean"
+     },
+     "show_cone": {
+      "type": "boolean"
+     },
+     "cast_shadow": {
+      "type": "boolean"
+     },
+     "normalize": {
+      "type": "boolean"
+     },
+     "cutoff_distance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "exposure_ev": {
+      "type": "number",
+      "minimum": -10,
+      "maximum": 10
+     },
+     "diffuse_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "specular_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "transmission_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "volume_factor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "cycles_max_bounces": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024
+     },
+     "cycles_mis": {
+      "type": "boolean"
+     },
+     "cycles_portal": {
+      "type": "boolean"
+     },
+     "cycles_caustics": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -7355,6 +8227,38 @@
       "type": "number",
       "minimum": 0.001,
       "maximum": 100000
+     },
+     "dof_enabled": {
+      "type": "boolean"
+     },
+     "dof_focus_object": {
+      "type": "string",
+      "maxLength": 63
+     },
+     "dof_focus_distance_m": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 1000000
+     },
+     "dof_fstop": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 128
+     },
+     "dof_blades": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+     },
+     "dof_rotation_deg": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "dof_ratio": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
      }
     },
     "required": [
@@ -7633,6 +8537,135 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+     },
+     "volumetric_tile_size": {
+      "type": "string",
+      "enum": [
+       "1",
+       "2",
+       "4",
+       "8",
+       "16"
+      ]
+     },
+     "volumetric_samples": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+     },
+     "volumetric_distribution": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "volumetric_ray_depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     },
+     "volumetric_start": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 10000
+     },
+     "volumetric_end": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 100000
+     },
+     "use_volume_custom_range": {
+      "type": "boolean"
+     },
+     "volumetric_light_clamp": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "use_volumetric_shadows": {
+      "type": "boolean"
+     },
+     "volumetric_shadow_samples": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 128
+     },
+     "shadow_ray_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+     },
+     "shadow_step_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     },
+     "light_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "dof_max_size": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2000
+     },
+     "dof_jitter": {
+      "type": "boolean"
+     },
+     "dof_overblur": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "diffuse_bounces": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+     },
+     "glossy_bounces": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+     },
+     "volume_bounces": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+     },
+     "use_light_tree": {
+      "type": "boolean"
+     },
+     "sample_clamp_direct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "sample_clamp_indirect": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+     },
+     "denoiser": {
+      "type": "string",
+      "enum": [
+       "OPENIMAGEDENOISE",
+       "OPTIX"
+      ]
+     },
+     "volume_step_rate": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100
+     },
+     "volume_max_steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65536
+     },
+     "dither_intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
      }
     },
     "required": [
@@ -7753,7 +8786,8 @@
        "matcap",
        "wireframe",
        "solid_wire",
-       "material"
+       "material",
+       "lighting"
       ]
      },
      "view": {
@@ -7840,6 +8874,51 @@
        "single",
        "sheet"
       ]
+     },
+     "stats": {
+      "type": "boolean"
+     },
+     "evaluate_modifiers": {
+      "type": "boolean"
+     },
+     "rois": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "object",
+       "properties": {
+        "x0": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "y0": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "x1": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "y1": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "sharpness": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+       ],
+       "additionalProperties": false
+      }
      }
     },
     "$schema": "http://json-schema.org/draft-07/schema#",
@@ -8050,9 +9129,9 @@
          ]
         },
         "tolerance": {
-         "default": 1e-05,
+         "default": 0.00001,
          "type": "number",
-         "minimum": 1e-06,
+         "minimum": 0.000001,
          "maximum": 0.1
         },
         "origin": {
@@ -9277,13 +10356,13 @@
        },
        "height": {
         "type": "number",
-        "minimum": 1e-05,
+        "minimum": 0.00001,
         "maximum": 1000000
        },
        "max_chord_error": {
         "default": 0.001,
         "type": "number",
-        "minimum": 1e-05,
+        "minimum": 0.00001,
         "maximum": 1
        },
        "hole_pattern": {
@@ -9303,7 +10382,7 @@
           "type": "array",
           "items": {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           },
           "minItems": 2,
@@ -9321,7 +10400,7 @@
          },
          "radius": {
           "type": "number",
-          "minimum": 1e-05,
+          "minimum": 0.00001,
           "maximum": 1000000
          },
          "segments": {
@@ -9393,7 +10472,7 @@
         "type": "array",
         "items": {
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 1000000
         },
         "minItems": 3,
@@ -9407,7 +10486,7 @@
        },
        "wall_thickness": {
         "type": "number",
-        "minimum": 1e-05,
+        "minimum": 0.00001,
         "maximum": 500000
        }
       },
@@ -9740,7 +10819,7 @@
        },
        "radius": {
         "type": "number",
-        "minimum": 1e-05,
+        "minimum": 0.00001,
         "maximum": 1000000
        },
        "pitch": {
@@ -9784,7 +10863,7 @@
         "type": "array",
         "items": {
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 1000000
         },
         "minItems": 2,
@@ -9865,7 +10944,7 @@
      "max_chord_error": {
       "default": 0.001,
       "type": "number",
-      "minimum": 1e-05,
+      "minimum": 0.00001,
       "maximum": 1
      },
      "closed": {
@@ -9885,7 +10964,7 @@
      },
      "round_radius": {
       "type": "number",
-      "minimum": 1e-05,
+      "minimum": 0.00001,
       "maximum": 1000000
      },
      "miter_limit": {
@@ -10491,12 +11570,12 @@
         },
         "radius": {
          "type": "number",
-         "minimum": 1e-06,
+         "minimum": 0.000001,
          "maximum": 1000000
         },
         "spacing": {
          "type": "number",
-         "minimum": 1e-06,
+         "minimum": 0.000001,
          "maximum": 1000000
         },
         "falloff": {
@@ -10514,7 +11593,7 @@
           },
           "radius": {
            "type": "number",
-           "minimum": 1e-06,
+           "minimum": 0.000001,
            "maximum": 1000000
           },
           "curve": {
@@ -11096,7 +12175,7 @@
         },
         "thickness": {
          "type": "number",
-         "minimum": 1e-06,
+         "minimum": 0.000001,
          "maximum": 100
         },
         "depth": {
@@ -11111,7 +12190,7 @@
         },
         "tolerance": {
          "type": "number",
-         "minimum": 1e-08,
+         "minimum": 1e-8,
          "maximum": 0.1
         },
         "angle_deg": {
@@ -11617,7 +12696,7 @@
         },
         "distance": {
          "type": "number",
-         "minimum": 1e-08,
+         "minimum": 1e-8,
          "maximum": 100
         },
         "quad_method": {
@@ -11879,7 +12958,7 @@
             "type": "array",
             "items": {
              "type": "number",
-             "minimum": 1e-06,
+             "minimum": 0.000001,
              "maximum": 0.999999
             }
            }
@@ -12325,7 +13404,7 @@
        "type": "array",
        "items": {
         "type": "number",
-        "minimum": 1e-06,
+        "minimum": 0.000001,
         "maximum": 0.999999
        }
       }
@@ -13364,7 +14443,7 @@
       "type": "array",
       "items": {
        "type": "number",
-       "minimum": 1e-06,
+       "minimum": 0.000001,
        "maximum": 0.999999
       }
      }
@@ -14312,7 +15391,7 @@
                "type": "array",
                "items": {
                 "type": "number",
-                "minimum": 1e-06,
+                "minimum": 0.000001,
                 "maximum": 0.999999
                }
               }
@@ -15484,7 +16563,7 @@
        },
        "distance": {
         "type": "number",
-        "minimum": 1e-08,
+        "minimum": 1e-8,
         "maximum": 100
        },
        "quad_method": {
@@ -16370,7 +17449,7 @@
        },
        "thickness": {
         "type": "number",
-        "minimum": 1e-06,
+        "minimum": 0.000001,
         "maximum": 100
        },
        "depth": {
@@ -16385,7 +17464,7 @@
        },
        "tolerance": {
         "type": "number",
-        "minimum": 1e-08,
+        "minimum": 1e-8,
         "maximum": 0.1
        },
        "angle_deg": {
@@ -17375,12 +18454,12 @@
        },
        "radius": {
         "type": "number",
-        "minimum": 1e-06,
+        "minimum": 0.000001,
         "maximum": 1000000
        },
        "spacing": {
         "type": "number",
-        "minimum": 1e-06,
+        "minimum": 0.000001,
         "maximum": 1000000
        },
        "falloff": {
@@ -17411,7 +18490,7 @@
          },
          "radius": {
           "type": "number",
-          "minimum": 1e-06,
+          "minimum": 0.000001,
           "maximum": 1000000
          },
          "curve": {
@@ -17530,7 +18609,7 @@
         },
         "radius": {
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 1000000
         },
         "pitch": {
@@ -17584,7 +18663,7 @@
         },
         "radius": {
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 1000000
         }
        },
@@ -17606,12 +18685,12 @@
          "items": [
           {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           },
           {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           }
          ],
@@ -17732,7 +18811,7 @@
     "max_chord_error": {
      "default": 0.001,
      "type": "number",
-     "minimum": 1e-05,
+     "minimum": 0.00001,
      "maximum": 1
     },
     "closed": {
@@ -17752,7 +18831,7 @@
     },
     "round_radius": {
      "type": "number",
-     "minimum": 1e-05,
+     "minimum": 0.00001,
      "maximum": 1000000
     },
     "miter_limit": {
@@ -18287,13 +19366,13 @@
         },
         "height": {
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 1000000
         },
         "max_chord_error": {
          "default": 0.001,
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 1
         },
         "hole_pattern": {
@@ -18322,12 +19401,12 @@
            "items": [
             {
              "type": "number",
-             "minimum": 1e-05,
+             "minimum": 0.00001,
              "maximum": 1000000
             },
             {
              "type": "number",
-             "minimum": 1e-05,
+             "minimum": 0.00001,
              "maximum": 1000000
             }
            ],
@@ -18347,7 +19426,7 @@
           },
           "radius": {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           },
           "segments": {
@@ -18462,17 +19541,17 @@
          "items": [
           {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           },
           {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           },
           {
            "type": "number",
-           "minimum": 1e-05,
+           "minimum": 0.00001,
            "maximum": 1000000
           }
          ],
@@ -18494,7 +19573,7 @@
         },
         "wall_thickness": {
          "type": "number",
-         "minimum": 1e-05,
+         "minimum": 0.00001,
          "maximum": 500000
         }
        },
@@ -19994,9 +21073,9 @@
           ]
          },
          "tolerance": {
-          "default": 1e-05,
+          "default": 0.00001,
           "type": "number",
-          "minimum": 1e-06,
+          "minimum": 0.000001,
           "maximum": 0.1
          }
         },
@@ -20165,9 +21244,9 @@
           "maxLength": 128
          },
          "tolerance": {
-          "default": 1e-05,
+          "default": 0.00001,
           "type": "number",
-          "minimum": 1e-06,
+          "minimum": 0.000001,
           "maximum": 0.1
          }
         },
@@ -20661,7 +21740,7 @@
         "type": "array",
         "items": {
          "type": "number",
-         "minimum": 1e-06,
+         "minimum": 0.000001,
          "maximum": 0.999999
         }
        }
@@ -21496,7 +22575,7 @@
       },
       "offset": {
        "type": "number",
-       "minimum": 1e-06,
+       "minimum": 0.000001,
        "maximum": 100
       },
       "segments": {
@@ -21747,7 +22826,7 @@
       },
       "thickness": {
        "type": "number",
-       "minimum": 1e-06,
+       "minimum": 0.000001,
        "maximum": 100
       }
      },
@@ -23233,6 +24312,91 @@
      "type": "number",
      "minimum": 0,
      "maximum": 1
+    },
+    "temperature_k": {
+     "type": "number",
+     "minimum": 1000,
+     "maximum": 40000
+    },
+    "area_shape": {
+     "type": "string",
+     "enum": [
+      "SQUARE",
+      "RECTANGLE",
+      "DISK",
+      "ELLIPSE"
+     ]
+    },
+    "sun_angle_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 180
+    },
+    "size_y": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "spread_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 180
+    },
+    "soft_falloff": {
+     "type": "boolean"
+    },
+    "show_cone": {
+     "type": "boolean"
+    },
+    "cast_shadow": {
+     "type": "boolean"
+    },
+    "normalize": {
+     "type": "boolean"
+    },
+    "cutoff_distance": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "exposure_ev": {
+     "type": "number",
+     "minimum": -10,
+     "maximum": 10
+    },
+    "diffuse_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "specular_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "transmission_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "volume_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "cycles_max_bounces": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1024
+    },
+    "cycles_mis": {
+     "type": "boolean"
+    },
+    "cycles_portal": {
+     "type": "boolean"
+    },
+    "cycles_caustics": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -23305,6 +24469,91 @@
      "type": "number",
      "minimum": 0,
      "maximum": 1
+    },
+    "temperature_k": {
+     "type": "number",
+     "minimum": 1000,
+     "maximum": 40000
+    },
+    "area_shape": {
+     "type": "string",
+     "enum": [
+      "SQUARE",
+      "RECTANGLE",
+      "DISK",
+      "ELLIPSE"
+     ]
+    },
+    "sun_angle_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 180
+    },
+    "size_y": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "spread_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 180
+    },
+    "soft_falloff": {
+     "type": "boolean"
+    },
+    "show_cone": {
+     "type": "boolean"
+    },
+    "cast_shadow": {
+     "type": "boolean"
+    },
+    "normalize": {
+     "type": "boolean"
+    },
+    "cutoff_distance": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "exposure_ev": {
+     "type": "number",
+     "minimum": -10,
+     "maximum": 10
+    },
+    "diffuse_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "specular_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "transmission_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "volume_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "cycles_max_bounces": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1024
+    },
+    "cycles_mis": {
+     "type": "boolean"
+    },
+    "cycles_portal": {
+     "type": "boolean"
+    },
+    "cycles_caustics": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -23380,6 +24629,38 @@
      "type": "number",
      "minimum": 0.001,
      "maximum": 100000
+    },
+    "dof_enabled": {
+     "type": "boolean"
+    },
+    "dof_focus_object": {
+     "type": "string",
+     "maxLength": 63
+    },
+    "dof_focus_distance_m": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 1000000
+    },
+    "dof_fstop": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 128
+    },
+    "dof_blades": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 16
+    },
+    "dof_rotation_deg": {
+     "type": "number",
+     "minimum": -180,
+     "maximum": 180
+    },
+    "dof_ratio": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 10
     }
    },
    "required": [
@@ -23463,7 +24744,8 @@
       "matcap",
       "wireframe",
       "solid_wire",
-      "material"
+      "material",
+      "lighting"
      ]
     },
     "view": {
@@ -23550,6 +24832,51 @@
       "single",
       "sheet"
      ]
+    },
+    "stats": {
+     "type": "boolean"
+    },
+    "evaluate_modifiers": {
+     "type": "boolean"
+    },
+    "rois": {
+     "type": "array",
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "properties": {
+       "x0": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "y0": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "x1": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "y1": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "sharpness": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "x0",
+       "y0",
+       "x1",
+       "y1"
+      ],
+      "additionalProperties": false
+     }
     }
    },
    "additionalProperties": false
@@ -24212,6 +25539,135 @@
      "type": "number",
      "minimum": 0,
      "maximum": 1
+    },
+    "volumetric_tile_size": {
+     "type": "string",
+     "enum": [
+      "1",
+      "2",
+      "4",
+      "8",
+      "16"
+     ]
+    },
+    "volumetric_samples": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 256
+    },
+    "volumetric_distribution": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "volumetric_ray_depth": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    },
+    "volumetric_start": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 10000
+    },
+    "volumetric_end": {
+     "type": "number",
+     "minimum": 0.001,
+     "maximum": 100000
+    },
+    "use_volume_custom_range": {
+     "type": "boolean"
+    },
+    "volumetric_light_clamp": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "use_volumetric_shadows": {
+     "type": "boolean"
+    },
+    "volumetric_shadow_samples": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 128
+    },
+    "shadow_ray_count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4
+    },
+    "shadow_step_count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 16
+    },
+    "light_threshold": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "dof_max_size": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 2000
+    },
+    "dof_jitter": {
+     "type": "boolean"
+    },
+    "dof_overblur": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "diffuse_bounces": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 64
+    },
+    "glossy_bounces": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 64
+    },
+    "volume_bounces": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 64
+    },
+    "use_light_tree": {
+     "type": "boolean"
+    },
+    "sample_clamp_direct": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "sample_clamp_indirect": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "denoiser": {
+     "type": "string",
+     "enum": [
+      "OPENIMAGEDENOISE",
+      "OPTIX"
+     ]
+    },
+    "volume_step_rate": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 100
+    },
+    "volume_max_steps": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 65536
+    },
+    "dither_intensity": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 2
     }
    },
    "required": [
@@ -24582,12 +26038,537 @@
     "join": {
      "type": "boolean",
      "default": true
+    },
+    "svg_content": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 524288
+    },
+    "operation_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "expected_session_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     }
    },
    "required": [
-    "name",
-    "path"
+    "name"
    ],
+   "additionalProperties": false
+  },
+  "manage_lighting": {
+   "type": "object",
+   "properties": {
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_session_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "operation_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "validate_only": {
+     "type": "boolean"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "get",
+      "set_linking",
+      "clear_linking",
+      "set_ray_visibility",
+      "restore_ray_visibility",
+      "rig_create",
+      "rig_update",
+      "rig_remove",
+      "shaper_create",
+      "shaper_remove"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "names": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     }
+    },
+    "cursor": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 32
+    },
+    "light": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "receivers": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     }
+    },
+    "blockers": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     }
+    },
+    "receiver_mode": {
+     "type": "string",
+     "enum": [
+      "include",
+      "exclude"
+     ]
+    },
+    "blocker_mode": {
+     "type": "string",
+     "enum": [
+      "include",
+      "exclude"
+     ]
+    },
+    "targets": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63
+     }
+    },
+    "camera": {
+     "type": "boolean"
+    },
+    "diffuse": {
+     "type": "boolean"
+    },
+    "glossy": {
+     "type": "boolean"
+    },
+    "transmission": {
+     "type": "boolean"
+    },
+    "volume_scatter": {
+     "type": "boolean"
+    },
+    "shadow": {
+     "type": "boolean"
+    },
+    "holdout": {
+     "type": "boolean"
+    },
+    "shadow_catcher": {
+     "type": "boolean"
+    },
+    "restore_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "rig": {
+     "type": "string",
+     "enum": [
+      "three_point",
+      "product_softbox",
+      "backlight_rim",
+      "chrome_softboxes",
+      "record_chamber_fill"
+     ]
+    },
+    "intensity": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 20
+    },
+    "temperature_k": {
+     "type": "number",
+     "minimum": 1000,
+     "maximum": 40000
+    },
+    "exposure_ev": {
+     "type": "number",
+     "minimum": -10,
+     "maximum": 10
+    },
+    "visible_to_camera": {
+     "type": "boolean"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "flag",
+      "reflector",
+      "softbox_panel",
+      "gobo_flag"
+     ]
+    },
+    "size": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+     }
+    },
+    "location": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+     }
+    },
+    "rotation_euler": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+     }
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "additionalProperties": false
+  },
+  "manage_atmosphere": {
+   "type": "object",
+   "properties": {
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_session_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "operation_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "validate_only": {
+     "type": "boolean"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "get",
+      "set_sky",
+      "set_environment",
+      "set_haze",
+      "local_fog_create",
+      "local_fog_update",
+      "local_fog_remove",
+      "light_shafts",
+      "emissive_volume",
+      "remove"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "replace_foreign": {
+     "type": "boolean"
+    },
+    "sun_elevation_deg": {
+     "type": "number",
+     "minimum": -10,
+     "maximum": 90
+    },
+    "sun_rotation_deg": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 360
+    },
+    "sun_size_deg": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 10
+    },
+    "sun_intensity": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "air": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "aerosols": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "ozone": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "altitude_m": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 60000
+    },
+    "strength": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 50
+    },
+    "add_sun_light": {
+     "type": "boolean"
+    },
+    "image": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "rotation_deg": {
+     "type": "number",
+     "minimum": -360,
+     "maximum": 360
+    },
+    "visible_to_camera": {
+     "type": "boolean"
+    },
+    "density": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 5
+    },
+    "anisotropy": {
+     "type": "number",
+     "minimum": -0.9,
+     "maximum": 0.9
+    },
+    "color": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "absorption": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 5
+    },
+    "force": {
+     "type": "boolean"
+    },
+    "shape": {
+     "type": "string",
+     "enum": [
+      "box",
+      "sphere",
+      "cylinder"
+     ]
+    },
+    "location": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+     }
+    },
+    "size": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -100000,
+      "maximum": 100000
+     }
+    },
+    "falloff": {
+     "type": "string",
+     "enum": [
+      "none",
+      "linear_z",
+      "radial",
+      "noise"
+     ]
+    },
+    "falloff_scale": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 100
+    },
+    "noise_scale": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 100
+    },
+    "noise_detail": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 15
+    },
+    "light": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "fog": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "volume_factor": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    },
+    "target": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "temperature_k": {
+     "type": "number",
+     "minimum": 1000,
+     "maximum": 40000
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "additionalProperties": false
+  },
+  "configure_compositor": {
+   "type": "object",
+   "properties": {
+    "expected_revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_session_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "operation_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "validate_only": {
+     "type": "boolean"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "get",
+      "set_bloom",
+      "remove"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 63
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "bloom",
+      "fog_glow",
+      "streaks"
+     ]
+    },
+    "threshold": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1000
+    },
+    "smoothness": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "strength": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "size": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "quality": {
+     "type": "string",
+     "enum": [
+      "high",
+      "medium",
+      "low"
+     ]
+    },
+    "clamp_max": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10000
+    },
+    "enable_for_render": {
+     "type": "boolean"
+    },
+    "enable_for_preview": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
    "additionalProperties": false
   }
  }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ERROR_CODES } from "../errors.js";
 
-export const PROTOCOL_VERSION = "1.3.0";
+export const PROTOCOL_VERSION = "1.4.0";
 export const MAX_BRIDGE_RESPONSE_BYTES = 16 * 1024 * 1024;
 export const MAX_BRIDGE_REQUEST_BYTES = 32 * 1024 * 1024;
 
@@ -113,7 +113,7 @@ export const operationNames = [
   "remove_modifier",
   "delete_objects",
   "render_preview",
-  "configure_render",
+  "manage_lighting", "manage_atmosphere", "configure_compositor", "configure_render",
   "save_copy"
 ] as const;
 

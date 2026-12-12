@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .protocol import BridgeError
-from .operations import typography
+from .operations import typography, h10
 from .validation import validate_operation_args
 from .operations import graph_editing, material_lifecycle, material_slots, images, uv, material_analysis, material_library, render_configuration
 from .operations import apply_transform, cleanup, construct, manage_modifiers, mesh_bevel, deform, organize, selection_tools, solid, sweep
@@ -81,6 +81,9 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "add_modifier": (objects.add_modifier, True),
     "remove_modifier": (objects.remove_modifier, True),
     "delete_objects": (objects.delete_objects, True),
+    "manage_lighting": (h10.manage_lighting, True),
+    "manage_atmosphere": (h10.manage_atmosphere, True),
+    "configure_compositor": (h10.configure_compositor, True),
     "configure_render": (render_configuration.configure_render, True),
     "render_preview": (render.render_preview, False),
     "save_copy": (files.save_copy, True),

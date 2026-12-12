@@ -1,0 +1,327 @@
+{
+  "tool": "configure_compositor",
+  "vectors": [
+    {
+      "id": "configure_compositor/positive/get",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "get"
+      },
+      "wire": {
+        "action": "get"
+      }
+    },
+    {
+      "id": "configure_compositor/positive/set_bloom",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "wire": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "configure_compositor/type/expected_revision",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "expected_revision"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": {},
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "configure_compositor/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": {},
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "configure_compositor/type/validate_only",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "validate_only"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "validate_only": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "action"
+      ],
+      "args": {
+        "action": {},
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "configure_compositor/type/name",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "name"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/type",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "type"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": {},
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "configure_compositor/type/threshold",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "threshold"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "threshold": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/smoothness",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "smoothness"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "smoothness": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/strength",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "strength"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "strength": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/size",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "size"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/quality",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "quality"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "quality": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/clamp_max",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "clamp_max"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "clamp_max": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/enable_for_render",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "enable_for_render"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "enable_for_render": {}
+      }
+    },
+    {
+      "id": "configure_compositor/type/enable_for_preview",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "configure_compositor/positive/set_bloom",
+      "changed": [
+        "enable_for_preview"
+      ],
+      "args": {
+        "action": "set_bloom",
+        "type": "bloom",
+        "operation_id": "h10",
+        "expected_session_id": "123e4567-e89b-42d3-a456-426614174000",
+        "expected_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "enable_for_preview": {}
+      }
+    },
+    {
+      "id": "configure_compositor/required/action",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-REQUIRED",
+      "base": "configure_compositor/positive/get",
+      "changed": [
+        "action"
+      ],
+      "args": {}
+    },
+    {
+      "id": "configure_compositor/unknown/_",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-UNKNOWN",
+      "base": "configure_compositor/positive/get",
+      "changed": [
+        "zz_unknown"
+      ],
+      "args": {
+        "action": "get",
+        "zz_unknown": 1
+      }
+    }
+  ]
+}

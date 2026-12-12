@@ -43,8 +43,8 @@
     {
       "id": "import_svg/required/path",
       "expect": "reject",
-      "kind": "field",
-      "rule": "F-REQUIRED",
+      "kind": "rule",
+      "rule": "R-H10-SVG-SOURCE",
       "base": "import_svg/positive/min",
       "changed": [
         "path"
@@ -268,6 +268,92 @@
         "name": "Logo",
         "path": "svg/logo.svg",
         "zz_unknown": 1
+      }
+    },
+    {
+      "id": "import_svg/positive/inline",
+      "expect": "accept",
+      "kind": "positive",
+      "variant": "_",
+      "args": {
+        "name": "Logo",
+        "svg_content": "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0L1 0L1 1Z\"/></svg>"
+      },
+      "wire": {
+        "location": [
+          0,
+          0,
+          0
+        ],
+        "resolution": 8,
+        "extrude": 0,
+        "bevel_depth": 0,
+        "bevel_resolution": 2,
+        "dpi": 96,
+        "mode": "curves",
+        "join": true,
+        "name": "Logo",
+        "svg_content": "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0L1 0L1 1Z\"/></svg>"
+      }
+    },
+    {
+      "id": "import_svg/type/svg_content",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "svg_content"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "svg_content": {}
+      }
+    },
+    {
+      "id": "import_svg/type/operation_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "operation_id"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "operation_id": {}
+      }
+    },
+    {
+      "id": "import_svg/type/expected_session_id",
+      "expect": "reject",
+      "kind": "field",
+      "rule": "F-TYPE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "expected_session_id"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "expected_session_id": {}
+      }
+    },
+    {
+      "id": "import_svg/rule/both",
+      "expect": "reject",
+      "kind": "rule",
+      "rule": "R-H10-SVG-SOURCE",
+      "base": "import_svg/positive/min",
+      "changed": [
+        "svg_content"
+      ],
+      "args": {
+        "name": "Logo",
+        "path": "svg/logo.svg",
+        "svg_content": "<svg/>"
       }
     }
   ]

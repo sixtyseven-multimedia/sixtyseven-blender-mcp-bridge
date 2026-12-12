@@ -18,7 +18,7 @@ MESH_BUDGET_SOLID = (8_388_608, 6_291_456, 2_097_152)
 MESH_BUDGET_WIRE = (1_048_576, 1_572_864, 524_288)
 
 
-def _sources(bpy, names, mode):
+def _sources(bpy, names, mode, evaluate=True, info=None):
     layer = bpy.context.view_layer
     if names is not None:
         objects = [layer.objects.get(name) for name in names]
@@ -33,22 +33,35 @@ def _sources(bpy, names, mode):
                     break
     if not objects or len(objects) > MAX_OBJECTS:
         raise BridgeError("VALIDATION_ERROR", f"Select one to {MAX_OBJECTS} visible meshes for the modeling view.")
-    for obj in objects:
-        if obj.mode != "OBJECT" or obj.data.shape_keys or any(mod.show_viewport for mod in obj.modifiers):
-            raise BridgeError("VALIDATION_ERROR", "Modeling views require base meshes without active modifiers.")
+    if any(obj.mode != "OBJECT" for obj in objects):
+        raise BridgeError("VALIDATION_ERROR", "Use object mode for previews.")
+    modified = [obj for obj in objects if obj.data.shape_keys or any(m.show_viewport for m in obj.modifiers)]
+    if evaluate and modified:
+        if info is not None:
+            info.update(evaluated=[obj.name for obj in modified],
+                        modifier_count=sum(m.show_viewport for obj in modified for m in obj.modifiers))
+        graph = bpy.context.evaluated_depsgraph_get()
+        try:
+            objects = [obj.evaluated_get(graph) for obj in objects]
+            if any(obj.type != "MESH" or obj.data is None for obj in objects):
+                raise ValueError("Missing evaluated mesh")
+        except (RuntimeError, ValueError, ReferenceError) as error:
+            raise BridgeError("EVALUATION_UNAVAILABLE", "Try scene mode or restrict focus_names.") from error
+    elif any(obj.data.shape_keys for obj in objects):
+        raise BridgeError("VALIDATION_ERROR", "Enable evaluation for shape keys.")
     corners, edges, vertices = MESH_BUDGET_SOLID if mode in {"solid", "matcap"} else MESH_BUDGET_WIRE
     if (sum(len(obj.data.loops) for obj in objects) > corners
         or sum(len(obj.data.edges) for obj in objects) > edges
         or sum(len(obj.data.vertices) for obj in objects) > vertices):
-        raise BridgeError("VALIDATION_ERROR", "Modeling view exceeds the mesh budget.")
+        raise BridgeError("VALIDATION_ERROR", "Modeling view exceeds the mesh budget. Narrow focus_names or use scene mode.")
     return objects
 
 
 @contextmanager
-def modeling_scene(bpy, mode, view, names, samples):
+def modeling_scene(bpy, mode, view, names, samples, evaluate=True, info=None):
     from mathutils import Vector
 
-    sources = _sources(bpy, names, mode)
+    sources = _sources(bpy, names, mode, evaluate, info)
     corners = [obj.matrix_world @ Vector(corner) for obj in sources for corner in obj.bound_box]
     if not all(math.isfinite(value) and abs(value) <= 1_000_000 for corner in corners for value in corner):
         raise BridgeError("VALIDATION_ERROR", "Modeling view requires bounded finite coordinates.")
@@ -84,7 +97,7 @@ def modeling_scene(bpy, mode, view, names, samples):
             shading.studio_light = MATCAP
 
         for source in sources:
-            mesh = own(bpy.data.meshes, source.data.copy())
+            mesh = own(bpy.data.meshes, bpy.data.meshes.new_from_object(source) if source.is_evaluated else source.data.copy())
             mesh.name = "Bridge Preview Mesh"
             body = own(bpy.data.objects, bpy.data.objects.new("Bridge Preview Body", mesh))
             scene.collection.objects.link(body)

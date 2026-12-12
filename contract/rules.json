@@ -1,5 +1,6 @@
 {
   "rules": [
+    {"id":"R-H10-SVG-SOURCE","publishable":false,"tool":"import_svg","source":"src/bridge/typography-schemas.ts","text":"Exactly one file path or inline SVG document is required."},
     {
       "id": "R-T1-TARGET",
       "publishable": false,

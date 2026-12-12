@@ -14,7 +14,7 @@ const stdioReference = JSON.parse(readFileSync(new URL("../reference/stdio-publi
 };
 const h7Inputs = new Map(
   stdioReference.tools
-    .filter(({ name }) => name === "blender_add_modifier" || name === "blender_edit_mesh")
+    .filter(({ name }) => ["blender_add_modifier","blender_edit_mesh","blender_create_light","blender_update_light","blender_create_or_update_camera"].includes(name))
     .map(({ name, inputSchema }) => [name, inputSchema])
 );
 
@@ -22,7 +22,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAARElEQVR
 const jpeg = Buffer.from([255, 216, 255, 217]);
 const marker = "PRIVATE_SCENE_MARKER_NOT_FOR_MODEL_827495";
 let result: Record<string, unknown>;
-let mode: "ok" | "error" | "hang" = "ok";
+let mode: "ok" | "error" | "hang" | "modeling-rejected" = "ok";
 const requests: string[] = [];
 const timers: ReturnType<typeof setInterval>[] = [];
 const imageResult = (bytes = png, mime = "image/png") => ({ mime_type: mime, width: 64, height: 64,
@@ -82,11 +82,11 @@ describe("preview UI contract over real STDIO", () => {
       child.send({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
       const tools = (await child.reply(1)).result?.tools as { name: string }[];
       expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
-      expect(h7Inputs.size).toBe(2);
+      expect(h7Inputs.size).toBe(5);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");
       expect(status).toHaveLength(1);
-      expect(tools).toHaveLength(setting === "on" ? 64 : 63);
-      const legacyTools = tools.filter(({ name }) => !["blender_create_text", "blender_import_svg", "blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
+      expect(tools).toHaveLength(setting === "on" ? 67 : 66);
+      const legacyTools = tools.filter(({ name }) => !["blender_manage_lighting","blender_manage_atmosphere","blender_configure_compositor","blender_create_text", "blender_import_svg", "blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
         .map((tool) => {
           if (tool.name === "blender_convert_to_mesh") {
             const expected = ref.tools.find(({ name }) => name === tool.name)! as { name: string; title: string; description: string };
@@ -127,10 +127,10 @@ describe("preview UI contract over real STDIO", () => {
           if (tool.name !== "blender_show_preview" && tool.name !== "blender_render_preview") return tool;
           const copy = structuredClone(tool) as typeof ref.tools[number];
           const properties = copy.inputSchema?.properties;
-          expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire", "material"] });
+          expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire", "material", "lighting"] });
           const native = stdioReference.tools.find(entry => entry.name === "blender_render_preview")!.inputSchema as
             { properties: Record<string, unknown> };
-          for (const field of ["material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
+          for (const field of ["stats", "rois", "evaluate_modifiers", "material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
             expect(native.properties[field]).toBeDefined();
             expect(properties?.[field]).toEqual(native.properties[field]);
             delete properties?.[field];

@@ -59,6 +59,15 @@ FIELDS = {
     "ShaderNodeVectorMath": ("operation",),
     "ShaderNodeVolumeAbsorption": (),
     "ShaderNodeVolumeScatter": (),
+    "ShaderNodeVolumePrincipled": (),
+    "ShaderNodeVolumeCoefficients": (),
+    "ShaderNodeVolumeInfo": (),
+    "ShaderNodeTexSky": ("sky_type", "sun_disc"),
+    "ShaderNodeBlackbody": (),
+    "ShaderNodeLightFalloff": (),
+    "ShaderNodeHoldout": (),
+    "ShaderNodeBsdfMetallic": (),
+    "ShaderNodeAttribute": ("attribute_name",),
     "ShaderNodeBackground": (),
 }
 DATA_TYPES = {"VALUE", "INT", "BOOLEAN", "VECTOR", "RGBA", "STRING", "SHADER"}
@@ -108,6 +117,16 @@ SIGNED_VECTORS = frozenset({
 
 
 def scalar_range(node_type, identifier):
+    if node_type == "ShaderNodeBsdfMetallic" and identifier in {"Anisotropy", "Rotation", "Anisotropic Rotation"}:
+        return 0, 1, "unit_interval"
+    if identifier == "Blackbody Intensity":
+        return 0, 1, "unit_interval"
+    if node_type in {"ShaderNodeLightFalloff", "ShaderNodeVolumeCoefficients", "ShaderNodeAttribute"} and identifier in {"Smooth", "LightIndex", "Diameter"}:
+        return 0, 1000, "nonnegative_quantity"
+    if identifier == "Temperature":
+        return 0, 40000, "kelvin"
+    if node_type.startswith("ShaderNodeVolume") and identifier == "Anisotropy":
+        return -1, 1, "signed_anisotropy"
     if (node_type, identifier) in PARAMETER_RANGES:
         return PARAMETER_RANGES[node_type, identifier]
     if identifier in UNIT_INPUTS:
@@ -124,6 +143,10 @@ def scalar_range(node_type, identifier):
 
 
 def vector_range(node_type, identifier):
+    if node_type == "ShaderNodeBsdfMetallic" and identifier in {"IOR", "Extinction", "K"}:
+        return 0, 100, "optical_constants"
+    if identifier.endswith(" Coefficients"):
+        return 0, 1000, "nonnegative_components"
     if identifier == "Factor_Vector":
         return 0, 1, "unit_interval"
     if identifier in {"Normal", "Coat Normal", "Tangent"}:
