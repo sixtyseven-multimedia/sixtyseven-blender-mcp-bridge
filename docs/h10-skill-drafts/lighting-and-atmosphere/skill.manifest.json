@@ -6,7 +6,7 @@
   "license": "MIT",
   "language": "en",
   "provenance": "Original H10 development draft for separate review.",
-  "bridge_reference": "f28c1a28c185acc83e3978edbf044eebc8eeb675",
+  "bridge_reference": "773c7727dea9410de476418a1c9aeb5a175c6eeb",
   "requires": {
     "min_bridge_protocol": "1.4.0",
     "tools": [

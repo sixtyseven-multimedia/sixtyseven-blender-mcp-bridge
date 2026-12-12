@@ -6,7 +6,7 @@
   "license": "MIT",
   "language": "en",
   "provenance": "Original H10 development draft for separate review.",
-  "bridge_reference": "f28c1a28c185acc83e3978edbf044eebc8eeb675",
+  "bridge_reference": "773c7727dea9410de476418a1c9aeb5a175c6eeb",
   "requires": {
     "min_bridge_protocol": "1.4.0",
     "tools": [
@@ -29,8 +29,8 @@
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 2507,
-      "sha256": "c0665fb11f26a081e0738b53b6fd272616b7e0d25c6e813ca0ae815917f5d42b"
+      "bytes": 2857,
+      "sha256": "414ced5b64aad18d8bceb76d7259d9a9f8d9cef324a6a9aeddc20bac25eb9452"
     }
   ]
 }
