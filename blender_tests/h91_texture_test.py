@@ -24,7 +24,7 @@ def reject(code, op, **args):
         call(op, **args)
     except BridgeError as error:
         assert error.code == code and tmp.name not in str(error), (error.code, error)
-        return
+        return error
     raise AssertionError(code)
 
 def counts():
@@ -44,6 +44,29 @@ bpy.data.images.remove(image)
 payload=(folder/"test_diff.png").read_bytes()
 for suffix in ("rough","nor_gl","disp","ao","nor_dx","nor","orm","albedo"):
     (folder/f"test_{suffix}.png").write_bytes(payload)
+# Saved definition versus a later manual color import under the original data-map name.
+oak = folder/"oak_rough.png"
+oak.write_bytes(payload)
+oak_plan = call("material_library", action="from_texture_set", set_key="textures/oak",
+                mapping="uv", real_size_m=[1,1], name="Oak")
+import json
+call("material_library", action="save", definition=json.dumps(oak_plan["definition"]), **ids())
+call("manage_images", action="import_file", relative_path="textures/oak_rough.png")
+baseline = counts()
+for action in ("validate", "instantiate"):
+    extra = dict(material_name="OakCopy", **ids()) if action=="instantiate" else {}
+    error = reject("TARGET_ALREADY_EXISTS", "material_library", action=action, definition_name="oak", **extra)
+    assert error.details["image_name"] == oak.name and error.details["expected_role"] == "data"
+    assert counts()==baseline and bpy.data.images[oak.name].colorspace_settings.name=="sRGB"
+oak.write_bytes(payload+b"changed")
+reject("TEXTURE_CHANGED", "material_library", action="validate", definition_name="oak")
+oak.write_bytes(payload)
+bpy.data.images[oak.name].name = "Manual Oak"
+assert call("material_library", action="validate", definition_name="oak")["valid"]
+assert counts()==baseline
+call("material_library", action="instantiate", definition_name="oak", material_name="OakCopy", **ids())
+assert bpy.data.images[oak.name].colorspace_settings.name=="Non-Color"
+
 args=dict(action="from_texture_set",set_key="textures/test",mapping="uv",real_size_m=[.5,.25],name="Wood",object_name="Cube")
 reject("AMBIGUOUS_TEXTURE_SET","material_library",**args)
 (folder/"test_albedo.png").unlink()
@@ -79,7 +102,6 @@ for version in (2,3):
 assert len(names)==3
 (folder/"test_rough.png").write_bytes(payload)
 assert "UV_MISSING" in call("assign_material",object_name="Cube",material_name="Wood")["warnings"]
-import json
 doc=json.dumps(plan["definition"])
 call("material_library",action="save",definition=doc,**ids())
 for mat in list(bpy.data.materials):

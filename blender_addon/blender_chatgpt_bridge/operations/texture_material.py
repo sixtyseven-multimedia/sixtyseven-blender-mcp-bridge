@@ -35,10 +35,12 @@ def source_images(bpy, definition, context, keep=False):
                 _, data = resolved_texture(context, path)
                 if hashlib.sha256(data).hexdigest() != digest:
                     fail("TEXTURE_CHANGED", "Texture content changed.", expected_relative_path=path)
-            if (existing is None or existing.get(DIGEST) != digest or existing.get(RELATIVE) != path
+            if (existing is None or existing.library is not None or not existing.get(MANAGED)
+                    or existing.get(DIGEST) != digest or existing.get(RELATIVE) != path
                     or existing.get(ROLE) != image["role"] or not existing.packed_file
                     or existing.colorspace_settings.name != COLORS[image["colorspace"]]):
-                fail("TEXTURE_CHANGED", "Source image no longer matches.", expected_relative_path=path)
+                fail("TARGET_ALREADY_EXISTS", "Image name is occupied by an incompatible texture binding.",
+                     image_name=name, expected_role=image["role"], expected_colorspace=COLORS[image["colorspace"]])
         yield
         committed = keep
     finally:

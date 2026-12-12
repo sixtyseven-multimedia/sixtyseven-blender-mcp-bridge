@@ -66,7 +66,7 @@ Limits to respect: sweep, loft and SVG results cannot be re-parameterised. Regen
 
 ## 5. Before you say a part is finished
 
-After every mesh_deform, read planarity.count and planarity.max_deviation in local coordinates. Locate suspect faces with analyze_geometry (planarity), then check the result with render_preview in matcap mode. Compare clay with stripes_h and stripes_v from the same angle. Fix unintended warping before continuing. Use frame_names for joint context and section for wall thickness. An uncapped section is inconclusive.
+After mesh_deform, check warnings first. If PLANARITY_SKIPPED is present, the planarity report is absent. Run analyze_geometry (planarity) before continuing. Otherwise read planarity.count and planarity.max_deviation in local coordinates. Locate suspect faces with analyze_geometry (planarity), then check the result with render_preview in matcap mode. Compare clay with stripes_h and stripes_v from the same angle. Fix unintended warping before continuing. Use frame_names for joint context and section for wall thickness. An uncapped section is inconclusive.
 
 For project textures, run manage_images scan, then material_library from_texture_set with the returned set_key, real_size_m and mapping. Review the dry run and warnings. Apply only with permission, validate_only=false and fresh replay IDs. With UV mapping, check the layer and target texels per metre. Use manage_uv project or transform_islands with scale and rotation_degrees for grain direction. With box mapping, apply object scale first and check the vertical grain. Inspect the material preview and render both panels together.
 

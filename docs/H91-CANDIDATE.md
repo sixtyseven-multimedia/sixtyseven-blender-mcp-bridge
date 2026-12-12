@@ -2,7 +2,7 @@
 
 Base d224ca4. The running bridge, release, approval registry and deployment are unchanged.
 The optional modeling-core draft is in docs/h91-skill-drafts. Its package digest is
-`02c85a556c51c36715349468cf30f903d5b09c865759e7845e94541146d2fa12`.
+`0ffb15041a38bf0b44fbc7324de8625a0b0dd4e97f63776cb1b74b5aa0182072`.
 The owner has not approved that digest. The installed set stays at 15. Promoting this draft would fill slot 16 and requires a separate approval, catalog tests and deployment decision.
 
 ## Texture workflow
@@ -75,7 +75,10 @@ The lossless contact sheet test compares every RGB pixel of a square cell to
 its standalone render. Texture plans check the material name and image slots.
 They reuse local packed images by path, digest, role and color space. A saved
 graph requires its exact image name, so replay can pack a separate copy when
-only an alias exists. Existing images are left intact.
+only an alias exists. Existing images are left intact. If the required name is already occupied
+by an incompatible image, validate and instantiate return TARGET_ALREADY_EXISTS
+with image_name, expected_role and expected_colorspace. Rename the conflicting
+image before retrying. TEXTURE_CHANGED indicates that the source bytes changed.
 
 PLANARITY_SKIPPED means no measurement is available. The response omits
 planarity in that case. Mandatory geometry and step checks still apply.
