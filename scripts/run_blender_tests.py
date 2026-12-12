@@ -75,6 +75,7 @@ def main() -> int:
         "blender_tests/h9_library_test.py",
         "blender_tests/h9_material_preview_test.py",
         "blender_tests/h9_render_configuration_test.py",
+        "blender_tests/set_world_test.py",
         "blender_tests/h9_practical_materials_test.py",
         "blender_tests/h9_p12_test.py",
         "blender_tests/h9_p13_test.py",
