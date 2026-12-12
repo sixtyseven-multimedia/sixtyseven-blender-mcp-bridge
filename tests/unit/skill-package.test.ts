@@ -46,6 +46,7 @@ describe("skill packages", () => {
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
       "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
+      "bf45e60c49827aa6a49d30f0aad5f23c55b32bf568768b56fc77ae729f65e469",
       "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
       "710b1a490300278b2ae6a426b5c93df39867eee3f5a835e9943946cc2980b380",
       "1402d89056a6848a290094fd600effb7d20c23b815a7e1515ec72c016c6102d1",
@@ -77,10 +78,19 @@ describe("skill packages", () => {
     expect(() => planned(source)).toThrow();
   });
 
-  it("keeps all fourteen packages ready without preview and never rereads retrieved bytes", () => {
+  it("requires protocol 1.4 for scripting and keeps the original packages ready on 1.3", () => {
     const root = fixture();
     const registry = load(root);
-    expect(registry.listing.skills.map(({ status }) => status)).toEqual(Array(14).fill("ready"));
+    expect(registry.listing.skills.filter(s => s.status === "ready")).toHaveLength(14);
+    expect(registry.listing.skills.find(s => s.name === "blender-bridge-scripting"))
+      .toMatchObject({ status: "unavailable", reason: "protocol_unsupported" });
+    expect(registry.files.has("blender-bridge-scripting")).toBe(false);
+  });
+
+  it("keeps all fifteen packages ready without preview on 1.4 and never rereads retrieved bytes", () => {
+    const root = fixture();
+    const registry = loadSkillRegistry(new Set([...tools].filter(tool => tool !== "blender_show_preview")), "1.4.0", [], undefined, root);
+    expect(registry.listing.skills.map(({ status }) => status)).toEqual(Array(15).fill("ready"));
     const file = registry.files.get("bridge-basics")?.get("SKILL.md");
     expect(file).toBeDefined();
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");

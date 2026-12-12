@@ -1,0 +1,69 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "blender-bridge-scripting",
+  "version": "0.2.0-draft",
+  "description": "Model many-part objects through the Blender Bridge by computing geometry on the client, choosing between native bridge tools and computed meshes, and building in verifiable assemblies with safe rebuilds.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original candidate text, revision 2 of 2026-12-12, from one product build and offline and live tests. Limits read from the bridge source tree; no third-party text copied.",
+  "bridge_reference": "0dc377ab929d094389a5bce95c69589386d39852",
+  "requires": {
+    "min_bridge_protocol": "1.4.0",
+    "tools": [
+      "blender_analyze_geometry",
+      "blender_create_mesh",
+      "blender_delete_objects",
+      "blender_get_mesh",
+      "blender_get_object",
+      "blender_get_scene_summary",
+      "blender_get_status"
+    ],
+    "optional_tools": [
+      "blender_assign_material",
+      "blender_boolean",
+      "blender_create_light",
+      "blender_create_or_update_camera",
+      "blender_create_or_update_material",
+      "blender_create_solid",
+      "blender_create_sweep",
+      "blender_create_text",
+      "blender_edit_material_graph",
+      "blender_import_svg",
+      "blender_loft_profiles",
+      "blender_render_preview",
+      "blender_save_copy",
+      "blender_set_transform"
+    ],
+    "skills": [
+      "bridge-basics",
+      "modeling-workflow-and-gates"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 3710,
+      "sha256": "92e82cf565c4a4f3f22fde105d618315924a43d855f9ca255ac225669cfc30e5"
+    },
+    {
+      "path": "references/build-safety.md",
+      "bytes": 3054,
+      "sha256": "4ed82abdba898b25d56e82d1974aa2107d1607e565acf0e3ff2c99e844718533"
+    },
+    {
+      "path": "references/computed-geometry.md",
+      "bytes": 2084,
+      "sha256": "f7b2e5774280d63599de7c94ddc29d2d233e57c016e486cda7a63feba2b24012"
+    },
+    {
+      "path": "references/materials-and-light.md",
+      "bytes": 3726,
+      "sha256": "677040bcec0dcc5e1400913e6c25f551cf75a6ed20baa94ba2c4ef72e3b1de8e"
+    },
+    {
+      "path": "references/modeling-method.md",
+      "bytes": 2385,
+      "sha256": "0e2117faabc125f8b5b66926608d0485d4adbf34fe24d3e8f9e017111cde59f5"
+    }
+  ]
+}
