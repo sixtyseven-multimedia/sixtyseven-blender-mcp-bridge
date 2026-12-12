@@ -56,12 +56,13 @@ def tokens(text):
     return [part for part in parts if not re.fullmatch(r"[\s,]+", part)]
 
 
-def path_segments(text):
+def path_segments(text, *, allow_grille=False):
     if len(text) > MAX_PATH_CHARS:
         fail("SVG_TOO_COMPLEX", "SVG path data is too long.")
     parts = tokens(text)
     if not parts or parts[0] not in ("M", "m"):
         fail("SVG_PARSE_ERROR", "SVG path must start with a move.")
+    commands = []
     count = index = 0
     command = None
     while index < len(parts):
@@ -71,11 +72,13 @@ def path_segments(text):
             if command not in ARITY:
                 fail("SVG_PARSE_ERROR", "Unsupported SVG path command.")
             if command == "Z":
+                commands.append(command)
                 count += 1
                 command = None
                 continue
         if command is None:
             fail("SVG_PARSE_ERROR", "SVG path command is missing.")
+        commands.append(command)
         end = index + ARITY[command]
         if end > len(parts):
             fail("SVG_PARSE_ERROR", "SVG path command has missing coordinates.")
@@ -87,6 +90,11 @@ def path_segments(text):
         index = end
         if command == "M":
             command = "L"
+    if allow_grille and count > MAX_SEGMENTS:
+        # Count expanded commands, including implicit repetitions. Only a
+        # closed frame and up to 400 two-arc loops qualify for the extra work.
+        if not re.fullmatch(r"M[HLV]{3}Z(?:MAAZ){1,400}", "".join(commands)):
+            fail("SVG_TOO_COMPLEX", "SVG path or segment limit exceeded.")
     return count
 
 
@@ -197,8 +205,9 @@ def preflight(data, *, units=None, dpi=96, shape_prefix=None):
             if len(node):
                 fail("SVG_UNSUPPORTED_ELEMENT", "SVG shapes cannot contain nested elements.")
             paths += 1
+            grille = paths == 1 and tag == "path" and rule == "evenodd" and fill != "none"
             if tag == "path":
-                segments += path_segments(attrs.get("d", ""))
+                segments += path_segments(attrs.get("d", ""), allow_grille=grille)
             elif tag in {"polygon", "polyline"}:
                 coordinates = [value(part) for part in tokens(attrs.get("points", ""))]
                 if len(coordinates) < (6 if tag == "polygon" else 4) or len(coordinates) % 2:
@@ -211,7 +220,7 @@ def preflight(data, *, units=None, dpi=96, shape_prefix=None):
                 if any(key not in attrs or value(attrs[key]) <= 0 for key in required):
                     fail("SVG_PARSE_ERROR", "Missing or nonpositive SVG shape dimension.")
                 segments += 8
-            if paths > 64 or segments > MAX_SEGMENTS:
+            if paths > 64 or (segments > MAX_SEGMENTS and not grille):
                 fail("SVG_TOO_COMPLEX", "SVG path or segment limit exceeded.")
             if shape_prefix is not None:
                 attrs["id"] = f"{shape_prefix}{paths}"

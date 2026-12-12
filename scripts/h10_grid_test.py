@@ -1,5 +1,5 @@
 """Regression for slotted grilles on flat and extruded SVG caps."""
-import bpy, sys, tempfile, math, warnings, time, tracemalloc
+import bmesh, bpy, sys, tempfile, math, warnings, time, tracemalloc
 from pathlib import Path
 assert bpy.app.background and not bpy.data.filepath
 sys.path.insert(0,str(Path("blender_addon").resolve()))
@@ -43,3 +43,58 @@ with tempfile.TemporaryDirectory() as root:
                 print(name,e.code,e.message,flush=True)
                 errors.append(name)
 assert not errors,errors
+
+
+def round_grille(n, overlap=False):
+    path = ["M0 0H100V100H0Z"]
+    r = round(24/n, 3)
+    diameter = round(48/n, 3)
+    for i in range(n*n):
+        x = 10 + (i%n)*80/n - 24/n
+        y = 10 + (i//n)*80/n
+        if overlap and i == 1:
+            x -= 70/n
+        path.append(f"M{x:.3f} {y:.3f} a{r:.3f} {r:.3f} 0 1 0 {diameter:.3f} 0 "
+                    f"a{r:.3f} {r:.3f} 0 1 0 -{diameter:.3f} 0 Z")
+    # Rounded relative diameters can differ from 2r. Two large arcs then
+    # enclose two major circular segments, not exactly a disk.
+    r = max(r, diameter/2)
+    theta = math.tau - 2*math.asin(diameter/(2*r))
+    area = 10000 - n*n*r*r*(theta-math.sin(theta))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" '
+            'viewBox="0 0 100 100"><path fill-rule="evenodd" d="'+" ".join(path)+'"/></svg>'), area
+
+
+with tempfile.TemporaryDirectory() as root:
+    ctx = BridgeContext(project_root=root, temp_dir=root)
+    for n in (3,4,5,6,7,8,10,12,16,20):
+        svg, expected = round_grille(n)
+        for depth in (0, .01):
+            name = f"Round{n}_{depth}"
+            start = time.monotonic()
+            dispatch("import_svg", dict(name=name, svg_content=svg, mode="mesh", extrude=depth), ctx)
+            mesh = bpy.data.objects[name].data
+            elapsed = time.monotonic()-start
+            cap = sum(f.area for f in mesh.polygons if f.normal.z > .999)*1e6
+            assert math.isclose(cap, expected, rel_tol=.001), (name, cap, expected)
+            assert min(f.area for f in mesh.polygons) > 1e-12
+            # Euler characteristic of a perforated sheet or its closed extrusion.
+            assert len(mesh.vertices)-len(mesh.edges)+len(mesh.polygons) == (1-n*n)*(2 if depth else 1)
+            if depth:
+                bm = bmesh.new()
+                try:
+                    bm.from_mesh(mesh)
+                    assert all(v.is_manifold for v in bm.verts)
+                    assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True) > 0
+                finally:
+                    bm.free()
+            print(name, len(svg), len(mesh.vertices), cap, elapsed, flush=True)
+    for n, overlap in ((3, True), (20, True), (21, False)):
+        svg, _ = round_grille(n, overlap)
+        try:
+            dispatch("import_svg", dict(name="Rejected", svg_content=svg, mode="mesh"), ctx)
+        except BridgeError as error:
+            assert error.code in {"SVG_UNSUPPORTED_ELEMENT", "SVG_TOO_COMPLEX"}, error
+            assert "Rejected" not in bpy.data.objects
+        else:
+            raise AssertionError((n, overlap))
