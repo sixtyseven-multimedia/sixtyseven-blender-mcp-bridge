@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -69,7 +70,7 @@ describe("preview UI contract over real STDIO", () => {
   for (const setting of ["off", "on"] as const) {
     it(`Q1 ${setting}: independent catalog, capabilities and resources`, async () => {
       const ref = JSON.parse(readFileSync(new URL(`../fixtures/preview/${setting}.json`, import.meta.url), "utf8")) as {
-        initialize: unknown; tools: { name: string; inputSchema?: { properties?: Record<string, unknown> } }[]; resources?: unknown;
+        initialize: unknown; tools: { name: string; title: string; description: string; outputSchema: unknown; inputSchema?: { properties?: Record<string, unknown> } }[]; resources?: unknown;
       };
       const { child, init } = await start(setting);
       expect(init.result?.capabilities).toEqual(ref.initialize);
@@ -89,7 +90,7 @@ describe("preview UI contract over real STDIO", () => {
       const legacyTools = tools.filter(({ name }) => !["blender_manage_lighting","blender_manage_atmosphere","blender_configure_compositor","blender_create_text", "blender_import_svg", "blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
         .map((tool) => {
           if (tool.name === "blender_convert_to_mesh") {
-            const expected = ref.tools.find(({ name }) => name === tool.name)! as { name: string; title: string; description: string };
+            const expected = ref.tools.find(({ name }) => name === tool.name)!;
             return { ...tool, title: expected.title, description: expected.description };
           }
           if (tool.name === "blender_loft_profiles") {
@@ -171,9 +172,12 @@ describe("preview UI contract over real STDIO", () => {
           }
           return copy;
         });
-      assertPreviewCatalog(legacyTools, ref.tools.map((tool) => h7Inputs.has(tool.name)
-        ? { ...tool, inputSchema: h7Inputs.get(tool.name) }
-        : tool));
+      const historicalEnvelope = ref.tools.find(t => t.name === "blender_get_status")!.outputSchema;
+      assertPreviewCatalog(legacyTools, ref.tools.map(tool => ({
+        ...tool,
+        ...(h7Inputs.has(tool.name) ? { inputSchema: h7Inputs.get(tool.name) } : {}),
+        ...(isDeepStrictEqual(tool.outputSchema, historicalEnvelope) ? { outputSchema: { type: "object" } } : {})
+      })));
       if (setting === "on") {
         child.send({ jsonrpc: "2.0", id: 2, method: "resources/list", params: {} });
         expect((await child.reply(2)).result?.resources).toEqual(ref.resources);

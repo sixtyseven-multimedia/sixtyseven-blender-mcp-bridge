@@ -5,6 +5,7 @@ import { z } from "zod";
 import { normalizeObjectSchema } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 import type { ToolAnnotations, ToolHandler } from "../tools/common.js";
+import { commonOutputSchema } from "../bridge/schemas.js";
 import { publishH8Input } from "./h8-input-projection.js";
 
 export interface ToolRegistrar {
@@ -47,6 +48,13 @@ export const createSdkServer = (version: string, description: string, instructio
           strictUnions: true, pipeStrategy: "input"
         });
         sdkConfig.inputSchema = z.looseObject({}).meta(publishH8Input(name, published));
+      }
+      if (config.outputSchema === commonOutputSchema) {
+        // Zod merges metadata into JSON Schema during discovery. Omit the
+        // generated fields on the wire while preserving the SDK's object parser.
+        sdkConfig.outputSchema = commonOutputSchema.meta({
+          $schema: undefined, properties: undefined, required: undefined, additionalProperties: undefined
+        });
       }
       server.registerTool(name, sdkConfig, (args, context) => handler(args, { signal: context.signal }));
     },
