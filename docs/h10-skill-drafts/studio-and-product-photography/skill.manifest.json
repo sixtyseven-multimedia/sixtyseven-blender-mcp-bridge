@@ -1,0 +1,33 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "studio-and-product-photography",
+  "version": "0.1.0-draft",
+  "description": "Build repeatable product lighting for chrome, glass, lettering and recessed assemblies.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original H10 development draft for separate review.",
+  "bridge_reference": "f28c1a28c185acc83e3978edbf044eebc8eeb675",
+  "requires": {
+    "min_bridge_protocol": "1.4.0",
+    "tools": [
+      "blender_configure_render",
+      "blender_create_or_update_camera",
+      "blender_manage_lighting",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_show_preview"
+    ],
+    "skills": [
+      "bridge-basics",
+      "visual-and-geometry-qa"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 2318,
+      "sha256": "6ae7721450674d6813bc9654bd86c04b5f201e8c84e233382c09159ca817d1ce"
+    }
+  ]
+}

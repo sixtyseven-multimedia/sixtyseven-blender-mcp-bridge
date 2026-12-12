@@ -19,7 +19,7 @@ def box(x,y,r):
 def shoot(name):
     bpy.context.view_layer.update()
     result=call("render_preview",width=256,height=256,samples=16,format="png",stats=True,
-                rois=[box(.5,.5,.08),box(.15,.15,.04),box(.78,.5,.04),box(.5,.35,.025),box(.5,.85,.025)])
+                rois=[box(.5,.5,.08),box(.15,.15,.04),box(.78,.5,.04),box(.5,.35,.025),box(.5,.85,.025),box(.5,.55,.018),box(.65,.55,.018),box(.5,.5,.025)])
     (root/(engine+"_"+name+".png")).write_bytes(base64.b64decode(result["image_base64"]))
     record[name]=dict(ms=result["render_duration_ms"],**result["stats"])
     (root/"isolation.json").write_text(json.dumps(report,indent=2))
@@ -58,6 +58,12 @@ with tempfile.TemporaryDirectory() as temp:
         change(L,"shaper_create",name="Panel",kind="softbox_panel",location=[0,-3,0],
                rotation_euler=[math.pi/2,0,0],size=[1.6,1.6,.01],visible_to_camera=False,intensity=4)
         shoot("mirror")
+        if engine=="BLENDER_EEVEE":
+            # EEVEE screen traces cannot see an off-camera panel behind the camera-facing surface.
+            call("update_light",name="Area",energy=25,diffuse_factor=0,volume_factor=0,
+                 area_shape="RECTANGLE",size=1.6,size_y=1.6,cast_shadow=False)
+            shoot("mirror_area")
+            call("update_light",name="Area",energy=0)
         change(L,"shaper_remove",name="Panel")
         cube.scale=(.35,.35,.35)
         shader.inputs["Emission Color"].default_value=(1,1,1,1)

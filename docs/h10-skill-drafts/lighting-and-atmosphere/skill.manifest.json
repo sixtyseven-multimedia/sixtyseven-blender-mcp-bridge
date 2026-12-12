@@ -1,0 +1,37 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "lighting-and-atmosphere",
+  "version": "0.1.0-draft",
+  "description": "Calibrate light, sky, local fog, depth of field and glow with paired Blender previews.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "Original H10 development draft for separate review.",
+  "bridge_reference": "f28c1a28c185acc83e3978edbf044eebc8eeb675",
+  "requires": {
+    "min_bridge_protocol": "1.4.0",
+    "tools": [
+      "blender_configure_compositor",
+      "blender_configure_render",
+      "blender_create_light",
+      "blender_create_or_update_camera",
+      "blender_manage_atmosphere",
+      "blender_manage_lighting",
+      "blender_render_preview",
+      "blender_update_light"
+    ],
+    "optional_tools": [
+      "blender_show_preview"
+    ],
+    "skills": [
+      "bridge-basics",
+      "visual-and-geometry-qa"
+    ]
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 2701,
+      "sha256": "1e1d4efa491fd633c059472fab9450887064aa4191e2e679c3d5e02c2916fc54"
+    }
+  ]
+}

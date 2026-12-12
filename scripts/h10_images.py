@@ -22,7 +22,7 @@ def shoot(name,mode="scene"):
     bpy.context.view_layer.update()
     r=call("render_preview",view_mode=mode,width=256,height=256,samples=12,format="png",stats=True,
            rois=[roi(.32,.49,.06,.06),roi(.68,.49,.06,.06),roi(.5,.8,.04,.05),
-                 roi(.32,.49,.12,.13),roi(.45,.5,.018,.03),roi(.88,.85,.04,.04)])
+                 roi(.32,.49,.12,.13),roi(.45,.5,.018,.03),roi(.88,.85,.04,.04),roi(.42,.50,.009,.025),roi(.32,.65,.025,.014)])
     (root/(engine+"_"+name+".png")).write_bytes(base64.b64decode(r["image_base64"]))
     record[name]=dict(ms=r["render_duration_ms"],**r["stats"])
     (root/"images.json").write_text(json.dumps(report,indent=2))
@@ -92,11 +92,14 @@ with tempfile.TemporaryDirectory() as temp:
         change(A,"local_fog_remove",name="Beam")
         call("update_light",name="Spot",energy=0)
         shoot("dark")
-        left.visible_camera=False
+        left.hide_render=True
         change(A,"emissive_volume",name="Glow",target=left.name,strength=2,color=[1,.25,.04])
         shoot("volume")
+        change(C,"set_bloom",strength=.08,threshold=.2,size=.45)
+        shoot("volume_glow")
+        change(C,"remove")
         change(A,"local_fog_remove",name="Glow")
-        left.visible_camera=True
+        left.hide_render=False
         red.inputs["Emission Color"].default_value=(1,.5,.1,1)
         red.inputs["Emission Strength"].default_value=6
         shoot("bright")
