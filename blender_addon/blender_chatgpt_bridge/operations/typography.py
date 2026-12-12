@@ -75,18 +75,23 @@ def _check_extrusion_volume(volume, span):
         _fail("GEOMETRY_REJECTED", "Extruded typography must enclose positive manifold volume.")
 
 
+def _unsafe_svg_triangle(face):
+    if len(face.verts) != 3:
+        return False
+    # Compare Blender's polygon area with a translation-independent cross
+    # product. A very small altitude relative to the span is also unsafe.
+    a, b, c = (v.co for v in face.verts)
+    u, v = b-a, c-a
+    limit = max(1e-12, 1e-6 * max(u.length_squared, v.length_squared, (c-b).length_squared))
+    return not (face.calc_area() > limit and u.cross(v).length > 2*limit)
+
+
 def _retessellate_svg_caps(bm):
     """Rotate only internal cap diagonals when native tessellation leaves slivers."""
     import bmesh
 
     caps = [f for f in bm.faces if len(f.verts) == 3 and len({v.co.z for v in f.verts}) == 1]
-    # BMesh polygon area can suffer cancellation for collinear coordinates.
-    # Use local edge differences, as in the final mesh triangle check.
-    def degenerate(face):
-        a,b,c = (v.co for v in face.verts)
-        return (b-a).cross(c-a).length <= 2e-12 or face.calc_area() <= 1e-12
-
-    if not any(degenerate(f) for f in caps):
+    if not any(_unsafe_svg_triangle(f) for f in caps):
         return
     original = math.fsum(f.calc_area() for f in caps)
     cap_set = set(caps)
@@ -136,6 +141,13 @@ def _mesh_data(bpy, source, weld_limit=WELD_METERS, *, holes=0, inverse=None):
             if len(bm.verts) > MAX_VERTICES:
                 _fail("RESULT_TOO_LARGE", "Typography mesh exceeds its vertex limit.")
             bm.to_mesh(result)
+            if source.type == "CURVE" and len(data.splines) > 1:
+                # Read back the published loop order. BMesh area can round
+                # differently after conversion, even after a successful flip.
+                bm.clear()
+                bm.from_mesh(result)
+                if any(_unsafe_svg_triangle(face) for face in bm.faces):
+                    _fail("GEOMETRY_REJECTED", "SVG contains a zero-area or nearly collinear triangle after tessellation. Reduce the grid size or adjust hole spacing.")
         finally:
             bm.free()
         mesh._check_geometry(result)
