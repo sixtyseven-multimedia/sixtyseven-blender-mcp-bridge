@@ -17,6 +17,23 @@ def snapshot():
             tuple((key, tuple(sorted(item.name for item in getattr(bpy.data, key))))
                   for key in ("objects", "meshes", "materials", "worlds", "lights", "cameras", "scenes", "images")))
 
+def assert_localized_background():
+    from blender_chatgpt_bridge.operations.material_preview import environment
+
+    before = snapshot()
+    world = bpy.data.worlds.new("Localized Preview")
+    try:
+        background = next(node for node in world.node_tree.nodes
+                          if node.bl_idname == "ShaderNodeBackground")
+        background.name = "Hintergrund"
+        environment(bpy, world, {"lighting": "studio_neutral"})
+        assert background.inputs["Color"].links[0].from_node.name == "Preview Gradient"
+    finally:
+        bpy.data.worlds.remove(world)
+    assert snapshot() == before
+
+
+assert_localized_background()
 session = str(uuid.uuid4())
 roles = [("metal_brushed", "chamfered_box", "studio_neutral"),
          ("glass_clear", "sphere", "backlit_glass"),

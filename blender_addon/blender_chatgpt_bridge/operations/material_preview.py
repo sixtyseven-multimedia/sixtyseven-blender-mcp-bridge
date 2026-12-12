@@ -11,6 +11,11 @@ from .graph_edit_ops import fail
 def environment(bpy, world, args):
     darkness = args.get("lighting") == "dark_room_emissive" or args.get("background") == "dark"
     low, high = (0.008, 0.045) if darkness else (0.11, 0.28)
+    # Blender translates default node names when creating the preview world.
+    background = next((node for node in world.node_tree.nodes
+                       if node.bl_idname == "ShaderNodeBackground"), None)
+    if background is None:
+        fail("VALIDATION_ERROR", "Preview world has no background shader.")
     graph = BlenderGraph(bpy, world, "world", world.node_tree.name)
     before = graph_revision(graph.snapshot())
     ops = [
@@ -21,7 +26,7 @@ def environment(bpy, world, args):
             {"position":0,"color":[low,low,low,1]}, {"position":1,"color":[high,high,high,1]}]},
         {"op":"link","from_node":"Preview Coordinates","from_socket":"Window","to_node":"Preview Components","to_socket":"Vector"},
         {"op":"link","from_node":"Preview Components","from_socket":"Y","to_node":"Preview Gradient","to_socket":"Fac"},
-        {"op":"link","from_node":"Preview Gradient","from_socket":"Color","to_node":"Background","to_socket":"Color"},
+        {"op":"link","from_node":"Preview Gradient","from_socket":"Color","to_node":background.name,"to_socket":"Color"},
     ]
     graph.patch({"ops": ops}, before)
 
