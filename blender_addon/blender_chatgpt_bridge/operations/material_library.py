@@ -7,7 +7,7 @@ from ..graph_engine import GraphEdit
 from ..material_definition import FORMAT, KEY, LIMIT, check_definition, data_file, decode, encode, invalid_definition
 from ..path_sandbox import SafePathResolver, SafeReadResolver
 from ..protocol import BridgeError
-from .graph_edit_ops import fail, set_field
+from .graph_edit_ops import fail, material_node, set_field
 from .graph_editing import BlenderGraph
 from .images import COLORS, managed_image
 from .material_lifecycle import lookup
@@ -15,6 +15,37 @@ from .material_lifecycle import lookup
 SUFFIX = ".bridge-material.json"
 HASH = "bridge_definition_sha256"
 APPLIED = "bridge_definition_graph_revision"
+FACTORY = {"ShaderNodeOutputMaterial": "Material Output", "ShaderNodeBsdfPrincipled": "Principled BSDF"}
+NODE_FIELDS = ("node", "from_node", "to_node", "parent")
+
+
+def prepare_factory(owner, bound):
+    """Resolve portable factory references only on fresh trees, never on user materials."""
+    explicit = bound["ops"][bound["surface_count"]:]
+    names = {op[key] for op in explicit for key in NODE_FIELDS if op.get(key)}
+    for kind, name in FACTORY.items():
+        node = material_node(owner, kind)
+        # Portable definitions use ASCII identifiers. Keep an explicitly addressed
+        # local default unless the definition also needs the portable factory slot.
+        if node.name not in names or name in names:
+            node.name = name
+
+
+def library_ops(owner, bound):
+    ops = bound["ops"]
+    if not ops:
+        output = material_node(owner, "ShaderNodeOutputMaterial")
+        return [{"op": "set_node", "node": output.name}]
+    count = bound["surface_count"]
+    if not count and not bound.get("builtin"):
+        return ops
+    shader = material_node(owner, "ShaderNodeBsdfPrincipled")
+    result = [dict(op, node=shader.name) for op in ops[:count]]
+    for op in ops[count:]:
+        if bound.get("builtin") and op.get("to_node") == FACTORY["ShaderNodeBsdfPrincipled"]:
+            op = dict(op, to_node=shader.name)
+        result.append(op)
+    return result
 
 
 @lru_cache(maxsize=1)
@@ -91,7 +122,7 @@ def apply_definition(bpy, owner, bound, expected):
     try:
         temporary = LibraryGraph(bpy, dry, owner.node_tree.name, bound["settings"], original=owner.node_tree)
         temporary.logical_material_name = owner.name
-        ops = bound["ops"] or [{"op": "set_node", "node": "Material Output"}]
+        ops = library_ops(dry, bound)
         temporary.patch({"ops": ops}, expected)
         return live.patch({"ops": ops}, expected)
     finally:
@@ -104,9 +135,10 @@ def verify_definition(bpy, definition, bound):
         return
     owner = bpy.data.materials.new("Bridge Definition Validation")
     try:
+        prepare_factory(owner, bound)
         temporary = LibraryGraph(bpy, owner, owner.node_tree.name, bound["settings"])
         current = graph_revision(temporary.snapshot())
-        ops = bound["ops"] or [{"op": "set_node", "node": "Material Output"}]
+        ops = library_ops(owner, bound)
         temporary.patch({"ops": ops}, current)
     except BridgeError as error:
         if error.code == "ROLLBACK_INCOMPLETE":
@@ -136,10 +168,12 @@ def instantiate(bpy, args, definition, bound):
         fail("REVISION_CONFLICT", "The target material no longer exists.")
     else:
         owner = bpy.data.materials.new(name)
-        current = graph_revision(BlenderGraph(bpy, owner, "material", owner.node_tree.name).snapshot())
 
     committed = False
     try:
+        if existing is None:
+            prepare_factory(owner, bound)
+            current = graph_revision(BlenderGraph(bpy, owner, "material", owner.node_tree.name).snapshot())
         if owner.name != name:
             fail("TARGET_ALREADY_EXISTS", "Blender could not keep the exact material name.")
         result = apply_definition(bpy, owner, bound, current)
@@ -222,8 +256,20 @@ def export(bpy, material_name, definition_name=None):
             ops.append({"op": "link", "replace": True, **{key: value for key, value in link.items() if key != "mute"}})
         else:
             unsupported.append({"node": link["to_node"], "reason": "muted_or_foreign_link"})
-    for name in ("Material Output", "Principled BSDF"):
-        if name not in objects:
+    # Native non-ASCII defaults cannot be encoded by the portable graph grammar.
+    # Map only exact translated defaults in the export, never mutate the source.
+    aliases = {}
+    for name, record in objects.items():
+        canonical = FACTORY.get(record["type"])
+        if (canonical and not name.isascii() and canonical not in owner.node_tree.nodes
+                and name == bpy.app.translations.pgettext_data(canonical)):
+            aliases[name] = canonical
+    for op in ops:
+        for field in NODE_FIELDS:
+            if op.get(field) in aliases:
+                op[field] = aliases[op[field]]
+    for kind, name in FACTORY.items():
+        if name not in aliases.values() and (name not in objects or objects[name]["type"] != kind):
             # Factory material contains these nodes; remove them if absent in the source.
             ops.insert(0, {"op": "remove_node", "node": name})
     settings = {key: value for key, value in state["settings"].items() if key not in {"material_name", "fake_user"}}
@@ -282,6 +328,7 @@ def material_library(args, context):
     if "params" in args and not isinstance(parameters, dict):
         invalid_definition("Parameter bindings must be a JSON object.")
     bound = check_definition(definition, parameters)
+    bound["builtin"] = action in {"validate", "instantiate"} and args.get("definition_name") in builtin()
     if action == "get":
         return {"definition": definition, "definition_sha256": bound["definition_sha256"]}
     if action == "validate":

@@ -159,10 +159,14 @@ def validated(definition, supplied):
     ops = bind(graph["ops"], parameters)
     if not isinstance(ops, list):
         invalid_definition("Graph operations must be an array.")
-    if values:
-        ops = [{"op": "set_values", "node": "Principled BSDF", "values": values}, *ops]
+    # Keep generated surface edits distinct from literal user graph addresses.
+    # A temporary name lets the normal graph validator enforce the combined budget.
+    generated = []
     if properties:
-        ops = [{"op": "set_node", "node": "Principled BSDF", "props": properties}, *ops]
+        generated.append({"op": "set_node", "node": "Surface", "props": properties})
+    if values:
+        generated.append({"op": "set_values", "node": "Surface", "values": values})
+    ops = generated + ops
     if ops:
         validate_graph_patch({"target_kind": "material", "target_name": "Definition",
                               "create_if_missing": True, "validate_only": True, "ops": ops})
@@ -189,7 +193,7 @@ def validated(definition, supplied):
         for key in ("parameters", "common_mistakes", "compare_with"):
             if not isinstance(learning[key], list) or len(learning[key]) > 24:
                 invalid_definition("Learning arrays must be bounded.")
-    return {"ops": ops, "settings": settings, "parameters": parameters,
+    return {"ops": ops, "surface_count": len(generated), "settings": settings, "parameters": parameters,
             "definition_sha256": hashlib.sha256(encode([definition, parameters])).hexdigest()}
 
 

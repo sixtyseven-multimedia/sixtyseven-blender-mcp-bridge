@@ -1,6 +1,8 @@
 """Measure the decoded preview, with normalized coordinates from the top left."""
 from contextlib import contextmanager
 
+from .graph_edit_ops import material_node
+
 
 @contextmanager
 def neutral(bpy):
@@ -8,7 +10,7 @@ def neutral(bpy):
     original = layer.material_override
     mat = bpy.data.materials.new("H10:Neutral")
     try:
-        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        bsdf = material_node(mat, "ShaderNodeBsdfPrincipled")
         bsdf.inputs["Base Color"].default_value = (.18,.18,.18,1)
         bsdf.inputs["Roughness"].default_value = .8
         layer.material_override = mat

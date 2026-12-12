@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from .. import budgets
 from ..transaction import Journal
-from .graph_edit_ops import fail
+from .graph_edit_ops import fail, material_node
 from .optics import light_summary
 from ..serialization import object_summary
 
@@ -335,7 +335,7 @@ def lighting(scene,a,j):
     obj.visible_camera=a.get("visible_to_camera",False)
     mat=own(j,bpy.data.materials,bpy.data.materials.new(key),key,"shaper")
     color=0 if a["kind"] in {"flag","gobo_flag"} else .95
-    shader=mat.node_tree.nodes.get("Principled BSDF")
+    shader=material_node(mat, "ShaderNodeBsdfPrincipled")
     shader.inputs["Base Color"].default_value=(color,color,color,1)
     shader.inputs["Roughness"].default_value=1
     if a["kind"]=="softbox_panel":

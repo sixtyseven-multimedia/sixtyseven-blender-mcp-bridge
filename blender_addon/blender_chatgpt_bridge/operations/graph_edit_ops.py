@@ -22,6 +22,16 @@ def fail(code, message, **details):
     raise BridgeError(code, message, status=409, details=details or None)
 
 
+def material_node(material, kind):
+    """Resolve implicit material targets without trusting translated or user-defined names."""
+    matches = [node for node in material.node_tree.nodes if node.bl_idname == kind]
+    if kind == "ShaderNodeOutputMaterial":
+        matches = [node for node in matches if node.is_active_output]
+    if len(matches) != 1:
+        fail("VALIDATION_ERROR", "Expected one unambiguous material node.", node_type=kind)
+    return matches[0]
+
+
 def capture(value):
     if type(value) in (str, bool, int, float) or value is None or hasattr(value, "as_pointer"):
         return value
