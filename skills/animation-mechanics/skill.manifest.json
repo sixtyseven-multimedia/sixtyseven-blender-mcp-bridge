@@ -1,0 +1,29 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "animation-mechanics",
+  "version": "0.2.0-draft",
+  "description": "Read before moving, turning, scaling or handing over any part. Gives the call order, joint planning, exact operations and the refusals to expect.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "H11 animation guidance approved by André on 2026-12-13.",
+  "bridge_reference": "1d2cef3b38fbd3b1c20963c0431967f5cb20b1f8",
+  "requires": {
+    "min_bridge_protocol": "1.5.0",
+    "tools": [
+      "blender_edit_animation",
+      "blender_evaluate_animation",
+      "blender_get_animation",
+      "blender_get_object",
+      "blender_get_status"
+    ],
+    "optional_tools": [],
+    "skills": []
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 5432,
+      "sha256": "e60631a37010f29a48834d5b5e5af4bc11cd590644825926cd71e8ae5e002d97"
+    }
+  ]
+}

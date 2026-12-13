@@ -1,0 +1,29 @@
+{
+  "format": "bridge-skill-package/1",
+  "name": "animation-qa",
+  "version": "0.2.0-draft",
+  "description": "Read before calling any animation finished. Measured checks for stops, collisions, jumps and handovers, and how to report them.",
+  "license": "MIT",
+  "language": "en",
+  "provenance": "H11 animation guidance approved by André on 2026-12-13.",
+  "bridge_reference": "1d2cef3b38fbd3b1c20963c0431967f5cb20b1f8",
+  "requires": {
+    "min_bridge_protocol": "1.5.0",
+    "tools": [
+      "blender_evaluate_animation",
+      "blender_get_animation",
+      "blender_render_preview"
+    ],
+    "optional_tools": [
+      "blender_show_preview"
+    ],
+    "skills": []
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 2418,
+      "sha256": "cb0dfbc50f7ac6fb10b29c2f944cb8687484c4b3672a072b8854017cb7c7bced"
+    }
+  ]
+}

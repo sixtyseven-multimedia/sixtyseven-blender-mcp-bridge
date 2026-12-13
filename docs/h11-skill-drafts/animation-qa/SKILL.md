@@ -18,7 +18,7 @@ For each moving part: end pose, allowed gap and the pairs that could collide. Ex
 `blender_evaluate_animation` takes up to 64 frames, 32 objects and 32 pairs per call. Cover the whole range in packets and repeat the last frame of a packet as the first of the next.
 
 ```json
-{"expected_animation_revision":"<animation_revision>","frames":[1,2,3,4],
+{"expected_animation_revision":"ANIMATION_REVISION","frames":[1,2,3,4],
  "objects":["Rear Door"],"pairs":[{"a":"Rear Door","b":"Cabinet","min_gap_m":0.0005}],"continuity":true}
 ```
 

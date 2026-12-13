@@ -57,7 +57,7 @@ it("publishes 69 tools and serves skill bytes without contacting the bridge", as
     child.call("list", "blender_list_skills", {});
     const listed = (await child.reply("list")).result!;
     const listing = listed.structuredContent?.result as { skills: { name: string; status: string; package_sha256: string }[] };
-    expect(listing.skills.map(({ status }) => status)).toEqual(Array(16).fill("ready"));
+    expect(listing.skills.map(({ status }) => status)).toEqual(Array(19).fill("ready"));
     expect(listing.skills).toContainEqual(expect.objectContaining({ name: "blender-bridge-scripting", status: "ready" }));
     expect(listing.skills).toContainEqual(expect.objectContaining({ name: "modeling-core", status: "ready", package_sha256: "0ffb15041a38bf0b44fbc7324de8625a0b0dd4e97f63776cb1b74b5aa0182072" }));
     expect(listed.content).toEqual([{ type: "text", text: JSON.stringify(listing) }]);

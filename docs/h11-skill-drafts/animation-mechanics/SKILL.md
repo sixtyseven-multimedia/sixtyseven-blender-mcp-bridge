@@ -37,11 +37,11 @@ Units: metres, **radians**, whole frames 1 to 3000. fps is 24, 25, 30, 50 or 60.
 ## 3. A hinge, complete
 
 ```json
-{"operation_id":"door-01","expected_session_id":"<session_id>","expected_animation_revision":"<animation_revision>","validate_only":true,
+{"operation_id":"door-01","expected_session_id":"SESSION_ID","expected_animation_revision":"ANIMATION_REVISION","validate_only":true,
  "ops":[
   {"type":"set_timeline","fps":24,"frame_start":1,"frame_end":96},
   {"type":"create_carrier","name":"Hinge Rear Door","location":[-0.4,0.31,0.48]},
-  {"type":"attach","object":{"name":"Rear Door","expected_object_revision":"<object_revision>"},"carrier":"Hinge Rear Door"},
+  {"type":"attach","object":{"name":"Rear Door","expected_object_revision":"OBJECT_REVISION"},"carrier":"Hinge Rear Door"},
   {"type":"set_channel","target":"Hinge Rear Door","channel":"rotation.z","keys":[
     {"frame":1,"value":0,"ease":"ease_in_out"},
     {"frame":36,"value":1.745,"ease":"constant"},
@@ -55,6 +55,7 @@ Units: metres, **radians**, whole frames 1 to 3000. fps is 24, 25, 30, 50 or 60.
 ## 4. Channels and operations
 
 - Carrier: `location.x/y/z`, `rotation.x/y/z`, `scale.x/y/z` (0.001 to 1000, never 0), `visible` (0 or 1).
+- `visible` hides or shows the carrier's attached parts. While it is keyed, those parts are locked for direct transforms, mesh edits and booleans (`ANIMATED_CHANNEL` or an animation refusal): finish modelling first, or `detach` / `remove_channel`.
 - Endless rotation: two or more keys plus `"repeat":"continue"` (location and rotation only). Count angles up (0, 6.283, 12.566); they are not wrapped.
 - Rigid coupling (gear, linked slide): `couple` gives target = `offset` + `factor` x source. The target channel must not have keys. Calibrate `factor` and `offset` at both stops. `uncouple` removes it.
 - Nesting: `create_carrier` with `parent`. Plan the chain from the base to the tip (lift, then arm, then jaw).
