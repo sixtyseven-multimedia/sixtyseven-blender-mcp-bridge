@@ -11,7 +11,8 @@ EVALUATION_GROWTH = 4_194_304
 def preflight_evaluation(obj, pending=None):
     # Bound growth before asking Blender to evaluate any admitted modifier.
     mesh._bounds(obj.data)
-    if obj.data.shape_keys or len(obj.constraints) or obj.animation_data:
+    from .operations.animation_visibility import managed
+    if obj.data.shape_keys or len(obj.constraints) or (obj.animation_data and not managed(obj)):
         mesh._fail("Animated/constrained/shape-key evaluation unsupported. Animate an Empty carrier instead.")
     active = [modifier for modifier in obj.modifiers if modifier.show_viewport]
     if pending is not None:

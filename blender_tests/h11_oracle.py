@@ -127,3 +127,12 @@ if sys.argv[-1] in ("D","E"):
                 peak = max(peak,max(abs(a-b) for x,y in zip(actual,expected) for a,b in zip(x,y)))
     assert peak < 1e-5,peak
     print(tag,"maximum matrix error",peak)
+
+if sys.argv[-1] == "Visibility":
+    for f in order(60):
+        s.frame_set(f)
+        hidden = 10 <= f < 20 or 30 <= f < 50
+        for name in ("Part","Label","Stroke"):
+            o = objects[name]
+            assert o.hide_render == (hidden or name == "Stroke") and o.hide_viewport == hidden, (name,f)
+    print("Visibility after reload verified in both directions and random order")

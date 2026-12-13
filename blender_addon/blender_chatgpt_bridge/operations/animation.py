@@ -8,7 +8,7 @@ from ..animation_validation import AXES, require, validate_op
 from ..protocol import BridgeError
 from ..revision import object_revision
 from ..transaction import Journal
-from . import animation_links as links, animation_stage as staging
+from . import animation_links as links, animation_stage as staging, animation_visibility as visibility
 from ..animation_validation import STAGING, SCALE
 
 
@@ -191,7 +191,7 @@ def check_revision(s, args):
     require(inventory(s)[1] == args["expected_animation_revision"], "Animation changed.", "REVISION_CONFLICT")
 
 
-def bind(j, owner, data, switches=None):
+def bind(j, owner, data, switches=None, derived=None):
     import bpy
     ad = owner.animation_data
     old = ad.action if ad else None
@@ -199,7 +199,7 @@ def bind(j, owner, data, switches=None):
     new = None
     if switches is None:
         switches = links.transfers(owner)
-    if data or switches:
+    if data or switches or derived:
         new = bpy.data.actions.new("mcp."+owner.name)
         j.rollback_with(new.name, lambda: bpy.data.actions.remove(new))
         target = new.slots.new(id_type=owner.id_type, name=owner.name)
@@ -221,6 +221,11 @@ def bind(j, owner, data, switches=None):
                     cycles.mode_before = "NONE"
                     cycles.mode_after = "REPEAT_OFFSET"
                 fc.update()
+        if derived:
+            visibility.write_curves(new,bag,derived)
+        if "visible" in data:
+            new["mcp_rest_hidden"] = (old.get("mcp_rest_hidden") if old and "mcp_rest_hidden" in old
+                                      else int(owner.hide_render)+2*int(owner.hide_viewport))
         if switches:
             links.add_switches(bag, owner, switches)
             new["mcp_transfers"] = json.dumps(switches)
@@ -239,6 +244,9 @@ def bind(j, owner, data, switches=None):
     j.rollback_with(owner.name, restore)
     current = owner.animation_data_create()
     current.action = new
+    if old and "mcp_rest_hidden" in old and "visible" not in data:
+        bits = old["mcp_rest_hidden"]
+        owner.hide_render,owner.hide_viewport = bool(bits & 1),bool(bits & 2)
     if new:
         current.action_slot = target
     if old:
@@ -269,7 +277,8 @@ def attachment_revision(o):
 def reparent(j, o, p):
     import bpy
     from mathutils import Matrix
-    guard(o)
+    if not visibility.managed(o) or o.constraints:
+        guard(o)
     node = p
     while node:
         require(node != o, "Parent cycle.", "COUPLING_CYCLE")
@@ -416,6 +425,9 @@ def edit_animation(args, context):
                 previous.append(apply(j, s, op, deleted))
                 bpy.context.view_layer.update()
             s.frame_set(s.frame_start)
+            if any(op.get("channel") == "visible" or op["type"] in ("attach","detach") for op in args["ops"]):
+                visibility.sync(j,s)
+                s.frame_set(s.frame_start)
             reports = links.refresh(j,s)
             rows, _ = inventory(s)
             channels = list({digest(ch):ch for r in rows for ch in r["channels"]}.values())
