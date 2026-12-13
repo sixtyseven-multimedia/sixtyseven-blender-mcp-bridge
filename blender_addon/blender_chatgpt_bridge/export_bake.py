@@ -161,14 +161,65 @@ def bake_socket(obj, mat, key, uv, size):
     tree.nodes.active = None
 
 
+def prepare_meshes(objects, report, update):
+    """Snapshot final faces and material indices before assigning bake UVs.
+
+    Baking the base cage would make every generated copy share the same atlas
+    islands. Capture the evaluated mesh only when a material needs baking.
+    """
+    graph = bpy.context.evaluated_depsgraph_get()
+    pending = []
+    skipped = set()
+    for obj in objects:
+        if obj.type!="MESH" or obj.hide_render:
+            continue
+        modifiers = [m for m in obj.modifiers if m.show_render]
+        if not any(m.type!="ARMATURE" for m in modifiers):
+            continue
+        evaluated = obj.evaluated_get(graph)
+        # Dependency-graph IDs are temporary and must never be assigned to Main.
+        materials = [slot.material.original if slot.material else None
+                     for slot in evaluated.material_slots]
+        used = {face.material_index for face in evaluated.data.polygons}
+        targets = [m for i,m in enumerate(materials) if i in used and m and any(channels(m))]
+        if not targets:
+            continue
+        if obj.data.shape_keys or any(m.type=="ARMATURE" for m in modifiers):
+            for mat in targets:
+                report["simplifications"].append(
+                    f"Cannot bake {obj.name} / {mat.name}: live deformation with geometry modifiers")
+            skipped.add(obj)
+            continue
+        update(stage="evaluating",bake_object=obj.name)
+        mesh = bpy.data.meshes.new_from_object(evaluated,preserve_all_data_layers=True,depsgraph=graph)
+        pending.append((obj,mesh,materials))
+    # Do not invalidate the dependency graph until every mesh is captured.
+    for obj,mesh,materials in pending:
+        obj.modifiers.clear()
+        obj.data = mesh
+        for index,material in enumerate(materials):
+            if index<len(mesh.materials):
+                mesh.materials[index] = material
+            else:
+                mesh.materials.append(material)
+        report.setdefault("evaluated_for_bake",[]).append(obj.name)
+    if pending:
+        bpy.context.view_layer.update()
+    return skipped
+
+
 def bake(scene, objects, job, report, update):
     start = time.monotonic()
     report["baked"] = []
     tasks = {}
+    skipped = prepare_meshes(objects,report,update)
     for obj in objects:
-        if obj.hide_render:
+        if obj.hide_render or obj in skipped:
             continue
+        used = {face.material_index for face in obj.data.polygons} if obj.type=="MESH" else None
         for index, slot in enumerate(obj.material_slots):
+            if used is not None and index not in used:
+                continue
             keys = list(channels(slot.material))
             if not keys:
                 continue

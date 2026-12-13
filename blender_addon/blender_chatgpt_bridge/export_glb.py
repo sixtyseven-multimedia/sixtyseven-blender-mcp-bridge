@@ -28,6 +28,8 @@ def curves(obj):
 
 
 def losses(scene,objects):
+    import bpy
+    graph = bpy.context.evaluated_depsgraph_get()
     notes = set()
     if scene.world:
         notes.add("World: "+scene.world.name)
@@ -46,7 +48,9 @@ def losses(scene,objects):
             paths.extend(f.data_path for f in o.data.animation_data.drivers)
             for path in paths or ["light or camera data"]:
                 notes.add(f"Animation: {o.name} {path}")
-        for slot in o.material_slots:
+        # Include Set Material even when the user explicitly disables baking.
+        owner = o.evaluated_get(graph) if any(m.type=="NODES" for m in o.modifiers) else o
+        for slot in owner.material_slots:
             mat = slot.material
             if not mat or not mat.node_tree:
                 continue
@@ -224,6 +228,20 @@ def export(folder,tmp,j,s,update):
     objects = [o for o in s.objects if o in members and o.name not in j["exclude_objects"]]
     report = dict(profile=j["profile"],simplifications=losses(s,objects),warnings=[],
                   bake_materials=j.get("bake_materials",True),baked=[])
+    # glTF has no Blender light-linking semantics. Keep the studio exclusions
+    # in the sidecar so a comparison render can restore the original lighting.
+    report["light_links"] = []
+    for light in objects:
+        if light.type!="LIGHT" or light.hide_render or not j["lights"]:
+            continue
+        for kind in ("receiver_collection","blocker_collection"):
+            collection = getattr(light.light_linking,kind,None)
+            if not collection:
+                continue
+            report["simplifications"].append(f"Light linking omitted: {light.name} / {collection.name}")
+            for target,link in zip(collection.objects,collection.collection_objects):
+                report["light_links"].append(dict(light=light.name,kind=kind,object=target.name,
+                                                  state=link.light_linking.link_state))
     update(stage="preparing")
     for image in bpy.data.images:
         if image.type not in {"IMAGE","UV_TEST"} or not image.users:
@@ -291,7 +309,9 @@ def export(folder,tmp,j,s,update):
         problem = "Expected one animation clip."
     report["error"] = problem
     atomic(folder/"report.json",report)
-    update(report=dict(report,simplifications=report["simplifications"][:8],
+    update(report=dict(report,light_links=report["light_links"][:8],
+                       evaluated_for_bake=report.get("evaluated_for_bake",[])[:8],
+                       simplifications=report["simplifications"][:8],
                        baked=report.get("baked",[])[:8],missing_objects=report.get("missing_objects",[])[:8]))
     if problem:
         raise ValueError(problem)

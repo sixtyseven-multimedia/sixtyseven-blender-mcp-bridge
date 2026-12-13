@@ -134,34 +134,61 @@ def settings(a):
     return dict(j,total=total,camera_override="camera_name" in a,source_fps=source,gpu=gpu,scene=s.name)
 
 
-def progress_record(folder):
-    p = folder/"progress.json"
+def worker_locked(folder):
+    path = folder/"worker.lock"
+    if path.is_symlink():
+        return False
     try:
-        result = read(p)
-        if not isinstance(result,dict) or result.get("state") not in ACTIVE | {"done","failed","canceled","interrupted"}:
-            raise ValueError()
-    except (ValueError,OSError,TypeError,RecursionError):
-        return dict(name=folder.name,state="failed",error="Unreadable progress.json",
-                    output=f"exports/{folder.name}/",keep_awake="unavailable")
-    return result
+        probe = lock(path,create=False)
+    except PermissionError:
+        return True
+    if probe is None:
+        return path.exists()
+    probe.close()
+    return False
+
+
+def progress_record(folder):
+    path = folder/"progress.json"
+    # Windows may transiently deny opening the target during atomic replacement.
+    for delay in (0, .002, .005, .01, .02):
+        if delay:
+            time.sleep(delay)
+        try:
+            result = read(path)
+            if isinstance(result,dict) and result.get("state") in ACTIVE | {"done","failed","canceled","interrupted"}:
+                return result
+            break
+        except OSError:
+            continue
+        except (ValueError,TypeError,RecursionError):
+            break
+    proc = PROCESSES.get(folder)
+    if worker_locked(folder) or (proc and proc.poll() is None):
+        return dict(name=folder.name,state="running",progress_pending=True,error=None,
+                    output=f"exports/{folder.name}/")
+    require(path.is_file(),"Unknown export.","FILE_NOT_FOUND")
+    return dict(name=folder.name,state="failed",error="Unreadable progress.json",
+                output=f"exports/{folder.name}/",keep_awake="unavailable")
 
 
 def status(folder):
-    p = folder/"progress.json"
-    require(p.is_file(),"Unknown export.","FILE_NOT_FOUND")
     result = progress_record(folder)
-    if result["state"] in ACTIVE:
+    if result["state"] in ACTIVE and not result.get("progress_pending"):
         proc = PROCESSES.get(folder)
         dead = proc is not None and proc.poll() is not None
-        if dead or result.get("started") or time.time()-p.stat().st_mtime>60:
-            probe = lock(folder/"worker.lock",create=False)
-            if probe or not (folder/"worker.lock").exists():
-                if probe:
-                    probe.close()
-                result = progress_record(folder)
-                if result["state"] in ACTIVE:
-                    result.update(state="canceled" if (folder/"cancel").exists() else "interrupted",
-                                  keep_awake="unavailable")
+        if not result.get("started") and not dead:
+            try:
+                if time.time()-(folder/"progress.json").stat().st_mtime<=60:
+                    return result
+            except OSError:
+                return result
+        if not worker_locked(folder):
+            # The worker may have committed the terminal state since the first read.
+            result = progress_record(folder)
+            if result["state"] in ACTIVE and not result.get("progress_pending") and not worker_locked(folder):
+                result.update(state="canceled" if (folder/"cancel").exists() else "interrupted",
+                              keep_awake="unavailable")
     result.pop("started",None)
     return result
 
@@ -209,21 +236,7 @@ def cancel(a,ctx):
 
 
 def busy(ctx):
-    for entry in entries(ctx):
-        if entry["state"] in ACTIVE:
-            return True
-        if entry.get("error")=="Unreadable progress.json":
-            folder = directory(ctx,entry["name"])
-            proc = PROCESSES.get(folder)
-            if proc and proc.poll() is None:
-                return True
-            path = folder/"worker.lock"
-            if path.is_file() and not path.is_symlink():
-                guard = lock(path,create=False)
-                if guard is None:
-                    return True
-                guard.close()
-    return False
+    return any(entry["state"] in ACTIVE for entry in entries(ctx))
 
 
 def launch(binary,folder):
