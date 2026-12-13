@@ -8,6 +8,7 @@ from ..animation_validation import AXES, require, validate_op
 from ..protocol import BridgeError
 from ..revision import object_revision
 from ..transaction import Journal
+from . import animation_links as links
 
 
 def timeline(s):
@@ -89,7 +90,7 @@ def tracks(o):
     if not ad:
         return {}
     a = ad.action
-    if (ad.nla_tracks or ad.drivers or a and (a.library or a.users != 1 or not a.name.startswith("mcp.")
+    if (ad.nla_tracks or links.couplings(o) is None or a and (a.library or a.users != 1 or not a.name.startswith("mcp.")
             or len(a.slots) != 1 or ad.action_slot != a.slots[0] or a.get("mcp_signature") != signature(a))):
         return None
     if not a:
@@ -115,6 +116,8 @@ def inventory(s, *, cancellable=True):
         data = tracks(o)
         row = dict(name=o.name, carrier=o.type == "EMPTY", parent=o.parent.name if o.parent else None,
                    channels=list((data or {}).values()), foreign=data is None,
+                   couplings=list((links.couplings(o) or {}).values()),
+                   handovers=links.transfers(o) if data is not None else [],
                    constraints=[(c.type, c.name, getattr(getattr(c, "target", None), "name", None)) for c in o.constraints],
                    **pose(o))
         if data is None and o.animation_data.action:
@@ -142,13 +145,15 @@ def check_revision(s, args):
     require(inventory(s)[1] == args["expected_animation_revision"], "Animation changed.", "REVISION_CONFLICT")
 
 
-def bind(j, owner, data):
+def bind(j, owner, data, switches=None):
     import bpy
     ad = owner.animation_data
     old = ad.action if ad else None
     slot = ad.action_slot if ad else None
     new = None
-    if data:
+    if switches is None:
+        switches = links.transfers(owner)
+    if data or switches:
         new = bpy.data.actions.new("mcp."+owner.name)
         j.rollback_with(new.name, lambda: bpy.data.actions.remove(new))
         target = new.slots.new(id_type=owner.id_type, name=owner.name)
@@ -165,7 +170,14 @@ def bind(j, owner, data):
                     k.interpolation = "SINE" if ease.startswith("ease") else ease.upper()
                     if k.interpolation == "SINE":
                         k.easing = ease.upper()
+                if op.get("repeat") == "continue":
+                    cycles = fc.modifiers.new("CYCLES")
+                    cycles.mode_before = "NONE"
+                    cycles.mode_after = "REPEAT_OFFSET"
                 fc.update()
+        if switches:
+            links.add_switches(bag, owner, switches)
+            new["mcp_transfers"] = json.dumps(switches)
         new["mcp_keys"] = json.dumps(list(data.values()))
         new["mcp_signature"] = signature(new)
 
@@ -225,6 +237,10 @@ def set_time(s, start, end, fps, base):
 def apply(j, s, op, deleted):
     import bpy
     kind = op["type"]
+    if kind in ("couple", "uncouple"):
+        return links.couple(j,s,op)
+    if kind == "handover":
+        return links.handover(j,s,op)
     if kind == "set_timeline":
         before = (s.frame_start, s.frame_end, s.render.fps, s.render.fps_base)
         j.rollback_with("timeline", lambda: set_time(s, *before))
@@ -254,8 +270,9 @@ def apply(j, s, op, deleted):
     else:
         o = carrier(s, op["target"])
         data = tracks(o)
-        require(data is not None and not o.library and not o.override_library and not o.constraints,
+        require(data is not None and not o.library and not o.override_library and len(o.constraints) == len(links.transfers(o)),
                 "Foreign animation.", "ANIMATION_FOREIGN")
+        require(op["channel"] not in links.couplings(o), "Channel is coupled.", "ANIMATED_CHANNEL")
         previous = data.pop(op["channel"], None)
         if kind == "set_channel":
             data[op["channel"]] = op
@@ -284,7 +301,7 @@ def edit_animation(args, context):
         with Journal() as j:
             for i, op in enumerate(args["ops"]):
                 budgets.check()
-                require(not deleted.intersection(op.get(k) for k in ("parent", "carrier", "target", "name")),
+                require(not deleted.intersection(op.get(k) for k in ("parent", "carrier", "target", "name", "source", "to")),
                         "Carrier already deleted.")
                 if op["type"] == "set_channel":
                     require(all(s.frame_start <= k["frame"] <= s.frame_end for k in op["keys"]),
@@ -292,9 +309,10 @@ def edit_animation(args, context):
                 previous.append(apply(j, s, op, deleted))
                 bpy.context.view_layer.update()
             s.frame_set(s.frame_start)
+            reports = links.refresh(j,s)
             rows, _ = inventory(s)
             channels = [ch for r in rows for ch in r["channels"]]
-            require(sum(bool(o.get("mcp_carrier")) for o in s.objects)-len(deleted) <= 64 and len(channels) <= 256,
+            require(sum(bool(o.get("mcp_carrier")) for o in s.objects)-len(deleted) <= 64 and len(channels)+sum(len(r["couplings"])+len(r["handovers"]) for r in rows) <= 256,
                     "Animation budget exceeded.", "BUDGET_EXCEEDED")
             require(all(s.frame_start <= k["frame"] <= s.frame_end for ch in channels for k in ch["keys"]),
                     "Keys outside timeline.", "TIMELINE_CONFLICT")
@@ -310,7 +328,7 @@ def edit_animation(args, context):
     finally:
         s.frame_set(s.frame_start)
         s.camera = camera
-    return dict(validate_only=dry, previous_channels=previous, animation_revision=inventory(s, cancellable=False)[1])
+    return dict(validate_only=dry, handovers=reports, previous_channels=previous, animation_revision=inventory(s, cancellable=False)[1])
 
 def gaps(pairs):
     from .measure import measure

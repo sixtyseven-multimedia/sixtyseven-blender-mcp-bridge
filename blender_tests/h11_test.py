@@ -186,3 +186,68 @@ def flap():
 
 
 flap()
+
+
+def transfer(name,to,f,**kw):
+    return dict(type="handover",carrier=name,to=to,frame=f,**kw)
+
+
+def mechanism():
+    reset()
+    edit(axis("A"),axis("B",(1,0,0)),axis("Gauge"),channel("A","location.x",(1,0),(20,1)),
+         transfer("Gauge","A",2),transfer("Gauge","B",20))
+    positions = lambda: call("evaluate_animation",expected_animation_revision=rev(),frames=[20,2,20],
+                             objects=["Gauge"])["frames"]
+    samples = positions()
+    assert abs(samples[0]["objects"]["Gauge"]["world_location"][0]-18/19)<1e-5, samples
+    assert samples[0] == samples[2]
+    pose = dict(location=[10,0,0],rotation_euler=[0,0,0])
+    before = rev()
+    fails("HANDOVER_DISCONTINUITY",lambda: edit(transfer("Gauge","A",21,local_pose=pose)))
+    assert before == rev()
+    result = edit(channel("A","location.x",(1,0),(20,2)))
+    assert max(r["handover_gap_m"] for r in result["handovers"])<1e-5
+    assert abs(positions()[0]["objects"]["Gauge"]["world_location"][0]-36/19)<1e-5
+    # Move back through the same two carriers, then dock at the starting point.
+    result = edit(axis("Dock"),channel("A","location.x",(1,0),(20,2),(40,2),(60,2/19)),
+                  transfer("Gauge","A",35),transfer("Gauge","Dock",61))
+    assert len(result["handovers"]) == 4
+    s.frame_set(65)
+    assert objects["Gauge"].matrix_world.translation.length < 1e-5
+    s.frame_set(1)
+    reset()
+    s.camera.location = (2,-4,3.8)
+    s.camera.rotation_euler = (Vector((0,.25,.35))-s.camera.location).to_track_quat("-Z","Y").to_euler()
+    s.camera.data.lens = 48
+    box("Rack",(-1,0,.12),(.75,.72,.24))
+    box("Platter",(1,0,.125),(.75,.75,.25))
+    arm = box("Arm",(-.5,0,.6),(1,.08,.08))
+    jaw = box("Clamp",(-1,0,.46),(.12,.12,.28))
+    needle = box("Needle",(1,.33,.56),(.08,.38,.04))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.32,depth=.04,location=(-1,0,.3))
+    disc = bpy.context.object
+    disc.name = "Disc"
+    marker = box("Marker",(-.8,0,.321),(.16,.035,.002))
+    coupling = dict(type="couple",target="Dial",source="Lift",channel="rotation.x",
+                    source_channel="location.z",factor=2.,offset=.1)
+    result = edit(axis("Lift"),axis("Swivel",parent="Lift"),axis("Jaw",(-1,0,.3),parent="Swivel"),
+                  axis("Record",(-1,0,.3)),axis("Table",(1,0,.2701)),axis("Stylus"),axis("Dial"),
+                  attach(arm,"Swivel"),attach(jaw,"Jaw"),attach(disc,"Record"),attach(marker,"Record"),
+                  attach(needle,"Stylus"),
+                  channel("Lift","location.z",(1,0),(11,0),(20,.45),(40,.45),(50,-.0299),(52,-.0299),(60,.45)),
+                  channel("Swivel","rotation.z",(1,0),(20,0),(40,-math.pi),(60,-math.pi),(80,0)),
+                  channel("Table","rotation.z",(52,0),(76,math.tau),repeat="continue"),
+                  channel("Stylus","location.z",(1,0),(70,0),(82,-.2499)),
+                  coupling,transfer("Record","Jaw",10),
+                  transfer("Record","Table",51,local_pose=dict(location=[0,0,0],rotation_euler=[0,0,-math.pi])))
+    assert len(result["handovers"])==2 and all(max(x[k]["position_m"] for k in ("before","at","after"))<1e-5
+                                                for x in result["handovers"]),result
+    fails("COUPLING_CYCLE",lambda: edit(dict(coupling,target="Lift",source="Dial",channel="location.y",source_channel="rotation.x")))
+    fails("REFERENCED_BY_ANIMATION",lambda: edit(dict(type="delete_carrier",name="Table")))
+    edit(dict(type="uncouple",target="Dial",channel="rotation.x"),coupling)
+    oracle("B")
+    sheet("B",[1,10,20,30,40,51,65,88])
+    print("B OK",result["handovers"],flush=True)
+
+
+mechanism()

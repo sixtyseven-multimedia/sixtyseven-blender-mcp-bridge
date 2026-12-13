@@ -16,8 +16,11 @@ const op = z.discriminatedUnion("type", [
   z.strictObject({type:z.literal("attach"),object:ref,carrier:name}),
   z.strictObject({type:z.literal("detach"),object:ref}),
   z.strictObject({type:z.literal("delete_carrier"),name}),
-  z.strictObject({type:z.literal("set_channel"),...track, keys:z.array(key).min(1).max(64)}),
+  z.strictObject({type:z.literal("set_channel"),...track, keys:z.array(key).min(1).max(64),repeat:z.enum(["hold","continue"]).optional()}),
   z.strictObject({type:z.literal("remove_channel"),...track}),
+  z.strictObject({type:z.literal("couple"),target:name,channel,source:name,source_channel:channel,factor:z.number(),offset:z.number()}),
+  z.strictObject({type:z.literal("uncouple"),target:name,channel}),
+  z.strictObject({type:z.literal("handover"),carrier:name,to:name,frame,local_pose:z.strictObject({location:vector,rotation_euler:vector}).optional()}),
 ]);
 const get = z.strictObject({targets:z.array(name).min(1).max(64).optional(), offset:z.int().min(0).optional(),limit:z.int().min(1).max(64).optional()});
 const edit = z.strictObject({operation_id:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),expected_session_id:z.uuid(),

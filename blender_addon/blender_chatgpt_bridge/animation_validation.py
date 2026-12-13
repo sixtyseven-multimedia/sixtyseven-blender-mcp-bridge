@@ -14,7 +14,10 @@ OPS = {
     "attach": ("object carrier", ""),
     "detach": ("object", ""),
     "delete_carrier": ("name", ""),
-    "set_channel": ("target channel keys", ""),
+    "set_channel": ("target channel keys", "repeat"),
+    "couple": ("target channel source source_channel factor offset", ""),
+    "uncouple": ("target channel", ""),
+    "handover": ("carrier to frame", "local_pose"),
     "remove_channel": ("target channel", ""),
 }
 
@@ -53,7 +56,7 @@ def validate_op(op):
     require(isinstance(op, dict) and isinstance(op.get("type"), str) and op["type"] in OPS)
     required, optional = OPS[op["type"]]
     fields(op, "type "+required, optional)
-    for k in ("name", "target", "carrier", "parent"):
+    for k in ("name", "target", "carrier", "parent", "source", "to"):
         if k in op:
             name(op[k])
     if "object" in op:
@@ -71,6 +74,21 @@ def validate_op(op):
     if "channel" in op:
         require(isinstance(op["channel"], str) and op["channel"] in CHANNELS,
                 "Channel is not supported.", "UNSUPPORTED_CHANNEL")
+    if "repeat" in op:
+        require(op["repeat"] in ("hold","continue"))
+        if op["repeat"] == "continue":
+            require(op["channel"] in AXES and len(array(op["keys"],64)) > 1)
+    if op["type"] in ("couple", "uncouple"):
+        require(op["channel"] in AXES, "Use a transform channel.", "UNSUPPORTED_CHANNEL")
+    if op["type"] == "couple":
+        require(isinstance(op["source_channel"], str) and op["source_channel"] in AXES)
+        require(number(op["factor"]) and number(op["offset"]))
+    if op["type"] == "handover":
+        require(integer(op["frame"]))
+        if "local_pose" in op:
+            fields(op["local_pose"], "rotation_euler location")
+            for v in op["local_pose"].values():
+                require(all(number(x) for x in array(v,3,3)))
     last = 0
     for key in array(op["keys"], 64) if "keys" in op else ():
         fields(key, "frame value", "ease")
