@@ -35,10 +35,13 @@ def frame_path(folder, job, index):
     return folder / f"{folder.name}_{first + index:0{digits}d}.{ext}"
 
 
-def lock(path):
+def lock(path, *, create=True):
     if path.is_symlink():
         raise ValueError("Unsafe lock")
-    handle = path.open("a+b")
+    try:
+        handle = path.open("a+b" if create else "r+b")
+    except FileNotFoundError:
+        return None
     try:
         handle.seek(0)
         if os.name == "nt":

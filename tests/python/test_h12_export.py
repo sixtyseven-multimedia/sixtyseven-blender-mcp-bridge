@@ -7,6 +7,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "blender_addon"))
 from blender_chatgpt_bridge import export_worker as worker
 
 
+class DeviceTests(unittest.TestCase):
+    def test_device_before_and_after_first_background_render(self):
+        gpu = Mock()
+        gpu.platform.renderer_get.side_effect = [SystemError(), "Test renderer"]
+        with patch.dict(sys.modules, {"gpu":gpu}):
+            self.assertEqual(worker.graphics_device(), "GPU (renderer unavailable)")
+            self.assertEqual(worker.graphics_device(), "Test renderer")
+
+
 class AwakeTests(unittest.TestCase):
     def test_windows_lifetime(self):
         for error in (None,worker.Canceled,RuntimeError):

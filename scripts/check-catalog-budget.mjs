@@ -10,7 +10,7 @@ export function checkCatalogBudget(tools, mode, includeWidget = true) {
   const bytes = bytesOf({ tools });
   const exportBytes = tools.filter(t => /^blender_(start|get|cancel)_export$/.test(t.name))
     .reduce((n,t) => n + bytesOf(t) + 1, 0);
-  assert.ok(exportBytes <= 8000, "H12 export budget");
+  assert.ok(exportBytes <= 9000, "H12 export budget");
   console.log(`H12 ${mode}: ${bytes} bytes, export +${exportBytes}`);
   assert.ok(bytes - exportBytes <= (mode === "on" ? 177847 : 170823) + 15000, "H11 catalog budget");
   assert.ok(bytes <= policy.catalogBytes, `Catalog budget: ${bytes}/${policy.catalogBytes} bytes`);

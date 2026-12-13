@@ -40,6 +40,14 @@ class Canceled(Exception):
     pass
 
 
+def graphics_device():
+    import gpu
+    try:
+        return gpu.platform.renderer_get() or "GPU (renderer unavailable)"
+    except (SystemError,RuntimeError):
+        return "GPU (renderer unavailable)"
+
+
 def configure(scene,j):
     import bpy
     r = scene.render
@@ -72,8 +80,8 @@ def configure(scene,j):
         except (KeyError,TypeError,RuntimeError):
             pass
     if r.engine!="CYCLES":
-        import gpu
-        return gpu.platform.renderer_get() or "unknown"
+        # In background mode Blender may expose no Python GPU context.
+        return graphics_device()
     return "CPU"
 
 
@@ -102,7 +110,9 @@ def encode(folder,tmp,j,update):
     r.image_settings.file_format = "FFMPEG"
     r.ffmpeg.format = "MPEG4"
     r.ffmpeg.codec = "H264"
-    r.ffmpeg.constant_rate_factor = ("PERC_LOSSLESS" if j["quality"]>=90 else "HIGH" if j["quality"]>=65 else "MEDIUM" if j["quality"]>=35 else "LOW")
+    quality = j["quality"]
+    r.ffmpeg.constant_rate_factor = ("PERC_LOSSLESS" if quality>=90 else "HIGH" if quality>=65
+                                     else "MEDIUM" if quality>=35 else "LOW")
     r.ffmpeg.audio_codec = "NONE"
     r.filepath = str(tmp/"video.mp4")
     video.frame_start,video.frame_end = 1,j["total"]
@@ -150,7 +160,9 @@ def render(folder,tmp,j,s,p,update):
         os.replace(temp,path)
         elapsed = time.monotonic()-before
         count = p["done"]+1
-        update(done=count,last_frame_seconds=elapsed,estimated_remaining_seconds=(j["total"]-count)*elapsed)
+        if device=="GPU (renderer unavailable)":
+            device = graphics_device()
+        update(done=count,device=device,last_frame_seconds=elapsed,estimated_remaining_seconds=(j["total"]-count)*elapsed)
     if j["format"]=="mp4":
         encode(folder,tmp,j,update)
 
@@ -177,21 +189,36 @@ def main(folder):
                 bpy.ops.wm.open_mainfile(filepath=str(folder/"source.blend"),load_ui=False,use_scripts=False)
                 s = bpy.data.scenes[j["scene"]]
                 bpy.context.window.scene = s
+                # Exclusions take precedence over H11 visibility keys during rendering.
+                from export_glb import curves
+                for name in j["exclude_objects"]:
+                    obj = s.objects[name]
+                    for curve in curves(obj):
+                        if curve.data_path=="hide_render":
+                            curve.mute = True
+                    obj.hide_render = True
                 # File Output nodes must never write to the original scene's destinations.
                 for tree in bpy.data.node_groups:
                     for node in tree.nodes:
                         if node.type=="OUTPUT_FILE":
                             node.mute = True
+
                 def heartbeat(*_):
                     atomic(progress,dict(p,heartbeat=time.time()))
                 bpy.app.handlers.render_post.append(heartbeat)
-                render(folder,Path(temp),j,s,p,update)
+                if j["format"]=="glb":
+                    from export_glb import export
+                    export(folder,Path(temp),j,s,update)
+                else:
+                    render(folder,Path(temp),j,s,p,update)
             p.update(state="done",estimated_remaining_seconds=0)
         except Canceled:
             p.update(state="canceled")
         except Exception as exc:
             import traceback
-            p.update(state="failed",error=f"{type(exc).__name__} at worker line {traceback.extract_tb(exc.__traceback__)[-1].lineno}")
+            trace = traceback.extract_tb(exc.__traceback__)[-1]
+            message = p.get("report",{}).get("error") or f"{type(exc).__name__} in {trace.name} at line {trace.lineno}"
+            p.update(state="failed",error=message)
             traceback.print_exc()
         finally:
             atomic(progress,dict(p,keep_awake="unavailable"))

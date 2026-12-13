@@ -62,6 +62,27 @@ describe("STDIO catalog publication", () => {
     expect(bridge.requests).toHaveLength(0);
   });
 
+  it("forwards bounded H12 jobs and returns previews through MCP image content", async () => {
+    bridge = await startMockBridge();
+    child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN:TOKEN, BLENDER_BRIDGE_URL:bridge.url }));
+    await child.initialize();
+    const job = { operation_id:"export", expected_session_id:"a1087f22-0339-4239-8c31-f90e86f34eff",
+      name:"clip", format:"glb", animation:true, profile:"web", validate_only:true };
+    child.call(1,"blender_start_export",job);
+    expect((await child.reply(1)).result?.structuredContent).toMatchObject({ok:true});
+    child.call(2,"blender_start_export",{...job,name:"../bad"});
+    await child.reply(2);
+    child.call(3,"blender_start_export",{...job,script:"forbidden"});
+    await child.reply(3);
+    bridge.mode = "image";
+    child.call(4,"blender_get_export",{name:"still",preview_frame:1});
+    expect((await child.reply(4)).result?.content).toContainEqual(expect.objectContaining({type:"image"}));
+    bridge.mode = "ok";
+    child.call(5,"blender_cancel_export",{name:"clip"});
+    expect((await child.reply(5)).result?.structuredContent).toMatchObject({ok:true});
+    expect(bridge.requests.map(r=>r.operation)).toEqual(["start_export","get_export","cancel_export"]);
+  });
+
   it("forwards nested H11 plans, rejects extra fields and keeps operations bounded", async () => {
     bridge = await startMockBridge();
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN:TOKEN, BLENDER_BRIDGE_URL:bridge.url }));

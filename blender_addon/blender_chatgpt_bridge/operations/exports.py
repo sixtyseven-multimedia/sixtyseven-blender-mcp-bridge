@@ -15,11 +15,12 @@ from ..protocol import BridgeError
 PROCESSES = {}
 ACTIVE = {"running", "encoding"}
 ENGINES = {"EEVEE":"BLENDER_EEVEE", "WORKBENCH":"BLENDER_WORKBENCH", "CYCLES":"CYCLES"}
-LIMITS = {"frame_start":(0,1048574), "frame_end":(0,1048574), "preview_frame":(0,1048574),
+LIMITS = {"texture_max_size":(256,4096), "frame_start":(0,1048574), "frame_end":(0,1048574), "preview_frame":(0,1048574),
           "width":(64,4096), "height":(64,4096), "samples":(1,4096), "quality":(1,100)}
-FLAGS = {"transparent_background", "resume", "validate_only"}
+GLB = {"animation","compress","cameras","lights","profile","texture_max_size"}
+FLAGS = {"animation","compress","cameras","lights","transparent_background", "resume", "validate_only"}
 COMMON = {"name", "format", "operation_id", "expected_session_id"}
-OPTIONS = (set(LIMITS) - {"preview_frame"}) | FLAGS | {"fps","camera_name","engine","exclude_objects"}
+OPTIONS = GLB | (set(LIMITS) - {"preview_frame"}) | FLAGS | {"fps","camera_name","engine","exclude_objects"}
 
 
 def require(ok, message="Invalid export settings.", code="VALIDATION_ERROR"):
@@ -47,7 +48,13 @@ def validate(operation, a):
             require(str(UUID(str(a["expected_session_id"]))) == a["expected_session_id"])
         except ValueError:
             require(False)
-        require(a["format"] in ("jpeg","png","mp4"))
+        require(a["format"] in ("jpeg","png","mp4","glb"))
+        if a["format"]=="glb":
+            require(not a.keys() & {"width","height","fps","samples","engine","transparent_background","quality","camera_name"})
+            require(a.get("profile","web") in ("web","full"))
+            require(a.get("animation",True) or not a.keys() & {"frame_start","frame_end"})
+        else:
+            require(not GLB & a.keys())
         require("transparent_background" not in a or a["format"] == "png")
         require(all(type(a[k]) is bool for k in FLAGS & a.keys()))
         require(a.get("engine","CYCLES") in (*ENGINES,*ENGINES.values()))
@@ -65,7 +72,7 @@ def validate(operation, a):
 
 def directory(ctx, name=None):
     require(ctx.project_root, "Configure a project root.", "PROJECT_ROOT_NOT_CONFIGURED")
-    root = Path(ctx.project_root).resolve()
+    root = Path(ctx.project_root).expanduser().resolve()
     require(root.is_dir(), "Project folder missing.", "PROJECT_ROOT_NOT_CONFIGURED")
     path = root / "exports"
     for p in (path, path/name) if name else (path,):
@@ -85,6 +92,20 @@ def settings(a):
                and getattr(v,"source","FILE") in ("FILE","MOVIE","SEQUENCE")
                and not Path(bpy.path.abspath(v.filepath,library=v.library)).is_file()]
     require(not missing,"Missing external assets: "+", ".join(missing)[:360],"FILE_NOT_FOUND")
+    if a["format"]=="glb":
+        from ..export_glb import animated
+        web = a.get("profile","web")=="web"
+        j = dict(animation=animated(s),profile="web" if web else "full",compress=web,
+                 cameras=True,lights=True,exclude_objects=[])
+        if web:
+            j["texture_max_size"] = 2048
+        j.update(a)
+        validate("start_export",j)
+        if j["animation"]:
+            j.setdefault("frame_start",s.frame_start)
+            j.setdefault("frame_end",s.frame_end)
+            require(0<=j["frame_end"]-j["frame_start"]<7200)
+        return dict(j,total=1,scene=s.name)
     source = r.fps/r.fps_base
     engine = a.get("engine",r.engine)
     engine = ENGINES.get(engine,engine)
@@ -114,9 +135,10 @@ def status(folder):
         proc = PROCESSES.get(folder)
         dead = proc is not None and proc.poll() is not None
         if dead or result.get("started") or time.time()-p.stat().st_mtime>60:
-            probe = lock(folder/"worker.lock")
-            if probe:
-                probe.close()
+            probe = lock(folder/"worker.lock",create=False)
+            if probe or not (folder/"worker.lock").exists():
+                if probe:
+                    probe.close()
                 result = read(p)
                 if result["state"] in ACTIVE:
                     result.update(state="canceled" if (folder/"cancel").exists() else "interrupted",
@@ -140,6 +162,7 @@ def get(a,ctx):
     result = status(folder)
     if "preview_frame" in a:
         j = read(folder/"job.json")
+        require(j["format"]!="glb","GLB has no frame previews.")
         i = a["preview_frame"]-j["frame_start"]
         require(0<=i<j["total"] and frame_path(folder,j,i).is_file())
         path = frame_path(folder,j,i).with_suffix(".preview")
@@ -177,6 +200,7 @@ def start(a,ctx):
         require(all(not f.is_symlink() and not getattr(f,"is_junction",lambda:False)() for f in folder.iterdir()))
         j = read(folder/"job.json")
         validate("start_export",{k:v for k,v in j.items() if k in COMMON|OPTIONS})
+        require(j["format"]!="glb" or not j["animation"] or 0<=j["frame_end"]-j["frame_start"]<7200)
         require(j["name"]==folder.name and type(j["total"]) is int and 1<=j["total"]<=7200)
         for key in a.keys()-{"resume","validate_only","operation_id","expected_session_id"}:
             value = ENGINES.get(a[key],a[key]) if key=="engine" else a[key]
@@ -184,8 +208,19 @@ def start(a,ctx):
     else:
         require(not folder.exists(),"Export already exists.","TARGET_ALREADY_EXISTS")
         j = settings(a)
-    missing = j["total"] - (sum(frame_path(folder,j,i).is_file() for i in range(j["total"])) if resume else 0)
-    need = j["width"]*j["height"]*(j["total"] if j["format"]=="mp4" else missing)*(8 if j["format"]=="mp4" else 4)
+    if j["format"]=="glb":
+        missing = not (folder/(folder.name+".glb")).exists()
+        need = max(64*1024**2, 2*(folder/"source.blend").stat().st_size if resume else 0)
+    else:
+        missing = j["total"] - (sum(frame_path(folder,j,i).is_file() for i in range(j["total"])) if resume else 0)
+        # Include the retained PNG sequence, JPEG previews and video encoding workspace.
+        width, height = j["width"], j["height"]
+        need = missing*(width*height*4 + min(512,width)*min(512,height)*4 + 8192)
+        if j["format"]=="mp4":
+            need += width*height*j["total"]*4
+    if not resume:
+        source = Path(bpy.data.filepath)
+        need += max(16*1024**2, 3*source.stat().st_size if source.is_file() else 0)
     require(shutil.disk_usage(root.parent).free>need,"Insufficient disk space.","BUDGET_EXCEEDED")
     if dry:
         require(not any(e["state"] in ACTIVE for e in entries(ctx)),"Export already running.")
@@ -196,7 +231,8 @@ def start(a,ctx):
     with guard:
         require(not any(e["state"] in ACTIVE for e in entries(ctx)),"Export already running.")
         if resume:
-            if status(folder)["state"]=="done" and not missing:
+            movie_missing = j["format"]=="mp4" and not (folder/(folder.name+".mp4")).is_file()
+            if status(folder)["state"]=="done" and not missing and not movie_missing:
                 return status(folder)
             (folder/"cancel").unlink(missing_ok=True)
         else:
@@ -206,12 +242,14 @@ def start(a,ctx):
                     copy=True,compress=False,relative_remap=True,check_existing=False),"Snapshot failed.","RENDER_FAILED")
             j["snapshot_seconds"] = time.monotonic()-before
             atomic(folder/"job.json",j)
-        count = sum(frame_path(folder,j,i).is_file() for i in range(j["total"]))
+        count = 0 if j["format"]=="glb" else sum(frame_path(folder,j,i).is_file() for i in range(j["total"]))
         progress = dict(name=folder.name,format=j["format"],state="running",done=count,total=j["total"],
                         output="exports/"+folder.name+"/",last_frame_seconds=None,estimated_remaining_seconds=None,
-                        engine=j["engine"],device="CPU",keep_awake="unavailable",error=None,
+                        engine=j.get("engine","GLTF"),device="CPU",keep_awake="unavailable",error=None,
                         snapshot_seconds=j["snapshot_seconds"])
-        PROCESSES.pop(folder,None)
+        for key,proc in list(PROCESSES.items()):
+            if proc.poll() is not None:
+                del PROCESSES[key]
         atomic(folder/"progress.json",progress)
         keys = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","TMP","TEMP","TMPDIR","HOME","USERPROFILE"}
         env = {k:v for k,v in os.environ.items() if k.upper() in keys}

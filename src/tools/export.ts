@@ -8,11 +8,14 @@ const size = z.int().min(64).max(4096).optional();
 const object = z.string().min(1).max(255);
 const start = z.strictObject({
   operation_id:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/), expected_session_id:z.uuid(),
-  name, format:z.enum(["png","jpeg","mp4"]), frame_start:frame.optional(), frame_end:frame.optional(),
+  name, format:z.enum(["png","jpeg","mp4","glb"]), frame_start:frame.optional(), frame_end:frame.optional(),
   width:size, height:size, fps:z.number().min(0.001).max(32767).optional(), camera_name:object.optional(),
   engine:z.enum(["CYCLES","EEVEE","BLENDER_EEVEE","WORKBENCH","BLENDER_WORKBENCH"]).optional(),
   samples:z.int().min(1).max(4096).optional(), transparent_background:z.boolean().optional(),
   quality:z.int().min(1).max(100).optional(), exclude_objects:z.array(object).max(32).optional(),
+  animation:z.boolean().optional(), profile:z.enum(["full","web"]).optional(),
+  texture_max_size:z.int().min(256).max(4096).optional(), compress:z.boolean().optional(),
+  cameras:z.boolean().optional(), lights:z.boolean().optional(),
   resume:z.boolean().optional(), validate_only:z.boolean().optional()
 });
 
@@ -24,7 +27,7 @@ function tool(operation:"start_export"|"get_export"|"cancel_export", inputSchema
 }
 
 export const exportTools = [
-  tool("start_export",start,"Start export","Export a snapshot in the background. Scene defaults. Equal start/end for a still. PNG supports alpha. MP4 requires even dimensions and retains PNGs. Resume with the same name, format and settings."),
+  tool("start_export",start,"Start export","Export a snapshot in the background. Scene defaults. Equal start/end for a still. PNG supports alpha. MP4 requires even dimensions and retains PNGs. GLB web (default) or full, optional single animation clip, no image settings. Resume with the same name, format and settings."),
   tool("get_export",z.strictObject({name:name.optional(),preview_frame:frame.optional()}),"Read export","List jobs or read one by name. Optionally preview a completed output frame."),
   tool("cancel_export",z.strictObject({name}),"Cancel export","Stop the active export and retain completed frames for resume.")
 ];

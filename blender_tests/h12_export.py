@@ -114,6 +114,12 @@ def images():
     reject(lambda:dispatch("start_export",dict(name="x",format="png",operation_id="x",
         expected_session_id=str(uuid4())),BridgeContext()))
     reject(lambda:start("bad",exclude_objects=["missing"]))
+    reject(lambda:start("huge",frame_end=7201))
+    reject(lambda:start("tiny",height=63))
+    reject(lambda:start("samples",samples=4097))
+    im.filepath = "//missing.png"
+    reject(lambda:start("missing"))
+    im.filepath = "//red.png"
     assert start("check",validate_only=True)["valid"] and not (root/"exports").exists()
     for name in ("cancel","crash"):
         start(name,frame_end=24,transparent_background=True)
@@ -130,8 +136,10 @@ def images():
             call("set_world",color=[.12,.12,.12])
             assert call("cancel_export",name=name)["state"]=="canceled"
         else:
-            exports.PROCESSES[folder].kill()
-            exports.PROCESSES[folder].wait()
+            proc = exports.PROCESSES.pop(folder)
+            assert call("get_export",name=name)["state"]=="running"
+            proc.kill()
+            proc.wait()
             assert call("get_export",name=name)["state"]=="interrupted"
         reject(lambda:start(name))
         reject(lambda:start(name,resume=True,width=256))
