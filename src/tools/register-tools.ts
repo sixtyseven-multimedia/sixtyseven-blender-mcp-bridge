@@ -1,6 +1,7 @@
 import type { ToolRegistrar } from "../sdk/adapter.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { AppConfig } from "../config.js";
+import { animationTools } from "./animation.js";
 import { transformTool } from "./apply-transform.js";
 import { bevelTool } from "./mesh-bevel.js";
 import { manageTool } from "./manage-modifiers.js";
@@ -55,7 +56,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   cleanupTool,
   manageTool,
   bevelTool,
-  transformTool
+  transformTool,
+  ...animationTools
 ];
 
 export const effectiveTools = (config: AppConfig) => [
@@ -75,7 +77,7 @@ export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient
         description: definition.description,
         inputSchema: inputForRegistration(definition.inputSchema, definition.name),
         outputSchema: definition.outputSchema,
-        structuredInputDiagnostics: definition.name === "blender_measure" || definition.name === "blender_analyze_geometry" ||
+        structuredInputDiagnostics: definition.name === "blender_edit_animation" || definition.name === "blender_measure" || definition.name === "blender_analyze_geometry" ||
           definition.name === "blender_select_elements" || definition.name === "blender_tag_elements" || definition.name === "blender_create_solid" || definition.name === "blender_organize_objects" || definition.name === "blender_create_sweep" || definition.name === "blender_mesh_deform" || definition.name === "blender_apply_transform" || definition.name === "blender_mesh_construct" || definition.name === "blender_mesh_cleanup" || definition.name === "blender_manage_modifiers" || definition.name === "blender_mesh_bevel",
         annotations: definition.annotations,
         ...(definition.meta ? { _meta: definition.meta } : {})

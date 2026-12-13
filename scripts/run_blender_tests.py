@@ -43,6 +43,10 @@ def main() -> int:
         )
         return 1
     tests = (
+        "blender_tests/h11_visibility.py",
+        "blender_tests/h11_regression.py",
+        "blender_tests/h11_general.py",
+        "blender_tests/h11_test.py",
         "blender_tests/smoke_test.py",
         "blender_tests/mesh_form_test.py",
         "blender_tests/scale_limits_test.py",
@@ -112,7 +116,7 @@ def main() -> int:
             blender,
             "--background",
             "--gpu-backend", "opengl",
-            "--factory-startup",
+            "--factory-startup", "--disable-autoexec",
             "--python-exit-code", "1",
             "--python-expr", "if not __debug__: raise RuntimeError('Assertions disabled')",
             "--python",

@@ -111,6 +111,27 @@
       "package_sha256": "0ffb15041a38bf0b44fbc7324de8625a0b0dd4e97f63776cb1b74b5aa0182072",
       "approved_by": "Andre (Owner)",
       "approved_on": "2026-12-12"
+    },
+    {
+      "name": "animation-mechanics",
+      "version": "0.2.0-draft",
+      "package_sha256": "b7c94bb13dd22f6271a14950245aa74fc2c990d092a70f05e660e37307a38ae4",
+      "approved_by": "André",
+      "approved_on": "2026-12-13"
+    },
+    {
+      "name": "animation-qa",
+      "version": "0.2.0-draft",
+      "package_sha256": "d7c4fcd1463dad74c33c4979f0575472849ae88e7a799871d58e4ffa284848e3",
+      "approved_by": "André",
+      "approved_on": "2026-12-13"
+    },
+    {
+      "name": "animation-timing-staging",
+      "version": "0.2.0-draft",
+      "package_sha256": "ed6dbe9190c4eb95262126cb664ad51f85d9cc34c057d13ce327107f1f17227d",
+      "approved_by": "André",
+      "approved_on": "2026-12-13"
     }
   ]
 }

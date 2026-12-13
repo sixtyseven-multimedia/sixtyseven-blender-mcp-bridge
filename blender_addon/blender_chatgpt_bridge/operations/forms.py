@@ -84,7 +84,7 @@ def analyze_geometry(a,c):
 def boolean(a,c):
     bpy=mesh._bpy(); src=mesh._source(a['name']); cutter=mesh._source(a['operand_name']); mesh._name_available(a['new_name']); bpy.context.view_layer.update()
     for obj,key in ((src,'expected_revision'),(cutter,'operand_revision')):
-        if len(obj.modifiers) or obj.data.shape_keys or len(obj.constraints) or obj.animation_data or len(obj.vertex_groups): mesh._fail('Boolean requires static base meshes without modifiers.')
+        if len(obj.modifiers) or obj.data.shape_keys or len(obj.constraints) or obj.animation_data or len(obj.vertex_groups): mesh._fail('Boolean requires static base meshes without modifiers. Place animation on an Empty carrier.')
         if len(obj.data.polygons)>BOOLEAN_FACES or len(obj.data.vertices)>BOOLEAN_VERTICES: mesh._fail('Boolean input exceeds experimental budget.')
         if abs(obj.matrix_world.determinant())<1e-9: mesh._fail('Singular object transform.')
         if _revision(obj,obj.data)!=a[key]: mesh._fail('Stale geometry/transform revision.',409)

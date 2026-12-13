@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
+export const MAX_PACKAGES = 24;
 export const KiB = 1024;
 export const MANIFEST = "skill.manifest.json";
 export const NAME = /^[a-z][a-z0-9-]{2,63}$/;
@@ -33,7 +34,7 @@ export const requiresSchema = z.object({
   min_bridge_protocol: z.string().regex(PROTOCOL),
   tools: z.array(toolSchema).max(100).refine(unique),
   optional_tools: z.array(toolSchema).max(100).refine(unique),
-  skills: z.array(nameSchema).max(16).refine(unique)
+  skills: z.array(nameSchema).max(MAX_PACKAGES).refine(unique)
 }).strict().refine(({ tools, optional_tools }) => !optional_tools.some((tool) => tools.includes(tool)));
 
 const fileSchema = z.object({ path: filePathSchema, bytes: fileSizeSchema, sha256: hashSchema }).strict();
@@ -64,14 +65,14 @@ export const indexSchema = z.object({
   format: z.literal("bridge-skill-index/1"),
   release: versionSchema,
   commit: commitSchema,
-  packages: z.array(indexPackageSchema).max(16).refine((packages) =>
+  packages: z.array(indexPackageSchema).max(MAX_PACKAGES).refine((packages) =>
     packages.every(({ name }, i) => i === 0 || packages[i - 1]!.name < name))
 }).strict();
 export const approvalsSchema = z.object({
   approvals: z.array(z.object({
     name: nameSchema, version: versionSchema, package_sha256: hashSchema,
     approved_by: safeMetadata.max(128), approved_on: dateSchema
-  }).strict()).max(16).refine((entries) => unique(entries.map(({ name }) => name)))
+  }).strict()).max(MAX_PACKAGES).refine((entries) => unique(entries.map(({ name }) => name)))
 }).strict();
 export type Manifest = z.infer<typeof manifestSchema>;
 export type Index = z.infer<typeof indexSchema>;

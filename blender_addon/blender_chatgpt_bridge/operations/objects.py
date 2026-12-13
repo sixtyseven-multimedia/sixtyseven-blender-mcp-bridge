@@ -59,6 +59,9 @@ def get_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         raise BridgeError("BUDGET_EXCEEDED", "Modifier stack exceeds the inspection budget.", status=409)
     result = object_summary(obj, include_modifiers=False)
     result["modifiers"] = describe_modifiers(obj, args["modifiers"] == "full")
+    if obj.type in ("FONT","CURVE"):
+        from .animation import attachment_revision
+        result["object_revision"] = attachment_revision(obj)
     if obj.type == "MESH":
         try:
             result["object_revision"] = object_revision(obj)
@@ -117,6 +120,8 @@ def create_primitive(args: dict[str, Any], _context: Any) -> dict[str, Any]:
 def duplicate_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     _ensure_no_object(args["new_name"])
     source = _get_object(args["source_name"])
+    from .animation import guard
+    guard(source, duplicate=True)
     copy = source.copy()
     copy.name = args["new_name"]
     if source.data and not args.get("linked_data", False):
@@ -134,6 +139,8 @@ def duplicate_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
 def rename_object(args: dict[str, Any], _context: Any) -> dict[str, str]:
     obj = _get_object(args["current_name"])
     _ensure_no_object(args["new_name"])
+    from .animation import protect_rename
+    protect_rename(obj)
     old_name = obj.name
     obj.name = args["new_name"]
     return {"old_name": old_name, "new_name": obj.name}
@@ -141,6 +148,8 @@ def rename_object(args: dict[str, Any], _context: Any) -> dict[str, str]:
 
 def set_transform(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     obj = _get_object(args["name"])
+    from .animation import guard
+    guard(obj)
     for field in ("location", "rotation_euler", "scale"):
         if field in args:
             setattr(obj, field, args[field])
@@ -276,7 +285,9 @@ def delete_objects(args: dict[str, Any], _context: Any) -> dict[str, list[str]]:
     names = args["names"]
     objects = []
     for name in names:
+        from .animation import protect
         objects.append(_get_object(name))
+        protect(objects[-1])
     try:
         bpy.ops.ed.undo_push(message="Delete objects via MCP bridge")
     except Exception:

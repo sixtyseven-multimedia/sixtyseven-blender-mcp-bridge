@@ -79,6 +79,10 @@ def _cleanup_stale(temp_dir: Path) -> None:
 def render_preview(args: dict[str, Any], context: Any) -> dict[str, Any]:
     bpy = _bpy()
     mode = args.get("view_mode", "scene")
+    if "frames" in args:
+        from .animation import restore_time
+        with restore_time(bpy.context.scene):
+            return _sheet(bpy, args, context)
     if "views" in args:
         return _sheet(bpy, args, context)
     if mode == "lighting":
@@ -192,15 +196,32 @@ def _cell(args, view):
     return {"view": view, **({k: args[k] for k in ("azimuth_deg","elevation_deg")} if view == "custom" else {})}
 
 
+def _label(pixels, frame):
+    # Three columns per digit, high row first. Blender buffers start at bottom left.
+    digits = ("75557","26227","71747","71717","55711","74717","74757","71111","75757","75717")
+    scale = min(4, pixels.shape[1]//18, pixels.shape[0]//8)
+    if not scale:
+        raise BridgeError("BUDGET_EXCEEDED", "Increase contact sheet resolution.")
+    pixels[:7*scale, :(4*len(str(frame))+1)*scale, :3] = 0
+    for i, digit in enumerate(str(frame)):
+        for y, row in enumerate(reversed(digits[int(digit)]), 1):
+            for x in range(3):
+                if int(row) & (4 >> x):
+                    col = scale*(1+x+4*i)
+                    pixels[y*scale:(y+1)*scale, col:col+scale, :3] = 1
+
+
 def _sheet(bpy, args, context):
     """Render cells sequentially. The requested size and byte budget cover the whole sheet."""
     import numpy as np
     from tempfile import TemporaryDirectory
     started = time.monotonic()
-    views = args["views"]
+    frames = args.get("frames")
+    views = [args.get("view", "camera")]*len(frames) if frames else args["views"]
     width, height = args["width"], args["height"]
-    rows = (len(views) + 1) // 2
-    w, h = width // 2, height // rows
+    cols = (1 if len(views) == 1 else 2 if len(views) <= 4 or width < height else 3 if len(views) <= 6 else 4)
+    rows = (len(views) + cols - 1) // cols
+    w, h = width // cols, height // rows
     pixels = np.zeros((height, width, 4), dtype=np.float32)
     pixels[:, :, 3] = 1
     warnings = set()
@@ -217,8 +238,10 @@ def _sheet(bpy, args, context):
             target = Path(directory) / "cell.png"
             for i, view in enumerate(views):
                 budgets.check()
-                cell = {k:v for k,v in args.items() if k not in {"views","max_bytes","stats","rois"}}
+                cell = {k:v for k,v in args.items() if k not in {"views","frames","max_bytes","stats","rois"}}
                 cell.update(view=view, width=w, height=h, format="png", _sheet_cell=True)
+                if frames:
+                    bpy.context.scene.frame_set(frames[i])
                 result = render_preview(cell, context)
                 warnings.update(result.get("warnings", []))
                 target.write_bytes(base64.b64decode(result["image_base64"]))
@@ -226,8 +249,10 @@ def _sheet(bpy, args, context):
                 try:
                     values = np.empty(w*h*4, dtype=np.float32)
                     image.pixels.foreach_get(values)
-                    x, y = (i%2)*w, height-(i//2+1)*h
+                    x, y = (i%cols)*w, height-(i//cols+1)*h
                     pixels[y:y+h, x:x+w] = values.reshape(h,w,4)
+                    if frames:
+                        _label(pixels[y:y+h, x:x+w], frames[i])
                 finally:
                     bpy.data.images.remove(image)
             sheet.pixels.foreach_set(pixels.ravel())
@@ -244,10 +269,10 @@ def _sheet(bpy, args, context):
             else:
                 raise BridgeError("BUDGET_EXCEEDED", "Contact sheet exceeds preview budget.", status=409)
             return dict(width=width, height=height, byte_size=len(data), image_base64=base64.b64encode(data).decode("ascii"),
-                        mime_type="image/jpeg" if jpeg else "image/png", cells=[_cell(args,v) for v in views],
+                        mime_type="image/jpeg" if jpeg else "image/png", cells=[dict(_cell(args,v), frame=frames[i]) if frames else _cell(args,v) for i,v in enumerate(views)],
                         render_duration_ms=int((time.monotonic()-started)*1000), warnings=sorted(warnings),
                         section_uncapped="SECTION_UNCAPPED" in warnings, camera_name="Contact sheet",
-                        evaluation_mode=result["evaluation_mode"],
+                        evaluation_mode=result.get("evaluation_mode", "scene"),
                         **({"stats":measure(bpy,target,args.get("rois",[]))} if args.get("stats") else {}))
     finally:
         if scene is not None:

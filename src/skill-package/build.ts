@@ -2,16 +2,17 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { approvalsSchema, canonicalJson, hash, indexSchema, KiB, parseCanonical, sourceSchema, validName } from "./format.js";
+import { approvalsSchema, canonicalJson, hash, indexSchema, KiB, MAX_PACKAGES, parseCanonical, sourceSchema, validName } from "./format.js";
 import { PackageTree, readPackage } from "./package-tree.js";
+import { animationTools } from "../tools/animation.js";
 import { cycleMembers } from "./status.js";
 
 export function planSkillBuild(source: string, release: string, commit: string, tools: ReadonlySet<string>) {
   sourceSchema.parse({ release, commit });
   const tree = new PackageTree(source);
   const approvals = parseCanonical(tree.read("approvals.json", 64 * KiB), approvalsSchema).approvals;
-  const names = tree.names("", 18).filter((name) => name !== "approvals.json" && name !== "NOTICE");
-  if (names.length > 16 || names.some((name) => !validName(name))) throw new Error("invalid skill directories");
+  const names = tree.names("", MAX_PACKAGES + 2).filter((name) => name !== "approvals.json" && name !== "NOTICE");
+  if (names.length > MAX_PACKAGES || names.some((name) => !validName(name))) throw new Error("invalid skill directories");
   const checked = names.map((name) => readPackage(tree, name));
   const graph = new Map(checked.map(({ manifest }) => [manifest.name, manifest.requires.skills]));
   if (cycleMembers(graph).size) throw new Error("cyclic skill dependency");
@@ -73,7 +74,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const reference = JSON.parse(readFileSync(join(cwd, "tests/reference/stdio-publication.json"), "utf8")) as {
     tools: { name: string }[];
   };
-  const tools = new Set([...reference.tools.map(({ name }) => name), "blender_show_preview"]);
+  const tools = new Set([...reference.tools.map(({ name }) => name), ...animationTools.map(({ name }) => name), "blender_show_preview"]);
   const plan = planSkillBuild(join(cwd, "skills"), release, commit, tools);
   const target = join(cwd, "dist/skills");
   if (relative(cwd, target) !== join("dist", "skills")) throw new Error("invalid skill output path");

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .protocol import BridgeError
-from .operations import typography, h10
+from .operations import typography, h10, animation
 from .validation import validate_operation_args
 from .operations import graph_editing, material_lifecycle, material_slots, images, uv, material_analysis, material_library, render_configuration
 from .operations import apply_transform, cleanup, construct, manage_modifiers, mesh_bevel, deform, organize, selection_tools, solid, sweep
@@ -51,6 +51,9 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "create_mesh": (mesh.create_mesh, True),
     "edit_mesh": (mesh.edit_mesh, True),
     "set_shading": (mesh.set_shading, True),
+    "get_animation": (animation.get_animation, False),
+    "edit_animation": (animation.edit_animation, True),
+    "evaluate_animation": (animation.evaluate_animation, False),
     "get_status": (status.get_status, False),
     "get_operation_status": (status.get_operation_status, False),
     "get_scene_summary": (status.get_scene_summary, False),
@@ -102,4 +105,6 @@ def dispatch(operation: str, args: dict[str, Any], context: BridgeContext) -> An
     if not entry:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
     validated = validate_operation_args(operation, args)
+    if entry[1] and operation != "edit_animation":
+        animation.require_rest()
     return entry[0](validated, context)

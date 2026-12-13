@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 type Schema = Record<string, unknown>;
 
 const projectedTools = new Set([
-  "blender_analyze_geometry", "blender_measure", "blender_select_elements", "blender_tag_elements",
+  "blender_edit_animation", "blender_analyze_geometry", "blender_measure", "blender_select_elements", "blender_tag_elements",
   "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform",
   "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel"
 ]);

@@ -3,9 +3,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symli
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { canonicalJson, packageDigest, type Manifest } from "../../src/skill-package/format.js";
+import { approvalsSchema, indexSchema, requiresSchema, canonicalJson, packageDigest, type Manifest } from "../../src/skill-package/format.js";
 import { assertReleaseSource, planSkillBuild } from "../../src/skill-package/build.js";
-import { loadSkillRegistry } from "../../src/skill-package/loader.js";
+import { listingSchema, loadSkillRegistry } from "../../src/skill-package/loader.js";
 import { resolveStatuses } from "../../src/skill-package/status.js";
 import { parseSkillBlocklist } from "../../src/skill-package/blocklist.js";
 import { inventory, restoreServerTree, swapServerTree } from "../../src/skill-package/deployment.js";
@@ -45,6 +45,9 @@ describe("skill packages", () => {
     expect(packageDigest(new Map([["SKILL.md", Buffer.from("x\n")], ["skill.manifest.json", Buffer.from("{}\n")]])))
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
+      "b7c94bb13dd22f6271a14950245aa74fc2c990d092a70f05e660e37307a38ae4",
+      "d7c4fcd1463dad74c33c4979f0575472849ae88e7a799871d58e4ffa284848e3",
+      "ed6dbe9190c4eb95262126cb664ad51f85d9cc34c057d13ce327107f1f17227d",
       "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
       "bf45e60c49827aa6a49d30f0aad5f23c55b32bf568768b56fc77ae729f65e469",
       "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
@@ -79,6 +82,47 @@ describe("skill packages", () => {
     expect(() => planned(source)).toThrow();
   });
 
+  it("builds and loads 24 packages and rejects a 25th at each boundary", () => {
+    const source = join(workspace(), "skills");
+    cpSync("skills", source, {recursive:true});
+    const template = planned().checked.find(pkg => pkg.manifest.name === "bridge-basics")!;
+    const file = join(source,"approvals.json");
+    const { approvals } = approvalsSchema.parse(JSON.parse(readFileSync(file,"utf8")));
+    const add = (n: number) => {
+      const name = "fixture-" + n;
+      const manifest = {...template.manifest, name};
+      const files = new Map(template.files);
+      files.set("skill.manifest.json",Buffer.from(canonicalJson(manifest)));
+      mkdirSync(join(source,name));
+      for (const [path, content] of files) writeFileSync(join(source,name,path),content);
+      approvals.push({name,version:manifest.version,package_sha256:packageDigest(files),
+        approved_by:"fixture",approved_on:"2026-12-13"});
+      writeFileSync(file,canonicalJson({approvals}));
+    };
+    for (let n=1;n<=5;n++) add(n);
+    const { index } = planned(source);
+    expect(index.packages).toHaveLength(24);
+    const root = workspace();
+    for (const { name } of index.packages) cpSync(join(source,name),join(root,name),{recursive:true});
+    const path = join(root,"index.json");
+    writeFileSync(path,canonicalJson(index));
+    const { listing } = loadSkillRegistry(tools,"1.5.0",[],undefined,root);
+    expect(listing.skills.map(s=>s.status)).toEqual(Array(24).fill("ready"));
+    expect(listingSchema.safeParse(listing).success).toBe(true);
+    const names = listing.skills.map(s=>s.name);
+    expect(requiresSchema.safeParse({...template.manifest.requires,skills:names}).success).toBe(true);
+    add(6);
+    expect(() => planned(source)).toThrow();
+    expect(approvalsSchema.safeParse({approvals}).success).toBe(false);
+    const tooMany = {...index,packages:[...index.packages,{...index.packages[0]!,name:"zz-extra"}]};
+    expect(indexSchema.safeParse(tooMany).success).toBe(false);
+    expect(listingSchema.safeParse({...listing,skills:[...listing.skills,listing.skills[0]]}).success).toBe(false);
+    expect(requiresSchema.safeParse({...template.manifest.requires,skills:[...names,"zz-extra"]}).success).toBe(false);
+    expect(()=>resolveStatuses([...names,"zz-extra"],new Map(),new Map(),new Set(),tools,"1.5.0")).toThrow();
+    writeFileSync(path,canonicalJson(tooMany));
+    expect(load(root).listing.catalog_status).toBe("index_invalid");
+  },30_000);
+
   it("requires protocol 1.4 for scripting and keeps the original packages ready on 1.3", () => {
     const root = fixture();
     const registry = load(root);
@@ -93,7 +137,9 @@ describe("skill packages", () => {
   it("keeps all sixteen packages ready without preview on 1.4 and never rereads retrieved bytes", () => {
     const root = fixture();
     const registry = loadSkillRegistry(new Set([...tools].filter(tool => tool !== "blender_show_preview")), "1.4.0", [], undefined, root);
-    expect(registry.listing.skills.map(({ status }) => status)).toEqual(Array(16).fill("ready"));
+    expect(registry.listing.skills.filter(s => s.status === "ready")).toHaveLength(16);
+    expect(registry.listing.skills.filter(s => s.reason === "protocol_unsupported").map(s => s.name))
+      .toEqual(["animation-mechanics","animation-qa","animation-timing-staging"]);
     const file = registry.files.get("bridge-basics")?.get("SKILL.md");
     expect(file).toBeDefined();
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");

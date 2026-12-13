@@ -82,7 +82,10 @@
     "budgets.json": "d4a4101348cdcbf7c7554c9320ce3cf4028ca41ee3742b3045de4c27d78d2fdb",
     "vectors/manage_lighting.json": "c7bbb3a1b7d77efa1ce78accc913c16940b6b6b35ec1e6dde0311baa39cab67b",
     "vectors/manage_atmosphere.json": "a1270625893e1e0f7e42c2617f7f10f4e2530a27d7b5598b1af71dee506faa9e",
-    "vectors/configure_compositor.json": "48c6378b5b893f17bbf2ff795c81c63298179b2bc614e863b9e1c26d2809624c"
+    "vectors/configure_compositor.json": "48c6378b5b893f17bbf2ff795c81c63298179b2bc614e863b9e1c26d2809624c",
+    "vectors/get_animation.json": "44bbc8b2044c909ed7936385c7c07da6163775e507b01747831d6e22e8ed5714",
+    "vectors/edit_animation.json": "e1a9a512a80c2d3b88acd171ff913b3a6e19d27e9ed9f8df0b8b528e9e72fad0",
+    "vectors/evaluate_animation.json": "024e3c62b6873478b8e448d079e898fd944d17e6d566856dead921eafb610fbb"
   },
   "vectorCounts": {
     "add_modifier": 182,
@@ -148,6 +151,9 @@
     "update_light": 83,
     "manage_lighting": 37,
     "manage_atmosphere": 43,
-    "configure_compositor": 19
+    "configure_compositor": 19,
+    "get_animation": 2,
+    "edit_animation": 2,
+    "evaluate_animation": 2
   }
 }

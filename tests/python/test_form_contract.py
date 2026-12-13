@@ -9,7 +9,7 @@ SWEEP=dict(name='Sweep',path=[[0,0,0],[1,0,0]],profile=[[0,0],[1,0],[0,1]])
 BOOL=dict(name='A',operand_name='B',new_name='C',expected_revision='a'*64,operand_revision='b'*64,operation='difference')
 class FormContract(unittest.TestCase):
  def test_registry(self):
-  self.assertEqual(set(OPERATIONS),OPERATION_NAMES);self.assertEqual(len(OPERATIONS), 64)
+  self.assertEqual(set(OPERATIONS),OPERATION_NAMES);self.assertEqual(len(OPERATIONS), 67)
  def test_positive(self):
   self.assertTrue(validate_form_args('sweep_custom_profile',SWEEP)['closed_profile']); self.assertEqual(validate_form_args('boolean',BOOL)['operation'],'difference');self.assertEqual(validate_form_args('evaluate_mesh',{'name':'A'})['limit'],128);self.assertFalse(validate_form_args('analyze_geometry',{'name':'A'})['evaluated'])
  def test_negative(self):

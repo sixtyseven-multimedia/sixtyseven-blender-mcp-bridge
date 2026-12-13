@@ -33,6 +33,7 @@
               "const": "index_invalid"
             },
             "skills": {
+              "maxItems": 24,
               "type": "array",
               "items": {
                 "type": "object",
@@ -109,7 +110,7 @@
                         }
                       },
                       "skills": {
-                        "maxItems": 16,
+                        "maxItems": 24,
                         "type": "array",
                         "items": {
                           "type": "string"

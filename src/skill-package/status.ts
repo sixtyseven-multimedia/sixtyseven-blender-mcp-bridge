@@ -1,9 +1,10 @@
-import type { Manifest } from "./format.js";
+import { MAX_PACKAGES, type Manifest } from "./format.js";
 
 export type SkillStatus = { status: "ready" | "unavailable" | "blocked"; reason?: string };
 export function cycleMembers(graph: ReadonlyMap<string, readonly string[]>): Set<string> {
   const cyclic = new Set<string>();
-  // The graph is limited to 16 packages. Mutual reachability gives the full component.
+  if (graph.size > MAX_PACKAGES) throw new RangeError("skill graph exceeds package limit");
+  // Mutual reachability gives the full component.
   for (const [name, edges] of graph) {
     const seen = new Set<string>();
     const pending = [...edges];
@@ -31,6 +32,7 @@ export function resolveStatuses(
   unavailable: ReadonlyMap<string, string>, blocked: ReadonlySet<string>,
   tools: ReadonlySet<string>, protocol: string
 ): Map<string, SkillStatus> {
+  if (names.length > MAX_PACKAGES) throw new RangeError("skill inventory exceeds package limit");
   const graph = new Map([...manifests].map(([name, manifest]) => [name, manifest.requires.skills]));
   const cycles = cycleMembers(graph);
   const statuses = new Map<string, SkillStatus>();

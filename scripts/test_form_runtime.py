@@ -229,7 +229,7 @@ try:
     call('analyze_geometry', name=inert_name, evaluated=True)
 except BridgeError as exc:
     assert exc.code == 'VALIDATION_ERROR'
-    assert exc.message == 'Animated/constrained/shape-key evaluation unsupported.'
+    assert exc.message == 'Animated/constrained/shape-key evaluation unsupported. Animate an Empty carrier instead.'
 else:
     raise AssertionError('Shape-key evaluation was accepted')
 print('PASS: custom Bevel profile revisions and disabled unsupported modifier compatibility')

@@ -36,6 +36,14 @@ const FAILURE_MESSAGES = {
   RENDER_FAILED: "Blender preview rendering failed.",
   BLENDER_CONTEXT_ERROR: "The Blender context does not allow this operation.",
   PROTOCOL_VERSION_MISMATCH: "The Blender bridge protocol version is incompatible.",
+  ANIMATION_FOREIGN: "Foreign animation is read-only.",
+  ANIMATED_CHANNEL: "Object is animated.",
+  NOT_AT_REST_FRAME: "Return to the first frame.",
+  TIMELINE_CONFLICT: "Frame outside timeline.",
+  UNSUPPORTED_CHANNEL: "Unsupported animation channel.",
+  COUPLING_CYCLE: "Invalid dependency chain.",
+  HANDOVER_DISCONTINUITY: "Handover would cause a jump.",
+  REFERENCED_BY_ANIMATION: "Animation references this target.",
   REVISION_CONFLICT: "Blender revision no longer matches.",
   SELECTION_EMPTY: "The Blender selection is empty.",
   BUDGET_EXCEEDED: "Preview exceeds the UI byte budget. Use a smaller preview or blender_render_preview.",
@@ -58,9 +66,10 @@ const metadata = z.object({
   byte_size: z.number().int().min(1).max(UI_PREVIEW.maxBytes),
   render_duration_ms: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   cells: z.array(z.strictObject({
-    view: z.enum(["front","back","left","right","top","iso","custom"]),
-    azimuth_deg: z.number().min(-180).max(180).optional(), elevation_deg: z.number().min(-89).max(89).optional()
-  })).max(4).optional(),
+    view: z.enum(["front","back","left","right","top","iso","custom","camera","scene"]),
+    azimuth_deg: z.number().min(-180).max(180).optional(), elevation_deg: z.number().min(-89).max(89).optional(),
+    frame: z.int().min(1).max(3000).optional()
+  })).max(8).optional(),
   section_uncapped: z.boolean().optional()
 }).strict();
 export const previewOutputSchema = z.object({

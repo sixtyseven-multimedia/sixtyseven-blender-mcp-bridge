@@ -478,6 +478,7 @@ export const renderPreviewSchema = z
     section: z.strictObject({
       axis: z.enum(["x", "y", "z"]), offset: boundedNumber(-1e6, 1e6), keep: z.enum(["positive", "negative"])
     }).optional(),
+    frames: z.array(z.int().min(1).max(3000)).min(1).max(8).optional(),
     views: z.array(z.enum(["front","back","left","right","top","iso","custom"])).min(2).max(4).optional(),
     focus_names: z.array(objectNameSchema).min(1).max(H8_FIELDS.MAX_FOCUS_NAMES).optional(),
     material_names: z.array(materialNameSchema).min(1).max(6).optional(),
