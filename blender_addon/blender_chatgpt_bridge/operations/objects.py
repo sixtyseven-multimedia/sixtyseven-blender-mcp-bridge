@@ -59,6 +59,9 @@ def get_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         raise BridgeError("BUDGET_EXCEEDED", "Modifier stack exceeds the inspection budget.", status=409)
     result = object_summary(obj, include_modifiers=False)
     result["modifiers"] = describe_modifiers(obj, args["modifiers"] == "full")
+    if obj.type in ("FONT","CURVE"):
+        from .animation import attachment_revision
+        result["object_revision"] = attachment_revision(obj)
     if obj.type == "MESH":
         try:
             result["object_revision"] = object_revision(obj)

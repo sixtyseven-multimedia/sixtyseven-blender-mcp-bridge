@@ -117,6 +117,18 @@ def add_switches(bag, o, ops):
         fc.update()
 
 
+def unscaled(o):
+    """Child Of inverses are calibrated only for rigid transforms."""
+    from .animation import tracks
+    from ..animation_validation import SCALE
+    while o:
+        data = tracks(o)
+        require(data is not None and not SCALE.keys() & data.keys()
+                and all(abs(x-1) <= 1e-6 for x in (*o.scale, *o.delta_scale, *o.matrix_world.to_scale())),
+                f"Scaled or externally animated handover chain at {o.name}.", "UNSUPPORTED_CHANNEL")
+        o = o.parent
+
+
 def handover(j, s, op):
     from .animation import carrier, tracks, bind
     o, target = carrier(s, op["carrier"]), carrier(s, op["to"])
@@ -127,6 +139,8 @@ def handover(j, s, op):
             "Use an independent carrier.", "ANIMATION_FOREIGN")
     require((ops[-1]["frame"] if ops else s.frame_start) < op["frame"] <= s.frame_end,
             "Append handovers in frame order.", "TIMELINE_CONFLICT")
+    unscaled(o)
+    unscaled(target)
     ensure_path(target, o)
     c = o.constraints.new("CHILD_OF")
     c.name = "mcp."+str(op["frame"])
@@ -181,6 +195,8 @@ def refresh(j,s):
             prior = None
             for op,c in zip(transfers(o),o.constraints):
                 budgets.check()
+                unscaled(o)
+                unscaled(c.target)
                 f = op["frame"]
                 require(s.frame_start < f <= s.frame_end,"Transfer outside timeline.","TIMELINE_CONFLICT")
                 s.frame_set(f-1)

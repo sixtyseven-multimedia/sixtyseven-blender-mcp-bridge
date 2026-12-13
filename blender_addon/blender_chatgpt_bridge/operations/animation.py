@@ -9,7 +9,7 @@ from ..protocol import BridgeError
 from ..revision import object_revision
 from ..transaction import Journal
 from . import animation_links as links, animation_stage as staging
-from ..animation_validation import STAGING
+from ..animation_validation import STAGING, SCALE
 
 
 def timeline(s):
@@ -95,7 +95,7 @@ def matrix(m):
 
 
 def pose(o):
-    return dict(location=list(o.location), rotation_euler=list(o.rotation_euler),
+    return dict(location=list(o.location), rotation_euler=list(o.rotation_euler), scale=list(o.scale),
                 local_matrix=matrix(o.matrix_local), world_matrix=matrix(o.matrix_world),
                 world_location=list(o.matrix_world.translation), visible=not o.hide_render)
 
@@ -206,7 +206,7 @@ def bind(j, owner, data, switches=None):
         bag = new.layers.new("Motion").strips.new(type="KEYFRAME").channelbag(target, ensure=True)
         for channel, op in data.items():
             visible = channel == "visible"
-            paths = [("hide_render", 0), ("hide_viewport", 0)] if visible else [staging.path(owner,channel) if channel in STAGING else AXES[channel]]
+            paths = [("hide_render", 0), ("hide_viewport", 0)] if visible else [staging.path(owner,channel) if channel in STAGING else (SCALE if channel in SCALE else AXES)[channel]]
             for path, index in paths:
                 fc = bag.fcurves.new(path, index=index)
                 for key in op["keys"]:
@@ -245,6 +245,27 @@ def bind(j, owner, data, switches=None):
         j.cleanup_after_commit(old.name, lambda: bpy.data.actions.remove(old) if not old.users else None)
 
 
+def attachment_revision(o):
+    if o.type == "MESH":
+        return object_revision(o)
+    from .typography import _revision
+    require(o.type in ("CURVE","FONT"), "Expected mesh, text or curve.")
+    data = o.data
+    payload = [_revision(o), o.parent.name if o.parent else None, matrix(o.matrix_parent_inverse),
+               matrix(o.matrix_basis), data.name, data.bevel_mode, data.twist_mode,
+               [(m.name, m.type, m.show_viewport) for m in o.modifiers]]
+    if o.type == "CURVE":
+        for spline in data.splines:
+            budgets.check()
+            payload.append([spline.type, spline.order_u, spline.use_endpoint_u, spline.use_bezier_u,
+                            [(list(p.co),p.radius,p.tilt) for p in spline.points],
+                            [(p.handle_left_type,p.handle_right_type) for p in spline.bezier_points]])
+    else:
+        payload.append([data.font_bold.name if data.font_bold else None,
+                        [(f.use_bold, f.use_italic, f.material_index) for f in data.body_format]])
+    return digest(payload)
+
+
 def reparent(j, o, p):
     import bpy
     from mathutils import Matrix
@@ -267,8 +288,15 @@ def reparent(j, o, p):
 
     j.rollback_with(o.name, undo)
     o.parent = p
-    o.matrix_parent_inverse = p.matrix_world.inverted() if p else Matrix.Identity(4)
-    o.matrix_world = world
+    # Keep the original basis to avoid decomposing text rotations or non-uniform scale.
+    if p:
+        o.matrix_parent_inverse = p.matrix_world.inverted()
+        if parent:
+            o.matrix_parent_inverse = o.matrix_parent_inverse @ world @ o.matrix_basis.inverted()
+    else:
+        o.matrix_parent_inverse = Matrix.Identity(4)
+        if o.matrix_basis != world:
+            o.matrix_world = world
     bpy.context.view_layer.update()
     require(all(abs(a-b) <= .00001 for x,y in zip(o.matrix_world, world) for a,b in zip(x,y)),
             "Cannot preserve world transform.", "HANDOVER_DISCONTINUITY")
@@ -319,11 +347,13 @@ def apply(j, s, op, deleted):
         j.cleanup_after_commit(o.name, lambda: bpy.data.objects.remove(o, do_unlink=True))
     elif kind in ("attach", "detach"):
         o = find(s, op["object"]["name"])
-        require(o.type == "MESH" and not o.library and not o.override_library, "Use a local mesh.")
-        require(object_revision(o) == op["object"]["expected_object_revision"], "Mesh changed.", "REVISION_CONFLICT")
+        require(o.type in ("MESH","FONT","CURVE") and o.mode == "OBJECT" and not o.library and not o.override_library, "Use a local mesh, text or curve in Object Mode.")
+        require(attachment_revision(o) == op["object"]["expected_object_revision"], "Object changed.", "REVISION_CONFLICT")
         reparent(j, o, carrier(s, op["carrier"]) if kind == "attach" else None)
     else:
         o = find(s, op["target"])
+        if op["channel"] in SCALE:
+            require(o.type == "EMPTY", "Scale requires an Empty carrier.", "UNSUPPORTED_CHANNEL")
         if o.type not in ("CAMERA","LIGHT"):
             o = carrier(s,op["target"])
         data = tracks(o)
@@ -337,13 +367,23 @@ def apply(j, s, op, deleted):
             data[op["channel"]] = op
         else:
             require(previous, "Missing channel.")
-        before = o.location.copy(), o.rotation_euler.copy(), o.hide_viewport, o.hide_render
+        before = o.location.copy(), o.rotation_euler.copy(), o.hide_viewport, o.hide_render, o.scale.copy()
+        saved_scale = {}
+        if o.animation_data and o.animation_data.action:
+            old = o.animation_data.action
+            saved_scale = {ch: old.get("rest_"+ch, o.scale[idx]) for ch, (_,idx) in SCALE.items()
+                           if ch in data or (previous and previous["channel"] == ch)}
 
         def restore():
-            o.location, o.rotation_euler, o.hide_viewport, o.hide_render = before
+            o.location, o.rotation_euler, o.hide_viewport, o.hide_render, o.scale = before
 
         j.rollback_with(o.name, restore)
         bind(j, o, data)
+        for ch, (_,idx) in SCALE.items():
+            if ch in data:
+                o.animation_data.action["rest_"+ch] = saved_scale.get(ch,before[-1][idx])
+            elif previous and previous["channel"] == ch:
+                o.scale[idx] = saved_scale[ch]
         return previous
 
 

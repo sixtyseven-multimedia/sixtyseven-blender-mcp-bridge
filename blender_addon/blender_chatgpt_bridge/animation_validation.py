@@ -7,9 +7,10 @@ from .protocol import BridgeError
 
 AXES = {kind+"."+axis: (path, i) for kind, path in
         (("location", "location"), ("rotation", "rotation_euler")) for i, axis in enumerate("xyz")}
+SCALE = {"scale."+axis: ("scale", i) for i,axis in enumerate("xyz")}
 STAGING = {"light.energy", "camera.lens", "camera.focus_distance", "emission.strength"} | {
     group+".color."+component for group in ("light","emission") for component in "rgb"}
-CHANNELS = set(AXES) | {"visible"} | STAGING
+CHANNELS = set(AXES) | set(SCALE) | {"visible"} | STAGING
 OPS = {
     "return_to_rest": ("", ""),
     "remove_look_at": ("camera", ""),
@@ -108,6 +109,8 @@ def validate_op(op):
         require(integer(key["frame"]) and key["frame"] > last and number(key["value"]))
         last = key["frame"]
         require(key.get("ease", "linear") in ("constant", "linear", "ease_in", "ease_out", "ease_in_out"))
+        if op["channel"] in SCALE:
+            require(.001 <= key["value"] <= 1000, "Scale must be between 0.001 and 1000.")
         if op["channel"] in STAGING:
             low = 1 if op["channel"] == "camera.lens" else 0
             high = 1 if ".color." in op["channel"] else 5000 if op["channel"] == "camera.lens" else 1e6

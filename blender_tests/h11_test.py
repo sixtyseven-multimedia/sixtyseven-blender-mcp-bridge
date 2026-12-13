@@ -185,7 +185,7 @@ def flap():
     print("A OK",flush=True)
 
 
-if "stage-only" not in sys.argv:
+if __name__ == "__main__" and "stage-only" not in sys.argv:
     flap()
 
 
@@ -251,7 +251,7 @@ def mechanism():
     print("B OK",result["handovers"],flush=True)
 
 
-if "stage-only" not in sys.argv:
+if __name__ == "__main__" and "stage-only" not in sys.argv:
     mechanism()
 
 
@@ -313,4 +313,5 @@ def stage():
     print("C OK",flush=True)
 
 
-stage()
+if __name__ == "__main__":
+    stage()

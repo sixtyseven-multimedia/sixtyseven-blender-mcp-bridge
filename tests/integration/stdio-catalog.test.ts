@@ -71,8 +71,10 @@ describe("STDIO catalog publication", () => {
       expected_animation_revision:revision, validate_only:true,
       ops:[{type:"create_carrier", name:"A", location:[0,0,0]},
         {type:"set_channel", target:"A", channel:"rotation.z", keys:[{frame:1,value:0},{frame:30,value:8}]},
+        {type:"set_channel", target:"C", channel:"scale.x", keys:[{frame:1,value:1},{frame:30,value:2}]},
         {type:"handover", carrier:"A", to:"B", frame:30},
-        {type:"look_at",camera:"Camera",target:"A",up:"Y"}] };
+        {type:"look_at",camera:"Camera",target:"A",up:"Y"},
+        {type:"remove_look_at",camera:"Camera"}, {type:"remove_handover",carrier:"A"}] };
     child.call(1,"blender_edit_animation",plan);
     expect((await child.reply(1)).result?.structuredContent).toMatchObject({ok:true});
     child.call(2,"blender_edit_animation",{...plan,ops:[{...plan.ops[1],expression:"x"}]});

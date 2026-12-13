@@ -6,7 +6,7 @@ const name = z.string().min(1).max(63);
 const rev = z.string().regex(/^[a-f0-9]{64}$/);
 const frame = z.int().min(1).max(3000);
 const vector = z.array(z.number()).length(3);
-const channel = z.enum(["location.x","location.y","location.z","rotation.x","rotation.y","rotation.z","visible",
+const channel = z.enum(["location.x","location.y","location.z","rotation.x","rotation.y","rotation.z","scale.x","scale.y","scale.z","visible",
   "light.energy","light.color.r","light.color.g","light.color.b","camera.lens","camera.focus_distance",
   "emission.strength","emission.color.r","emission.color.g","emission.color.b"]);
 const ref = z.strictObject({ name, expected_object_revision: rev });
@@ -44,6 +44,6 @@ function tool(operation:"get_animation"|"edit_animation"|"evaluate_animation", i
 
 export const animationTools = [
   tool("get_animation",get,"Read animation","Read timeline, revision, carriers, dependencies and keyed channels in pages."),
-  tool("edit_animation",edit,"Edit animation","Use return_to_rest alone before editing animated scenes. remove_handover removes the last switch. Use validate_only first. Local metres, Euler radians, integer frames. Keys ease forward. Use Empty carriers for meshes."),
+  tool("edit_animation",edit,"Edit animation","Use return_to_rest alone before editing animated scenes. remove_handover removes the last switch. Use validate_only first. Local metres, Euler radians, integer frames. Keys ease forward. Use Empty carriers for mesh, text and curve objects. Scale 0.001 to 1000, hold only, no scaled handovers. Read object_revision with get_object and modifiers=summary."),
   tool("evaluate_animation",evaluate,"Evaluate animation","Sample evaluated local and world transforms and mesh gaps at frames, then restore the original time.")
 ];

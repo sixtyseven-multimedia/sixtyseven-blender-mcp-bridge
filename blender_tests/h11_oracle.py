@@ -96,3 +96,34 @@ if sys.argv[-1] == "C":
                 assert abs(rgba[1]-(.08+.54*t))<1e-5
     assert worst<1e-5,worst
     print("C maximum center error",worst)
+
+if sys.argv[-1] in ("D","E"):
+    tag = sys.argv[-1]
+    peak = 0
+    initial = {}
+    for f in order(71):
+        s.frame_set(f)
+        names = ["Word","Rule"] if tag == "E" else [f"Layer{i}" for i in range(5)]
+        if f == 1 and not initial:
+            initial = {name: objects[name].matrix_world.copy() for name in names}
+        if f == 71:
+            assert all(tuple(map(tuple,objects[name].matrix_world)) == tuple(map(tuple,initial[name])) for name in names)
+        if tag == "D":
+            t = min(1,(f-1)/30,(71-f)/30)
+            for i in range(5):
+                o = objects[f"Layer{i}"]
+                expected = Matrix.Translation((0,0,(i-2)*(.21+.45*t)))
+                peak = max(peak,max(abs(a-b) for x,y in zip(o.matrix_world,expected) for a,b in zip(x,y)))
+                if i:
+                    assert not tree(o).overlap(tree(objects[f"Layer{i-1}"]))
+        else:
+            t = max(0,1-abs(f-31)/30)
+            angle = (-.55*min(1,(f-1)/20) + .9*min(1,max(0,(f-21)/20))
+                     - .35*min(1,max(0,(f-41)/20)))
+            base = Matrix.Rotation(angle,4,"Y") @ Matrix.Scale(1+.8*t,4)
+            for name in ("Word","Rule"):
+                expected = base @ Matrix.Rotation(math.pi/2,4,"X") if name == "Word" else base
+                actual = objects[name].matrix_world
+                peak = max(peak,max(abs(a-b) for x,y in zip(actual,expected) for a,b in zip(x,y)))
+    assert peak < 1e-5,peak
+    print(tag,"maximum matrix error",peak)
