@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { approvedSchema, decodeSkill, hashSchema, indexSchema, KiB, nameSchema, parseCanonical,
+import { approvedSchema, decodeSkill, hashSchema, indexSchema, KiB, MAX_PACKAGES, nameSchema, parseCanonical,
   requiresSchema, sourceSchema, versionSchema, type Manifest } from "./format.js";
 import { PackageError, PackageTree, readPackage } from "./package-tree.js";
 import { resolveStatuses } from "./status.js";
@@ -18,7 +18,7 @@ export const listingSchema = z.object({
     requires: requiresSchema.optional(),
     license: z.literal("MIT").optional(),
     approved: approvedSchema, source: sourceSchema
-  })),
+  })).max(MAX_PACKAGES),
   skill_hint: z.literal(SKILL_HINT).optional()
 });
 export const retrievedSchema = z.object({
