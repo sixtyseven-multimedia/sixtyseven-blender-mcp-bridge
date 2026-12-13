@@ -136,6 +136,8 @@ def duplicate_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
 def rename_object(args: dict[str, Any], _context: Any) -> dict[str, str]:
     obj = _get_object(args["current_name"])
     _ensure_no_object(args["new_name"])
+    from .animation import protect_rename
+    protect_rename(obj)
     old_name = obj.name
     obj.name = args["new_name"]
     return {"old_name": old_name, "new_name": obj.name}

@@ -45,6 +45,11 @@ def _configure(bpy, obj, args, target, journal):
         raise BridgeError("INVALID_OBJECT_TYPE", "Object is not a camera.", status=409)
     data = obj.data
     if not created:
+        from .animation import guard
+        if "location" in args or "rotation_euler" in args:
+            guard(obj)
+        if data.animation_data and any(k in args for k in ("lens_mm", "dof_focus_distance_m", "dof_focus_object")):
+            raise BridgeError("ANIMATED_CHANNEL", "Edit animated camera data through edit_animation.")
         if not obj.is_editable or not data.is_editable:
             raise BridgeError("FOREIGN_TARGET", "Camera is read-only.")
         def remember(owner, field):

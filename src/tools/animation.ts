@@ -13,6 +13,9 @@ const ref = z.strictObject({ name, expected_object_revision: rev });
 const key = z.strictObject({frame, value:z.number(), ease:z.enum(["constant","linear","ease_in","ease_out","ease_in_out"]).optional()});
 const track = {target:name, channel, material_scope:z.enum(["shared","own"]).optional(), material_slot:z.int().min(0).max(63).optional()};
 const op = z.discriminatedUnion("type", [
+  z.strictObject({type:z.literal("return_to_rest")}),
+  z.strictObject({type:z.literal("remove_look_at"),camera:name}),
+  z.strictObject({type:z.literal("remove_handover"),carrier:name}),
   z.strictObject({type:z.literal("set_timeline"), fps:z.literal([24,25,30,50,60]),frame_start:frame,frame_end:frame}),
   z.strictObject({type:z.literal("create_carrier"),name,location:vector,rotation_euler:vector.optional(),parent:name.optional()}),
   z.strictObject({type:z.literal("attach"),object:ref,carrier:name}),
@@ -41,6 +44,6 @@ function tool(operation:"get_animation"|"edit_animation"|"evaluate_animation", i
 
 export const animationTools = [
   tool("get_animation",get,"Read animation","Read timeline, revision, carriers, dependencies and keyed channels in pages."),
-  tool("edit_animation",edit,"Edit animation","Atomic edits at frame_start. Use validate_only first. Local metres, Euler radians, integer frames. Keys ease forward. Use Empty carriers for meshes."),
+  tool("edit_animation",edit,"Edit animation","Use return_to_rest alone before editing animated scenes. remove_handover removes the last switch. Use validate_only first. Local metres, Euler radians, integer frames. Keys ease forward. Use Empty carriers for meshes."),
   tool("evaluate_animation",evaluate,"Evaluate animation","Sample evaluated local and world transforms and mesh gaps at frames, then restore the original time.")
 ];

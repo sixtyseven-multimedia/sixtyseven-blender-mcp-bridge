@@ -11,6 +11,9 @@ STAGING = {"light.energy", "camera.lens", "camera.focus_distance", "emission.str
     group+".color."+component for group in ("light","emission") for component in "rgb"}
 CHANNELS = set(AXES) | {"visible"} | STAGING
 OPS = {
+    "return_to_rest": ("", ""),
+    "remove_look_at": ("camera", ""),
+    "remove_handover": ("carrier", ""),
     "set_timeline": ("frame_start frame_end fps", ""),
     "create_carrier": ("name location", "rotation_euler parent"),
     "attach": ("object carrier", ""),

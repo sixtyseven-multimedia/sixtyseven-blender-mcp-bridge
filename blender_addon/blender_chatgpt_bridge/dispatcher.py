@@ -105,6 +105,6 @@ def dispatch(operation: str, args: dict[str, Any], context: BridgeContext) -> An
     if not entry:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
     validated = validate_operation_args(operation, args)
-    if entry[1]:
+    if entry[1] and operation != "edit_animation":
         animation.require_rest()
     return entry[0](validated, context)

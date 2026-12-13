@@ -43,6 +43,7 @@ def main() -> int:
         )
         return 1
     tests = (
+        "blender_tests/h11_regression.py",
         "blender_tests/h11_test.py",
         "blender_tests/smoke_test.py",
         "blender_tests/mesh_form_test.py",

@@ -22,7 +22,15 @@ def require_rest():
         import bpy
     except ImportError:
         return
-    require(timeline(bpy.context.scene)["at_rest_frame"], "Return to frame_start before writing.", "NOT_AT_REST_FRAME")
+    scene = bpy.context.scene
+    if timeline(scene)["at_rest_frame"]:
+        return
+    for o in scene.objects:
+        for owner in (o, *staging.owners(o)):
+            ad = owner.animation_data
+            if (o.get("mcp_look") or ad and (ad.action and "mcp_signature" in ad.action
+                    or any(v.name == "mcp_link" for fc in ad.drivers for v in fc.driver.variables))):
+                raise BridgeError("NOT_AT_REST_FRAME", "Use return_to_rest before writing.", status=409)
 
 
 @contextmanager
@@ -45,6 +53,8 @@ def guard(obj, duplicate=False):
 def protect(obj):
     import bpy
     for other in bpy.data.objects:
+        if other == obj:
+            continue
         if other.parent == obj or any(getattr(c, "target", None) == obj for c in other.constraints):
             raise BridgeError("REFERENCED_BY_ANIMATION", "Detach dependants first.")
         ad = other.animation_data
@@ -57,7 +67,15 @@ def protect(obj):
                 ad = getattr(owner, "animation_data", None)
                 if ad and any(t.id == obj for fc in ad.drivers for v in fc.driver.variables for t in v.targets):
                     raise BridgeError("REFERENCED_BY_ANIMATION", "A driver references this object.")
-    guard(obj)
+
+
+def protect_rename(obj):
+    import bpy
+    for other in bpy.data.objects:
+        ad = other.animation_data
+        if ad and ad.action and "mcp_transfers" in ad.action and (
+                other == obj or any(getattr(c, "target", None) == obj for c in other.constraints)):
+            raise BridgeError("REFERENCED_BY_ANIMATION", f"Remove handovers before renaming {obj.name}.")
 
 
 def find(s, name):
@@ -104,6 +122,8 @@ def tracks(o):
     if not a:
         return {}
     try:
+        if "mcp_transfers" in a:
+            links.transfers(o)
         ops = json.loads(a["mcp_keys"])
         if not isinstance(ops, list) or len(ops) > 256:
             return None
@@ -144,6 +164,8 @@ def inventory(s, *, cancellable=True):
                 row["channels"].extend(keys.values())
         if o.constraints:
             row["inverses"] = [matrix(c.inverse_matrix) for c in o.constraints if c.type == "CHILD_OF"]
+        if row["foreign"]:
+            row["warning"] = f"ANIMATION_FOREIGN: {o.name}"
         if data is None and o.animation_data.action:
             row["foreign_action"] = signature(o.animation_data.action)
         rows.append(row)
@@ -261,6 +283,10 @@ def set_time(s, start, end, fps, base):
 def apply(j, s, op, deleted):
     import bpy
     kind = op["type"]
+    if kind == "remove_look_at":
+        return staging.remove_look(j,s,op)
+    if kind == "remove_handover":
+        return links.remove_last(j,s,op)
     if kind == "look_at":
         return staging.look_at(j,s,op)
     if op.get("channel") in STAGING:
@@ -288,6 +314,7 @@ def apply(j, s, op, deleted):
         o = carrier(s, op["name"])
         require(o.get("mcp_carrier") and not o.library and len(o.users_scene) == 1, "Foreign carrier.", "ANIMATION_FOREIGN")
         protect(o)
+        guard(o)
         deleted.add(o.name)
         j.cleanup_after_commit(o.name, lambda: bpy.data.objects.remove(o, do_unlink=True))
     elif kind in ("attach", "detach"):
@@ -323,9 +350,16 @@ def apply(j, s, op, deleted):
 def edit_animation(args, context):
     import bpy
     s = bpy.context.scene
+    dry = args.get("validate_only", False)
+    if args["ops"] == [{"type":"return_to_rest"}]:
+        check_revision(s,args)
+        if not dry:
+            s.frame_set(s.frame_start)
+        return dict(validate_only=dry, animation_revision=inventory(s,cancellable=False)[1], **timeline(s))
     require_rest()
     check_revision(s, args)
-    dry = args.get("validate_only", False)
+    original = s.frame_current, s.frame_subframe
+    committed = False
     previous, deleted = [], set()
     i = 0
     camera = s.camera
@@ -333,6 +367,7 @@ def edit_animation(args, context):
         with Journal() as j:
             for i, op in enumerate(args["ops"]):
                 budgets.check()
+                require(op["type"] != "return_to_rest", "Use return_to_rest alone.")
                 require(not deleted.intersection(op.get(k) for k in ("parent", "carrier", "target", "name", "source", "to")),
                         "Carrier already deleted.")
                 if op["type"] == "set_channel":
@@ -351,6 +386,7 @@ def edit_animation(args, context):
             budgets.check()
             if not dry:
                 j.commit()
+                committed = True
     except Exception as error:
         exc = error if isinstance(error, BridgeError) else BridgeError("VALIDATION_ERROR", "Animation edit failed.")
         exc.details = {**(exc.details or {}), "operation_index": i}
@@ -358,7 +394,10 @@ def edit_animation(args, context):
             raise
         raise exc from error
     finally:
-        s.frame_set(s.frame_start)
+        if committed:
+            s.frame_set(s.frame_start)
+        else:
+            s.frame_set(original[0],subframe=original[1])
         s.camera = camera
     return dict(validate_only=dry, handovers=reports, previous_channels=previous, animation_revision=inventory(s, cancellable=False)[1])
 

@@ -129,8 +129,33 @@ def look_at(j,s,op):
             and not camera.constraints and tracks(camera) is not None, "Use a local free camera.", "ANIMATION_FOREIGN")
     ensure_path(target,camera)
     c = camera.constraints.new("TRACK_TO")
-    j.rollback_with(camera.name,lambda:camera.constraints.remove(c))
+    def undo():
+        camera.constraints.remove(camera.constraints["mcp.look_at"])
+        del camera["mcp_look"]
+
+    j.rollback_with(camera.name,undo)
+    camera["mcp_look"] = True
     c.name = "mcp.look_at"
     c.target = target
     c.track_axis = "TRACK_NEGATIVE_Z"
     c.up_axis = "UP_"+op.get("up","Y")
+
+
+def remove_look(j,s,op):
+    from .animation import find
+    camera = find(s,op["camera"])
+    c = camera.constraints.get("mcp.look_at")
+    require(camera.get("mcp_look") and c and c.type == "TRACK_TO" and not camera.library
+            and not camera.override_library, "Missing or foreign camera tracking.", "ANIMATION_FOREIGN")
+    target, up = c.target, c.up_axis
+
+    def undo():
+        restored = camera.constraints.new("TRACK_TO")
+        restored.name, restored.target = "mcp.look_at", target
+        restored.track_axis, restored.up_axis = "TRACK_NEGATIVE_Z", up
+        camera["mcp_look"] = True
+
+    j.rollback_with(camera.name,undo)
+    camera.constraints.remove(c)
+    del camera["mcp_look"]
+    return dict(type="look_at",camera=camera.name,target=target.name if target else None,up=up[-1])

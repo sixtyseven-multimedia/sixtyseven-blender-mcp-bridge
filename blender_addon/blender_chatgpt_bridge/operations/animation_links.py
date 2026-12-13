@@ -121,6 +121,7 @@ def handover(j, s, op):
     from .animation import carrier, tracks, bind
     o, target = carrier(s, op["carrier"]), carrier(s, op["to"])
     data = tracks(o)
+    require(data is not None, f"Foreign animation on {o.name}.", "ANIMATION_FOREIGN")
     ops = transfers(o)
     require(data is not None and not o.parent and not o.library and len(o.constraints) == len(ops),
             "Use an independent carrier.", "ANIMATION_FOREIGN")
@@ -128,11 +129,35 @@ def handover(j, s, op):
             "Append handovers in frame order.", "TIMELINE_CONFLICT")
     ensure_path(target, o)
     c = o.constraints.new("CHILD_OF")
-    j.rollback_with(o.name, lambda: o.constraints.remove(c))
     c.name = "mcp."+str(op["frame"])
+    name = c.name
+    j.rollback_with(o.name, lambda: o.constraints.remove(o.constraints[name]))
     c.target = target
     c.influence = 0
     bind(j,o,data,ops+[op])
+
+
+def remove_last(j,s,op):
+    from .animation import carrier, tracks, bind
+    o = carrier(s, op["carrier"])
+    data = tracks(o)
+    require(data is not None and not o.library and not o.override_library,
+            f"Foreign animation on {o.name}.", "ANIMATION_FOREIGN")
+    ops = transfers(o)
+    require(ops, "No handover to remove.")
+    previous = ops.pop()
+    c = o.constraints[-1]
+    name, target, inv, weight = c.name, c.target, c.inverse_matrix.copy(), c.influence
+
+    def undo():
+        restored = o.constraints.new("CHILD_OF")
+        restored.name, restored.target = name, target
+        restored.inverse_matrix, restored.influence = inv, weight
+
+    j.rollback_with(name,undo)
+    o.constraints.remove(c)
+    bind(j,o,data,ops)
+    return previous
 
 
 def delta(a,b):
@@ -151,7 +176,8 @@ def refresh(j,s):
         for o in s.objects:
             if not o.constraints or not o.animation_data or not o.animation_data.action or "mcp_transfers" not in o.animation_data.action:
                 continue
-            require(tracks(o) is not None, "Changed transfer action.", "ANIMATION_FOREIGN")
+            if tracks(o) is None:
+                continue
             prior = None
             for op,c in zip(transfers(o),o.constraints):
                 budgets.check()
