@@ -6,10 +6,12 @@ const name = z.string().min(1).max(63);
 const rev = z.string().regex(/^[a-f0-9]{64}$/);
 const frame = z.int().min(1).max(3000);
 const vector = z.array(z.number()).length(3);
-const channel = z.enum(["location.x","location.y","location.z","rotation.x","rotation.y","rotation.z","visible"]);
+const channel = z.enum(["location.x","location.y","location.z","rotation.x","rotation.y","rotation.z","visible",
+  "light.energy","light.color.r","light.color.g","light.color.b","camera.lens","camera.focus_distance",
+  "emission.strength","emission.color.r","emission.color.g","emission.color.b"]);
 const ref = z.strictObject({ name, expected_object_revision: rev });
 const key = z.strictObject({frame, value:z.number(), ease:z.enum(["constant","linear","ease_in","ease_out","ease_in_out"]).optional()});
-const track = {target:name, channel};
+const track = {target:name, channel, material_scope:z.enum(["shared","own"]).optional(), material_slot:z.int().min(0).max(63).optional()};
 const op = z.discriminatedUnion("type", [
   z.strictObject({type:z.literal("set_timeline"), fps:z.literal([24,25,30,50,60]),frame_start:frame,frame_end:frame}),
   z.strictObject({type:z.literal("create_carrier"),name,location:vector,rotation_euler:vector.optional(),parent:name.optional()}),
@@ -21,6 +23,7 @@ const op = z.discriminatedUnion("type", [
   z.strictObject({type:z.literal("couple"),target:name,channel,source:name,source_channel:channel,factor:z.number(),offset:z.number()}),
   z.strictObject({type:z.literal("uncouple"),target:name,channel}),
   z.strictObject({type:z.literal("handover"),carrier:name,to:name,frame,local_pose:z.strictObject({location:vector,rotation_euler:vector}).optional()}),
+  z.strictObject({type:z.literal("look_at"),camera:name,target:name,up:z.enum(["X","Y"]).optional()})
 ]);
 const get = z.strictObject({targets:z.array(name).min(1).max(64).optional(), offset:z.int().min(0).optional(),limit:z.int().min(1).max(64).optional()});
 const edit = z.strictObject({operation_id:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),expected_session_id:z.uuid(),

@@ -185,7 +185,8 @@ def flap():
     print("A OK",flush=True)
 
 
-flap()
+if "stage-only" not in sys.argv:
+    flap()
 
 
 def transfer(name,to,f,**kw):
@@ -250,4 +251,66 @@ def mechanism():
     print("B OK",result["handovers"],flush=True)
 
 
-mechanism()
+if "stage-only" not in sys.argv:
+    mechanism()
+
+
+def stage():
+    reset()
+    s.world.node_tree.nodes.get("Background").inputs[1].default_value = .035
+    camera = s.camera
+    camera.location = (-1,-3,.5)
+    lamp = objects["Light"]
+    lamp.location = (0,-.55,.65)
+    lamp.data.shadow_soft_size = .4
+    box("Floor",(0,0,-.87),(7,6,.1))
+    box("Backdrop",(0,.38,0),(6,.1,4))
+    mat = bpy.data.materials.new("Amber")
+    if not mat.node_tree:
+        mat.use_nodes = True
+    shader = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shader.inputs["Emission Color"].default_value = (1,.12,.02,1)
+    shader.inputs["Base Color"].default_value = (.025,.01,.01,1)
+    for i,x in enumerate((-.52,0,.52)):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.088,depth=1.48,location=(x,0,0))
+        tube = bpy.context.object
+        tube.name = "Tube"+str(i)
+        tube.data.materials.append(mat)
+        for z in (-.77,.77):
+            box("Cap",(x,0,z),(.23,.23,.08))
+    emit = lambda i: channel("Tube"+str(i),"emission.strength",(1+16*i,0),(17+16*i,6),material_scope="own")
+    count = lambda: (len(bpy.data.materials),len(bpy.data.actions),rev())
+    original = count()
+    edit(emit(0), dry=True)
+    assert count() == original and mat.users == 3
+    fails("VALIDATION_ERROR", lambda: edit(emit(0),axis("Tube0")))
+    assert count() == original
+    shared = channel("Tube2","emission.color.b",(1,.02),(65,.22),material_scope="shared")
+    edit(shared)
+    assert all(o.data.materials[0] == mat for o in (objects["Tube0"],objects["Tube1"],objects["Tube2"]))
+    ops = [axis("Aim"),channel("Aim","location.x",(1,-.08),(65,.08)),
+           channel(camera.name,"location.x",(1,-1),(65,1)),
+           channel(camera.name,"camera.lens",(1,43),(65,48)),
+           channel(camera.name,"camera.focus_distance",(1,3.2),(65,3)),
+           dict(type="look_at",camera=camera.name,target="Aim",up="Y"),
+           channel(lamp.name,"light.energy",(1,0),(49,38)),
+           channel(lamp.name,"light.color.r",(1,.35),(49,1)),
+           channel(lamp.name,"light.color.g",(1,.1),(49,.45)),
+           channel(lamp.name,"light.color.b",(1,.05),(49,.15)),
+           emit(0),emit(1),emit(2),
+           channel("Tube1","emission.color.g",(1,.08),(65,.62),material_scope="own")]
+    original = count()
+    edit(*ops,dry=True)
+    assert count() == original,(original,count())
+    edit(*ops)
+    assert len({objects["Tube"+str(i)].material_slots[0].material for i in range(3)}) == 3
+    fails("REFERENCED_BY_ANIMATION",lambda:edit(dict(type="delete_carrier",name="Aim")))
+    result = call("evaluate_animation",expected_animation_revision=rev(),frames=[1,17,33,49,65],
+                  objects=[lamp.name,camera.name,"Tube0","Tube1","Tube2"])
+    assert abs(result["frames"][-1]["objects"]["Tube1"]["values"]["emission.color.g"]-.62)<1e-5
+    oracle("C")
+    sheet("C",[1,9,17,33,49,65])
+    print("C OK",flush=True)
+
+
+stage()

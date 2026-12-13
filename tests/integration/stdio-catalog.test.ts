@@ -62,6 +62,26 @@ describe("STDIO catalog publication", () => {
     expect(bridge.requests).toHaveLength(0);
   });
 
+  it("forwards nested H11 plans, rejects extra fields and keeps operations bounded", async () => {
+    bridge = await startMockBridge();
+    child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN:TOKEN, BLENDER_BRIDGE_URL:bridge.url }));
+    await child.initialize();
+    const revision = "a".repeat(64);
+    const plan = { operation_id:"calibration", expected_session_id:"a1087f22-0339-4239-8c31-f90e86f34eff",
+      expected_animation_revision:revision, validate_only:true,
+      ops:[{type:"create_carrier", name:"A", location:[0,0,0]},
+        {type:"set_channel", target:"A", channel:"rotation.z", keys:[{frame:1,value:0},{frame:30,value:8}]},
+        {type:"handover", carrier:"A", to:"B", frame:30},
+        {type:"look_at",camera:"Camera",target:"A",up:"Y"}] };
+    child.call(1,"blender_edit_animation",plan);
+    expect((await child.reply(1)).result?.structuredContent).toMatchObject({ok:true});
+    child.call(2,"blender_edit_animation",{...plan,ops:[{...plan.ops[1],expression:"x"}]});
+    expect((await child.reply(2)).result?.isError).toBe(true);
+    child.call(3,"blender_evaluate_animation",{expected_animation_revision:revision,objects:["A"],frames:Array(65).fill(1)});
+    expect((await child.reply(3)).result?.isError).toBe(true);
+    expect(bridge.requests.map(r=>r.operation)).toEqual(["edit_animation"]);
+  });
+
   it("defaults to 70 tools with the preview widget and only reaches Blender for an explicit normal call", async () => {
     bridge = await startMockBridge();
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url }));

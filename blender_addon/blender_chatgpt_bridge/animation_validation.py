@@ -7,18 +7,21 @@ from .protocol import BridgeError
 
 AXES = {kind+"."+axis: (path, i) for kind, path in
         (("location", "location"), ("rotation", "rotation_euler")) for i, axis in enumerate("xyz")}
-CHANNELS = set(AXES) | {"visible"}
+STAGING = {"light.energy", "camera.lens", "camera.focus_distance", "emission.strength"} | {
+    group+".color."+component for group in ("light","emission") for component in "rgb"}
+CHANNELS = set(AXES) | {"visible"} | STAGING
 OPS = {
     "set_timeline": ("frame_start frame_end fps", ""),
     "create_carrier": ("name location", "rotation_euler parent"),
     "attach": ("object carrier", ""),
     "detach": ("object", ""),
     "delete_carrier": ("name", ""),
-    "set_channel": ("target channel keys", "repeat"),
+    "look_at": ("camera target", "up"),
+    "set_channel": ("target channel keys", "repeat material_scope material_slot"),
     "couple": ("target channel source source_channel factor offset", ""),
     "uncouple": ("target channel", ""),
     "handover": ("carrier to frame", "local_pose"),
-    "remove_channel": ("target channel", ""),
+    "remove_channel": ("target channel", "material_scope material_slot"),
 }
 
 
@@ -56,7 +59,7 @@ def validate_op(op):
     require(isinstance(op, dict) and isinstance(op.get("type"), str) and op["type"] in OPS)
     required, optional = OPS[op["type"]]
     fields(op, "type "+required, optional)
-    for k in ("name", "target", "carrier", "parent", "source", "to"):
+    for k in ("name", "target", "carrier", "parent", "source", "to", "camera"):
         if k in op:
             name(op[k])
     if "object" in op:
@@ -74,6 +77,13 @@ def validate_op(op):
     if "channel" in op:
         require(isinstance(op["channel"], str) and op["channel"] in CHANNELS,
                 "Channel is not supported.", "UNSUPPORTED_CHANNEL")
+    if "up" in op:
+        require(op["up"] in ("X","Y"))
+    if op.get("channel","").startswith("emission."):
+        require(op.get("material_scope") in ("shared","own") and integer(op.get("material_slot",0),0,63),
+                "Specify own or shared material.")
+    else:
+        require("material_scope" not in op and "material_slot" not in op)
     if "repeat" in op:
         require(op["repeat"] in ("hold","continue"))
         if op["repeat"] == "continue":
@@ -95,6 +105,10 @@ def validate_op(op):
         require(integer(key["frame"]) and key["frame"] > last and number(key["value"]))
         last = key["frame"]
         require(key.get("ease", "linear") in ("constant", "linear", "ease_in", "ease_out", "ease_in_out"))
+        if op["channel"] in STAGING:
+            low = 1 if op["channel"] == "camera.lens" else 0
+            high = 1 if ".color." in op["channel"] else 5000 if op["channel"] == "camera.lens" else 1e6
+            require(low <= key["value"] <= high, "Value outside staging range.")
         if op["channel"] == "visible":
             require(key["value"] in (0, 1) and key.get("ease", "constant") == "constant")
 

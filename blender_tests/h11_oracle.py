@@ -63,3 +63,36 @@ if sys.argv[-1] == "B":
     s.frame_set(96)
     assert abs(objects["Needle"].matrix_world.translation.z-.3101)<1e-5
     print("B transfers, gap, rotation, driver and clearance passed")
+
+
+if sys.argv[-1] == "C":
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    cam = s.camera
+    light = objects["Light"].data
+    worst = 0
+    for f in order(65):
+        s.frame_set(f)
+        t,u = (f-1)/64,min(1,(f-1)/48)
+        assert abs(light.energy-38*u)<1e-5
+        for c,lo,hi in zip(light.color,(.35,.1,.05),(1,.45,.15)):
+            assert abs(c-(lo+u*(hi-lo)))<1e-5
+        assert abs(cam.data.lens-(43+5*t))<1e-5 and abs(cam.data.dof.focus_distance-(3.2-.2*t))<1e-5
+        assert (cam.matrix_world.translation-Vector((-1+2*t,-3,.5))).length<1e-5
+        for o in objects:
+            if o.type == "MESH":
+                assert min((o.matrix_world @ Vector(v)).y for v in o.bound_box)>-2.9 or max(
+                    (o.matrix_world @ Vector(v)).z for v in o.bound_box)<-.8
+        screen = world_to_camera_view(s,cam,objects["Aim"].matrix_world.translation)
+        worst = max(worst,abs(screen.x-.5),abs(screen.y-.5))
+        for i in range(3):
+            tree = objects["Tube"+str(i)].material_slots[0].material.node_tree
+            n = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+            expected = 6*max(0,min(1,(f-1-16*i)/16))
+            assert abs(n.inputs["Emission Strength"].default_value-expected)<1e-5
+            rgba = n.inputs["Emission Color"].default_value
+            assert abs(rgba[2]-(.02+.2*t))<1e-5
+            if i==1:
+                assert abs(rgba[1]-(.08+.54*t))<1e-5
+    assert worst<1e-5,worst
+    print("C maximum center error",worst)

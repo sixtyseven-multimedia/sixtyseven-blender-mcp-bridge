@@ -8,7 +8,8 @@ from ..animation_validation import AXES, require, validate_op
 from ..protocol import BridgeError
 from ..revision import object_revision
 from ..transaction import Journal
-from . import animation_links as links
+from . import animation_links as links, animation_stage as staging
+from ..animation_validation import STAGING
 
 
 def timeline(s):
@@ -49,6 +50,13 @@ def protect(obj):
         ad = other.animation_data
         if ad and any(t.id == obj for fc in ad.drivers for v in fc.driver.variables for t in v.targets):
             raise BridgeError("REFERENCED_BY_ANIMATION", "A driver references this object.")
+    for group in (bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.node_groups,
+                  bpy.data.worlds, bpy.data.scenes, bpy.data.meshes, bpy.data.shape_keys):
+        for block in group:
+            for owner in (block, getattr(block, "node_tree", None)):
+                ad = getattr(owner, "animation_data", None)
+                if ad and any(t.id == obj for fc in ad.drivers for v in fc.driver.variables for t in v.targets):
+                    raise BridgeError("REFERENCED_BY_ANIMATION", "A driver references this object.")
     guard(obj)
 
 
@@ -81,7 +89,7 @@ def digest(x):
 def signature(action):
     return digest([(fc.data_path, fc.array_index, fc.mute,
                     [(list(k.co), k.interpolation, k.easing) for k in fc.keyframe_points],
-                    [m.type for m in fc.modifiers])
+                    [(m.type, m.mute, getattr(m, "mode_after", None), getattr(m,"mode_before",None)) for m in fc.modifiers])
                    for layer in action.layers for strip in layer.strips for bag in strip.channelbags for fc in bag.fcurves])
 
 
@@ -103,6 +111,11 @@ def tracks(o):
             validate_op(op)
             if op["type"] != "set_channel":
                 return None
+            prefix = {"LIGHT":"light.", "CAMERA":"camera.", "NODETREE":"emission."}.get(o.id_type)
+            if prefix and not op["channel"].startswith(prefix):
+                return None
+            if (op["channel"] in STAGING) == (o.id_type == "OBJECT"):
+                return None
         return {op["channel"]: op for op in ops}
     except (ValueError, KeyError, TypeError, BridgeError):
         return None
@@ -116,10 +129,21 @@ def inventory(s, *, cancellable=True):
         data = tracks(o)
         row = dict(name=o.name, carrier=o.type == "EMPTY", parent=o.parent.name if o.parent else None,
                    channels=list((data or {}).values()), foreign=data is None,
+                   values=staging.values(o),
+                   look_at=[dict(target=c.target.name, up=c.up_axis[-1]) for c in o.constraints
+                            if c.type == "TRACK_TO" and c.target],
                    couplings=list((links.couplings(o) or {}).values()),
                    handovers=links.transfers(o) if data is not None else [],
                    constraints=[(c.type, c.name, getattr(getattr(c, "target", None), "name", None)) for c in o.constraints],
                    **pose(o))
+        for owner in staging.owners(o):
+            keys = tracks(owner)
+            if keys is None:
+                row["foreign"] = True
+            else:
+                row["channels"].extend(keys.values())
+        if o.constraints:
+            row["inverses"] = [matrix(c.inverse_matrix) for c in o.constraints if c.type == "CHILD_OF"]
         if data is None and o.animation_data.action:
             row["foreign_action"] = signature(o.animation_data.action)
         rows.append(row)
@@ -160,7 +184,7 @@ def bind(j, owner, data, switches=None):
         bag = new.layers.new("Motion").strips.new(type="KEYFRAME").channelbag(target, ensure=True)
         for channel, op in data.items():
             visible = channel == "visible"
-            paths = [("hide_render", 0), ("hide_viewport", 0)] if visible else [AXES[channel]]
+            paths = [("hide_render", 0), ("hide_viewport", 0)] if visible else [staging.path(owner,channel) if channel in STAGING else AXES[channel]]
             for path, index in paths:
                 fc = bag.fcurves.new(path, index=index)
                 for key in op["keys"]:
@@ -237,6 +261,10 @@ def set_time(s, start, end, fps, base):
 def apply(j, s, op, deleted):
     import bpy
     kind = op["type"]
+    if kind == "look_at":
+        return staging.look_at(j,s,op)
+    if op.get("channel") in STAGING:
+        return staging.edit(j,s,op)
     if kind in ("couple", "uncouple"):
         return links.couple(j,s,op)
     if kind == "handover":
@@ -268,9 +296,13 @@ def apply(j, s, op, deleted):
         require(object_revision(o) == op["object"]["expected_object_revision"], "Mesh changed.", "REVISION_CONFLICT")
         reparent(j, o, carrier(s, op["carrier"]) if kind == "attach" else None)
     else:
-        o = carrier(s, op["target"])
+        o = find(s, op["target"])
+        if o.type not in ("CAMERA","LIGHT"):
+            o = carrier(s,op["target"])
         data = tracks(o)
-        require(data is not None and not o.library and not o.override_library and len(o.constraints) == len(links.transfers(o)),
+        aiming = (o.type == "CAMERA" and len(o.constraints) == 1 and o.constraints[0].name == "mcp.look_at"
+                  and o.constraints[0].type == "TRACK_TO" and op["channel"].startswith("location."))
+        require(data is not None and not o.library and not o.override_library and (aiming or len(o.constraints) == len(links.transfers(o))),
                 "Foreign animation.", "ANIMATION_FOREIGN")
         require(op["channel"] not in links.couplings(o), "Channel is coupled.", "ANIMATED_CHANNEL")
         previous = data.pop(op["channel"], None)
@@ -311,7 +343,7 @@ def edit_animation(args, context):
             s.frame_set(s.frame_start)
             reports = links.refresh(j,s)
             rows, _ = inventory(s)
-            channels = [ch for r in rows for ch in r["channels"]]
+            channels = list({digest(ch):ch for r in rows for ch in r["channels"]}.values())
             require(sum(bool(o.get("mcp_carrier")) for o in s.objects)-len(deleted) <= 64 and len(channels)+sum(len(r["couplings"])+len(r["handovers"]) for r in rows) <= 256,
                     "Animation budget exceeded.", "BUDGET_EXCEEDED")
             require(all(s.frame_start <= k["frame"] <= s.frame_end for ch in channels for k in ch["keys"]),
@@ -364,7 +396,7 @@ def evaluate_animation(args, context):
             poses = {}
             for obj in objects:
                 o = obj.evaluated_get(graph)
-                poses[obj.name] = pose(o)
+                poses[obj.name] = dict(**pose(o), values=staging.values(obj))
                 if args.get("continuity"):
                     pos = o.matrix_world.translation.copy()
                     jumps[obj.name] = max(jumps.get(obj.name, 0), (pos-previous.get(obj.name, pos)).length)
