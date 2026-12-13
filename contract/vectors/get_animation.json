@@ -1,0 +1,24 @@
+{
+  "tool": "get_animation",
+  "vectors": [
+    {
+      "id": "get_animation/positive/shape",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "limit": 2
+      }
+    },
+    {
+      "id": "get_animation/negative/shape",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "limit": 2,
+        "script": "forbidden"
+      }
+    }
+  ]
+}

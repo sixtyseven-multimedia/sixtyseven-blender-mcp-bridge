@@ -18,7 +18,7 @@ def _require_source(source, mode):
         or source.animation_data or len(source.constraints) or data.animation_data
         or (mode == "in_place" and (data.users != 1 or data.use_fake_user or data.asset_data))
     ):
-        raise BridgeError("GEOMETRY_REJECTED", "Object is outside the supported transaction write set.", status=409)
+        raise BridgeError("GEOMETRY_REJECTED", "Object is outside the supported transaction write set. Place animation on an Empty carrier.", status=409)
 
 
 def edit_working_mesh(bpy, source, expected_revision, change, validate, *,

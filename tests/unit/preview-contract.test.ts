@@ -16,6 +16,14 @@ describe("targeted preview contract controls", () => {
   it("B1 maps each code to the independent fixed expectation and rejects unknown codes", () => {
     const expected = JSON.parse(readFileSync(new URL("../fixtures/preview/error-messages.json", import.meta.url), "utf8")) as Record<string, string>;
     Object.assign(expected, {
+      ANIMATION_FOREIGN: "Foreign animation is read-only.",
+      ANIMATED_CHANNEL: "Object is animated.",
+      NOT_AT_REST_FRAME: "Return to the first frame.",
+      TIMELINE_CONFLICT: "Frame outside timeline.",
+      UNSUPPORTED_CHANNEL: "Unsupported animation channel.",
+      COUPLING_CYCLE: "Invalid dependency chain.",
+      HANDOVER_DISCONTINUITY: "Handover would cause a jump.",
+      REFERENCED_BY_ANIMATION: "Animation references this target.",
       REVISION_CONFLICT: "Blender revision no longer matches.",
       SELECTION_EMPTY: "The Blender selection is empty.",
       BUDGET_EXCEEDED: "Preview exceeds the UI byte budget. Use a smaller preview or blender_render_preview.",

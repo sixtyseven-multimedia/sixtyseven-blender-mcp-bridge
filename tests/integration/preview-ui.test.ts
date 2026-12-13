@@ -86,8 +86,8 @@ describe("preview UI contract over real STDIO", () => {
       expect(h7Inputs.size).toBe(5);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");
       expect(status).toHaveLength(1);
-      expect(tools).toHaveLength(setting === "on" ? 67 : 66);
-      const legacyTools = tools.filter(({ name }) => !["blender_manage_lighting","blender_manage_atmosphere","blender_configure_compositor","blender_create_text", "blender_import_svg", "blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
+      expect(tools).toHaveLength(setting === "on" ? 70 : 69);
+      const legacyTools = tools.filter(({ name }) => !["blender_get_animation", "blender_edit_animation", "blender_evaluate_animation","blender_manage_lighting","blender_manage_atmosphere","blender_configure_compositor","blender_create_text", "blender_import_svg", "blender_get_operation_status", "blender_list_skills", "blender_get_skill", "blender_measure", "blender_select_elements", "blender_tag_elements", "blender_create_solid", "blender_organize_objects", "blender_create_sweep", "blender_mesh_deform", "blender_apply_transform", "blender_mesh_construct", "blender_mesh_cleanup", "blender_manage_modifiers", "blender_mesh_bevel", "blender_manage_materials", "blender_manage_material_slots", "blender_manage_images", "blender_manage_uv", "blender_analyze_material", "blender_material_library", "blender_configure_render"].includes(name))
         .map((tool) => {
           if (tool.name === "blender_convert_to_mesh") {
             const expected = ref.tools.find(({ name }) => name === tool.name)!;
@@ -131,7 +131,7 @@ describe("preview UI contract over real STDIO", () => {
           expect(properties?.view_mode).toEqual({ type: "string", enum: ["scene", "solid", "matcap", "wireframe", "solid_wire", "material", "lighting"] });
           const native = stdioReference.tools.find(entry => entry.name === "blender_render_preview")!.inputSchema as
             { properties: Record<string, unknown> };
-          for (const field of ["view", "views", "matcap", "section", "frame_names", "cavity", "azimuth_deg", "elevation_deg", "stats", "rois", "evaluate_modifiers", "material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
+          for (const field of ["frames", "view", "views", "matcap", "section", "frame_names", "cavity", "azimuth_deg", "elevation_deg", "stats", "rois", "evaluate_modifiers", "material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"]) {
             expect(native.properties[field]).toBeDefined();
             expect(properties?.[field]).toEqual(native.properties[field]);
             delete properties?.[field];
@@ -152,7 +152,7 @@ describe("preview UI contract over real STDIO", () => {
             expect(properties?.height).toEqual(properties?.width);
             expect(ui?.result?.properties?.mime_type).toEqual({ type: "string", const: "image/jpeg" });
             expect(ui?.result?.properties?.byte_size).toEqual({ type: "integer", minimum: 1, maximum: 262144 });
-            expect(ui?.result?.properties?.cells).toMatchObject({type:"array", maxItems:4});
+            expect(ui?.result?.properties?.cells).toMatchObject({type:"array", maxItems:8});
             expect(ui?.result?.properties?.section_uncapped).toEqual({type:"boolean"});
             const expected = ref.tools.find(t => t.name === "blender_show_preview") as typeof actual;
             // Undo only the independently asserted UI profile differences for the legacy comparison.
@@ -161,9 +161,9 @@ describe("preview UI contract over real STDIO", () => {
             const historicalResult = expected.outputSchema?.properties?.result;
             if (ui?.result && historicalResult) ui.result = historicalResult;
             const error = actual.outputSchema?.properties?.error?.properties;
-            const h8Codes = new Set(["REVISION_CONFLICT", "SELECTION_EMPTY", "BUDGET_EXCEEDED",
+            const h8Codes = new Set(["ANIMATION_FOREIGN", "ANIMATED_CHANNEL", "NOT_AT_REST_FRAME", "TIMELINE_CONFLICT", "UNSUPPORTED_CHANNEL", "COUPLING_CYCLE", "HANDOVER_DISCONTINUITY", "REFERENCED_BY_ANIMATION", "REVISION_CONFLICT", "SELECTION_EMPTY", "BUDGET_EXCEEDED",
               "GEOMETRY_REJECTED", "OPERATION_ABORTED", "ROLLBACK_INCOMPLETE", "OPERATION_CONFLICT"]);
-            const h8Messages = new Set(["Blender revision no longer matches.", "The Blender selection is empty.",
+            const h8Messages = new Set(["Foreign animation is read-only.", "Object is animated.", "Return to the first frame.", "Frame outside timeline.", "Unsupported animation channel.", "Invalid dependency chain.", "Handover would cause a jump.", "Animation references this target.", "Blender revision no longer matches.", "The Blender selection is empty.",
               "Preview exceeds the UI byte budget. Use a smaller preview or blender_render_preview.",
               "Use JPEG for the preview UI or use blender_render_preview for PNG.", "Blender rejected the requested geometry.",
               "Blender stopped the operation.", "Blender could not finish rollback.", "Blender operation identifiers conflict."]);
@@ -191,6 +191,20 @@ describe("preview UI contract over real STDIO", () => {
       }
     });
   }
+  it("separates eight frame widget metadata from model-visible image content", async () => {
+    const {child} = await start();
+    const frames = [1, 5, 12, 24, 36, 60, 72, 96];
+    const cells = frames.map(frame => ({frame, view:"camera"}));
+    result = {...imageResult(jpeg, "image/jpeg"), cells};
+    child.call(1, "blender_show_preview", {frames});
+    const widget = (await child.reply(1)).result!;
+    expect(widget.structuredContent).toMatchObject({ok:true, result:{cells}});
+    expect(widget._meta).toMatchObject({"blenderBridge/image":{base64:jpeg.toString("base64")}});
+    child.call(2, "blender_render_preview", {frames});
+    expect((await child.reply(2)).result!.content).toContainEqual(
+      expect.objectContaining({type:"image", data:jpeg.toString("base64")}));
+  });
+
   it("Q2/Q3 success and invalid input: no bridge text leaks", async () => {
     const { child } = await start();
     child.call(1, "blender_show_preview");

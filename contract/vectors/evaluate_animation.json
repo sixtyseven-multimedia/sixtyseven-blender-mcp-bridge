@@ -1,0 +1,38 @@
+{
+  "tool": "evaluate_animation",
+  "vectors": [
+    {
+      "id": "evaluate_animation/positive/shape",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "objects": [
+          "Door"
+        ],
+        "frames": [
+          1,
+          36
+        ]
+      }
+    },
+    {
+      "id": "evaluate_animation/negative/shape",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "objects": [
+          "Door"
+        ],
+        "frames": [
+          1,
+          36
+        ],
+        "script": "forbidden"
+      }
+    }
+  ]
+}

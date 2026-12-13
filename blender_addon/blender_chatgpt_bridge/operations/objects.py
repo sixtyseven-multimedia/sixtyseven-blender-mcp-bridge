@@ -117,6 +117,8 @@ def create_primitive(args: dict[str, Any], _context: Any) -> dict[str, Any]:
 def duplicate_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     _ensure_no_object(args["new_name"])
     source = _get_object(args["source_name"])
+    from .animation import guard
+    guard(source, duplicate=True)
     copy = source.copy()
     copy.name = args["new_name"]
     if source.data and not args.get("linked_data", False):
@@ -141,6 +143,8 @@ def rename_object(args: dict[str, Any], _context: Any) -> dict[str, str]:
 
 def set_transform(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     obj = _get_object(args["name"])
+    from .animation import guard
+    guard(obj)
     for field in ("location", "rotation_euler", "scale"):
         if field in args:
             setattr(obj, field, args[field])
@@ -276,7 +280,9 @@ def delete_objects(args: dict[str, Any], _context: Any) -> dict[str, list[str]]:
     names = args["names"]
     objects = []
     for name in names:
+        from .animation import protect
         objects.append(_get_object(name))
+        protect(objects[-1])
     try:
         bpy.ops.ed.undo_push(message="Delete objects via MCP bridge")
     except Exception:

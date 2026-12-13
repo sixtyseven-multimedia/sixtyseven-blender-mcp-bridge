@@ -1,0 +1,50 @@
+{
+  "tool": "edit_animation",
+  "vectors": [
+    {
+      "id": "edit_animation/positive/shape",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "operation_id": "door",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff",
+        "expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ops": [
+          {
+            "type": "create_carrier",
+            "name": "Door",
+            "location": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_animation/negative/shape",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "operation_id": "door",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff",
+        "expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ops": [
+          {
+            "type": "create_carrier",
+            "name": "Door",
+            "location": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "script": "forbidden"
+      }
+    }
+  ]
+}

@@ -48,7 +48,13 @@ describe("STDIO catalog publication", () => {
     expect(listed.nextCursor).toBeUndefined();
     expect(duplicates(listed.tools)).toEqual([]);
     // Fehlende und zusÃ¤tzliche Werkzeuge zeigen sich hier namentlich.
-    expect(names(listed.tools)).toEqual([...names(reference.tools), "blender_get_skill", "blender_list_skills"].sort());
+    expect(names(listed.tools)).toEqual([...names(reference.tools), "blender_get_animation", "blender_edit_animation", "blender_evaluate_animation", "blender_get_skill", "blender_list_skills"].sort());
+    for (const name of ["blender_get_animation", "blender_edit_animation", "blender_evaluate_animation"]) {
+      const actual = listed.tools.find(tool => tool.name === name)!;
+      expect(actual.inputSchema).toMatchObject({ type: "object", additionalProperties: false });
+      expect(actual.outputSchema).toEqual({ type: "object" });
+      expect(actual.annotations).toMatchObject({ readOnlyHint: name !== "blender_edit_animation" });
+    }
     for (const expected of reference.tools) {
       expect(listed.tools.find((tool) => tool.name === expected.name), expected.name).toStrictEqual(expected);
     }
@@ -56,16 +62,16 @@ describe("STDIO catalog publication", () => {
     expect(bridge.requests).toHaveLength(0);
   });
 
-  it("defaults to 67 tools with the preview widget and only reaches Blender for an explicit normal call", async () => {
+  it("defaults to 70 tools with the preview widget and only reaches Blender for an explicit normal call", async () => {
     bridge = await startMockBridge();
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url }));
     const initialize = await child.initialize();
     expect(initialize.error).toBeUndefined();
     child.send({ jsonrpc: "2.0", id: "list", method: "tools/list", params: {} });
     const listed = (await child.reply("list")).result as { tools: Tool[] };
-    expect(listed.tools).toHaveLength(67);
+    expect(listed.tools).toHaveLength(70);
     expect(listed.tools.filter(({ name }) => name === "blender_show_preview")).toHaveLength(1);
-    expect(names(listed.tools.filter(({ name }) => name !== "blender_show_preview"))).toEqual([...names(reference.tools), "blender_get_skill", "blender_list_skills"].sort());
+    expect(names(listed.tools.filter(({ name }) => name !== "blender_show_preview"))).toEqual([...names(reference.tools), "blender_get_animation", "blender_edit_animation", "blender_evaluate_animation", "blender_get_skill", "blender_list_skills"].sort());
     expect(bridge.requests).toHaveLength(0);
     child.call("normal", "blender_get_status");
     expect((await child.reply("normal")).result?.structuredContent?.ok).toBe(true);

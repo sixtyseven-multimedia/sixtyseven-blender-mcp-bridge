@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .animation import timeline
 from ..h8_fields import CAPABILITIES
 
 from typing import Any
@@ -45,6 +46,7 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
     filepath = bpy.data.filepath
     from ..dispatcher import OPERATIONS
     return {
+        **timeline(scene),
         "loaded_operations": sorted(OPERATIONS),
         "bridge_version": BRIDGE_VERSION,
         "protocol_version": PROTOCOL_VERSION,
@@ -87,6 +89,7 @@ def get_scene_summary(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     return {
         "scene_name": scene.name,
         "frame": int(scene.frame_current),
+        **timeline(scene),
         "unit_settings": {
             "system": scene.unit_settings.system,
             "scale_length": float(scene.unit_settings.scale_length),

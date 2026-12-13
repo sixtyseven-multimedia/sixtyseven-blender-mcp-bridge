@@ -5,7 +5,25 @@ import { join } from "node:path";
 import { baseEnv, startChild, startMockBridge, TOKEN, type Child } from "../helpers/stdio.js";
 
 const previousCatalog = <T extends {name: string}>(tools: T[]) => tools
-  .filter(tool => !["blender_measure", "blender_create_text", "blender_import_svg"].includes(tool.name))
+  .filter(tool => !["blender_get_animation", "blender_edit_animation", "blender_evaluate_animation", "blender_measure", "blender_create_text", "blender_import_svg"].includes(tool.name))
+  .map(tool => {
+    if (!["blender_show_preview", "blender_render_preview"].includes(tool.name)) return tool;
+    const old = structuredClone(tool) as T & { inputSchema: {properties: Record<string,unknown>},
+      outputSchema: {properties: {result:{properties:{cells:{maxItems:number,items:{properties:Record<string,{enum:string[]}>}}}},
+        error:{properties:{code:{enum:string[]},message:{enum:string[]}}}}}};
+    delete old.inputSchema.properties.frames;
+    if (tool.name === "blender_show_preview") {
+      const { result, error } = old.outputSchema.properties;
+      result.properties.cells.maxItems = 4;
+      delete result.properties.cells.items.properties.frame;
+      result.properties.cells.items.properties.view!.enum.splice(7);
+      for (const field of [error.properties.code, error.properties.message]) {
+        const first = field.enum.indexOf(field === error.properties.code ? "ANIMATION_FOREIGN" : "Foreign animation is read-only.");
+        field.enum.splice(first, 8);
+      }
+    }
+    return old;
+  })
   .map(tool => tool.name === "blender_convert_to_mesh" ? {
     ...tool, title: "Convert swept curve",
     description: "Create new mesh from bounded evaluated swept curve; source unchanged. Requires revision."
@@ -20,7 +38,7 @@ afterEach(async () => {
   scratch = undefined;
 });
 
-it("publishes 66 tools and serves skill bytes without contacting the bridge", async () => {
+it("publishes 69 tools and serves skill bytes without contacting the bridge", async () => {
   const bridge = await startMockBridge();
   try {
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
@@ -28,7 +46,7 @@ it("publishes 66 tools and serves skill bytes without contacting the bridge", as
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
     const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-    expect(catalog).toHaveLength(66);
+    expect(catalog).toHaveLength(69);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
@@ -79,7 +97,7 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
   const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
-  expect(catalog).toHaveLength(67);
+  expect(catalog).toHaveLength(70);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
     .toBe("065368c2f8ec1e77394ddb402f4159ae3ce767d7458b73ea95203de2cfbe9d91");

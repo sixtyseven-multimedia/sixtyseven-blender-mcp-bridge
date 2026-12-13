@@ -39,6 +39,7 @@ OPERATION_NAMES = {
     "create_mesh",
     "edit_mesh",
     "set_shading",
+    "get_animation", "edit_animation", "evaluate_animation",
     "get_status",
     "get_operation_status",
     "get_scene_summary",
@@ -108,7 +109,7 @@ def validate_request_envelope(payload: Any) -> tuple[str, str, dict[str, Any]]:
         raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Protocol major version is not supported.", status=400)
     operation = payload.get("operation")
     if operation == "get_status" and protocol_version is not None and protocol_version != PROTOCOL_VERSION:
-        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.4.0.",
+        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.5.0.",
                           status=400, details={"expected": PROTOCOL_VERSION})
     if operation not in OPERATION_NAMES:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
@@ -144,6 +145,9 @@ def reject_bad_scalars(value: Any, max_string: int = 4096) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation in ("get_animation", "edit_animation", "evaluate_animation"):
+        from .animation_validation import validate
+        return validate(operation, args)
     if operation == "manage_material_slots":
         from .material_slots_validation import validate_material_slots
         return validate_material_slots(args)
@@ -650,13 +654,19 @@ def _delete_objects(args: dict[str, Any]) -> dict[str, Any]:
 def _render_preview(args: dict[str, Any]) -> dict[str, Any]:
     material_fields = {"material_names", "geometry", "lighting", "background", "exposure_ev", "engine", "uv_test", "layout"}
     modeling = {"matcap", "cavity", "section", "frame_names", "views", "azimuth_deg", "elevation_deg"}
-    _allowed(args, modeling | {"width", "height", "samples", "format", "quality", "camera_name",
+    _allowed(args, modeling | {"frames", "width", "height", "samples", "format", "quality", "camera_name",
                     "transparent_background", "view_mode", "view", "focus_names", "stats", "rois", "evaluate_modifiers", "max_bytes"} | material_fields)
     width = _int(args.get("width"), "width", 64, 2048, 512)
     height = _int(args.get("height"), "height", 64, 2048, 512)
     if width * height > 4_194_304:
         raise BridgeError("VALIDATION_ERROR", "Preview pixel count is too high.", status=400)
     result = {"width": width, "height": height, "samples": _int(args.get("samples"), "samples", 1, 64, 16), "format": _enum(args.get("format"), "format", {"jpeg", "png"}, "jpeg"), "quality": _int(args.get("quality"), "quality", 30, 95, 85), "transparent_background": _bool(args.get("transparent_background"), False)}
+    if "frames" in args:
+        frames = args["frames"]
+        if ("views" in args or not isinstance(frames, list) or not 1 <= len(frames) <= 8
+                or any(type(f) is not int or not 1 <= f <= 3000 for f in frames)):
+            raise BridgeError("VALIDATION_ERROR", "Choose one to eight integer frames without views.")
+        result["frames"] = frames
     if "max_bytes" in args:
         if result["format"] != "jpeg":
             raise BridgeError("VALIDATION_ERROR", "An internal preview byte budget requires JPEG.", status=400)
