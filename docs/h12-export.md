@@ -36,16 +36,41 @@ sequence. Transparent output is available for PNG. Width and height are
 independently configurable from 64 to 4096 pixels. A job allows 7200 output
 frames, 1–4096 samples and up to 32 exclusions.
 
+An explicit `camera_name` overrides all marker-bound cameras in the worker
+copy. Omit it to preserve camera cuts, including when encoding MP4.
+
 For GLB, supply the same identifiers with `"format":"glb"`. Omit image and
 video options. The default `web` profile uses Draco and 2048-pixel textures
 with JPEG quality 85 where alpha permits. Use `"profile":"full"` for original
 texture resolution without Draco. Override with `texture_max_size`,
 `compress`, `lights` or `cameras`. Animation is detected automatically.
 Use `animation:false` for a static export. A frame range requires animation.
-The worker checks the GLB by importing it in an empty scene. Review
+Shape-key animation counts toward automatic detection. Applying non-armature
+modifiers to a mesh with shape keys would discard its morph targets, so
+validation rejects that combination with the object and modifier names.
+Geometry Nodes instances on meshes are realized for export. The worker
+compares evaluated source geometry against GLB nodes and imports the GLB
+into an empty scene without generating bone display meshes. Review
 `report.json` for checks, large files and material or animation losses.
 World lighting, area lights, procedural nodes and compositing need separate
 review. Check appearance under comparable lighting.
+
+## GLB material baking
+
+Both profiles enable `bake_materials` by default. Set it to `false` for direct
+material translation only. Cycles uses the CPU in the worker copy. Meshes
+with procedural base or emission colors receive individual materials and
+a separate UV atlas. Shared source materials therefore retain object-specific
+coordinates. Existing render UVs remain available for source textures.
+The web profile caps baking at 2048 pixels, with smaller maps for small
+parts. `texture_max_size` can further limit the resolution.
+
+During `stage=baking`, inspect `bake_object`, `bake_channel`, `bake_done` and
+`bake_total`. Canceling or losing the worker restarts the GLB bake on resume.
+The report lists baked objects, channels, resolutions and elapsed seconds.
+The baked result is static. Facing gradients approximate the export camera
+view and cannot track a viewer moving around the model. Check the named
+simplifications for unsupported shaders, volumes and Grease Pencil elements.
 
 ## Monitor and recover
 
@@ -59,6 +84,8 @@ review. Check appearance under comparable lighting.
   name and format with `resume:true`, current session and a new operation ID.
   The original snapshot and settings are reused. Existing frames are skipped.
   GLB export and MP4 encoding restart their respective single-file steps.
+* Invalid progress metadata marks that job as failed. Other jobs remain
+  accessible. A failed new snapshot or worker launch releases its name.
 * Progress comes from atomic JSON updates. An OS lock distinguishes a long
   frame from a terminated worker. After an early crash during launch a new
   session allows 60 seconds for startup. No PID from a file is signaled.

@@ -132,6 +132,10 @@ def encode(folder,tmp,j,update):
 
 def render(folder,tmp,j,s,p,update):
     import bpy
+    override = j.get("camera_override",True)
+    if override:
+        for marker in s.timeline_markers:
+            marker.camera = None
     device = configure(s,j)
     update(device=device)
     thumb = bpy.data.scenes.new("H12 preview")
@@ -148,7 +152,8 @@ def render(folder,tmp,j,s,p,update):
         before = time.monotonic()
         t = j["frame_start"]+i*j["source_fps"]/j["fps"]
         s.frame_set(int(t),subframe=t-int(t))
-        s.camera = s.objects[j["camera_name"]]
+        if override:
+            s.camera = s.objects[j["camera_name"]]
         for name in j["exclude_objects"]:
             s.objects[name].hide_render = True
         temp = tmp/path.name

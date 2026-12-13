@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import time
+import tempfile
 from uuid import UUID, uuid4
 
 from ..export_io import atomic, frame_path, lock, read
@@ -17,8 +18,8 @@ ACTIVE = {"running", "encoding"}
 ENGINES = {"EEVEE":"BLENDER_EEVEE", "WORKBENCH":"BLENDER_WORKBENCH", "CYCLES":"CYCLES"}
 LIMITS = {"texture_max_size":(256,4096), "frame_start":(0,1048574), "frame_end":(0,1048574), "preview_frame":(0,1048574),
           "width":(64,4096), "height":(64,4096), "samples":(1,4096), "quality":(1,100)}
-GLB = {"animation","compress","cameras","lights","profile","texture_max_size"}
-FLAGS = {"animation","compress","cameras","lights","transparent_background", "resume", "validate_only"}
+GLB = {"bake_materials","animation","compress","cameras","lights","profile","texture_max_size"}
+FLAGS = {"bake_materials","animation","compress","cameras","lights","transparent_background", "resume", "validate_only"}
 COMMON = {"name", "format", "operation_id", "expected_session_id"}
 OPTIONS = GLB | (set(LIMITS) - {"preview_frame"}) | FLAGS | {"fps","camera_name","engine","exclude_objects"}
 
@@ -94,8 +95,14 @@ def settings(a):
     require(not missing,"Missing external assets: "+", ".join(missing)[:360],"FILE_NOT_FOUND")
     if a["format"]=="glb":
         from ..export_glb import animated
+        for obj in s.objects:
+            if obj.name in a.get("exclude_objects",[]) or (obj.hide_render and not obj.animation_data):
+                continue
+            if getattr(obj.data,"shape_keys",None):
+                unsafe = [m.name for m in obj.modifiers if m.show_render and m.type!="ARMATURE"]
+                require(not unsafe,f"{obj.name}: shape keys cannot be applied with modifiers {', '.join(unsafe)[:240]}.")
         web = a.get("profile","web")=="web"
-        j = dict(animation=animated(s),profile="web" if web else "full",compress=web,
+        j = dict(bake_materials=True,animation=animated(s),profile="web" if web else "full",compress=web,
                  cameras=True,lights=True,exclude_objects=[])
         if web:
             j["texture_max_size"] = 2048
@@ -124,13 +131,25 @@ def settings(a):
     total = math.floor((j["frame_end"]-j["frame_start"])*j["fps"]/source+1e-8)+1
     require(total<=7200,"Maximum 7200 output frames.")
     gpu = addon.preferences.compute_device_type if addon and s.cycles.device=="GPU" else "NONE"
-    return dict(j,total=total,source_fps=source,gpu=gpu,scene=s.name)
+    return dict(j,total=total,camera_override="camera_name" in a,source_fps=source,gpu=gpu,scene=s.name)
+
+
+def progress_record(folder):
+    p = folder/"progress.json"
+    try:
+        result = read(p)
+        if not isinstance(result,dict) or result.get("state") not in ACTIVE | {"done","failed","canceled","interrupted"}:
+            raise ValueError()
+    except (ValueError,OSError,TypeError,RecursionError):
+        return dict(name=folder.name,state="failed",error="Unreadable progress.json",
+                    output=f"exports/{folder.name}/",keep_awake="unavailable")
+    return result
 
 
 def status(folder):
     p = folder/"progress.json"
     require(p.is_file(),"Unknown export.","FILE_NOT_FOUND")
-    result = read(p)
+    result = progress_record(folder)
     if result["state"] in ACTIVE:
         proc = PROCESSES.get(folder)
         dead = proc is not None and proc.poll() is not None
@@ -139,7 +158,7 @@ def status(folder):
             if probe or not (folder/"worker.lock").exists():
                 if probe:
                     probe.close()
-                result = read(p)
+                result = progress_record(folder)
                 if result["state"] in ACTIVE:
                     result.update(state="canceled" if (folder/"cancel").exists() else "interrupted",
                                   keep_awake="unavailable")
@@ -189,6 +208,38 @@ def cancel(a,ctx):
     return result
 
 
+def busy(ctx):
+    for entry in entries(ctx):
+        if entry["state"] in ACTIVE:
+            return True
+        if entry.get("error")=="Unreadable progress.json":
+            folder = directory(ctx,entry["name"])
+            proc = PROCESSES.get(folder)
+            if proc and proc.poll() is None:
+                return True
+            path = folder/"worker.lock"
+            if path.is_file() and not path.is_symlink():
+                guard = lock(path,create=False)
+                if guard is None:
+                    return True
+                guard.close()
+    return False
+
+
+def launch(binary,folder):
+    keys = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","TMP","TEMP","TMPDIR","HOME","USERPROFILE"}
+    env = {k:v for k,v in os.environ.items() if k.upper() in keys}
+    env["BLENDER_USER_RESOURCES"] = str(folder/("profile-"+uuid4().hex))
+    script = Path(__file__).resolve().parents[1]/"export_worker.py"
+    command = [binary,"--background","--factory-startup","--disable-autoexec",
+               "--python-exit-code","1","--python",str(script),"--",str(folder/"job.json")]
+    try:
+        PROCESSES[folder] = subprocess.Popen(command,cwd=folder,env=env,stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    except OSError as exc:
+        raise BridgeError("RENDER_FAILED","Worker launch failed.") from exc
+
+
 def start(a,ctx):
     import bpy
     folder = directory(ctx,a["name"])
@@ -203,6 +254,8 @@ def start(a,ctx):
         require(j["format"]!="glb" or not j["animation"] or 0<=j["frame_end"]-j["frame_start"]<7200)
         require(j["name"]==folder.name and type(j["total"]) is int and 1<=j["total"]<=7200)
         for key in a.keys()-{"resume","validate_only","operation_id","expected_session_id"}:
+            if key=="camera_name":
+                require(j.get("camera_override",True),"Cannot change marker cameras on resume.")
             value = ENGINES.get(a[key],a[key]) if key=="engine" else a[key]
             require(value==j.get(key),"Resume settings differ.")
     else:
@@ -223,44 +276,54 @@ def start(a,ctx):
         need += max(16*1024**2, 3*source.stat().st_size if source.is_file() else 0)
     require(shutil.disk_usage(root.parent).free>need,"Insufficient disk space.","BUDGET_EXCEEDED")
     if dry:
-        require(not any(e["state"] in ACTIVE for e in entries(ctx)),"Export already running.")
+        require(not busy(ctx),"Export already running.")
         return {"valid":True,"total":j["total"],"estimated_bytes":need}
     root.mkdir(exist_ok=True)
     guard = lock(root/".start.lock")
     require(guard,"Export start in progress.")
     with guard:
-        require(not any(e["state"] in ACTIVE for e in entries(ctx)),"Export already running.")
+        require(not busy(ctx),"Export already running.")
         if resume:
             movie_missing = j["format"]=="mp4" and not (folder/(folder.name+".mp4")).is_file()
             if status(folder)["state"]=="done" and not missing and not movie_missing:
                 return status(folder)
             (folder/"cancel").unlink(missing_ok=True)
-        else:
-            folder.mkdir()
-            before = time.monotonic()
-            require("FINISHED" in bpy.ops.wm.save_as_mainfile(filepath=str(folder/"source.blend"),
-                    copy=True,compress=False,relative_remap=True,check_existing=False),"Snapshot failed.","RENDER_FAILED")
-            j["snapshot_seconds"] = time.monotonic()-before
-            atomic(folder/"job.json",j)
-        count = 0 if j["format"]=="glb" else sum(frame_path(folder,j,i).is_file() for i in range(j["total"]))
+        count = (sum(frame_path(folder,j,i).is_file() for i in range(j["total"]))
+                 if resume and j["format"]!="glb" else 0)
         progress = dict(name=folder.name,format=j["format"],state="running",done=count,total=j["total"],
                         output="exports/"+folder.name+"/",last_frame_seconds=None,estimated_remaining_seconds=None,
-                        engine=j.get("engine","GLTF"),device="CPU",keep_awake="unavailable",error=None,
-                        snapshot_seconds=j["snapshot_seconds"])
+                        engine=j.get("engine","GLTF"),device="CPU",keep_awake="unavailable",error=None)
         for key,proc in list(PROCESSES.items()):
             if proc.poll() is not None:
                 del PROCESSES[key]
-        atomic(folder/"progress.json",progress)
-        keys = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","TMP","TEMP","TMPDIR","HOME","USERPROFILE"}
-        env = {k:v for k,v in os.environ.items() if k.upper() in keys}
-        env["BLENDER_USER_RESOURCES"] = str(folder/("profile-"+uuid4().hex))
-        script = Path(__file__).resolve().parents[1]/"export_worker.py"
-        command = [bpy.app.binary_path,"--background","--factory-startup","--disable-autoexec",
-                   "--python-exit-code","1","--python",str(script),"--",str(folder/"job.json")]
-        try:
-            PROCESSES[folder] = subprocess.Popen(command,cwd=folder,env=env,stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        except OSError:
-            atomic(folder/"progress.json",dict(progress,state="failed",error="Worker launch failed"))
-            raise BridgeError("RENDER_FAILED","Worker launch failed.")
+        if resume:
+            progress["snapshot_seconds"] = j["snapshot_seconds"]
+            atomic(folder/"progress.json",progress)
+            try:
+                launch(bpy.app.binary_path,folder)
+            except BridgeError:
+                atomic(folder/"progress.json",dict(progress,state="failed",error="Worker launch failed"))
+                raise
+        else:
+            # Stage at the same depth so relative asset references survive publication.
+            try:
+                with tempfile.TemporaryDirectory(dir=root,prefix=".snapshot-") as staging:
+                    stage = Path(staging)
+                    before = time.monotonic()
+                    saved = bpy.ops.wm.save_as_mainfile(filepath=str(stage/"source.blend"),
+                            copy=True,compress=False,relative_remap=True,check_existing=False)
+                    require("FINISHED" in saved,"Snapshot failed.","RENDER_FAILED")
+                    progress["snapshot_seconds"] = j["snapshot_seconds"] = time.monotonic()-before
+                    atomic(stage/"job.json",j)
+                    atomic(stage/"progress.json",progress)
+                    require(not folder.exists(),"Export already exists.","TARGET_ALREADY_EXISTS")
+                    stage.rename(folder)
+                    try:
+                        launch(bpy.app.binary_path,folder)
+                    except BridgeError:
+                        # Only roll back this newly created snapshot, never a resumed job.
+                        folder.rename(stage)
+                        raise
+            except (OSError,RuntimeError) as exc:
+                raise BridgeError("RENDER_FAILED","Could not prepare export snapshot.") from exc
         return progress

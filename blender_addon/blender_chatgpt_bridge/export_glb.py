@@ -12,7 +12,7 @@ def has_tracks(data):
 
 
 def animated(scene):
-    return any(has_tracks(o) or has_tracks(o.data) or
+    return any(has_tracks(o) or has_tracks(o.data) or has_tracks(getattr(o.data,"shape_keys",None)) or
                any(has_tracks(getattr(slot.material,"node_tree",None)) for slot in o.material_slots)
                for o in scene.objects)
 
@@ -37,6 +37,8 @@ def losses(scene,objects):
     if getattr(scene,"compositing_node_group",None):
         notes.add("Compositor: "+scene.compositing_node_group.name)
     for o in objects:
+        if o.type in {"GREASEPENCIL","GPENCIL","VOLUME","POINTCLOUD","CURVES"}:
+            notes.add(f"Unsupported {o.type}: {o.name}")
         if o.type=="LIGHT" and o.data.type=="AREA":
             notes.add("Area light unsupported: "+o.name)
         if o.type in {"LIGHT","CAMERA"} and has_tracks(o.data):
@@ -119,6 +121,67 @@ def document(path,steps):
     return data
 
 
+def realize_nodes(objects):
+    """Keep the original node group intact, including shared groups and animation."""
+    import bpy
+    group = None
+    for obj in objects:
+        if obj.type!="MESH" or not any(m.type=="NODES" and m.show_render for m in obj.modifiers):
+            continue
+        if group is None:
+            group = bpy.data.node_groups.new("Export instances","GeometryNodeTree")
+            for direction in ("INPUT","OUTPUT"):
+                group.interface.new_socket(name="Geometry",in_out=direction,socket_type="NodeSocketGeometry")
+            source = group.nodes.new("NodeGroupInput")
+            realize = group.nodes.new("GeometryNodeRealizeInstances")
+            output = group.nodes.new("NodeGroupOutput")
+            group.links.new(source.outputs[0],realize.inputs[0])
+            group.links.new(realize.outputs[0],output.inputs[0])
+        obj.modifiers.new("Export instances","NODES").node_group = group
+
+
+def collection_members(scene):
+    visible = set()
+    def visit(collection):
+        if not collection.hide_render:
+            visible.update(collection.objects)
+            for child in collection.children:
+                visit(child)
+    visit(scene.collection)
+    return visible
+
+
+def source_inventory(scene):
+    import bpy
+    visible = collection_members(scene)
+    graph = bpy.context.evaluated_depsgraph_get()
+    # Do not call to_mesh() while traversing the dependency graph. Evaluating a
+    # curve can create transient geometry and invalidate the instance iterator.
+    evaluated = [obj.evaluated_get(graph) for obj in visible
+                 if not obj.hide_render and obj.type in PARTS]
+    for instance in graph.object_instances:
+        if not instance.is_instance or not instance.parent:
+            continue
+        if instance.parent.original not in visible or instance.parent.hide_render:
+            continue
+        obj = instance.object
+        # A text/curve also exposes its own tessellation as a pseudo-instance.
+        original = obj.original
+        if original == instance.parent.original and original.type in {"CURVE","FONT","SURFACE","META"}:
+            continue
+        if not obj.hide_render and obj.type in PARTS:
+            evaluated.append(original.evaluated_get(graph))
+    counts = {}
+    for obj in evaluated:
+        mesh = obj.to_mesh()
+        try:
+            if mesh and mesh.polygons:
+                counts.setdefault(obj.original.name,[]).append(len(mesh.loop_triangles))
+        finally:
+            obj.to_mesh_clear()
+    return counts
+
+
 def inventory(scene):
     meshes = [o.data for o in scene.objects if o.type=="MESH"]
     return len(meshes),sum(len(mesh.loop_triangles) for mesh in meshes)
@@ -130,7 +193,7 @@ def verify(path,report,samples,rate,update):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.fps,s.render.fps_base = rate
-    bpy.ops.import_scene.gltf(filepath=str(path))
+    bpy.ops.import_scene.gltf(filepath=str(path),disable_bone_shape=True)
     update()
     report["import_meshes"],report["import_triangles"] = inventory(s)
     if (report["meshes"],report["triangles"])!=inventory(s):
@@ -157,8 +220,10 @@ def export(folder,tmp,j,s,update):
     from export_io import atomic
     path = tmp/"model.glb"
     rate = (s.render.fps,s.render.fps_base)
-    objects = [o for o in s.objects if o.name not in j["exclude_objects"]]
-    report = dict(profile=j["profile"],simplifications=losses(s,objects),warnings=[])
+    members = collection_members(s)
+    objects = [o for o in s.objects if o in members and o.name not in j["exclude_objects"]]
+    report = dict(profile=j["profile"],simplifications=losses(s,objects),warnings=[],
+                  bake_materials=j.get("bake_materials",True),baked=[])
     update(stage="preparing")
     for image in bpy.data.images:
         if image.type not in {"IMAGE","UV_TEST"} or not image.users:
@@ -184,6 +249,13 @@ def export(folder,tmp,j,s,update):
         s.frame_set(frames[0])
     for name in j["exclude_objects"]:
         s.objects[name].hide_render = True
+    realize_nodes(objects)
+    source = source_inventory(s)
+    if report["bake_materials"]:
+        from export_bake import bake
+        bake(s,objects,j,report,update)
+    report.update(source_meshes=sum(map(len,source.values())),
+                  source_triangles=sum(sum(v) for v in source.values()))
     update(stage="exporting")
     bpy.ops.export_scene.gltf(filepath=str(path),export_format="GLB",use_active_scene=True,
         use_renderable=True,export_apply=True,export_cameras=j["cameras"],export_lights=j["lights"],
@@ -203,12 +275,24 @@ def export(folder,tmp,j,s,update):
     if triangles>=500000:
         report["warnings"].append("At least 500000 triangles")
     update(stage="verifying")
+    morphs = {o.name for o in objects if not o.hide_render and has_tracks(getattr(o.data,"shape_keys",None))}
     problem = verify(path,report,samples,rate,update)
+    if (len(meshes),triangles)!=(report["source_meshes"],report["source_triangles"]):
+        names = {node.get("name") for node in data.get("nodes",[]) if "mesh" in node}
+        missing = sorted(source.keys()-names)
+        report["missing_objects"] = missing
+        problem = "Evaluated source geometry differs from GLB. "+", ".join(missing)[:280]
+    if j["animation"]:
+        weights = {data["nodes"][ch["target"]["node"]].get("name") for clip in data.get("animations",[])
+                   for ch in clip["channels"] if ch["target"]["path"]=="weights"}
+        if morphs-weights:
+            problem = "Missing animated shape keys: "+", ".join(sorted(morphs-weights))[:280]
     if j["animation"] and report["clips"]!=1:
         problem = "Expected one animation clip."
     report["error"] = problem
     atomic(folder/"report.json",report)
-    update(report=dict(report,simplifications=report["simplifications"][:8]))
+    update(report=dict(report,simplifications=report["simplifications"][:8],
+                       baked=report.get("baked",[])[:8],missing_objects=report.get("missing_objects",[])[:8]))
     if problem:
         raise ValueError(problem)
     target = folder/(folder.name+".glb")
