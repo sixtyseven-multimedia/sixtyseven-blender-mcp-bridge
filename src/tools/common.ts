@@ -163,7 +163,7 @@ export const makeToolHandler =
         ...(extra?.signal ? { signal: extra.signal } : {})
       });
       const renderRecord =
-        definition.operation === "render_preview" && typeof bridge.result === "object" && bridge.result !== null
+        (definition.operation === "render_preview" || definition.operation === "get_export") && typeof bridge.result === "object" && bridge.result !== null
           ? (bridge.result as Record<string, unknown>)
           : undefined;
       const imageBase64 = renderRecord?.image_base64;
@@ -171,7 +171,7 @@ export const makeToolHandler =
       // Temporary PoC: duplicate only small previews into structuredContent.
       const exposePreview = typeof imageBase64 === "string" &&
         imageBase64.length <= 65536 && typeof mimeType === "string";
-      const result = definition.operation === "render_preview" && !exposePreview
+      const result = (definition.operation === "render_preview" || definition.operation === "get_export") && !exposePreview
         ? stripPreviewImage(bridge.result)
         : bridge.result;
       const content: ToolResult["content"] = [{ type: "text", text: definition.text(result) }];

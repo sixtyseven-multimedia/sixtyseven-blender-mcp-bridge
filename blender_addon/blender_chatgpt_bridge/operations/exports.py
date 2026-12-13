@@ -1,0 +1,228 @@
+"""Validate and snapshot on the main thread. All rendering runs out of process."""
+import base64
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import time
+from uuid import UUID, uuid4
+
+from ..export_io import atomic, frame_path, lock, read
+from ..protocol import BridgeError
+
+PROCESSES = {}
+ACTIVE = {"running", "encoding"}
+ENGINES = {"EEVEE":"BLENDER_EEVEE", "WORKBENCH":"BLENDER_WORKBENCH", "CYCLES":"CYCLES"}
+LIMITS = {"frame_start":(0,1048574), "frame_end":(0,1048574), "preview_frame":(0,1048574),
+          "width":(64,4096), "height":(64,4096), "samples":(1,4096), "quality":(1,100)}
+FLAGS = {"transparent_background", "resume", "validate_only"}
+COMMON = {"name", "format", "operation_id", "expected_session_id"}
+OPTIONS = (set(LIMITS) - {"preview_frame"}) | FLAGS | {"fps","camera_name","engine","exclude_objects"}
+
+
+def require(ok, message="Invalid export settings.", code="VALIDATION_ERROR"):
+    if not ok:
+        raise BridgeError(code, message, status=409 if code != "VALIDATION_ERROR" else 400)
+
+
+def valid_name(value):
+    return (isinstance(value,str) and re.fullmatch("[A-Za-z0-9_-]{1,48}", value)
+            and not re.fullmatch("CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]",value,re.I))
+
+
+def validate(operation, a):
+    require(isinstance(a,dict))
+    if operation == "get_export":
+        require(not a or "name" in a and a.keys() <= {"name","preview_frame"})
+        if not a:
+            return a
+    elif operation == "cancel_export":
+        require(a.keys() == {"name"})
+    else:
+        require(COMMON <= a.keys() <= COMMON | OPTIONS)
+        require(isinstance(a["operation_id"],str) and re.fullmatch("[A-Za-z0-9_-]{1,64}",a["operation_id"]))
+        try:
+            require(str(UUID(str(a["expected_session_id"]))) == a["expected_session_id"])
+        except ValueError:
+            require(False)
+        require(a["format"] in ("jpeg","png","mp4"))
+        require("transparent_background" not in a or a["format"] == "png")
+        require(all(type(a[k]) is bool for k in FLAGS & a.keys()))
+        require(a.get("engine","CYCLES") in (*ENGINES,*ENGINES.values()))
+        fps = a.get("fps",1)
+        require(type(fps) in (float,int) and .001 <= fps <= 32767)
+        names = a.get("exclude_objects",[])
+        require(isinstance(names,list) and len(names)<=32)
+        require(all(isinstance(n,str) and 1<=len(n)<=255 for n in names+[a.get("camera_name","-")]))
+    require(valid_name(a.get("name")))
+    for k in LIMITS.keys() & a.keys():
+        lo, hi = LIMITS[k]
+        require(type(a[k]) is int and lo <= a[k] <= hi)
+    return a
+
+
+def directory(ctx, name=None):
+    require(ctx.project_root, "Configure a project root.", "PROJECT_ROOT_NOT_CONFIGURED")
+    root = Path(ctx.project_root).resolve()
+    require(root.is_dir(), "Project folder missing.", "PROJECT_ROOT_NOT_CONFIGURED")
+    path = root / "exports"
+    for p in (path, path/name) if name else (path,):
+        require(not p.is_symlink() and p.resolve()==p and not getattr(p,"is_junction",lambda:False)(),
+                "Unsafe export path.", "PATH_OUTSIDE_PROJECT_ROOT")
+    return path/name if name else path
+
+
+def settings(a):
+    import bpy
+    s = bpy.context.scene
+    r = s.render
+    for name in a.get("exclude_objects",[]):
+        require(name in s.objects,"Unknown excluded object.","OBJECT_NOT_FOUND")
+    missing = [v.name for group in (bpy.data.images,bpy.data.fonts) for v in group
+               if v.users and not v.packed_file and v.filepath and v.filepath != "<builtin>"
+               and getattr(v,"source","FILE") in ("FILE","MOVIE","SEQUENCE")
+               and not Path(bpy.path.abspath(v.filepath,library=v.library)).is_file()]
+    require(not missing,"Missing external assets: "+", ".join(missing)[:360],"FILE_NOT_FOUND")
+    source = r.fps/r.fps_base
+    engine = a.get("engine",r.engine)
+    engine = ENGINES.get(engine,engine)
+    camera = s.objects.get(a["camera_name"]) if "camera_name" in a else s.camera
+    require(camera and camera.type=="CAMERA","Select an existing camera.","CAMERA_NOT_FOUND")
+    addon = bpy.context.preferences.addons.get("cycles")
+    j = dict(frame_start=s.frame_start, frame_end=s.frame_end, fps=source,
+             width=r.resolution_x*r.resolution_percentage//100, height=r.resolution_y*r.resolution_percentage//100,
+             samples=s.cycles.samples if engine=="CYCLES" else s.eevee.taa_render_samples,
+             camera_name=camera.name, quality=max(1,r.image_settings.quality),exclude_objects=[])
+    j.update(a)
+    j["engine"] = engine
+    validate("start_export",j)
+    require(j["frame_end"]>=j["frame_start"])
+    require(j["format"]!="mp4" or not (j["width"]%2 or j["height"]%2),"MP4 requires even dimensions.")
+    total = math.floor((j["frame_end"]-j["frame_start"])*j["fps"]/source+1e-8)+1
+    require(total<=7200,"Maximum 7200 output frames.")
+    gpu = addon.preferences.compute_device_type if addon and s.cycles.device=="GPU" else "NONE"
+    return dict(j,total=total,source_fps=source,gpu=gpu,scene=s.name)
+
+
+def status(folder):
+    p = folder/"progress.json"
+    require(p.is_file(),"Unknown export.","FILE_NOT_FOUND")
+    result = read(p)
+    if result["state"] in ACTIVE:
+        proc = PROCESSES.get(folder)
+        dead = proc is not None and proc.poll() is not None
+        if dead or result.get("started") or time.time()-p.stat().st_mtime>60:
+            probe = lock(folder/"worker.lock")
+            if probe:
+                probe.close()
+                result = read(p)
+                if result["state"] in ACTIVE:
+                    result.update(state="canceled" if (folder/"cancel").exists() else "interrupted",
+                                  keep_awake="unavailable")
+    result.pop("started",None)
+    return result
+
+
+def entries(ctx):
+    root = directory(ctx)
+    if root.is_dir():
+        for d in root.iterdir():
+            if valid_name(d.name) and not d.is_symlink() and (d/"progress.json").is_file():
+                yield status(directory(ctx,d.name))
+
+
+def get(a,ctx):
+    if not a:
+        return {"exports":list(entries(ctx))}
+    folder = directory(ctx,a["name"])
+    result = status(folder)
+    if "preview_frame" in a:
+        j = read(folder/"job.json")
+        i = a["preview_frame"]-j["frame_start"]
+        require(0<=i<j["total"] and frame_path(folder,j,i).is_file())
+        path = frame_path(folder,j,i).with_suffix(".preview")
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size<1048576,
+                "Preview unavailable.","FILE_NOT_FOUND")
+        result.update(image_base64=base64.b64encode(path.read_bytes()).decode(),mime_type="image/jpeg")
+    return result
+
+
+def cancel(a,ctx):
+    folder = directory(ctx,a["name"])
+    result = status(folder)
+    if result["state"] in ACTIVE:
+        if not (folder/"cancel").exists():
+            (folder/"cancel").touch(exist_ok=False)
+        proc = PROCESSES.get(folder)
+        if proc and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+        result = status(folder)
+    return result
+
+
+def start(a,ctx):
+    import bpy
+    folder = directory(ctx,a["name"])
+    root = folder.parent
+    resume = a.get("resume",False)
+    dry = a.get("validate_only",False)
+    if resume:
+        require((folder/"job.json").is_file() and (folder/"source.blend").is_file(),"Snapshot missing.")
+        require(all(not f.is_symlink() and not getattr(f,"is_junction",lambda:False)() for f in folder.iterdir()))
+        j = read(folder/"job.json")
+        validate("start_export",{k:v for k,v in j.items() if k in COMMON|OPTIONS})
+        require(j["name"]==folder.name and type(j["total"]) is int and 1<=j["total"]<=7200)
+        for key in a.keys()-{"resume","validate_only","operation_id","expected_session_id"}:
+            value = ENGINES.get(a[key],a[key]) if key=="engine" else a[key]
+            require(value==j.get(key),"Resume settings differ.")
+    else:
+        require(not folder.exists(),"Export already exists.","TARGET_ALREADY_EXISTS")
+        j = settings(a)
+    missing = j["total"] - (sum(frame_path(folder,j,i).is_file() for i in range(j["total"])) if resume else 0)
+    need = j["width"]*j["height"]*(j["total"] if j["format"]=="mp4" else missing)*(8 if j["format"]=="mp4" else 4)
+    require(shutil.disk_usage(root.parent).free>need,"Insufficient disk space.","BUDGET_EXCEEDED")
+    if dry:
+        require(not any(e["state"] in ACTIVE for e in entries(ctx)),"Export already running.")
+        return {"valid":True,"total":j["total"],"estimated_bytes":need}
+    root.mkdir(exist_ok=True)
+    guard = lock(root/".start.lock")
+    require(guard,"Export start in progress.")
+    with guard:
+        require(not any(e["state"] in ACTIVE for e in entries(ctx)),"Export already running.")
+        if resume:
+            if status(folder)["state"]=="done" and not missing:
+                return status(folder)
+            (folder/"cancel").unlink(missing_ok=True)
+        else:
+            folder.mkdir()
+            before = time.monotonic()
+            require("FINISHED" in bpy.ops.wm.save_as_mainfile(filepath=str(folder/"source.blend"),
+                    copy=True,compress=False,relative_remap=True,check_existing=False),"Snapshot failed.","RENDER_FAILED")
+            j["snapshot_seconds"] = time.monotonic()-before
+            atomic(folder/"job.json",j)
+        count = sum(frame_path(folder,j,i).is_file() for i in range(j["total"]))
+        progress = dict(name=folder.name,format=j["format"],state="running",done=count,total=j["total"],
+                        output="exports/"+folder.name+"/",last_frame_seconds=None,estimated_remaining_seconds=None,
+                        engine=j["engine"],device="CPU",keep_awake="unavailable",error=None,
+                        snapshot_seconds=j["snapshot_seconds"])
+        PROCESSES.pop(folder,None)
+        atomic(folder/"progress.json",progress)
+        keys = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","TMP","TEMP","TMPDIR","HOME","USERPROFILE"}
+        env = {k:v for k,v in os.environ.items() if k.upper() in keys}
+        env["BLENDER_USER_RESOURCES"] = str(folder/("profile-"+uuid4().hex))
+        script = Path(__file__).resolve().parents[1]/"export_worker.py"
+        command = [bpy.app.binary_path,"--background","--factory-startup","--disable-autoexec",
+                   "--python-exit-code","1","--python",str(script),"--",str(folder/"job.json")]
+        try:
+            PROCESSES[folder] = subprocess.Popen(command,cwd=folder,env=env,stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        except OSError:
+            atomic(folder/"progress.json",dict(progress,state="failed",error="Worker launch failed"))
+            raise BridgeError("RENDER_FAILED","Worker launch failed.")
+        return progress
