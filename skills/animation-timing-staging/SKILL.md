@@ -84,6 +84,6 @@ A tracking camera cannot be moved, deleted or duplicated by other tools until th
 4. Call `blender_get_export` with the name now and then. Report `done`/`total` and `estimated_remaining_seconds`. Long renders take hours.
 5. Only `state:"done"` is finished; `file` is the MP4 below the project root.
 6. After a lost connection call `blender_get_export` without arguments before starting anything again.
-7. After `interrupted`, `canceled` or `failed`: same `name` and `format` with `resume:true`. `blender_cancel_export` stops a running job.
+7. After `interrupted`, `canceled` or `failed`: same `name` and `format` with `resume` set to true. `blender_cancel_export` stops a running job.
 
 The video is H.264 without sound. Stills for presentation: `format:"png"` or `"jpeg"` with `frame_start` equal to `frame_end`.

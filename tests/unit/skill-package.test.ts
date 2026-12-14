@@ -47,7 +47,7 @@ describe("skill packages", () => {
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
       "b7c94bb13dd22f6271a14950245aa74fc2c990d092a70f05e660e37307a38ae4",
       "d7c4fcd1463dad74c33c4979f0575472849ae88e7a799871d58e4ffa284848e3",
-      "ed6dbe9190c4eb95262126cb664ad51f85d9cc34c057d13ce327107f1f17227d",
+      "fa0cae075113cb9971a2746ef573b53a670d045a0f00e213a26ebbf6b79f96a0",
       "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
       "bf45e60c49827aa6a49d30f0aad5f23c55b32bf568768b56fc77ae729f65e469",
       "9531251df9eed3e706a89034ec67af0dce3da8a947bd451a0cf8dc3aaa873b9f",
