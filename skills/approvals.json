@@ -128,10 +128,10 @@
     },
     {
       "name": "animation-timing-staging",
-      "version": "0.2.0-draft",
-      "package_sha256": "ed6dbe9190c4eb95262126cb664ad51f85d9cc34c057d13ce327107f1f17227d",
+      "version": "0.3.0-draft",
+      "package_sha256": "2600425e9f4c9d1bb98bdb312ffe29c49744df379786744af0054efe770d2b1f",
       "approved_by": "André",
-      "approved_on": "2026-12-13"
+      "approved_on": "2026-12-14"
     }
   ]
 }

@@ -2,7 +2,7 @@
 name: animation-timing-staging
 description: Read when planning a sequence, animating lights or glow, or moving a camera. Phases, starting values, light and camera operations.
 metadata:
-  version: "0.2.0-draft"
+  version: "0.3.0-draft"
 ---
 
 # Timing and staging
@@ -74,4 +74,16 @@ A tracking camera cannot be moved, deleted or duplicated by other tools until th
 
 `blender_render_preview` or `blender_show_preview` with `frames` (up to 8) gives a numbered contact sheet through the scene camera. A still sheet shows poses, not rhythm: say so, and do not claim that the motion feels right.
 
-The bridge does not write video files.
+## 7. Write the video
+
+`blender_start_export` renders in a separate Blender process and returns at once. Never wait inside one call.
+
+1. `blender_get_status`: take `session_id` and check that `export` is in `capabilities`. Without it this bridge cannot write video files; say so.
+2. `blender_start_export` with `validate_only:true`, `format:"mp4"`, `name`, `frame_start`, `frame_end`, `width`, `height`, `fps` and a fresh `operation_id`.
+3. Tell the user the settings and the frame count, then start without `validate_only` (another `operation_id`).
+4. Call `blender_get_export` with the name now and then. Report `done`/`total` and `estimated_remaining_seconds`. Long renders take hours.
+5. Only `state:"done"` is finished; `file` is the MP4 below the project root.
+6. After a lost connection call `blender_get_export` without arguments before starting anything again.
+7. After `interrupted`, `canceled` or `failed`: same `name` and `format` with `resume:true`. `blender_cancel_export` stops a running job.
+
+The video is H.264 without sound. Stills for presentation: `format:"png"` or `"jpeg"` with `frame_start` equal to `frame_end`.
