@@ -1,0 +1,24 @@
+{
+  "tool": "get_export",
+  "vectors": [
+    {
+      "id": "get_export/positive/shape",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "name": "Example"
+      }
+    },
+    {
+      "id": "get_export/negative/shape",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "name": "Example",
+        "script": "forbidden"
+      }
+    }
+  ]
+}

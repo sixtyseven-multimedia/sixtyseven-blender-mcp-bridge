@@ -5,10 +5,14 @@ const policy = JSON.parse(readFileSync(new URL("../contract/h9-catalog-budget.js
 const bytesOf = value => Buffer.byteLength(JSON.stringify(value));
 
 export function checkCatalogBudget(tools, mode, includeWidget = true) {
-  const count = mode === "on" ? 70 : 69;
+  const count = mode === "on" ? 73 : 72;
   assert.equal(tools.length, count);
   const bytes = bytesOf({ tools });
-  assert.ok(bytes <= (mode === "on" ? 177847 : 170823) + 15000, "H11 catalog budget");
+  const exportBytes = tools.filter(t => /^blender_(start|get|cancel)_export$/.test(t.name))
+    .reduce((n,t) => n + bytesOf(t) + 1, 0);
+  assert.ok(exportBytes <= 9000, "H12 export budget");
+  console.log(`H12 ${mode}: ${bytes} bytes, export +${exportBytes}`);
+  assert.ok(bytes - exportBytes <= (mode === "on" ? 177847 : 170823) + 15000, "H11 catalog budget");
   assert.ok(bytes <= policy.catalogBytes, `Catalog budget: ${bytes}/${policy.catalogBytes} bytes`);
   if (process.argv.includes("--sizes")) console.log(JSON.stringify(Object.fromEntries(tools.map(t => [t.name, bytesOf(t)]))));
   const sizes = new Map(tools.map(tool => [tool.name, bytesOf(tool)]));

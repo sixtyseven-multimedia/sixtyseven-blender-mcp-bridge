@@ -1,0 +1,30 @@
+{
+  "tool": "start_export",
+  "vectors": [
+    {
+      "id": "start_export/positive/shape",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "name": "Example",
+        "format": "png",
+        "operation_id": "start",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "start_export/negative/shape",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "name": "Example",
+        "format": "png",
+        "operation_id": "start",
+        "expected_session_id": "00000000-0000-4000-8000-000000000001",
+        "script": "forbidden"
+      }
+    }
+  ]
+}

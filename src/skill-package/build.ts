@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { approvalsSchema, canonicalJson, hash, indexSchema, KiB, MAX_PACKAGES, parseCanonical, sourceSchema, validName } from "./format.js";
 import { PackageTree, readPackage } from "./package-tree.js";
 import { animationTools } from "../tools/animation.js";
+import { exportTools } from "../tools/export.js";
 import { cycleMembers } from "./status.js";
 
 export function planSkillBuild(source: string, release: string, commit: string, tools: ReadonlySet<string>) {
@@ -74,7 +75,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const reference = JSON.parse(readFileSync(join(cwd, "tests/reference/stdio-publication.json"), "utf8")) as {
     tools: { name: string }[];
   };
-  const tools = new Set([...reference.tools.map(({ name }) => name), ...animationTools.map(({ name }) => name), "blender_show_preview"]);
+  const tools = new Set([...reference.tools.map(({ name }) => name), ...animationTools.map(({ name }) => name), ...exportTools.map(({ name }) => name), "blender_show_preview"]);
   const plan = planSkillBuild(join(cwd, "skills"), release, commit, tools);
   const target = join(cwd, "dist/skills");
   if (relative(cwd, target) !== join("dist", "skills")) throw new Error("invalid skill output path");

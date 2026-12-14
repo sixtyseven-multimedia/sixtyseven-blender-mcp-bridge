@@ -93,7 +93,7 @@ class CommandQueue:
                 if expected_session_id != self.session_id:
                     raise BridgeError("OPERATION_CONFLICT", "Operation or session identifier is invalid.", status=409,
                                       details={"reason": "session_mismatch"})
-                if operation == "edit_animation" and args.get("validate_only"):
+                if operation in ("edit_animation", "start_export") and args.get("validate_only"):
                     operation_id = None
                 payload = json.dumps([operation, args], sort_keys=True, separators=(",", ":"), allow_nan=False)
                 fingerprint = hashlib.sha256(payload.encode()).hexdigest()

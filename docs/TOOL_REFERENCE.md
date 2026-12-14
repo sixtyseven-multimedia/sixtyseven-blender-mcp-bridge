@@ -43,6 +43,9 @@ Every tool has `openWorldHint: false`.
 | `blender_show_preview` | read-only | Same view inputs and limits, with interactive image sharing in compatible clients |
 | `blender_get_operation_status` | read-only | Exactly one operation ID or request UUID in the current bridge session |
 | `blender_save_copy` | write | relative `.blend` path under project root, no overwrite |
+| `blender_start_export` | write | Background PNG, JPEG, MP4 or GLB export under `exports/<name>/`. See [H12 export](h12-export.md). |
+| `blender_get_export` | read-only | Job list, or one `name` with progress, finished file and optional frame preview |
+| `blender_cancel_export` | write | Stop the running export by `name`, keep finished frames |
 
 Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint: false`, `destructiveHint: false`. Preview returns an MCP image content block plus metadata.
 

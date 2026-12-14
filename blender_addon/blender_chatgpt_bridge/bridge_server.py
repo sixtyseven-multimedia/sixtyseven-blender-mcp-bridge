@@ -220,7 +220,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
             job = controller.queue.submit(request_id, operation, args, is_mutating(operation),
                                           operation_id=args.get("operation_id"),
                                           expected_session_id=args.get("expected_session_id"))
-            timeout = controller.render_timeout if operation == "render_preview" else controller.normal_timeout
+            timeout = controller.render_timeout if operation in ("render_preview", "start_export", "get_export") else controller.normal_timeout
             client_timeout = payload.get("client_timeout_ms")
             if type(client_timeout) is int and client_timeout > 0:
                 timeout = max(0.0, min(timeout, (client_timeout - 250) / 1000))

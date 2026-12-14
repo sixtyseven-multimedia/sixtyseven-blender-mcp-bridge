@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 BRIDGE_VERSION = "0.1.0"
-PROTOCOL_VERSION = "1.5.0"
+PROTOCOL_VERSION = "1.6.0"
 MAX_REQUEST_BYTES = 32 * 1024 * 1024
 MAX_SCENE_OBJECTS = 5000
 MAX_MATERIAL_SLOTS = 32

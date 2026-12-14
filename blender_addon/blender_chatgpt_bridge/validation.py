@@ -39,6 +39,7 @@ OPERATION_NAMES = {
     "create_mesh",
     "edit_mesh",
     "set_shading",
+    "start_export", "get_export", "cancel_export",
     "get_animation", "edit_animation", "evaluate_animation",
     "get_status",
     "get_operation_status",
@@ -109,7 +110,7 @@ def validate_request_envelope(payload: Any) -> tuple[str, str, dict[str, Any]]:
         raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Protocol major version is not supported.", status=400)
     operation = payload.get("operation")
     if operation == "get_status" and protocol_version is not None and protocol_version != PROTOCOL_VERSION:
-        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.5.0.",
+        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.6.0.",
                           status=400, details={"expected": PROTOCOL_VERSION})
     if operation not in OPERATION_NAMES:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
@@ -145,6 +146,9 @@ def reject_bad_scalars(value: Any, max_string: int = 4096) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation in ("start_export", "get_export", "cancel_export"):
+        from .operations.exports import validate
+        return validate(operation, args)
     if operation in ("get_animation", "edit_animation", "evaluate_animation"):
         from .animation_validation import validate
         return validate(operation, args)

@@ -51,7 +51,7 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
         "bridge_version": BRIDGE_VERSION,
         "protocol_version": PROTOCOL_VERSION,
         "session_id": context.queue.session_id if context.queue is not None else None,
-        "capabilities": list(CAPABILITIES),
+        "capabilities": [*CAPABILITIES, "export"],
         "blender_version": bpy.app.version_string,
         "blend_filepath": _relative_blend_path(filepath, context.project_root),
         "has_unsaved_changes": bool(getattr(bpy.data, "is_dirty", False)),

@@ -1,12 +1,12 @@
 {
   "format": "bridge-skill-package/1",
   "name": "animation-timing-staging",
-  "version": "0.2.0-draft",
+  "version": "0.3.0-draft",
   "description": "Read when planning a sequence, animating lights or glow, or moving a camera. Phases, starting values, light and camera operations.",
   "license": "MIT",
   "language": "en",
-  "provenance": "H11 animation guidance approved by André on 2026-12-13.",
-  "bridge_reference": "1d2cef3b38fbd3b1c20963c0431967f5cb20b1f8",
+  "provenance": "H11 animation guidance approved by André on 2026-12-13; video export section approved on 2026-12-14.",
+  "bridge_reference": "647e2bca622d070fe99777a85a8e168eb2ac351a",
   "requires": {
     "min_bridge_protocol": "1.5.0",
     "tools": [
@@ -15,15 +15,19 @@
       "blender_render_preview"
     ],
     "optional_tools": [
-      "blender_show_preview"
+      "blender_show_preview",
+      "blender_start_export",
+      "blender_get_export",
+      "blender_cancel_export",
+      "blender_get_status"
     ],
     "skills": []
   },
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 3503,
-      "sha256": "bd48613d2fc2174e2d8295a89188b91376038df79eadb3dd05438bdaa289ad5a"
+      "bytes": 4607,
+      "sha256": "7ff60fc4d6dba0c6127848de7bdec7dce388e25173899fd5037322faf186825a"
     }
   ]
 }

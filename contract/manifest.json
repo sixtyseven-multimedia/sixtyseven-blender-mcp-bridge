@@ -85,7 +85,10 @@
     "vectors/configure_compositor.json": "48c6378b5b893f17bbf2ff795c81c63298179b2bc614e863b9e1c26d2809624c",
     "vectors/get_animation.json": "44bbc8b2044c909ed7936385c7c07da6163775e507b01747831d6e22e8ed5714",
     "vectors/edit_animation.json": "e1a9a512a80c2d3b88acd171ff913b3a6e19d27e9ed9f8df0b8b528e9e72fad0",
-    "vectors/evaluate_animation.json": "024e3c62b6873478b8e448d079e898fd944d17e6d566856dead921eafb610fbb"
+    "vectors/evaluate_animation.json": "024e3c62b6873478b8e448d079e898fd944d17e6d566856dead921eafb610fbb",
+    "vectors/start_export.json": "a8b82c63e4b33262b398d1295b5158c7a3e1f071a8b93517041787c5849864e6",
+    "vectors/cancel_export.json": "680514b580e09e09ac6ab2c1447b65404736fdba85505168e2543a4bd7012c51",
+    "vectors/get_export.json": "a4ecf63c2713acb332d16141cd4fb203692bb4b24340fb014569920b99f54dfa"
   },
   "vectorCounts": {
     "add_modifier": 182,
@@ -154,6 +157,9 @@
     "configure_compositor": 19,
     "get_animation": 2,
     "edit_animation": 2,
-    "evaluate_animation": 2
+    "evaluate_animation": 2,
+    "start_export": 2,
+    "cancel_export": 2,
+    "get_export": 2
   }
 }

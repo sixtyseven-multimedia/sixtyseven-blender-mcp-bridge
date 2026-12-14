@@ -14,7 +14,7 @@ const specific = new Set([
   "blender_show_preview", "blender_list_skills", "blender_get_skill"
 ]);
 
-it("publishes 60 minimal outputs and preserves successful and failed calls through the SDK client", async () => {
+it("publishes 63 minimal outputs and preserves successful and failed calls through the SDK client", async () => {
   const bridge = await startMockBridge();
   const client = new Client({ name: "compact-output", version: "1" });
   try {
@@ -25,9 +25,9 @@ it("publishes 60 minimal outputs and preserves successful and failed calls throu
     // listTools populates the SDK client's output validators before callTool.
     const { tools, nextCursor } = await client.listTools();
     expect(nextCursor).toBeUndefined();
-    expect(new Set(tools.map(t => t.name)).size).toBe(70);
+    expect(new Set(tools.map(t => t.name)).size).toBe(73);
     const generic = tools.filter(t => !specific.has(t.name));
-    expect(generic).toHaveLength(60);
+    expect(generic).toHaveLength(63);
     for (const tool of generic) expect(tool.outputSchema, tool.name).toStrictEqual({ type: "object" });
     for (const tool of tools.filter(t => specific.has(t.name))) expect(tool.outputSchema?.properties).toBeDefined();
     expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThanOrEqual(192847);
