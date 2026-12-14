@@ -27,7 +27,7 @@ function tool(operation:"start_export"|"get_export"|"cancel_export", inputSchema
 }
 
 export const exportTools = [
-  tool("start_export",start,"Start export","Export a snapshot in the background. Scene defaults. Equal start/end for a still. PNG supports alpha. MP4 requires even dimensions and retains PNGs. GLB web (default) or full, bake_materials defaults on, optional single animation clip, no image settings. Resume with the same name, format and settings."),
-  tool("get_export",z.strictObject({name:name.optional(),preview_frame:frame.optional()}),"Read export","List jobs or read one by name. Optionally preview a completed output frame."),
+  tool("start_export",start,"Start export","Export a snapshot in the background; returns at once, poll get_export until done. Scene defaults. Equal start/end for a still. PNG supports alpha. MP4 (also a whole animation): H.264 without audio at exports/<name>/<name>.mp4, even dimensions, retains PNGs. GLB web (default) or full, bake_materials defaults on, optional single animation clip, no image settings. Resume with the same name, format and settings."),
+  tool("get_export",z.strictObject({name:name.optional(),preview_frame:frame.optional()}),"Read export","List jobs or read one by name: state, progress, ETA, error; file and file_bytes once MP4/GLB is done. Optionally preview a completed frame."),
   tool("cancel_export",z.strictObject({name}),"Cancel export","Stop the active export and retain completed frames for resume.")
 ];

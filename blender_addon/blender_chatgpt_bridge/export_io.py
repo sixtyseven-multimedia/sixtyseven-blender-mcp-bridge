@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import time
 
@@ -26,6 +27,16 @@ def read(path):
     if path.is_symlink() or path.stat().st_size > 8_000_000:
         raise ValueError("Invalid metadata")
     return json.loads(path.read_text(encoding="utf8"))
+
+
+WORK = ".work-"
+
+
+def clean_work(folder):
+    """Remove the worker's scratch directories. Call only while no worker can be using them."""
+    for path in folder.glob(WORK + "*"):
+        if path.is_dir() and not path.is_symlink() and not getattr(path, "is_junction", lambda: False)():
+            shutil.rmtree(path, ignore_errors=True)
 
 
 def frame_path(folder, job, index):

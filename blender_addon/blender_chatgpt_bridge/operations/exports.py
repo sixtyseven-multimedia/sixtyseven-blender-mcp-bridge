@@ -10,7 +10,7 @@ import time
 import tempfile
 from uuid import UUID, uuid4
 
-from ..export_io import atomic, frame_path, lock, read
+from ..export_io import atomic, clean_work, frame_path, lock, read
 from ..protocol import BridgeError
 
 PROCESSES = {}
@@ -190,6 +190,13 @@ def status(folder):
                 result.update(state="canceled" if (folder/"cancel").exists() else "interrupted",
                               keep_awake="unavailable")
     result.pop("started",None)
+    if result["state"] not in ACTIVE | {"done"} and "estimated_remaining_seconds" in result:
+        result["estimated_remaining_seconds"] = None
+    if result["state"]=="done" and result.get("format") in ("mp4","glb"):
+        name = f"{folder.name}.{result['format']}"
+        target = folder/name
+        if target.is_file() and not target.is_symlink():
+            result.update(file=f"exports/{folder.name}/{name}",file_bytes=target.stat().st_size)
     return result
 
 
@@ -232,6 +239,9 @@ def cancel(a,ctx):
             except subprocess.TimeoutExpired:
                 pass
         result = status(folder)
+    # A terminated worker cannot remove its own scratch files.
+    if not worker_locked(folder):
+        clean_work(folder)
     return result
 
 

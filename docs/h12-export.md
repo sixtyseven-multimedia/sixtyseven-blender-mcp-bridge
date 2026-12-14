@@ -77,6 +77,16 @@ simplifications for unsupported shaders, volumes and Grease Pencil elements.
 * Call `blender_get_export` with no arguments to list jobs or with
   `{"name":"portrait","preview_frame":1}` to retrieve a small JPEG.
   Omit the frame for status only. GLB has no image preview.
+* `state` is `running`, `encoding`, `done`, `failed`, `canceled` or
+  `interrupted`. Only `done` means the output is complete; MP4 and GLB then
+  report `file` (relative to the project root) and `file_bytes`.
+* MP4 is MPEG-4 with H.264 video and no audio. `quality` selects the encoder
+  level. The target is always `exports/<name>/` below the project root.
+* Dropping the MCP or tunnel connection does not affect a running export.
+  After a lost response, call `blender_get_export` without arguments before
+  starting again. Repeating the identical call with the same operation ID
+  returns the original result.
+* Canceling or resuming removes unfinished scratch files.
 * `blender_cancel_export` takes the name. The launching session can stop its
   child immediately. Another session signals the worker to stop at the next
   checkpoint. A render or encoder call in progress can delay that stop.
