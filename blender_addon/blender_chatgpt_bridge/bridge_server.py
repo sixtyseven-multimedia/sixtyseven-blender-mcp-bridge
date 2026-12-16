@@ -56,6 +56,16 @@ ERROR_HTTP_STATUS = {
     "OPERATION_ABORTED": 409,
     "ROLLBACK_INCOMPLETE": 500,
     "OPERATION_CONFLICT": 409,
+    "UNSAVED_CHANGES": 409,
+    "FILE_CHANGED_EXTERNALLY": 409,
+    "FILE_UNREADABLE": 409,
+    "FILE_NOT_FOUND": 404,
+    "NO_ACTIVE_FILE": 409,
+    "SCENE_NOT_FOUND": 409,
+    "SCENE_PROTECTED": 409,
+    "SCENE_IN_USE": 409,
+    "PURGE_SET_CHANGED": 409,
+    "CONFIRMATION_REQUIRED": 409,
 }
 
 
@@ -107,6 +117,8 @@ class BridgeController:
         self.thread.start()
         self.status = "running"
         self._ensure_timer()
+        from .operations import documents
+        documents.install_handlers()  # also records the active file's on-disk baseline
 
     def stop(self) -> None:
         self.status = "stopping"
@@ -120,6 +132,8 @@ class BridgeController:
             self.thread.join(timeout=2.0)
         self.thread = None
         self._unregister_timer()
+        from .operations import documents
+        documents.remove_handlers()
         shutil.rmtree(self.temp_dir, ignore_errors=True)
         self.status = "stopped"
 
@@ -220,7 +234,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
             job = controller.queue.submit(request_id, operation, args, is_mutating(operation),
                                           operation_id=args.get("operation_id"),
                                           expected_session_id=args.get("expected_session_id"))
-            timeout = controller.render_timeout if operation in ("render_preview", "start_export", "get_export") else controller.normal_timeout
+            timeout = controller.render_timeout if operation in ("render_preview", "start_export", "get_export", "manage_file", "purge_orphans") else controller.normal_timeout
             client_timeout = payload.get("client_timeout_ms")
             if type(client_timeout) is int and client_timeout > 0:
                 timeout = max(0.0, min(timeout, (client_timeout - 250) / 1000))

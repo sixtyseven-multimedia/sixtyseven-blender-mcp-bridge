@@ -1,0 +1,52 @@
+{
+  "tool": "list_files",
+  "vectors": [
+    {
+      "id": "list_files/positive/min",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {}
+    },
+    {
+      "id": "list_files/positive/max",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "subfolder": "renders/v2",
+        "sort": "modified",
+        "offset": 5000,
+        "limit": 200,
+        "include_backups": true
+      }
+    },
+    {
+      "id": "list_files/negative/limit",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "limit": 201
+      }
+    },
+    {
+      "id": "list_files/negative/sort",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "sort": "size"
+      }
+    },
+    {
+      "id": "list_files/negative/unknown",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "pattern": "*.blend"
+      }
+    }
+  ]
+}

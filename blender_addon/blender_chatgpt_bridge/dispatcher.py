@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .protocol import BridgeError
-from .operations import typography, h10, animation, exports
+from .operations import typography, h10, animation, exports, documents
 from .validation import validate_operation_args
 from .operations import graph_editing, material_lifecycle, material_slots, images, uv, material_analysis, material_library, render_configuration
 from .operations import apply_transform, cleanup, construct, manage_modifiers, mesh_bevel, deform, organize, selection_tools, solid, sweep
@@ -93,6 +93,10 @@ OPERATIONS: dict[str, tuple[OperationHandler, bool]] = {
     "configure_render": (render_configuration.configure_render, True),
     "render_preview": (render.render_preview, False),
     "save_copy": (files.save_copy, True),
+    "list_files": (documents.list_files, False),
+    "manage_file": (documents.manage_file, True),
+    "manage_scenes": (documents.manage_scenes, True),
+    "purge_orphans": (documents.purge_orphans, True),
 }
 
 
@@ -108,6 +112,10 @@ def dispatch(operation: str, args: dict[str, Any], context: BridgeContext) -> An
     if not entry:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
     validated = validate_operation_args(operation, args)
-    if entry[1] and operation not in ("edit_animation", "start_export", "cancel_export"):
+    if entry[1] and operation not in ("edit_animation", "start_export", "cancel_export", "manage_file", "purge_orphans", "manage_scenes"):
         animation.require_rest()
-    return entry[0](validated, context)
+    try:
+        return entry[0](validated, context)
+    finally:
+        if entry[1] and not (operation == "purge_orphans" and validated.get("action") == "preview"):
+            documents.mark_modified(operation)

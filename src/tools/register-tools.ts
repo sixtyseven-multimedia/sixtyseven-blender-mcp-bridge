@@ -2,6 +2,7 @@ import type { ToolRegistrar } from "../sdk/adapter.js";
 import type { BlenderBridgeClient } from "../bridge/client.js";
 import type { AppConfig } from "../config.js";
 import { exportTools } from "./export.js";
+import { documentTools } from "./documents.js";
 import { animationTools } from "./animation.js";
 import { transformTool } from "./apply-transform.js";
 import { bevelTool } from "./mesh-bevel.js";
@@ -58,7 +59,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   manageTool,
   bevelTool,
   transformTool,
-  ...animationTools, ...exportTools
+  ...animationTools, ...exportTools, ...documentTools
 ];
 
 export const effectiveTools = (config: AppConfig) => [

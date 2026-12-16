@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ERROR_CODES } from "../errors.js";
 
-export const PROTOCOL_VERSION = "1.6.0";
+export const PROTOCOL_VERSION = "1.7.0";
 export const MAX_BRIDGE_RESPONSE_BYTES = 16 * 1024 * 1024;
 export const MAX_BRIDGE_REQUEST_BYTES = 32 * 1024 * 1024;
 
@@ -54,6 +54,7 @@ export const bridgeStatusSchema = z.object({
 export type BridgeStatus = z.infer<typeof bridgeStatusSchema>;
 
 export const operationNames = [
+  "list_files", "manage_file", "manage_scenes", "purge_orphans",
   "start_export", "get_export", "cancel_export", "get_animation", "edit_animation", "evaluate_animation",
   "sweep_custom_profile",
   "evaluate_mesh",

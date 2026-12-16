@@ -1,0 +1,70 @@
+{
+  "tool": "purge_orphans",
+  "vectors": [
+    {
+      "id": "purge_orphans/positive/preview",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "preview"
+      }
+    },
+    {
+      "id": "purge_orphans/positive/apply",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "apply",
+        "recursive": false,
+        "purge_token": "0000000000000000000000000000000000000000000000000000000000000000",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "purge_orphans/negative/token",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "apply",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "purge_orphans/negative/preview-token",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "preview",
+        "purge_token": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "purge_orphans/negative/binding",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "apply",
+        "purge_token": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "purge_orphans/negative/token-shape",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "apply",
+        "purge_token": "abc",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "tool": "manage_file",
+  "vectors": [
+    {
+      "id": "manage_file/positive/open",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "open",
+        "relative_path": "a.blend",
+        "discard_unsaved": true,
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_file/positive/save_as",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "save_as",
+        "relative_path": "v2/a.blend",
+        "create_directories": true,
+        "compress": false,
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_file/positive/save",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "save",
+        "overwrite_external_changes": true,
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_file/positive/new",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "new",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_file/negative/open-path",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "open",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_file/negative/binding",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "save"
+      }
+    },
+    {
+      "id": "manage_file/negative/half-binding",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "new",
+        "operation_id": "op-1"
+      }
+    },
+    {
+      "id": "manage_file/negative/foreign-field",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "save",
+        "relative_path": "a.blend",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_file/negative/action",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "delete",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    }
+  ]
+}

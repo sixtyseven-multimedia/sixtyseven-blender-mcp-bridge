@@ -42,7 +42,11 @@ Every tool has `openWorldHint: false`.
 | `blender_render_preview` | read-only | 64-2048 width/height, max 4,194,304 pixels, max 64 samples |
 | `blender_show_preview` | read-only | Same view inputs and limits, with interactive image sharing in compatible clients |
 | `blender_get_operation_status` | read-only | Exactly one operation ID or request UUID in the current bridge session |
-| `blender_save_copy` | write | relative `.blend` path under project root, no overwrite |
+| `blender_save_copy` | write | relative `.blend` path under project root, no overwrite; the open file stays the same |
+| `blender_list_files` | read-only | `.blend` files under the project root, sorted by name or date, paginated. See [file and scene management](file-scene-management.md). |
+| `blender_manage_file` | destructive | `new`, `open` (scripts disabled), `save`, `save_as` (never overwrites, switches the open file); guarded against unsaved and external changes |
+| `blender_manage_scenes` | destructive | Create, switch or delete scenes; delete needs `confirm`, protects the last, active and referenced scene |
+| `blender_purge_orphans` | destructive | Preview unused data, then remove exactly that set with the returned token |
 | `blender_start_export` | write | Background PNG, JPEG, MP4 or GLB export under `exports/<name>/`. See [H12 export](h12-export.md). |
 | `blender_get_export` | read-only | Job list, or one `name` with progress, finished file and optional frame preview |
 | `blender_cancel_export` | write | Stop the running export by `name`, keep finished frames |
@@ -156,7 +160,7 @@ Generic shader writes are not provided by these tools.
 ## Side Effects
 
 - Read-only tools do not persist scene changes. `blender_render_preview` restores temporary render settings and removes modeling scenes after rendering.
-- Write tools mutate the active Blender scene but do not write files unless the tool is `blender_save_copy`.
+- Write tools mutate the active Blender scene but do not write files unless the tool is `blender_save_copy` or `blender_manage_file` (`save`, `save_as`).
 - `blender_remove_modifier` and `blender_delete_objects` push undo checkpoints where Blender supports it.
 - No tool publishes outside the local Blender process or configured project root.
 

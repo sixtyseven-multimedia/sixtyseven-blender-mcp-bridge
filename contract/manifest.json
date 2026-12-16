@@ -88,7 +88,11 @@
     "vectors/evaluate_animation.json": "024e3c62b6873478b8e448d079e898fd944d17e6d566856dead921eafb610fbb",
     "vectors/start_export.json": "a8b82c63e4b33262b398d1295b5158c7a3e1f071a8b93517041787c5849864e6",
     "vectors/cancel_export.json": "680514b580e09e09ac6ab2c1447b65404736fdba85505168e2543a4bd7012c51",
-    "vectors/get_export.json": "a4ecf63c2713acb332d16141cd4fb203692bb4b24340fb014569920b99f54dfa"
+    "vectors/get_export.json": "a4ecf63c2713acb332d16141cd4fb203692bb4b24340fb014569920b99f54dfa",
+    "vectors/list_files.json": "4693a029aa5a08e581725b0d2a3138fbde0e9ae535052c2e45ed0e5b810ed791",
+    "vectors/manage_file.json": "22265199d3f2bec509cbee369c870a2a379200106acf0950cdc3cd9656360530",
+    "vectors/manage_scenes.json": "6adf09ed18bc726a0d530a95fbb7084db380b67b18c773ec568bfd9242d7080a",
+    "vectors/purge_orphans.json": "45714c1782ee53278516da2ce0d4cbdfba28cb21bb03cadb7dbe453f8b6ea36d"
   },
   "vectorCounts": {
     "add_modifier": 182,
@@ -160,6 +164,10 @@
     "evaluate_animation": 2,
     "start_export": 2,
     "cancel_export": 2,
-    "get_export": 2
+    "get_export": 2,
+    "list_files": 5,
+    "manage_file": 9,
+    "manage_scenes": 7,
+    "purge_orphans": 6
   }
 }

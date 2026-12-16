@@ -1,0 +1,92 @@
+{
+  "tool": "manage_scenes",
+  "vectors": [
+    {
+      "id": "manage_scenes/positive/create",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "create",
+        "name": "Shot 2",
+        "mode": "full_copy",
+        "activate": true,
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_scenes/positive/delete",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "delete",
+        "name": "Shot 2",
+        "confirm": true,
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_scenes/positive/switch",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "switch",
+        "name": "Scene",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_scenes/negative/name",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "switch",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_scenes/negative/foreign-field",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "create",
+        "name": "A",
+        "confirm": true,
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "manage_scenes/negative/binding",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "delete",
+        "name": "A",
+        "confirm": true
+      }
+    },
+    {
+      "id": "manage_scenes/negative/mode",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "create",
+        "name": "A",
+        "mode": "copy",
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    }
+  ]
+}

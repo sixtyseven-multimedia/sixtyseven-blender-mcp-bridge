@@ -6,6 +6,7 @@ from ..h8_fields import CAPABILITIES
 from typing import Any
 
 from ..protocol import BRIDGE_VERSION, MAX_SCENE_OBJECTS, PROTOCOL_VERSION
+from . import documents
 from ..serialization import object_summary
 
 
@@ -54,8 +55,10 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
         "capabilities": [*CAPABILITIES, "export"],
         "blender_version": bpy.app.version_string,
         "blend_filepath": _relative_blend_path(filepath, context.project_root),
-        "has_unsaved_changes": bool(getattr(bpy.data, "is_dirty", False)),
+        "has_unsaved_changes": documents.has_unsaved_changes(),
+        "file_changed_externally": documents.external_change(),
         "active_scene": scene.name,
+        **documents.scene_listing(),
         "active_view_layer": bpy.context.view_layer.name,
         "current_frame": int(scene.frame_current),
         "render_engine": scene.render.engine,

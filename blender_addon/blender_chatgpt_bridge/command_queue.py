@@ -49,6 +49,7 @@ class CommandJob:
     started: bool = False
     canceled: bool = False
     budget: tuple[str,float,float] = ("read",2.,10.)
+    session_id: str | None = None
     clock_start: float = 0.
     slow: bool = False
     response: dict[str, Any] | None = None
@@ -75,6 +76,8 @@ class CommandQueue:
         self._operation_jobs: dict[str, tuple[str, CommandJob]] = {}
         self._operation_history: dict[str, dict[str, Any]] = {}
         self._writes_blocked = False
+        self.current_job: CommandJob | None = None
+        self._carry: tuple[str, str, str, CommandJob] | None = None
 
     @property
     def depth(self) -> int:
@@ -90,13 +93,19 @@ class CommandQueue:
                     or re.fullmatch(r"[A-Za-z0-9_-]+", operation_id) is None
                 ):
                     raise BridgeError("OPERATION_CONFLICT", "Operation or session identifier is invalid.", status=409)
+                payload = json.dumps([operation, args], sort_keys=True, separators=(",", ":"), allow_nan=False)
+                fingerprint = hashlib.sha256(payload.encode()).hexdigest()
+                carry = self._carry
+                if carry is not None and expected_session_id == carry[0] and operation_id == carry[1]:
+                    # Retry of the request that switched the document: replay its outcome.
+                    if carry[2] != fingerprint:
+                        raise BridgeError("OPERATION_CONFLICT", "Operation identifier is already bound.", status=409)
+                    return carry[3]
                 if expected_session_id != self.session_id:
                     raise BridgeError("OPERATION_CONFLICT", "Operation or session identifier is invalid.", status=409,
                                       details={"reason": "session_mismatch"})
                 if operation in ("edit_animation", "start_export") and args.get("validate_only"):
                     operation_id = None
-                payload = json.dumps([operation, args], sort_keys=True, separators=(",", ":"), allow_nan=False)
-                fingerprint = hashlib.sha256(payload.encode()).hexdigest()
                 existing = self._operation_jobs.get(operation_id)
                 if existing is not None:
                     if existing[0] != fingerprint:
@@ -119,7 +128,8 @@ class CommandQueue:
                 raise BridgeError("ROLLBACK_INCOMPLETE", "Writes are blocked pending bridge restart and recovery.", status=503)
             if len(self._queue) >= self.max_size:
                 raise BridgeError("QUEUE_FULL", "Command queue is full.", status=429)
-            job = CommandJob(request_id, operation, args, mutating, operation_id=operation_id)
+            job = CommandJob(request_id, operation, args, mutating, operation_id=operation_id,
+                             session_id=self.session_id)
             if operation_id is not None:
                 self._operation_jobs[operation_id] = (fingerprint, job)
             self._queue.append(job)
@@ -216,7 +226,15 @@ class CommandQueue:
                 self._finish(job)
                 count += 1
                 continue
+            if job.mutating and job.session_id != self.session_id:
+                # Queued before a document switch: never apply it to the newly loaded file.
+                job.set_error(BridgeError("OPERATION_CONFLICT", "The document changed before this write ran.",
+                                          status=409, details={"reason": "session_mismatch"}))
+                self._finish(job)
+                count += 1
+                continue
             try:
+                self.current_job = job
                 with budgets.scope(job):
                     result = dispatcher(job.operation, job.args)
                     if not job.mutating:
@@ -231,9 +249,27 @@ class CommandQueue:
             except Exception as exc:  # noqa: BLE001 - sanitized at the bridge boundary.
                 job.set_error(BridgeError("INTERNAL_ERROR", "Unexpected Blender operation failure.", status=500, details={"type": type(exc).__name__}))
             finally:
+                self.current_job = None
                 self._finish(job)
                 count += 1
         return count
+
+    def rotate_session(self, carry_job: CommandJob | None = None) -> tuple[str, str]:
+        """Start a new session for a newly loaded document; old checkpoints and operation ids lapse."""
+        with self._lock:
+            previous = self.session_id
+            record = None
+            if carry_job is not None and carry_job.operation_id is not None:
+                record = self._operation_jobs.get(carry_job.operation_id)
+            self.session_id = str(uuid4())
+            self.checkpoints = Checkpoints(self.session_id)
+            self._operation_jobs = {}
+            self._operation_history = {}
+            self._carry = None
+            if record is not None and record[1] is carry_job:
+                self._carry = (previous, carry_job.operation_id, record[0], carry_job)
+                self._operation_jobs[carry_job.operation_id] = record
+            return previous, self.session_id
 
     def shutdown(self) -> None:
         with self._lock:
