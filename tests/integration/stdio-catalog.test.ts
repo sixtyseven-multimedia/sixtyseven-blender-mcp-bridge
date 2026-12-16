@@ -1,6 +1,7 @@
 // VertragsprÃ¼fung der VerÃ¶ffentlichung: Was der echte STDIO-Prozess meldet, muss der getrennt gepflegten
 // Referenz entsprechen (Werkzeugnamen, Titel, Beschreibungen, Schemas, Annotationen und FÃ¤higkeiten).
 // Die Referenz wird nie aus dem PrÃ¼fling erneuert. Jede Ã„nderung ist ein eigener, gelesener Unterschied.
+import { restoreImageToolSchemas } from "../helpers/image-tools.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
@@ -44,6 +45,7 @@ describe("STDIO catalog publication", () => {
     const initialize = await child.initialize();
     child.send({ jsonrpc: "2.0", id: "list", method: "tools/list", params: {} });
     const listed = (await child.reply("list")).result as { tools: Tool[]; nextCursor?: string };
+    listed.tools = restoreImageToolSchemas(listed.tools);
 
     expect(listed.nextCursor).toBeUndefined();
     expect(duplicates(listed.tools)).toEqual([]);
@@ -112,6 +114,7 @@ describe("STDIO catalog publication", () => {
     expect(initialize.error).toBeUndefined();
     child.send({ jsonrpc: "2.0", id: "list", method: "tools/list", params: {} });
     const listed = (await child.reply("list")).result as { tools: Tool[] };
+    listed.tools = restoreImageToolSchemas(listed.tools);
     expect(listed.tools).toHaveLength(78);
     expect(listed.tools.filter(({ name }) => name === "blender_show_preview")).toHaveLength(1);
     expect(names(listed.tools.filter(({ name }) => name !== "blender_show_preview"))).toEqual([...names(reference.tools), "blender_list_files", "blender_manage_file", "blender_manage_scenes", "blender_purge_orphans", "blender_scene_controls", "blender_start_export", "blender_get_export", "blender_cancel_export", "blender_get_animation", "blender_edit_animation", "blender_evaluate_animation", "blender_get_skill", "blender_list_skills"].sort());

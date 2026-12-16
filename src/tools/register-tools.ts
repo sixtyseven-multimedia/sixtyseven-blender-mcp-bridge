@@ -67,6 +67,14 @@ export const effectiveTools = (config: AppConfig) => [
   ...TOOL_DEFINITIONS, ...(config.previewUi ? [previewUiTool] : []), ...skillTools
 ];
 
+/**
+ * Tools whose result carries an image for the model. They publish no output schema:
+ * ChatGPT's code mode returns only structuredContent for tools that declare one and
+ * drops the image content items (blind A/B test, 16 December 2026). The handlers still
+ * return the same structuredContent.
+ */
+export const MODEL_IMAGE_TOOLS: ReadonlySet<string> = new Set(["blender_render_preview", "blender_show_preview"]);
+
 export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient, config: AppConfig,
   registry: SkillRegistry = emptyRegistry(), logger?: Logger): void => {
   for (const definition of effectiveTools(config)) {
@@ -79,7 +87,7 @@ export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient
         title: definition.title,
         description: definition.description,
         inputSchema: inputForRegistration(definition.inputSchema, definition.name),
-        outputSchema: definition.outputSchema,
+        ...(MODEL_IMAGE_TOOLS.has(definition.name) ? {} : { outputSchema: definition.outputSchema }),
         structuredInputDiagnostics: definition.name === "blender_edit_animation" || definition.name === "blender_measure" || definition.name === "blender_analyze_geometry" ||
           definition.name === "blender_select_elements" || definition.name === "blender_tag_elements" || definition.name === "blender_create_solid" || definition.name === "blender_organize_objects" || definition.name === "blender_create_sweep" || definition.name === "blender_mesh_deform" || definition.name === "blender_apply_transform" || definition.name === "blender_mesh_construct" || definition.name === "blender_mesh_cleanup" || definition.name === "blender_manage_modifiers" || definition.name === "blender_mesh_bevel",
         annotations: definition.annotations,

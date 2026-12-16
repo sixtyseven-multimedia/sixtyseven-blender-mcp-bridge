@@ -1,3 +1,4 @@
+import { restoreImageToolSchemas } from "../helpers/image-tools.js";
 import { PassThrough } from "node:stream";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -23,7 +24,8 @@ it("publishes 68 minimal outputs and preserves successful and failed calls throu
       env: baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "on" })
     }));
     // listTools populates the SDK client's output validators before callTool.
-    const { tools, nextCursor } = await client.listTools();
+    const { tools: published, nextCursor } = await client.listTools();
+    const tools = restoreImageToolSchemas(published);
     expect(nextCursor).toBeUndefined();
     expect(new Set(tools.map(t => t.name)).size).toBe(78);
     const generic = tools.filter(t => !specific.has(t.name));

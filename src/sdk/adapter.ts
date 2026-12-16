@@ -14,7 +14,7 @@ export interface ToolRegistrar {
     description: string;
     inputSchema: z.ZodType<unknown>;
     structuredInputDiagnostics?: boolean;
-    outputSchema: z.ZodType<unknown>;
+    outputSchema?: z.ZodType<unknown>;
     annotations: ToolAnnotations;
     _meta?: Record<string, unknown>;
   }, handler: ToolHandler): unknown;

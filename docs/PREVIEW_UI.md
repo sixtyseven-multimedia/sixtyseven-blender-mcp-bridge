@@ -27,6 +27,8 @@ Each UI instance has its own image hash, uploaded file ID and state. A successfu
 
 In ChatGPT the tool result arrives as `content_items`. The model perceives the image only when it passes each item of type `image` on as an image, for example `for (const c of r.content_items ?? []) if (c.type === 'image') image(c)`. Printed as text it sees metadata only. On 16 December 2026 this was verified blind in an isolated probe (9/9 markers plus defect position, and a four-round autonomous correction loop).
 
+`blender_render_preview` and `blender_show_preview` publish no `outputSchema`. For tools that declare one, ChatGPT's code mode returns only the structured content and drops the image content items: in a blind A/B test on 16 December 2026 the same payload reached the model without a schema (2/2) and never with one (0/2). Both tools still return the same `structuredContent`.
+
 Hosts without the required ChatGPT functions can display the image but cannot share it this way. Use `blender_render_preview` when native MCP image output is appropriate. Model perception of that native output also depends on the client. On 10 December 2026 Chatty received metadata only from a 1024 px native render, while the 2048 px JPEG shared through the widget reached the model.
 
 ## Known compatibility limits

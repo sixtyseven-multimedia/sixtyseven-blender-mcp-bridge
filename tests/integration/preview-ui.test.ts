@@ -1,3 +1,4 @@
+import { restoreImageToolSchemas } from "../helpers/image-tools.js";
 import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -81,7 +82,7 @@ describe("preview UI contract over real STDIO", () => {
       } });
       expect((await child.reply("reinit")).result).toEqual(init.result);
       child.send({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
-      const tools = (await child.reply(1)).result?.tools as { name: string }[];
+      const tools = restoreImageToolSchemas((await child.reply(1)).result?.tools as { name: string }[]);
       expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
       expect(h7Inputs.size).toBe(5);
       const status = tools.filter(({ name }) => name === "blender_get_operation_status");

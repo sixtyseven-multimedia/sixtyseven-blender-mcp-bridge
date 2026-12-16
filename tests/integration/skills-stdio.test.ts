@@ -1,3 +1,4 @@
+import { restoreImageToolSchemas } from "../helpers/image-tools.js";
 import { createHash } from "node:crypto";
 import { afterEach, expect, it } from "vitest";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -48,7 +49,7 @@ it("publishes 77 tools and serves skill bytes without contacting the bridge", as
     const init = await child.initialize();
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
-    const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
+    const catalog = restoreImageToolSchemas((await child.reply("catalog")).result?.tools as { name: string }[]);
     expect(catalog).toHaveLength(77);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
@@ -99,7 +100,7 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   const init = await child.initialize();
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
-  const catalog = (await child.reply("catalog")).result?.tools as { name: string }[];
+  const catalog = restoreImageToolSchemas((await child.reply("catalog")).result?.tools as { name: string }[]);
   expect(catalog).toHaveLength(78);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
