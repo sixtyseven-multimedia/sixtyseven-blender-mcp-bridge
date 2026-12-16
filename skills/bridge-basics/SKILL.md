@@ -2,7 +2,7 @@
 name: bridge-basics
 description: Select and inspect Blender mesh elements before changing them, recover from stale revisions, open, save and switch Blender files and scenes safely, and find and operate a file's scene controls.
 metadata:
-  version: "0.4.0-draft"
+  version: "0.5.0-draft"
 ---
 
 # Select before editing
@@ -46,3 +46,7 @@ Use `blender_scene_controls` to find and operate a file's central switches witho
 - On `CONTROL_REVISION_CONFLICT` someone changed the control. Read it again and tell the user the current value before retrying.
 
 Writes need a fresh `operation_id` plus `expected_session_id`; after a timeout repeat the identical call.
+
+# Previews
+
+In a code tool, pass each content item of type `image` to yourself as an image, e.g. `for (const c of r.content_items ?? []) if (c.type === 'image') image(c)`. Printed as text you see only metadata. Use `blender_show_preview` with `share_with_model: true` when you judge your own change, so you and the user see the same render.
