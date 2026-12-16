@@ -39,7 +39,7 @@ async function mount(data, options={}) {
   const bridge=new AppBridge(null,{name:"f1-local-host",version:"1"},{logging:{}},
     {hostContext:{theme:"light",displayMode:"inline",containerDimensions:{width:560,maxHeight:2000}}});
   let initialized=false;
-  const deliver=(value)=>bridge.sendToolResult({content:[{type:"text",text:"Preview ready"}],_meta:{"blenderBridge/image":value}});
+  const deliver=(value)=>bridge.sendToolResult({content:[{type:"text",text:"Preview ready"}],_meta:{"blenderBridge/image":value,...(options.gallery?{"blenderBridge/gallery":options.gallery}:{})}});
   bridge.oninitialized=()=>{initialized=true;void bridge.sendToolInput({arguments:{}}).then(()=>deliver(data));};
   await bridge.connect(new PostMessageTransport(frame.contentWindow,frame.contentWindow));
   frame.srcdoc=page;
@@ -139,6 +139,34 @@ try {
     const a=await mount(sample),b=await mount(jpeg,{clear:false});try{
       a.click();await wait(()=>a.state()==="shared");check(b.state()==="ready" && b.win.__uploads.length===0,"instance isolation");
     }finally{await a.close();await b.close();}
+  });
+  await run("G1 gallery navigates recent renders and shares only this result",async()=>{
+    const red=await image("image/jpeg","red"),blue=await image("image/jpeg","blue");
+    const entry=(id,img,extra={})=>({id,created_at:"2026-12-16T21:00:00.000Z",mimeType:img.mimeType,sha256:img.sha256,width:64,height:64,base64:img.base64,...extra});
+    const tampered={...entry("0000000d",blue),sha256:"0".repeat(64)};
+    const gallery={name:"recent",current:"0000000c",entries:[entry("0000000a",red,{slot:"before",label:"Before"}),tampered,entry("0000000b",blue),
+      {id:"0000000c",created_at:"2026-12-16T21:00:00.000Z",mimeType:jpeg.mimeType,sha256:jpeg.sha256,width:64,height:64}]};
+    const m=await mount(jpeg,{gallery});try{
+      await wait(()=>!m.doc.querySelector("#gallery").hidden);
+      const thumbs=m.doc.querySelectorAll("#strip button");
+      check(thumbs.length===3,"tampered entry not skipped");
+      check(m.doc.querySelector("#position").textContent.startsWith("3 / 3 · this result"),"current not selected");
+      check(m.doc.querySelector("#next").disabled && !m.doc.querySelector("#share").disabled,"initial controls");
+      thumbs[0].click();
+      check(m.doc.querySelector("#preview").src.endsWith(red.base64),"first entry not shown");
+      check(m.doc.querySelector("#position").textContent.includes("Before") && m.doc.querySelector("#share").disabled,"earlier entry shareable");
+      m.click();await pause(50);check(m.win.__uploads.length===0,"upload of earlier entry");
+      m.doc.dispatchEvent(new m.win.KeyboardEvent("keydown",{key:"ArrowRight"}));
+      check(m.doc.querySelector("#position").textContent.startsWith("2 / 3"),"keyboard navigation");
+      m.doc.querySelector("#next").click();
+      check(m.doc.querySelector("#preview").src.endsWith(jpeg.base64),"back to own image");
+      m.click();await wait(()=>m.state()==="shared");sharedOracle(m);
+      check(m.win.__errors.length===0 && m.win.__csp.length===0,"script/CSP error");
+    }finally{await m.close();}
+  });
+  await run("G2 single render shows no gallery",async()=>{
+    const m=await mount(jpeg,{gallery:{name:"recent",current:"0000000c",entries:[{id:"0000000c",mimeType:jpeg.mimeType,sha256:jpeg.sha256,width:64,height:64}]}});
+    try{check(m.doc.querySelector("#gallery").hidden && m.state()==="ready","gallery for one render");}finally{await m.close();}
   });
   await run("Q5 missing function",async()=>{const m=await mount(sample,{missing:true});try{check(m.state()==="unavailable" && m.doc.querySelector("#share").disabled,"missing function");}finally{await m.close();}});
   await run("Q5 upload failure",async()=>{const m=await mount(sample,{uploadError:true});try{m.click();await wait(()=>m.state()==="upload_failed");check(m.win.__uploads.length===1,"automatic retry");check(!m.doc.body.innerText.includes("PRIVATE_HOST_ERROR"),"raw host error leaked");}finally{await m.close();}});

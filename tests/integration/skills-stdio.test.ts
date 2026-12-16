@@ -16,6 +16,8 @@ const previousCatalog = <T extends {name: string}>(tools: T[]) => tools
     if (tool.name === "blender_show_preview") {
       // share_with_model (opt-in shared image) postdates this fingerprint.
       delete old.inputSchema.properties.share_with_model;
+      // The render gallery (gallery, slot, label) postdates this fingerprint as well.
+      for (const field of ["gallery", "slot", "label"]) delete old.inputSchema.properties[field];
       (old as {description?: string}).description = "Render a JPEG preview in an interactive UI with a 256 KiB budget. Sharing with the model requires a user click and a subsequent message. Use blender_render_preview for native MCP image output or clients without a UI.";
       const { result, error } = old.outputSchema.properties;
       result.properties.cells.maxItems = 4;

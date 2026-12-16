@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blender Preview</title>
-<style>body{font:14px system-ui;margin:16px;color:CanvasText;background:Canvas}img{display:block;max-width:100%;height:auto;margin:auto}button{padding:10px 16px}p{line-height:1.5}small{overflow-wrap:anywhere}summary{cursor:pointer}</style></head>
-<body><img id="preview" alt="Blender preview"><p><small id="identity"></small></p><p id="status" role="status"></p>
+<style>body{font:14px system-ui;margin:16px;color:CanvasText;background:Canvas}img{display:block;max-width:100%;height:auto;margin:auto}button{padding:10px 16px}p{line-height:1.5}small{overflow-wrap:anywhere}summary{cursor:pointer}#gallery{margin:8px 0}#gallery>div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#strip{margin-top:6px}.thumb{padding:2px;border:2px solid transparent;background:none}.thumb[aria-current=true]{border-color:Highlight}.thumb img{height:48px;width:auto;margin:0}#prev,#next{padding:6px 12px}</style></head>
+<body><img id="preview" alt="Blender preview"><nav id="gallery" aria-label="Recent renders" hidden><div><button id="prev" type="button" aria-label="Previous render">&lsaquo;</button><span id="position"></span><button id="next" type="button" aria-label="Next render">&rsaquo;</button></div><div id="strip"></div></nav><p><small id="identity"></small></p><p id="status" role="status"></p>
 <p>Displaying this preview already sends its image data to ChatGPT. Clicking the button additionally makes it available to the model.</p>
 <button id="share" disabled>Share image with model</button><details><summary>Diagnostics</summary><p id="diagnostic"></p></details>
 <script>/*BUNDLE*/</script></body></html>

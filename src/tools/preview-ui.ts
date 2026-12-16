@@ -6,6 +6,7 @@ import { PREVIEW_ERROR_CODES } from "../errors.js";
 import { readOnlyAnnotations, type ToolDefinition, type ToolHandlerOptions, type ToolRequestContext, type ToolResult } from "./common.js";
 import { renderPreview } from "./render-core.js";
 import { UI_PREVIEW } from "./preview-limits.js";
+import { GALLERY_DEFAULT, GALLERY_NAME, PreviewGalleries } from "./preview-gallery.js";
 
 export const PREVIEW_URI = "ui://blender-bridge/preview-v1.html";
 export const PREVIEW_MIME = "text/html;profile=mcp-app";
@@ -13,7 +14,10 @@ export const PREVIEW_SUCCESS = "Preview ready in the UI. Use its button to share
 const FORMAT_MESSAGE = "Use JPEG for the preview UI or use blender_render_preview for PNG.";
 const uiInputSchema = renderPreviewSchema.safeExtend({
   format: z.literal(UI_PREVIEW.format, { error: "VALIDATION_ERROR: " + FORMAT_MESSAGE }).default(UI_PREVIEW.format),
-  share_with_model: z.boolean().default(false)
+  share_with_model: z.boolean().default(false),
+  gallery: z.string().regex(GALLERY_NAME).default(GALLERY_DEFAULT),
+  slot: z.string().regex(GALLERY_NAME).optional(),
+  label: z.string().min(1).max(80).optional()
 });
 export const SHARED_SUCCESS = "Preview shown in the UI and attached as an image for you. Pass each content item of type image to yourself as an image.";
 const FAILURE_MESSAGES = {
@@ -79,12 +83,13 @@ export const previewOutputSchema = z.object({
   result: metadata.optional(),
   warnings: z.array(z.literal(WARNING)).max(1).optional(),
   request_id: uuid.optional(),
+  gallery: z.object({ name: z.string(), entry_id: z.string(), position: z.int().min(1), count: z.int().min(1), replaced: z.boolean() }).strict().optional(),
   error: z.object({ code: z.enum(PREVIEW_ERROR_CODES), message: failureMessageSchema }).strict().optional()
 }).strict();
 
 export const previewUiTool: ToolDefinition = {
   name: "blender_show_preview", title: "Show Blender Preview",
-  description: "Render a JPEG preview in an interactive UI with a 256 KiB budget. By default sharing with the model requires a user click and a subsequent message; share_with_model:true also returns the image to you in the same result. Use blender_render_preview for native MCP image output or clients without a UI.",
+  description: "Render a JPEG preview in an interactive UI with a 256 KiB budget. The newest UI also shows recent renders of the same gallery (default recent); a slot replaces its earlier entry. By default sharing with the model requires a user click and a subsequent message; share_with_model:true also returns the image to you in the same result. Use blender_render_preview for native MCP image output or clients without a UI.",
   operation: "render_preview", inputSchema: uiInputSchema, outputSchema: previewOutputSchema,
   annotations: readOnlyAnnotations, readOnly: true, timeoutKind: "render", text: () => PREVIEW_SUCCESS,
   meta: { ui: { resourceUri: PREVIEW_URI }, "openai/outputTemplate": PREVIEW_URI }
@@ -106,7 +111,8 @@ export const previewFailure = (code: unknown, id?: unknown, formatError = false)
 };
 
 /** Explicit allowlist, never spread bridge data into a client-visible object. */
-export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolHandlerOptions) =>
+export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolHandlerOptions,
+  galleries = new PreviewGalleries()) =>
   async (args: unknown, extra?: ToolRequestContext): Promise<ToolResult> => {
     let id: string | undefined;
     try {
@@ -114,7 +120,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       if (!input.success) {
         return previewFailure("VALIDATION_ERROR", undefined, input.error.issues.some(issue => issue.path[0] === "format"));
       }
-      const { share_with_model: share, ...renderInput } = input.data;
+      const { share_with_model: share, gallery, slot, label, ...renderInput } = input.data;
       const outcome = await renderPreview(client, { ...renderInput, max_bytes: UI_PREVIEW.maxBytes },
         options.renderTimeoutMs, extra?.signal);
       if (!outcome.ok) {
@@ -148,6 +154,9 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       if (!signature || bytes.length !== r.byte_size || bytes.toString("base64") !== r.image_base64) {
         return previewFailure("RENDER_FAILED", id);
       }
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
+      const added = galleries.add(gallery, { base64: r.image_base64, mimeType: r.mime_type, sha256,
+        width: r.width, height: r.height, bytes: bytes.length }, { slot, label });
       const lead = share ? SHARED_SUCCESS : PREVIEW_SUCCESS;
       const text = r.evaluation_mode === "base_mesh" ? lead + " Base meshes only. Modifiers were skipped." : lead;
       return {
@@ -157,11 +166,19 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
         structuredContent: { ok: true, result: metadata.parse({
           mime_type: r.mime_type, width: r.width, height: r.height,
           byte_size: r.byte_size, render_duration_ms: r.render_duration_ms, cells: r.cells, section_uncapped: r.section_uncapped
-        }), warnings: bridge.warnings.length ? [WARNING] : [], ...requestId(id) },
+        }), warnings: bridge.warnings.length ? [WARNING] : [], ...requestId(id),
+        gallery: { name: gallery, entry_id: added.entry.id, position: added.entries.indexOf(added.entry) + 1,
+          count: added.entries.length, replaced: added.replaced } },
         _meta: { "blenderBridge/image": {
-          base64: r.image_base64, mimeType: r.mime_type,
-          sha256: createHash("sha256").update(bytes).digest("hex"), width: r.width, height: r.height
-        } }
+          base64: r.image_base64, mimeType: r.mime_type, sha256, width: r.width, height: r.height
+        }, "blenderBridge/gallery": { name: gallery, current: added.entry.id, entries: added.entries.map(entry => ({
+          id: entry.id, ...(entry.slot === undefined ? {} : { slot: entry.slot }),
+          ...(entry.label === undefined ? {} : { label: entry.label }),
+          created_at: new Date(entry.createdAt).toISOString(), mimeType: entry.mimeType, sha256: entry.sha256,
+          width: entry.width, height: entry.height,
+          // The current image travels once, in blenderBridge/image.
+          ...(entry === added.entry ? {} : { base64: entry.base64 })
+        })) } }
       };
     } catch {
       return previewFailure("INTERNAL_ERROR", id);

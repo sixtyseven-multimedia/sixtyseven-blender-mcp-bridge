@@ -3,6 +3,7 @@ import "./ohne-eval.js";
 import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 
 type ImageData = { base64: string; mimeType: typeof UI_PREVIEW.mimeType; sha256: string; width: number; height: number };
+type Entry = { id: string; slot?: string; label?: string; created_at?: string; image: ImageData; url: string };
 type Saved = { hash: string; fileId: string; status: "pending" | "shared" };
 type State = { modelContent?: string; privateContent?: Saved; imageIds?: string[] };
 type SavedRead = { kind: "absent" | "invalid" } | { kind: "valid"; value: Saved; imageIds: string[] };
@@ -20,6 +21,14 @@ const button = document.querySelector<HTMLButtonElement>("#share")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const identity = document.querySelector<HTMLElement>("#identity")!;
 const diagnostic = document.querySelector<HTMLElement>("#diagnostic")!;
+const nav = document.querySelector<HTMLElement>("#gallery")!;
+const prevButton = document.querySelector<HTMLButtonElement>("#prev")!;
+const nextButton = document.querySelector<HTMLButtonElement>("#next")!;
+const position = document.querySelector<HTMLElement>("#position")!;
+const strip = document.querySelector<HTMLElement>("#strip")!;
+let entries: Entry[] = [];
+let own: Entry | undefined;
+let viewing: Entry | undefined;
 let current: ImageData | undefined;
 let file: File | undefined;
 let fileId: string | undefined;
@@ -42,7 +51,8 @@ function show(next: string) {
   status.textContent = texts[next] ?? texts.invalid!;
   status.dataset.state = next;
   diagnostic.textContent = `State: ${next}`;
-  button.disabled = busy || !ready || next === "shared" || next === "invalid" || !functions();
+  // Sharing always refers to this result's own image, never to an earlier gallery entry.
+  button.disabled = busy || !ready || next === "shared" || next === "invalid" || !functions() || viewing !== own;
   button.textContent = next === "pending" ? "Retry sharing uploaded image" :
     next === "unknown" ? "Upload again (may duplicate)" : "Share image with model";
 }
@@ -82,17 +92,89 @@ function restore() {
   } else if (!functions()) show("unavailable");
   else if (!fileId && state !== "upload_failed") show(uncertain ? "unknown" : "ready");
 }
-function find(data: unknown): ImageData | undefined {
+function metaOf(data: unknown): Record<string, unknown> | undefined {
   if (!data || typeof data !== "object") return;
   const r = data as Record<string, unknown>;
-  const m = (r._meta ?? r) as Record<string, unknown>;
-  const v = m["blenderBridge/image"] as Partial<ImageData> | undefined;
-  if (v && typeof v.base64 === "string" && v.base64.length <= UI_PREVIEW.maxBase64 &&
+  const m = r._meta ?? r;
+  return m && typeof m === "object" ? m as Record<string, unknown> : undefined;
+}
+function find(data: unknown): ImageData | undefined {
+  return valid(metaOf(data)?.["blenderBridge/image"]);
+}
+function valid(value: unknown): ImageData | undefined {
+  const v = value as Partial<ImageData> | undefined;
+  if (v && typeof v === "object" && typeof v.base64 === "string" && v.base64.length <= UI_PREVIEW.maxBase64 &&
       v.mimeType === UI_PREVIEW.mimeType &&
       typeof v.sha256 === "string" && /^[0-9a-f]{64}$/.test(v.sha256) &&
       Number.isInteger(v.width) && Number.isInteger(v.height) &&
-      v.width! >= 64 && v.width! <= UI_PREVIEW.maxEdge && v.height! >= 64 && v.height! <= UI_PREVIEW.maxEdge) return v as ImageData;
+      v.width! >= 64 && v.width! <= UI_PREVIEW.maxEdge && v.height! >= 64 && v.height! <= UI_PREVIEW.maxEdge) {
+    return { base64: v.base64, mimeType: v.mimeType, sha256: v.sha256, width: v.width!, height: v.height! };
+  }
 }
+const text = (value: unknown, max: number) => typeof value === "string" && value.length > 0 && value.length <= max ? value : undefined;
+const describe = (entry: Entry) => [entry.label, entry.slot && `slot ${entry.slot}`].filter(Boolean).join(" · ");
+async function gallery(value: unknown, data: ImageData) {
+  const g = metaOf(value)?.["blenderBridge/gallery"] as Record<string, unknown> | undefined;
+  const url = `data:${data.mimeType};base64,${data.base64}`;
+  own = viewing = { id: "", image: data, url };
+  entries = [own];
+  if (!g || typeof g !== "object" || !Array.isArray(g.entries) || g.entries.length > 32) return;
+  const list: Entry[] = [];
+  let found = false;
+  for (const raw of g.entries as Record<string, unknown>[]) {
+    if (!raw || typeof raw !== "object" || typeof raw.id !== "string" || !/^[0-9a-f]{8}$/.test(raw.id)) continue;
+    const meta = { id: raw.id, ...(text(raw.slot, 32) ? { slot: raw.slot as string } : {}),
+      ...(text(raw.label, 80) ? { label: raw.label as string } : {}) };
+    if (raw.id === g.current && raw.sha256 === data.sha256 && !found) {
+      found = true; own = viewing = { ...meta, image: data, url }; list.push(own); continue;
+    }
+    const image = valid(raw);
+    if (!image) continue;
+    try {
+      const bytes = bytesFrom(image.base64);
+      // Only verified JPEG bytes are shown; anything else is silently left out of the strip.
+      if (bytes.byteLength > UI_PREVIEW.maxBytes || bytes[0] !== 255 || bytes[1] !== 216 ||
+          await hash(bytes) !== image.sha256) continue;
+      list.push({ ...meta, image, url: `data:${image.mimeType};base64,${image.base64}` });
+    } catch { /* skip malformed entry */ }
+  }
+  if (!found || list.length < 2 || conflicted) return;
+  entries = list;
+  strip.replaceChildren(...entries.map((entry, index) => {
+    const thumb = document.createElement("button");
+    thumb.type = "button";
+    thumb.className = "thumb";
+    thumb.setAttribute("aria-label", `Render ${index + 1}${describe(entry) ? ": " + describe(entry) : ""}`);
+    const img = document.createElement("img");
+    img.alt = ""; img.src = entry.url;
+    thumb.append(img);
+    thumb.addEventListener("click", () => select(index));
+    return thumb;
+  }));
+  nav.hidden = false;
+  select(entries.indexOf(own));
+}
+function select(index: number) {
+  const entry = entries[index];
+  if (!entry || busy) return;
+  viewing = entry;
+  image.onload = null; image.onerror = null;
+  if (image.getAttribute("src") !== entry.url) image.src = entry.url;
+  const isOwn = entry === own;
+  position.textContent = `${index + 1} / ${entries.length}${isOwn ? " · this result" : ""}${describe(entry) ? " · " + describe(entry) : ""}`;
+  identity.textContent = `${entry.image.width} × ${entry.image.height} · ${entry.image.mimeType} · ${entry.image.sha256.slice(0, 12)}`;
+  prevButton.disabled = index === 0; nextButton.disabled = index === entries.length - 1;
+  strip.querySelectorAll("button").forEach((b, i) => { b.setAttribute("aria-current", String(i === index)); });
+  show(state);
+}
+const step = (delta: number) => { const i = entries.indexOf(viewing!); if (i >= 0) select(i + delta); };
+prevButton.addEventListener("click", () => step(-1));
+nextButton.addEventListener("click", () => step(1));
+document.addEventListener("keydown", (event) => {
+  if (nav.hidden) return;
+  if (event.key === "ArrowLeft") step(-1);
+  if (event.key === "ArrowRight") step(1);
+});
 async function receive(value: unknown) {
   const data = find(value);
   if (!data) { if (!current) show("invalid"); return; }
@@ -117,6 +199,7 @@ async function receive(value: unknown) {
     if (conflicted) return;
     ready = true;
     identity.textContent = `${data.width} × ${data.height} · ${data.mimeType} · ${data.sha256.slice(0, 12)}`;
+    await gallery(value, data);
     // sessionStorage is only a duplicate-upload warning, never evidence of a completed share.
     try { uncertain = sessionStorage.getItem(`preview-upload:${data.sha256}`) === "started"; } catch { /* optional host storage */ }
     restore();
@@ -134,7 +217,7 @@ function persist(statusName: string, images: string[]) {
   } catch { return false; }
 }
 async function share() {
-  if (conflicted || busy || !ready || !file || !current || !functions() || state === "shared") return;
+  if (conflicted || busy || !ready || !file || !current || !functions() || state === "shared" || viewing !== own) return;
   busy = true; show(fileId ? "pending" : "uploading");
   try {
     // Hash the displayed bytes again immediately before any transfer.

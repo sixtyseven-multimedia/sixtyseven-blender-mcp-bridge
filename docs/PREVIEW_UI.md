@@ -50,6 +50,19 @@ Run `npm run build`, `npm run check`, and `npm run test:preview-ui` on Windows. 
 
 The historical F3 run reproduced the pre-fix H7 baseline with preview disabled. The current [modeling input schema reference](TOOL_REFERENCE.md#modeling-input-schema-compatibility) describes the H7 fix and its verified scope. The separate preview contract tests cover `blender_show_preview`.
 
+## Render gallery
+
+ChatGPT shows at most one widget per output template and assistant turn. Several `blender_show_preview` calls in one turn therefore end up in one widget that is remounted with only the last result (verified 16 December 2026 in the isolated vision probe, cases V1 to V6: one widget for three calls of one tool, one widget for two tool names sharing the template, two widgets for two templates, one widget per turn across turns).
+
+The server therefore keeps a bounded, in-memory history per gallery name. Each successful result carries the history in `_meta["blenderBridge/gallery"]` (`name`, `current`, `entries` with `id`, optional `slot` and `label`, `created_at`, `sha256`, dimensions and `base64`; the current entry omits `base64` because it travels in `blenderBridge/image`). The widget verifies each earlier entry (JPEG signature, size and SHA-256) before it shows it, offers previous/next buttons, arrow keys and a thumbnail strip, and opens on the result's own render. Sharing with the model always refers to that own render and is disabled while an earlier entry is shown. Because the history belongs to the stored tool result, a remounted widget shows the same gallery.
+
+- `gallery` (default `recent`) groups renders; use a separate name such as `cameras` or `materials` for a comparison set.
+- `slot` replaces the earlier entry with the same slot in place, for a deliberate update such as `before`/`after` or one entry per camera.
+- `label` is a short caption shown in the widget.
+- Limits: 12 entries and 1 MiB of image bytes per gallery, 30 minutes per entry, 8 galleries; the oldest entries go first, the current render is always kept. The history lives in the server process, is lost on restart and is shared by all chats served by that process.
+
+`structuredContent.gallery` tells the model the entry id, position, count and whether a slot was replaced; it never contains image data.
+
 ## Third-party components
 
 `ui/preview/components.json` lists the four packages actually included by the browser bundler: ext-apps, MCP SDK, zod and zod-to-json-schema. Original license texts are retained in `ui/preview/licenses/`, copied into the distribution and embedded as inert JSON in each delivered HTML resource. The build rejects an unknown bundled package or changed version. ext-apps includes its original MIT/Apache-2.0 transition notice and license texts; no legal determination of individual contributions is implied.

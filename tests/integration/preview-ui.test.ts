@@ -151,6 +151,11 @@ describe("preview UI contract over real STDIO", () => {
             expect(properties?.format).toEqual({ type: "string", const: "jpeg", default: "jpeg" });
             expect(properties?.share_with_model).toEqual({ type: "boolean", default: false });
             delete properties?.share_with_model;
+            const name = { type: "string", pattern: "^[a-z0-9][a-z0-9_-]{0,31}$" };
+            expect(properties?.gallery).toEqual({ ...name, default: "recent" });
+            expect(properties?.slot).toEqual(name);
+            expect(properties?.label).toEqual({ type: "string", minLength: 1, maxLength: 80 });
+            for (const field of ["gallery", "slot", "label"]) delete properties?.[field];
             expect(properties?.width).toEqual({ type: "integer", minimum: 64, maximum: 2048, default: 512 });
             expect(properties?.height).toEqual(properties?.width);
             expect(ui?.result?.properties?.mime_type).toEqual({ type: "string", const: "image/jpeg" });
@@ -225,6 +230,45 @@ describe("preview UI contract over real STDIO", () => {
     expect(JSON.stringify(plain.content)).not.toContain(jpeg.toString("base64"));
     child.call(3, "blender_show_preview", {share_with_model: "yes"});
     expect((await child.reply(3)).result!.isError).toBe(true);
+  });
+
+  it("gallery keeps recent renders in the newest widget and slots replace their entry", async () => {
+    const {child} = await start();
+    type Gallery = {name: string; current: string; entries: {id: string; slot?: string; label?: string; base64?: string; sha256: string}[]};
+    const call = async (id: number, args: Record<string, unknown> = {}) => {
+      child.call(id, "blender_show_preview", args);
+      const reply = (await child.reply(id)).result!;
+      expect(reply.isError).not.toBe(true);
+      return {reply, gallery: (reply._meta as Record<string, Gallery>)["blenderBridge/gallery"]!,
+        info: (reply.structuredContent as {gallery: {name: string; entry_id: string; position: number; count: number; replaced: boolean}}).gallery};
+    };
+    const first = await call(1, {slot: "before", label: "Before"});
+    expect(first.info).toEqual({name: "recent", entry_id: first.gallery.current, position: 1, count: 1, replaced: false});
+    expect(first.gallery.entries).toEqual([expect.objectContaining({id: first.gallery.current, slot: "before", label: "Before"})]);
+    expect(first.gallery.entries[0]!.base64).toBeUndefined();
+    const second = await call(2);
+    expect(second.info).toMatchObject({position: 2, count: 2, replaced: false});
+    expect(second.gallery.entries.map(e => e.id)).toEqual([first.gallery.current, second.gallery.current]);
+    expect(second.gallery.entries[0]!.base64).toBe(jpeg.toString("base64"));
+    expect(second.gallery.entries[1]!.base64).toBeUndefined();
+    const replaced = await call(3, {slot: "before", label: "Before v2"});
+    expect(replaced.info).toMatchObject({position: 1, count: 2, replaced: true});
+    expect(replaced.gallery.entries.map(e => e.id)).toEqual([replaced.gallery.current, second.gallery.current]);
+    expect(replaced.gallery.entries[0]!.label).toBe("Before v2");
+    const other = await call(4, {gallery: "cameras"});
+    expect(other.info).toMatchObject({name: "cameras", position: 1, count: 1});
+    expect(JSON.stringify(other.reply.structuredContent)).not.toContain(jpeg.toString("base64"));
+    expect(other.reply.content).toHaveLength(1);
+    for (const [id, args] of [[5, {gallery: "Bad Name"}], [6, {slot: ""}], [7, {label: "x".repeat(81)}]] as const) {
+      child.call(id, "blender_show_preview", args);
+      expect((await child.reply(id)).result!.isError).toBe(true);
+    }
+    mode = "error"; await new Promise((r) => setTimeout(r, 20));
+    child.call(8, "blender_show_preview");
+    expect((await child.reply(8)).result!.isError).toBe(true);
+    mode = "ok"; await new Promise((r) => setTimeout(r, 20));
+    const after = await call(9);
+    expect(after.info).toMatchObject({name: "recent", position: 3, count: 3});
   });
 
   it("Q2/Q3 success and invalid input: no bridge text leaks", async () => {
