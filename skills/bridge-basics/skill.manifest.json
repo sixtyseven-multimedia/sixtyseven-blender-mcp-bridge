@@ -5,7 +5,7 @@
   "description": "Select and inspect Blender mesh elements before changing them, recover from stale revisions, open, save and switch Blender files and scenes safely, and find and operate a file's scene controls.",
   "license": "MIT",
   "language": "en",
-  "provenance": "Approved H8 draft bytes from review 496; file and scene section drafted 2026-12-16; scene controls section drafted 2026-12-16; pending owner approval.",
+  "provenance": "Approved H8 draft bytes from review 496; file and scene section and scene controls section approved by André on 2026-12-16.",
   "bridge_reference": "22683b8efd1a80c2c8e48d1cc2882c90125ea47c",
   "requires": {
     "min_bridge_protocol": "1.1.0",
