@@ -13,6 +13,9 @@ const previousCatalog = <T extends {name: string}>(tools: T[]) => tools
         error:{properties:{code:{enum:string[]},message:{enum:string[]}}}}}};
     delete old.inputSchema.properties.frames;
     if (tool.name === "blender_show_preview") {
+      // share_with_model (opt-in shared image) postdates this fingerprint.
+      delete old.inputSchema.properties.share_with_model;
+      (old as {description?: string}).description = "Render a JPEG preview in an interactive UI with a 256 KiB budget. Sharing with the model requires a user click and a subsequent message. Use blender_render_preview for native MCP image output or clients without a UI.";
       const { result, error } = old.outputSchema.properties;
       result.properties.cells.maxItems = 4;
       delete result.properties.cells.items.properties.frame;

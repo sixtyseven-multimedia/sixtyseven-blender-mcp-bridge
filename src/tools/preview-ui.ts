@@ -12,8 +12,10 @@ export const PREVIEW_MIME = "text/html;profile=mcp-app";
 export const PREVIEW_SUCCESS = "Preview ready in the UI. Use its button to share it with the model, then ask in your next message. If no UI is available, use blender_render_preview.";
 const FORMAT_MESSAGE = "Use JPEG for the preview UI or use blender_render_preview for PNG.";
 const uiInputSchema = renderPreviewSchema.safeExtend({
-  format: z.literal(UI_PREVIEW.format, { error: "VALIDATION_ERROR: " + FORMAT_MESSAGE }).default(UI_PREVIEW.format)
+  format: z.literal(UI_PREVIEW.format, { error: "VALIDATION_ERROR: " + FORMAT_MESSAGE }).default(UI_PREVIEW.format),
+  share_with_model: z.boolean().default(false)
 });
+export const SHARED_SUCCESS = "Preview shown in the UI and attached as an image for you. Pass each content item of type image to yourself as an image.";
 const FAILURE_MESSAGES = {
   AUTH_REQUIRED: "Blender bridge authentication is required.",
   AUTH_INVALID: "Blender bridge authentication failed.",
@@ -82,7 +84,7 @@ export const previewOutputSchema = z.object({
 
 export const previewUiTool: ToolDefinition = {
   name: "blender_show_preview", title: "Show Blender Preview",
-  description: "Render a JPEG preview in an interactive UI with a 256 KiB budget. Sharing with the model requires a user click and a subsequent message. Use blender_render_preview for native MCP image output or clients without a UI.",
+  description: "Render a JPEG preview in an interactive UI with a 256 KiB budget. By default sharing with the model requires a user click and a subsequent message; share_with_model:true also returns the image to you in the same result. Use blender_render_preview for native MCP image output or clients without a UI.",
   operation: "render_preview", inputSchema: uiInputSchema, outputSchema: previewOutputSchema,
   annotations: readOnlyAnnotations, readOnly: true, timeoutKind: "render", text: () => PREVIEW_SUCCESS,
   meta: { ui: { resourceUri: PREVIEW_URI }, "openai/outputTemplate": PREVIEW_URI }
@@ -112,7 +114,8 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       if (!input.success) {
         return previewFailure("VALIDATION_ERROR", undefined, input.error.issues.some(issue => issue.path[0] === "format"));
       }
-      const outcome = await renderPreview(client, { ...input.data, max_bytes: UI_PREVIEW.maxBytes },
+      const { share_with_model: share, ...renderInput } = input.data;
+      const outcome = await renderPreview(client, { ...renderInput, max_bytes: UI_PREVIEW.maxBytes },
         options.renderTimeoutMs, extra?.signal);
       if (!outcome.ok) {
         const failure = previewFailure(outcome.error.code, outcome.error.requestId);
@@ -145,9 +148,12 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
       if (!signature || bytes.length !== r.byte_size || bytes.toString("base64") !== r.image_base64) {
         return previewFailure("RENDER_FAILED", id);
       }
+      const lead = share ? SHARED_SUCCESS : PREVIEW_SUCCESS;
+      const text = r.evaluation_mode === "base_mesh" ? lead + " Base meshes only. Modifiers were skipped." : lead;
       return {
-        content: [{ type: "text", text: r.evaluation_mode === "base_mesh"
-          ? PREVIEW_SUCCESS + " Base meshes only. Modifiers were skipped." : PREVIEW_SUCCESS }],
+        content: share
+          ? [{ type: "text", text }, { type: "image", data: r.image_base64, mimeType: r.mime_type }]
+          : [{ type: "text", text }],
         structuredContent: { ok: true, result: metadata.parse({
           mime_type: r.mime_type, width: r.width, height: r.height,
           byte_size: r.byte_size, render_duration_ms: r.render_duration_ms, cells: r.cells, section_uncapped: r.section_uncapped

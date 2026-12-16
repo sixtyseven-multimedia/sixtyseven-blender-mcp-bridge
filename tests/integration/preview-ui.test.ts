@@ -148,6 +148,8 @@ describe("preview UI contract over real STDIO", () => {
             } };
             const ui = actual.outputSchema?.properties;
             expect(properties?.format).toEqual({ type: "string", const: "jpeg", default: "jpeg" });
+            expect(properties?.share_with_model).toEqual({ type: "boolean", default: false });
+            delete properties?.share_with_model;
             expect(properties?.width).toEqual({ type: "integer", minimum: 64, maximum: 2048, default: 512 });
             expect(properties?.height).toEqual(properties?.width);
             expect(ui?.result?.properties?.mime_type).toEqual({ type: "string", const: "image/jpeg" });
@@ -203,6 +205,25 @@ describe("preview UI contract over real STDIO", () => {
     child.call(2, "blender_render_preview", {frames});
     expect((await child.reply(2)).result!.content).toContainEqual(
       expect.objectContaining({type:"image", data:jpeg.toString("base64")}));
+  });
+
+  it("share_with_model returns the widget image to the model in the same result", async () => {
+    const {child} = await start();
+    child.call(1, "blender_show_preview", {share_with_model: true});
+    const shared = (await child.reply(1)).result!;
+    expect(shared.isError).not.toBe(true);
+    expect(shared.content).toEqual([
+      expect.objectContaining({type: "text"}),
+      {type: "image", data: jpeg.toString("base64"), mimeType: "image/jpeg"}]);
+    expect(JSON.stringify((shared.content as {text?: string}[])[0]?.text)).toContain("attached as an image");
+    expect(shared._meta).toMatchObject({"blenderBridge/image": {base64: jpeg.toString("base64")}});
+    expect(JSON.stringify(shared.structuredContent)).not.toContain(jpeg.toString("base64"));
+    child.call(2, "blender_show_preview", {share_with_model: false});
+    const plain = (await child.reply(2)).result!;
+    expect(plain.content).toHaveLength(1);
+    expect(JSON.stringify(plain.content)).not.toContain(jpeg.toString("base64"));
+    child.call(3, "blender_show_preview", {share_with_model: "yes"});
+    expect((await child.reply(3)).result!.isError).toBe(true);
   });
 
   it("Q2/Q3 success and invalid input: no bridge text leaks", async () => {
