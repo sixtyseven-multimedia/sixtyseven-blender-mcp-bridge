@@ -438,7 +438,7 @@ class ShaderCapabilitiesTests(unittest.TestCase):
         self.assertEqual(result["soft_max"], 1.0)
 
     def test_registry(self):
-        self.assertEqual(len(OPERATIONS), 74)
+        self.assertEqual(len(OPERATIONS), 75)
         self.assertEqual(set(OPERATIONS), OPERATION_NAMES)
 
         for operation in (

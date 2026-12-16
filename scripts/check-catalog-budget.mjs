@@ -5,7 +5,7 @@ const policy = JSON.parse(readFileSync(new URL("../contract/h9-catalog-budget.js
 const bytesOf = value => Buffer.byteLength(JSON.stringify(value));
 
 export function checkCatalogBudget(tools, mode, includeWidget = true) {
-  const count = mode === "on" ? 77 : 76;
+  const count = mode === "on" ? 78 : 77;
   assert.equal(tools.length, count);
   const bytes = bytesOf({ tools });
   const exportBytes = tools.filter(t => /^blender_(start|get|cancel)_export$/.test(t.name))
@@ -17,7 +17,11 @@ export function checkCatalogBudget(tools, mode, includeWidget = true) {
     .reduce((n,t) => n + bytesOf(t) + 1, 0);
   assert.ok(documentBytes <= 9000, `File management budget: ${documentBytes}/9000 bytes`);
   console.log(`Files ${mode}: +${documentBytes} bytes`);
-  assert.ok(bytes - exportBytes - documentBytes <= (mode === "on" ? 177847 : 170823) + 15000, "H11 catalog budget");
+  // Scene controls (OSS 1.0, protocol 1.8.0): one tool with its own cap, outside the frozen H11 line.
+  const controlBytes = tools.filter(t => t.name === "blender_scene_controls").reduce((n,t) => n + bytesOf(t) + 1, 0);
+  assert.ok(controlBytes <= 5000, `Scene controls budget: ${controlBytes}/5000 bytes`);
+  console.log(`Controls ${mode}: +${controlBytes} bytes`);
+  assert.ok(bytes - exportBytes - documentBytes - controlBytes <= (mode === "on" ? 177847 : 170823) + 15000, "H11 catalog budget");
   assert.ok(bytes <= policy.catalogBytes, `Catalog budget: ${bytes}/${policy.catalogBytes} bytes`);
   if (process.argv.includes("--sizes")) console.log(JSON.stringify(Object.fromEntries(tools.map(t => [t.name, bytesOf(t)]))));
   const sizes = new Map(tools.map(tool => [tool.name, bytesOf(tool)]));

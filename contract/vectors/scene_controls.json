@@ -1,0 +1,184 @@
+{
+  "tool": "scene_controls",
+  "vectors": [
+    {
+      "id": "scene_controls/positive/list",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "list",
+        "kind": "custom_property",
+        "offset": 0,
+        "limit": 25
+      }
+    },
+    {
+      "id": "scene_controls/positive/get",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "get",
+        "controls": [
+          {
+            "id_type": "SCENE",
+            "id_name": "Scene",
+            "path": "[\"R67 Licht\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scene_controls/positive/set",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "set",
+        "changes": [
+          {
+            "id_type": "NODETREE",
+            "id_name": "R67 Aging Control",
+            "path": "nodes[\"Aging\"].outputs[0].default_value",
+            "expected_revision": "0123456789abcdef0123",
+            "value": 0.5
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "scene_controls/positive/keyframe",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "action": "keyframe",
+        "changes": [
+          {
+            "id_type": "SCENE",
+            "id_name": "Scene",
+            "path": "[\"R67 Licht\"]",
+            "expected_revision": "0123456789abcdef0123",
+            "value": 1,
+            "frame": 48,
+            "interpolation": "LINEAR"
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "scene_controls/negative/binding",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "reset",
+        "changes": [
+          {
+            "id_type": "SCENE",
+            "id_name": "Scene",
+            "path": "[\"R67 Licht\"]",
+            "expected_revision": "0123456789abcdef0123"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scene_controls/negative/revision",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "set",
+        "changes": [
+          {
+            "id_type": "SCENE",
+            "id_name": "Scene",
+            "path": "[\"R67 Licht\"]",
+            "value": 0
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "scene_controls/negative/label-address",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "get",
+        "controls": [
+          {
+            "label": "R67 Licht"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scene_controls/negative/both-addresses",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "get",
+        "controls": [
+          {
+            "control_id": "ctl1.WyJTQ0VORSIsIlNjZW5lIiwiW1wiTGljaHRcIl0iXQ",
+            "id_type": "SCENE",
+            "id_name": "Scene",
+            "path": "[\"Licht\"]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scene_controls/negative/list-changes",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "list",
+        "changes": []
+      }
+    },
+    {
+      "id": "scene_controls/negative/remove-with-value",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "keyframe",
+        "changes": [
+          {
+            "id_type": "SCENE",
+            "id_name": "Scene",
+            "path": "[\"R67 Licht\"]",
+            "expected_revision": "0123456789abcdef0123",
+            "frame": 48,
+            "remove": true,
+            "value": 1
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "scene_controls/negative/batch-size",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "action": "get",
+        "controls": []
+      }
+    }
+  ]
+}

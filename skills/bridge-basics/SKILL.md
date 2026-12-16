@@ -1,8 +1,8 @@
 ---
 name: bridge-basics
-description: Select and inspect Blender mesh elements before changing them, recover from stale revisions, and open, save and switch Blender files and scenes safely.
+description: Select and inspect Blender mesh elements before changing them, recover from stale revisions, open, save and switch Blender files and scenes safely, and find and operate a file's scene controls.
 metadata:
-  version: "0.3.0-draft"
+  version: "0.4.0-draft"
 ---
 
 # Select before editing
@@ -31,3 +31,18 @@ Every `blender_manage_file` call needs a fresh `operation_id` plus the current `
 Scenes: `blender_manage_scenes` creates, switches and deletes. Delete first without `confirm`, show the user the returned object counts, then confirm. The active, last or referenced scene cannot be deleted.
 
 Purge only on request: run `blender_purge_orphans` with `preview`, show the counts and names, then `apply` with the returned `purge_token`. Fake-user data is never purged.
+
+# Scene controls
+
+Use `blender_scene_controls` to find and operate a file's central switches without knowing their names. `blender_get_status` shows `controls_summary` with the count and the top five.
+
+- `list` ranks custom properties (scene and world first), constant values that feed a node-group output (one value used by many materials) and other inputs read by two or more drivers (read-only). `reach` counts what depends on a control. Follow `next_offset` while `truncated` is true.
+- `get` shows the drivers that read a control and the materials, worlds and objects that use it. Check this before a change with wide reach.
+- Address a control by `control_id`, or by `id_type`, `id_name` and `path`. Never by label: labels repeat. Pass the `revision` from `list` or `get` as `expected_revision`.
+- `set` writes a number, 0 or 1 for a switch, or a `vector`. `reset` restores only a default the file defines (`default_source` ui or node); otherwise it refuses with `CONTROL_NO_DEFAULT`.
+- Send changes that belong together in one call, up to 32. The batch applies completely or not at all. `CONTROL_BATCH_REJECTED` lists each refused entry, and nothing changed.
+- Read `value_before`, `value_after` and `effects`, the driven values before and after. The bridge does not evaluate shaders, so check a node-group change with `blender_render_preview`.
+- An animated control refuses `set` with `CONTROL_ANIMATED`. Use `keyframe` with a `frame`: CONSTANT for a switch, LINEAR or BEZIER for a fade, `remove` to delete one key. Driven controls, NLA tracks and shared actions are refused, never changed.
+- On `CONTROL_REVISION_CONFLICT` someone changed the control. Read it again and tell the user the current value before retrying.
+
+Writes need a fresh `operation_id` plus `expected_session_id`; after a timeout repeat the identical call.

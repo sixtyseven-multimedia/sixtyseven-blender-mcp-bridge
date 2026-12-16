@@ -2,8 +2,8 @@
   "approvals": [
     {
       "name": "bridge-basics",
-      "version": "0.3.0-draft",
-      "package_sha256": "a0bab2094f701d922ebdcae405cdef3581508f265e2ed5be520934b0a048aa91",
+      "version": "0.4.0-draft",
+      "package_sha256": "da8ecfbd84d7ddb16eb5af27823ed01090896bcb560dc55c1924ab63ee9ff757",
       "approved_by": "pending owner approval",
       "approved_on": "2026-12-16"
     },

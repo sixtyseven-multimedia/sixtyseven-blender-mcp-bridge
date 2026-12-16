@@ -37,7 +37,7 @@ class HttpStatusTests(unittest.TestCase):
             ready, release = threading.Event(), threading.Event()
 
             def send(operation, args, request_id=None):
-                envelope = {"request_id": request_id or str(uuid4()), "protocol_version": "1.7.0",
+                envelope = {"request_id": request_id or str(uuid4()), "protocol_version": "1.8.0",
                             "operation": operation, "args": args}
                 request = Request(f"http://127.0.0.1:{server.server_port}/v1/commands",
                                   data=json.dumps(envelope).encode(), headers={"Authorization": f"Bearer {TOKEN}"})

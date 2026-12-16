@@ -75,6 +75,7 @@ OPERATION_NAMES = {
     "manage_lighting", "manage_atmosphere", "configure_compositor", "configure_render",
     "save_copy",
     "list_files", "manage_file", "manage_scenes", "purge_orphans",
+    "scene_controls",
 }
 
 OBJECT_TYPES = {
@@ -111,7 +112,7 @@ def validate_request_envelope(payload: Any) -> tuple[str, str, dict[str, Any]]:
         raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Protocol major version is not supported.", status=400)
     operation = payload.get("operation")
     if operation == "get_status" and protocol_version is not None and protocol_version != PROTOCOL_VERSION:
-        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.7.0.",
+        raise BridgeError("PROTOCOL_VERSION_MISMATCH", "Restart with a server and add-on using protocol 1.8.0.",
                           status=400, details={"expected": PROTOCOL_VERSION})
     if operation not in OPERATION_NAMES:
         raise BridgeError("UNSUPPORTED_OPERATION", "Operation is not supported.", status=400)
@@ -147,6 +148,9 @@ def reject_bad_scalars(value: Any, max_string: int = 4096) -> None:
 
 
 def validate_operation_args(operation: str, args: dict[str, Any]) -> dict[str, Any]:
+    if operation == "scene_controls":
+        from .operations.scene_controls import validate
+        return validate(operation, args)
     if operation in ("list_files", "manage_file", "manage_scenes", "purge_orphans"):
         from .operations.documents import validate
         return validate(operation, args)

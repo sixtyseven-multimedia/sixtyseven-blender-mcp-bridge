@@ -6,7 +6,7 @@ from ..h8_fields import CAPABILITIES
 from typing import Any
 
 from ..protocol import BRIDGE_VERSION, MAX_SCENE_OBJECTS, PROTOCOL_VERSION
-from . import documents
+from . import documents, scene_controls
 from ..serialization import object_summary
 
 
@@ -68,6 +68,7 @@ def get_status(_args: dict[str, Any], context: Any) -> dict[str, Any]:
         "project_root_name": root.name if root else None,
         "textures_dir_exists": bool(root and (root / "textures").is_dir()),
         "project_root_configured": bool(context.project_root),
+        "controls_summary": scene_controls.summary(),
     }
 
 

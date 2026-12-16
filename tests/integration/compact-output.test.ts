@@ -14,7 +14,7 @@ const specific = new Set([
   "blender_show_preview", "blender_list_skills", "blender_get_skill"
 ]);
 
-it("publishes 67 minimal outputs and preserves successful and failed calls through the SDK client", async () => {
+it("publishes 68 minimal outputs and preserves successful and failed calls through the SDK client", async () => {
   const bridge = await startMockBridge();
   const client = new Client({ name: "compact-output", version: "1" });
   try {
@@ -25,13 +25,13 @@ it("publishes 67 minimal outputs and preserves successful and failed calls throu
     // listTools populates the SDK client's output validators before callTool.
     const { tools, nextCursor } = await client.listTools();
     expect(nextCursor).toBeUndefined();
-    expect(new Set(tools.map(t => t.name)).size).toBe(77);
+    expect(new Set(tools.map(t => t.name)).size).toBe(78);
     const generic = tools.filter(t => !specific.has(t.name));
-    expect(generic).toHaveLength(67);
+    expect(generic).toHaveLength(68);
     for (const tool of generic) expect(tool.outputSchema, tool.name).toStrictEqual({ type: "object" });
     for (const tool of tools.filter(t => specific.has(t.name))) expect(tool.outputSchema?.properties).toBeDefined();
-    // H11 line plus the 9000-byte cap for the four file and scene tools (scripts/check-catalog-budget.mjs).
-    expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThanOrEqual(192847 + 9000);
+    // H11 line plus the caps for the four file and scene tools (9000) and scene controls (5000), see scripts/check-catalog-budget.mjs.
+    expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThanOrEqual(192847 + 9000 + 5000);
 
     const call = () => client.callTool({ name: "blender_get_status", arguments: {} });
     const ok = await call();
