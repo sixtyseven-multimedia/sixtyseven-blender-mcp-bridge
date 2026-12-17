@@ -20,7 +20,7 @@ The open file cannot be its own source (`SAME_FILE`). A source whose required da
 
 ## Inspect
 
-- **Without `detail`:** lists `collections`, `objects`, `scenes` or `materials` straight from the file, without loading data. Results are paged with `offset`, `limit` (up to 200) and `next_offset`. No library entry is left behind.
+- **Without `detail`:** lists `collections`, `objects`, `scenes` or `materials` straight from the file, without loading data. Results are paged with `offset`, `limit` (up to 200) and `next_offset`. No library entry is left behind. For the open file itself (`is_active: true`) the names come from an isolated background Blender and show the saved state, not unsaved changes.
 - **With `detail` `{kind, name}`:** an isolated background Blender opens the source with scripts disabled and reports:
   - the selected objects and their dependencies, each with reasons (`parent`, `constraint_*`, `modifier_*`, `driver`, `instance_source`)
   - the collection tree with flags (`hide_render`, `hide_viewport`, `hide_select`, `color_tag`, `instance_offset`) and the objects in each collection

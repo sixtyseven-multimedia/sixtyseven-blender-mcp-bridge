@@ -247,17 +247,22 @@ def inspect_blend(args: dict[str, Any], context: Any) -> dict[str, Any]:
                                                    "exclude_types": []})
         return {"relative_path": relative, "detail": detail, **_public_plan(plan), "budget": _budget(plan)}
     bpy = _bpy()
-    libraries = {library.session_uid for library in bpy.data.libraries}
-    with bpy.data.libraries.load(str(source), link=False) as (available, _loaded):
-        names = sorted(getattr(available, args["kind"]))
-    for library in list(bpy.data.libraries):
-        if library.session_uid not in libraries and library.users == 0:
-            bpy.data.libraries.remove(library)
+    active = documents.same_file(str(source), bpy.data.filepath)
+    if active:
+        # Blender refuses libraries.load on the open file: list its saved state in the worker instead.
+        names = _worker(context, resolver, source, {"list": args["kind"]})["names"]
+    else:
+        libraries = {library.session_uid for library in bpy.data.libraries}
+        with bpy.data.libraries.load(str(source), link=False) as (available, _loaded):
+            names = sorted(getattr(available, args["kind"]))
+        for library in list(bpy.data.libraries):
+            if library.session_uid not in libraries and library.users == 0:
+                bpy.data.libraries.remove(library)
     page = names[args["offset"]:args["offset"] + args["limit"]]
     end = args["offset"] + len(page)
     return {"relative_path": relative, "kind": args["kind"], "total": len(names), "names": page,
             "offset": args["offset"], "truncated": end < len(names), "next_offset": end if end < len(names) else None,
-            "file_bytes": source.stat().st_size, "is_active": documents.same_file(str(source), bpy.data.filepath)}
+            "file_bytes": source.stat().st_size, "is_active": active}
 
 
 def _public_plan(plan: dict[str, Any]) -> dict[str, Any]:

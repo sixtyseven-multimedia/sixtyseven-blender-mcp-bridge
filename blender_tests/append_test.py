@@ -201,6 +201,11 @@ def test_inspect(source_hash):
     heavy = result(call("inspect_blend", {"relative_path": SOURCE, "detail": {"kind": "scene", "name": "Heavy"}}))
     ok(heavy["resources"]["evaluated"]["faces"] >= 256 > heavy["resources"]["base"]["faces"],
        "evaluated faces include modifiers [E4]", heavy["resources"])
+    target_hash, dirty = digest(root / "target.blend"), bpy.data.is_dirty
+    active = result(call("inspect_blend", {"relative_path": "target.blend", "kind": "objects"}))
+    ok(active["is_active"] and "Box" in active["names"] and len(bpy.data.libraries) == 0
+       and bpy.data.is_dirty == dirty and digest(root / "target.blend") == target_hash,
+       "inspect lists the open file from its saved state", active)
     ok(digest(root / SOURCE) == source_hash, "source unchanged after inspect")
 
 

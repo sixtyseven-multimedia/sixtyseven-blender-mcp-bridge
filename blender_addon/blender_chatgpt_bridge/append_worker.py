@@ -351,6 +351,18 @@ def material_detail(name):
                                         "images": sorted(i.name for i in images.values())[:MAX_LIST]}}
 
 
+LIST_KINDS = ("collections", "objects", "scenes", "materials")
+
+
+def list_names(kind):
+    """Names of local datablocks, as libraries.load would list them for a file that is not open."""
+    import bpy
+
+    if kind not in LIST_KINDS:
+        raise ValueError(kind)
+    return {"missing": [], "names": sorted(item.name for item in getattr(bpy.data, kind) if item.library is None)}
+
+
 def main():
     _limit_memory()
     import bpy
@@ -359,7 +371,12 @@ def main():
     assert bpy.app.background and request_path.name == "request.json"
     request = json.loads(request_path.read_text(encoding="utf-8"))
     bpy.ops.wm.open_mainfile(filepath=request["source"], load_ui=False, use_scripts=False)
-    result = material_detail(request["material"]) if request.get("material") else plan(request)
+    if request.get("list"):
+        result = list_names(request["list"])
+    elif request.get("material"):
+        result = material_detail(request["material"])
+    else:
+        result = plan(request)
     (request_path.parent / "result.json").write_text(json.dumps(result), encoding="utf-8")
 
 
