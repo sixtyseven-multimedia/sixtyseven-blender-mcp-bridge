@@ -48,6 +48,8 @@ Every tool has `openWorldHint: false`.
 | `blender_manage_scenes` | destructive | Create, switch or delete scenes; delete needs `confirm`, protects the last, active and referenced scene |
 | `blender_purge_orphans` | destructive | Preview unused data, then remove exactly that set with the returned token |
 | `blender_scene_controls` | write | Find a file's central switches (custom properties, node-group constants, driver inputs) without knowing their names; `list`, `get`, `set`, `reset`, `keyframe` as atomic batches with revisions and readback. See [scene controls](scene-controls.md). |
+| `blender_inspect_blend` | read-only | List names in a project `.blend` or, with `detail`, describe dependencies, collection tree, materials and resources from an isolated worker. See [append](append.md). |
+| `blender_append` | write | Append objects, collections or scene contents into a new collection with dependencies, type filter, fingerprint-based material reuse, budgets and full rollback. See [append](append.md). |
 | `blender_start_export` | write | Background PNG, JPEG, MP4 or GLB export under `exports/<name>/`. See [H12 export](h12-export.md). |
 | `blender_get_export` | read-only | Job list, or one `name` with progress, finished file and optional frame preview |
 | `blender_cancel_export` | write | Stop the running export by `name`, keep finished frames |

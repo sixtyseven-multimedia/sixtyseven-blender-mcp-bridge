@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { baseEnv, startChild, startMockBridge, TOKEN, type Child } from "../helpers/stdio.js";
 
 const previousCatalog = <T extends {name: string}>(tools: T[]) => tools
-  .filter(tool => !["blender_list_files", "blender_manage_file", "blender_manage_scenes", "blender_purge_orphans", "blender_scene_controls", "blender_start_export", "blender_get_export", "blender_cancel_export", "blender_get_animation", "blender_edit_animation", "blender_evaluate_animation", "blender_measure", "blender_create_text", "blender_import_svg"].includes(tool.name))
+  .filter(tool => !["blender_list_files", "blender_manage_file", "blender_manage_scenes", "blender_purge_orphans", "blender_scene_controls", "blender_inspect_blend", "blender_append", "blender_start_export", "blender_get_export", "blender_cancel_export", "blender_get_animation", "blender_edit_animation", "blender_evaluate_animation", "blender_measure", "blender_create_text", "blender_import_svg"].includes(tool.name))
   .map(tool => {
     if (!["blender_show_preview", "blender_render_preview"].includes(tool.name)) return tool;
     const old = structuredClone(tool) as T & { inputSchema: {properties: Record<string,unknown>},
@@ -44,7 +44,7 @@ afterEach(async () => {
   scratch = undefined;
 });
 
-it("publishes 77 tools and serves skill bytes without contacting the bridge", async () => {
+it("publishes 79 tools and serves skill bytes without contacting the bridge", async () => {
   const bridge = await startMockBridge();
   try {
     child = startChild(baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url, BLENDER_PREVIEW_UI: "off" }));
@@ -52,7 +52,7 @@ it("publishes 77 tools and serves skill bytes without contacting the bridge", as
     expect(String(init.result?.instructions)).toContain("Optional guidance is available through blender_list_skills;");
     child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
     const catalog = restoreImageToolSchemas((await child.reply("catalog")).result?.tools as { name: string }[]);
-    expect(catalog).toHaveLength(77);
+    expect(catalog).toHaveLength(79);
     // Preserve field and tool order on the raw MCP result.
     const added = JSON.parse(readFileSync("tests/reference/skill-tools.json", "utf8")) as unknown[];
     expect(catalog.slice(-2)).toStrictEqual(added);
@@ -103,7 +103,7 @@ it("omits the hint and keeps the catalog when a local block disables all skills"
   expect(String(init.result?.instructions)).toHaveLength(393);
   child.send({ jsonrpc: "2.0", id: "catalog", method: "tools/list", params: {} });
   const catalog = restoreImageToolSchemas((await child.reply("catalog")).result?.tools as { name: string }[]);
-  expect(catalog).toHaveLength(78);
+  expect(catalog).toHaveLength(80);
   // Raw catalog fingerprint with preview enabled and Analyze Geometry checks.
   expect(createHash("sha256").update(JSON.stringify(previousCatalog(catalog.slice(0, -2)))).digest("hex"))
     .toBe("065368c2f8ec1e77394ddb402f4159ae3ce767d7458b73ea95203de2cfbe9d91");

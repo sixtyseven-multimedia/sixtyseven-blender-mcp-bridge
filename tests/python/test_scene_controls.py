@@ -28,7 +28,7 @@ class SceneControlsValidation(unittest.TestCase):
         return caught.exception.code
 
     def test_registered(self):
-        self.assertEqual(PROTOCOL_VERSION, "1.8.0")
+        self.assertEqual(PROTOCOL_VERSION, "1.9.0")
         self.assertIn("scene_controls", OPERATION_NAMES)
         for code in ("CONTROL_NOT_FOUND", "CONTROL_REVISION_CONFLICT", "CONTROL_BATCH_REJECTED", "CONTROL_BATCH_FAILED",
                      "CONTROL_NO_DEFAULT", "CONTROL_ANIMATED", "CONTROL_DRIVEN"):

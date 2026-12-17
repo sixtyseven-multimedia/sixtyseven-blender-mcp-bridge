@@ -93,7 +93,9 @@
     "vectors/manage_file.json": "22265199d3f2bec509cbee369c870a2a379200106acf0950cdc3cd9656360530",
     "vectors/manage_scenes.json": "6adf09ed18bc726a0d530a95fbb7084db380b67b18c773ec568bfd9242d7080a",
     "vectors/purge_orphans.json": "45714c1782ee53278516da2ce0d4cbdfba28cb21bb03cadb7dbe453f8b6ea36d",
-    "vectors/scene_controls.json": "9da525c0585ec2591707b6f2abd9d8362c51054f8c0d8858abcd56c8333e4db6"
+    "vectors/scene_controls.json": "9da525c0585ec2591707b6f2abd9d8362c51054f8c0d8858abcd56c8333e4db6",
+    "vectors/inspect_blend.json": "2319af73321a2c316ece81366b560e3395ac061c4654727e9f5cf8697f2dd401",
+    "vectors/append.json": "ad67f26eb8e010075ea8fa5fde025a5eed545c6615e8b1cc8ff31edd37e0438c"
   },
   "vectorCounts": {
     "add_modifier": 182,
@@ -170,6 +172,8 @@
     "manage_file": 9,
     "manage_scenes": 7,
     "purge_orphans": 6,
-    "scene_controls": 11
+    "scene_controls": 11,
+    "inspect_blend": 5,
+    "append": 9
   }
 }

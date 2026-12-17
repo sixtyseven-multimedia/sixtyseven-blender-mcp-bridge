@@ -1,0 +1,172 @@
+{
+  "tool": "append",
+  "vectors": [
+    {
+      "id": "append/positive/objects",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "object",
+            "name": "Cord"
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "append/positive/scene-filter",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "scene_objects",
+            "name": "Scene"
+          }
+        ],
+        "exclude_types": [
+          "CAMERA",
+          "LIGHT"
+        ],
+        "reuse_materials": true,
+        "offset": [
+          1,
+          0,
+          0
+        ],
+        "target_collection": "Cloth",
+        "operation_id": "op-2",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "append/positive/dry-run",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "collection",
+            "name": "Props"
+          }
+        ],
+        "dry_run": true
+      }
+    },
+    {
+      "id": "append/negative/binding",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "object",
+            "name": "Cord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "append/negative/empty-items",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "append/negative/item-kind",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "scene",
+            "name": "Scene"
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "append/negative/duplicate",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "object",
+            "name": "A"
+          },
+          {
+            "kind": "object",
+            "name": "A"
+          }
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "append/negative/type",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "object",
+            "name": "A"
+          }
+        ],
+        "exclude_types": [
+          "TEXT"
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    },
+    {
+      "id": "append/negative/offset",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "items": [
+          {
+            "kind": "object",
+            "name": "A"
+          }
+        ],
+        "offset": [
+          1,
+          2
+        ],
+        "operation_id": "op-1",
+        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
+      }
+    }
+  ]
+}

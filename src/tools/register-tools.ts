@@ -4,6 +4,7 @@ import type { AppConfig } from "../config.js";
 import { exportTools } from "./export.js";
 import { documentTools } from "./documents.js";
 import { sceneControlsTool } from "./scene-controls.js";
+import { appendTools } from "./append.js";
 import { animationTools } from "./animation.js";
 import { transformTool } from "./apply-transform.js";
 import { bevelTool } from "./mesh-bevel.js";
@@ -60,7 +61,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   manageTool,
   bevelTool,
   transformTool,
-  ...animationTools, ...exportTools, ...documentTools, sceneControlsTool
+  ...animationTools, ...exportTools, ...documentTools, sceneControlsTool, ...appendTools
 ];
 
 export const effectiveTools = (config: AppConfig) => [

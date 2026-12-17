@@ -1,0 +1,64 @@
+{
+  "tool": "inspect_blend",
+  "vectors": [
+    {
+      "id": "inspect_blend/positive/list",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "kind": "collections",
+        "offset": 0,
+        "limit": 20
+      }
+    },
+    {
+      "id": "inspect_blend/positive/detail",
+      "kind": "positive",
+      "expect": "accept",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "detail": {
+          "kind": "scene",
+          "name": "Scene"
+        }
+      }
+    },
+    {
+      "id": "inspect_blend/negative/detail-with-limit",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "limit": 5,
+        "detail": {
+          "kind": "object",
+          "name": "Cube"
+        }
+      }
+    },
+    {
+      "id": "inspect_blend/negative/kind",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "kind": "meshes"
+      }
+    },
+    {
+      "id": "inspect_blend/negative/limit",
+      "kind": "negative",
+      "expect": "reject",
+      "variant": "_",
+      "args": {
+        "relative_path": "assets/source.blend",
+        "limit": 201
+      }
+    }
+  ]
+}
