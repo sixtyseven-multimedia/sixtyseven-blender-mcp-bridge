@@ -222,11 +222,12 @@ describe("preview UI contract over real STDIO", () => {
       expect.objectContaining({type: "text"}),
       {type: "image", data: jpeg.toString("base64"), mimeType: "image/jpeg"}]);
     expect(JSON.stringify((shared.content as {text?: string}[])[0]?.text)).toContain("attached as an image");
-    expect(shared._meta).toMatchObject({"blenderBridge/image": {base64: jpeg.toString("base64")}});
+    expect(shared._meta).toMatchObject({"blenderBridge/image": {base64: jpeg.toString("base64")}, "blenderBridge/sharedWithModel": true});
     expect(JSON.stringify(shared.structuredContent)).not.toContain(jpeg.toString("base64"));
     child.call(2, "blender_show_preview", {share_with_model: false});
     const plain = (await child.reply(2)).result!;
     expect(plain.content).toHaveLength(1);
+    expect(plain._meta).not.toHaveProperty("blenderBridge/sharedWithModel");
     expect(JSON.stringify(plain.content)).not.toContain(jpeg.toString("base64"));
     child.call(3, "blender_show_preview", {share_with_model: "yes"});
     expect((await child.reply(3)).result!.isError).toBe(true);

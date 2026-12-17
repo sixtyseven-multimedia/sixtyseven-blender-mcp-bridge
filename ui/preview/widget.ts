@@ -37,9 +37,15 @@ let busy = false;
 let uncertain = false;
 let conflicted = false;
 let state = "loading";
+let autoShared = false;
+let results = 0;
+let galleryNote = "none";
+const instance = Math.random().toString(36).slice(2, 6).toUpperCase();
+const explain = document.querySelector<HTMLElement>("#explain")!;
 const texts: Record<string, string> = {
   loading: "Loading preview…", ready: "Ready to share.", unavailable: "Sharing is unavailable in this host.",
   invalid: "Preview cannot be displayed or verified. Sharing is disabled.",
+  auto_shared: "Already returned to the model with this result. No click is needed.",
   uploading: "Uploading…", upload_failed: "Upload failed. No automatic retry was made.",
   pending: "Uploaded, but sharing was not confirmed. Retry sharing with the same uploaded file.",
   shared: "Shared with ChatGPT. Ask your question in the next message. This does not confirm that the model sees the image.",
@@ -50,9 +56,10 @@ function show(next: string) {
   state = next;
   status.textContent = texts[next] ?? texts.invalid!;
   status.dataset.state = next;
-  diagnostic.textContent = `State: ${next}`;
+  diagnostic.textContent = `State: ${next} · instance ${instance} · results ${results} · gallery ${galleryNote}`;
   // Sharing always refers to this result's own image, never to an earlier gallery entry.
   button.disabled = busy || !ready || next === "shared" || next === "invalid" || !functions() || viewing !== own;
+  button.hidden = next === "auto_shared";
   button.textContent = next === "pending" ? "Retry sharing uploaded image" :
     next === "unknown" ? "Upload again (may duplicate)" : "Share image with model";
 }
@@ -82,6 +89,8 @@ function readSaved(): SavedRead {
 function restore() {
   if (conflicted) { show("invalid"); return; }
   if (!ready || !current || busy) return;
+  // share_with_model already put this render into the model's result; a click would only duplicate it.
+  if (autoShared) { show("auto_shared"); return; }
   const stored = readSaved();
   if (stored.kind === "valid") {
     fileId = stored.value.fileId;
@@ -118,7 +127,7 @@ async function gallery(value: unknown, data: ImageData) {
   const url = `data:${data.mimeType};base64,${data.base64}`;
   own = viewing = { id: "", image: data, url };
   entries = [own];
-  if (!g || typeof g !== "object" || !Array.isArray(g.entries) || g.entries.length > 32) return;
+  if (!g || typeof g !== "object" || !Array.isArray(g.entries) || g.entries.length > 32) { galleryNote = g ? "malformed" : "none"; return; }
   const list: Entry[] = [];
   let found = false;
   for (const raw of g.entries as Record<string, unknown>[]) {
@@ -138,6 +147,7 @@ async function gallery(value: unknown, data: ImageData) {
       list.push({ ...meta, image, url: `data:${image.mimeType};base64,${image.base64}` });
     } catch { /* skip malformed entry */ }
   }
+  galleryNote = `${list.length}/${g.entries.length} verified${found ? "" : ", own entry missing"}`;
   if (!found || list.length < 2 || conflicted) return;
   entries = list;
   strip.replaceChildren(...entries.map((entry, index) => {
@@ -176,6 +186,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") step(1);
 });
 async function receive(value: unknown) {
+  results++;
   const data = find(value);
   if (!data) { if (!current) show("invalid"); return; }
   if (current) {
@@ -185,6 +196,8 @@ async function receive(value: unknown) {
     return;
   }
   current = data;
+  autoShared = metaOf(value)?.["blenderBridge/sharedWithModel"] === true;
+  if (autoShared) explain.textContent = "This render was returned to the model together with this result.";
   try {
     const bytes = bytesFrom(data.base64);
     if (bytes.byteLength > UI_PREVIEW.maxBytes) throw new Error();
@@ -217,7 +230,7 @@ function persist(statusName: string, images: string[]) {
   } catch { return false; }
 }
 async function share() {
-  if (conflicted || busy || !ready || !file || !current || !functions() || state === "shared" || viewing !== own) return;
+  if (conflicted || busy || autoShared || !ready || !file || !current || !functions() || state === "shared" || viewing !== own) return;
   busy = true; show(fileId ? "pending" : "uploading");
   try {
     // Hash the displayed bytes again immediately before any transfer.

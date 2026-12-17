@@ -39,12 +39,12 @@ async function mount(data, options={}) {
   const bridge=new AppBridge(null,{name:"f1-local-host",version:"1"},{logging:{}},
     {hostContext:{theme:"light",displayMode:"inline",containerDimensions:{width:560,maxHeight:2000}}});
   let initialized=false;
-  const deliver=(value)=>bridge.sendToolResult({content:[{type:"text",text:"Preview ready"}],_meta:{"blenderBridge/image":value,...(options.gallery?{"blenderBridge/gallery":options.gallery}:{})}});
+  const deliver=(value)=>bridge.sendToolResult({content:[{type:"text",text:"Preview ready"}],_meta:{"blenderBridge/image":value,...(options.gallery?{"blenderBridge/gallery":options.gallery}:{}),...(options.autoShared?{"blenderBridge/sharedWithModel":true}:{})}});
   bridge.oninitialized=()=>{initialized=true;void bridge.sendToolInput({arguments:{}}).then(()=>deliver(data));};
   await bridge.connect(new PostMessageTransport(frame.contentWindow,frame.contentWindow));
   frame.srcdoc=page;
   await wait(()=>initialized && (options.deferLoad ? frame.contentWindow.__loadWaiting :
-    ["ready","unavailable","invalid","pending","shared","unknown"].includes(frame.contentDocument.querySelector("#status")?.dataset.state)));
+    ["ready","unavailable","invalid","pending","shared","unknown","auto_shared"].includes(frame.contentDocument.querySelector("#status")?.dataset.state)));
   const doc=frame.contentDocument, win=frame.contentWindow;
   return {frame,doc,win,deliver, state:()=>doc.querySelector("#status").dataset.state,
     click:()=>doc.querySelector("#share").click(),
@@ -162,6 +162,13 @@ try {
       check(m.doc.querySelector("#preview").src.endsWith(jpeg.base64),"back to own image");
       m.click();await wait(()=>m.state()==="shared");sharedOracle(m);
       check(m.win.__errors.length===0 && m.win.__csp.length===0,"script/CSP error");
+    }finally{await m.close();}
+  });
+  await run("G3 shared result needs no click",async()=>{
+    const m=await mount(jpeg,{autoShared:true});try{
+      check(m.state()==="auto_shared" && m.doc.querySelector("#share").hidden,"share button still offered");
+      check(m.doc.querySelector("#explain").textContent.includes("returned to the model"),"explanation not adapted");
+      m.click();await pause(50);check(m.win.__uploads.length===0 && m.win.__states.length===0,"upload despite shared result");
     }finally{await m.close();}
   });
   await run("G2 single render shows no gallery",async()=>{

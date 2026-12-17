@@ -178,7 +178,7 @@ export const makePreviewUiHandler = (client: BlenderBridgeClient, options: ToolH
           width: entry.width, height: entry.height,
           // The current image travels once, in blenderBridge/image.
           ...(entry === added.entry ? {} : { base64: entry.base64 })
-        })) } }
+        })) }, ...(share ? { "blenderBridge/sharedWithModel": true } : {}) }
       };
     } catch {
       return previewFailure("INTERNAL_ERROR", id);

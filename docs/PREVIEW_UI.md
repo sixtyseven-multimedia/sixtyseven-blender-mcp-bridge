@@ -61,6 +61,8 @@ The server therefore keeps a bounded, in-memory history per gallery name. Each s
 - `label` is a short caption shown in the widget.
 - Limits: 12 entries and 1 MiB of image bytes per gallery, 30 minutes per entry, 8 galleries; the oldest entries go first, the current render is always kept. The history lives in the server process, is lost on restart and is shared by all chats served by that process.
 
+When `share_with_model` is true the result also carries `_meta["blenderBridge/sharedWithModel"]: true`. The widget then states that the render was already returned to the model and hides the share button; manual sharing stays available when `share_with_model` is false. The Diagnostics section shows the widget instance, the number of results it received and how many gallery entries passed verification.
+
 `structuredContent.gallery` tells the model the entry id, position, count and whether a slot was replaced; it never contains image data.
 
 ## Third-party components
