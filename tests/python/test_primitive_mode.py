@@ -50,7 +50,9 @@ class FakeBpy:
             name='Scene Collection',
             children=NS(link=lambda child: effects.append('scene.children.link')),
         )
-        self.context = NS(mode=mode, object=None, scene=NS(collection=scene_collection))
+        root_layer = NS(collection=scene_collection, children=[], exclude=False)
+        view_layer = NS(layer_collection=root_layer, active_layer_collection=root_layer)
+        self.context = NS(mode=mode, object=None, scene=NS(collection=scene_collection), view_layer=view_layer)
         self.data = NS(objects=objects_by_name, collections=Collections())
 
         def cube_add(**_kwargs):

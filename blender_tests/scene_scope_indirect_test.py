@@ -189,5 +189,28 @@ ok(any(m.type == "BEVEL" for m in plain.modifiers), "a modifier type that equals
 refused("shared object named like a value is still protected as a reference", "set_transform", name="bevel",
         location=[1, 1, 1])
 
+# 9. create_primitive never links into a collection that another scene contains (audit #852 R02),
+#    even when that collection is the active layer collection, and leaves the user's choice as it was.
+common = bpy.data.collections.new("CommonLayer")
+a.collection.children.link(common)
+b.collection.children.link(common)
+layer = bpy.context.view_layer
+layer.update()
+layer.active_layer_collection = layer.layer_collection.children[common.name]
+for name, extra in (("ImplicitPrim", {}), ("ExplicitPrim", {"collection_name": "LocalOnly"})):
+    call("create_primitive", primitive_type="cube", name=name, location=[0, 0, 0], rotation_euler=[0, 0, 0],
+         scale=[1, 1, 1], **extra)
+    obj = bpy.data.objects[name]
+    ok(name in a.objects and name not in b.objects and name not in common.objects,
+       f"{name} stays in the active scene only")
+    ok(len(obj.users_collection) == 1, f"{name} is linked into exactly one collection")
+ok(bpy.data.objects["ExplicitPrim"].users_collection[0].name == "LocalOnly", "explicit target collection is used")
+ok(bpy.data.objects["ImplicitPrim"].users_collection[0] == a.collection, "implicit target is the scene root")
+ok(layer.active_layer_collection.collection == common, "the user's active layer collection is restored")
+refused("a shared target collection is still refused", "create_primitive", primitive_type="cube", name="SharedPrim",
+        location=[0, 0, 0], rotation_euler=[0, 0, 0], scale=[1, 1, 1], collection_name="CommonLayer")
+ok("SharedPrim" not in bpy.data.objects, "refused primitive leaves no object behind")
+layer.active_layer_collection = layer.layer_collection
+
 print(f"scene_scope_indirect_test: {len(checks)} checks passed")
 tmp.cleanup()

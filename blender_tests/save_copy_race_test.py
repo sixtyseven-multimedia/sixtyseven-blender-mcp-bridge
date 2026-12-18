@@ -143,11 +143,31 @@ ok(not lockfile.exists(), "orphaned lock file is cleaned up by the next owner")
 dead = child("dead.blend", "die"); dead.wait()
 dispatch("save_copy", {"relative_path": "dead.blend"}, ctx)
 ok((root / "dead.blend").is_file(), "name is usable after a hard exit of the owner")
-# 5d. A leftover sidecar with no owner does not block.
+# 5d. A file at the lock path whose content does not prove a Bridge origin is never changed or
+#     removed, and the save is refused instead (audit #852 R05) - on success and on failure paths.
+import hashlib
 foreign = root / "keep.blend.bridge-lock"
 foreign.write_bytes(b"not ours")
-dispatch("save_copy", {"relative_path": "keep.blend"}, ctx)
-ok((root / "keep.blend").is_file(), "a leftover sidecar does not block")
+digest = hashlib.sha256(foreign.read_bytes()).hexdigest()
+expect("TARGET_ALREADY_EXISTS", relative_path="keep.blend")
+ok(foreign.is_file() and hashlib.sha256(foreign.read_bytes()).hexdigest() == digest,
+   "a foreign sidecar keeps its existence and content")
+ok(not (root / "keep.blend").exists(), "no target is written next to a foreign sidecar")
+age0 = root / "fresh.blend.bridge-lock"
+age0.write_bytes(b"x")
+expect("TARGET_ALREADY_EXISTS", relative_path="fresh.blend")
+ok(age0.read_bytes() == b"x", "a brand-new foreign sidecar is kept as well")
+# 5d'. An empty leftover (older Bridge builds) does not block and is left in place.
+empty = root / "empty.blend.bridge-lock"
+empty.write_bytes(b"")
+dispatch("save_copy", {"relative_path": "empty.blend"}, ctx)
+ok((root / "empty.blend").is_file() and empty.is_file(), "an empty leftover does not block and is not removed")
+# 5d''. A leftover that carries our marker (a crashed Bridge writer) is taken over and cleaned up.
+from blender_chatgpt_bridge import file_reservation  # noqa: E402
+marked = root / "marked.blend.bridge-lock"
+marked.write_bytes(file_reservation._MARKER)
+dispatch("save_copy", {"relative_path": "marked.blend"}, ctx)
+ok((root / "marked.blend").is_file() and not marked.exists(), "a dead Bridge writer's marked lock is cleaned up")
 # 5e. Our own lock is released on failure.
 class Boom(Exception):
     pass
@@ -182,7 +202,7 @@ try:
 finally:
     files._bpy = lambda: real_bpy
 ok(inner == ["TARGET_ALREADY_EXISTS"], f"concurrent writer during a save is refused ({inner})")
-ok((root / "twice.blend").is_file() and not list(root.glob("*.bridge-lock")), "one winner, no lock left")
+ok((root / "twice.blend").is_file() and not (root / "twice.blend.bridge-lock").exists(), "one winner, no lock left")
 
 print(f"save_copy_race_test: {len(checks)} checks passed")
 tmp.cleanup()

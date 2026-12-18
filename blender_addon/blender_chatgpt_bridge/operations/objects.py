@@ -59,6 +59,42 @@ def _collection(name: str | None) -> Any:
     return collection
 
 
+def _layer_collection(layer: Any, collection: Any) -> Any:
+    if layer.collection == collection:
+        return layer
+    for child in layer.children:
+        found = _layer_collection(child, collection)
+        if found is not None:
+            return found
+    return None
+
+
+def _run_add_operator(collection: Any, run: Any) -> Any:
+    """Run a bpy.ops *_add operator so that it links only into `collection` (audit #852 R02).
+
+    The operators link the new object into the active layer collection, which may be a
+    collection that other scenes contain as well. Point the active layer collection at the
+    local target (or the scene root) for the call and restore the user's choice afterwards.
+    """
+    bpy = _bpy()
+    view_layer = bpy.context.view_layer
+    previous = view_layer.active_layer_collection
+    target = _layer_collection(view_layer.layer_collection, collection)
+    if target is None or target.exclude:
+        # The scene's own root collection is never part of another scene; the caller then
+        # links the object into the target and removes it from every other collection.
+        target = view_layer.layer_collection
+    view_layer.active_layer_collection = target
+    try:
+        run()
+        return bpy.context.object
+    finally:
+        try:
+            view_layer.active_layer_collection = previous
+        except (ReferenceError, TypeError):
+            pass
+
+
 def get_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     obj = _get_object(args["name"])
     if "modifiers" not in args:
@@ -94,7 +130,26 @@ def create_primitive(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         _ensure_no_object(name)
     collection = _collection(args.get("collection_name"))
     primitive_type = args["primitive_type"]
+    if primitive_type not in _PRIMITIVES:
+        raise BridgeError("VALIDATION_ERROR", "Unsupported primitive type.", status=400)
     common = {"location": args["location"], "rotation": args["rotation_euler"]}
+    obj = _run_add_operator(collection, lambda: _add_primitive(bpy, primitive_type, args, common))
+    obj.name = name
+    obj.data.name = f"{name}Mesh"
+    obj.scale = args["scale"]
+    if collection.name not in {item.name for item in obj.users_collection}:
+        collection.objects.link(obj)
+    # Defensive: the new object must end up in the requested local collection only.
+    for existing in list(obj.users_collection):
+        if existing != collection:
+            existing.objects.unlink(obj)
+    return object_summary(obj)
+
+
+_PRIMITIVES = frozenset({"cube", "plane", "uv_sphere", "ico_sphere", "cylinder", "cone", "torus"})
+
+
+def _add_primitive(bpy: Any, primitive_type: str, args: dict[str, Any], common: dict[str, Any]) -> None:
     if primitive_type == "cube":
         bpy.ops.mesh.primitive_cube_add(size=2, **common)
     elif primitive_type == "plane":
@@ -114,18 +169,6 @@ def create_primitive(args: dict[str, Any], _context: Any) -> dict[str, Any]:
         bpy.ops.mesh.primitive_cone_add(vertices=int(args.get("vertices", 32)), radius1=float(args.get("radius", 1.0)), depth=float(args.get("depth", 2.0)), **common)
     elif primitive_type == "torus":
         bpy.ops.mesh.primitive_torus_add(major_segments=int(args.get("segments", 48)), major_radius=float(args.get("major_radius", 1.0)), minor_radius=float(args.get("minor_radius", 0.25)), **common)
-    else:
-        raise BridgeError("VALIDATION_ERROR", "Unsupported primitive type.", status=400)
-    obj = bpy.context.object
-    obj.name = name
-    obj.data.name = f"{name}Mesh"
-    obj.scale = args["scale"]
-    if collection.name not in {item.name for item in obj.users_collection}:
-        collection.objects.link(obj)
-    for existing in list(obj.users_collection):
-        if existing != collection and existing.name == bpy.context.scene.collection.name:
-            existing.objects.unlink(obj)
-    return object_summary(obj)
 
 
 def duplicate_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
