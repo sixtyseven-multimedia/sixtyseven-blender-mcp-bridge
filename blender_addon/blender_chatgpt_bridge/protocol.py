@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-BRIDGE_VERSION = "0.1.0"
+BRIDGE_VERSION = "1.0.0"
 PROTOCOL_VERSION = "1.9.0"
 MAX_REQUEST_BYTES = 32 * 1024 * 1024
 MAX_SCENE_OBJECTS = 5000

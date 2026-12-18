@@ -1,17 +1,18 @@
 {
   "name": "blender-chatgpt-mcp",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Local STDIO MCP server and Blender 5.1+ add-on bridge for safe Codex or ChatGPT control of Blender.",
   "license": "MIT",
+  "private": true,
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bakaroart/blender-chatgpt-mcp.git"
+    "url": "https://github.com/sixtyseven-multimedia/sixtyseven-blender-mcp-bridge.git"
   },
   "bugs": {
-    "url": "https://github.com/bakaroart/blender-chatgpt-mcp/issues"
+    "url": "https://github.com/sixtyseven-multimedia/sixtyseven-blender-mcp-bridge/issues"
   },
-  "homepage": "https://github.com/bakaroart/blender-chatgpt-mcp#readme",
+  "homepage": "https://github.com/sixtyseven-multimedia/sixtyseven-blender-mcp-bridge#readme",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
@@ -48,5 +49,18 @@
     "vitest": "^5.1.2",
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "esbuild": "0.28.2"
-  }
+  },
+  "files": [
+    "dist/",
+    "blender_addon/",
+    "skills/",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "PROVENANCE.md",
+    "THIRD_PARTY_NOTICES.txt",
+    "docs/*.md",
+    "!**/__pycache__/",
+    "!**/*.pyc"
+  ]
 }

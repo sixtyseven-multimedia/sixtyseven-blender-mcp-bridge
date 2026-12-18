@@ -115,6 +115,9 @@ const laterRoundTrips = async (child: Child) => {
 /** Das Testlimit der Blöcke liegt über der Obergrenze des Prüfgerüsts; es ist keine Produktanforderung. */
 const BLOCK = { timeout: 90000 };
 
+// The released product version comes from package.json, never from a literal (audit R01).
+const RELEASE_VERSION = (JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string }).version;
+
 describe("stdio protocol channel", BLOCK, () => {
   it("T01 writes only MCP JSON-RPC lines to stdout in every situation", async () => {
     const child = await ready(start());
@@ -151,10 +154,10 @@ describe("stdio protocol channel", BLOCK, () => {
     const full = baseEnv({ BLENDER_BRIDGE_TOKEN: TOKEN, BLENDER_BRIDGE_URL: bridge.url });
     const child = start({}, { cwd }, full);
     const init = await child.initialize();
-    expect((init?.result as { serverInfo?: { version?: string } }).serverInfo?.version).toBe("0.1.0");
+    expect((init?.result as { serverInfo?: { version?: string } }).serverInfo?.version).toBe(RELEASE_VERSION);
     child.call(1, "blender_get_status");
     expect((await child.reply(1))?.result?.structuredContent?.ok).toBe(true);
-    expect(eventsOf(child, "startup")[0]?.version).toBe("0.1.0");
+    expect(eventsOf(child, "startup")[0]?.version).toBe(RELEASE_VERSION);
   });
 
   it("T03 accepts only http://127.0.0.1 as bridge address", async () => {

@@ -53,6 +53,40 @@ Every tool has `openWorldHint: false`.
 | `blender_start_export` | write | Background PNG, JPEG, MP4 or GLB export under `exports/<name>/`. See [H12 export](h12-export.md). |
 | `blender_get_export` | read-only | Job list, or one `name` with progress, finished file and optional frame preview |
 | `blender_cancel_export` | write | Stop the running export by `name`, keep finished frames |
+| `blender_create_mesh` | write | Create a new exact-name mesh from explicit local-space vertices, edges, and faces. |
+| `blender_set_shading` | write | Create a NEW mesh-only object with flat or smooth polygon shading; keep original unchanged. |
+| `blender_create_curve` | write | Create a new single 3D Bezier (automatic handles), poly or NURBS spline. |
+| `blender_get_curve` | read-only | Read single 3D spline control points, handles, sweep settings, world transform and SHA-256 revision. |
+| `blender_edit_curve` | write | Replace the full spline definition on a new object, preserving source world transform and basic sweep settings. |
+| `blender_sweep_profile` | write | Create a new native circular bevel sweep along a curve with per-point radius and minimum twist. |
+| `blender_loft_profiles` | write | Create mesh from ordered equal-length explicit 3D cross sections. |
+| `blender_convert_to_mesh` | write | Create a new mesh from a bounded swept curve or Bridge lettering and SVG curve. |
+| `blender_create_text` | write | Create editable text or welded mesh lettering. |
+| `blender_import_svg` | write | Import validated vector outlines from the project svg directory as curves or meshes. |
+| `blender_sweep_custom_profile` | write | Sweep an explicit 2D profile along sampled open 3D path with transported frames. |
+| `blender_boolean` | write | New mesh from two small closed static base meshes using Exact by default; Float and Manifold are selectable. |
+| `blender_list_materials` | read-only | Page exact material datablocks sorted by name. |
+| `blender_get_material` | read-only | Read viewport settings and paged Principled nodes by type. |
+| `blender_get_material_graph` | read-only | Page material, shader group, or active world nodes, links, or frames. |
+| `blender_manage_lighting` | write | Get revision before writing. |
+| `blender_manage_atmosphere` | write | Get revision before writing. |
+| `blender_configure_compositor` | write | Get revision before writing. |
+| `blender_select_elements` | read-only | Read a revision-bound page of mesh element indices using geometric and topological criteria. |
+| `blender_tag_elements` | write | Set, extend or subtract a named mesh tag using a bounded selection. |
+| `blender_create_solid` | write | Create a mesh from an extruded outline with holes, a revolved radius-height profile, or a rounded box. |
+| `blender_organize_objects` | destructive | Join local meshes into a new object, adjust parenting while preserving world transforms, manage scene collections, or create a collection instance. |
+| `blender_create_sweep` | write | Transport a circle, rounded rectangle, outline with holes or planar curve along points, a helix or a poly/Bezier curve. |
+| `blender_mesh_deform` | write | Apply one to sixteen bounded position edits to a detached mesh variant. |
+| `blender_mesh_construct` | write | Apply up to sixteen bounded construction steps to a mesh variant. |
+| `blender_mesh_cleanup` | write | Apply up to sixteen cleanup steps in one transaction on a detached mesh. |
+| `blender_manage_modifiers` | destructive | Move, enable, remove or replace named modifiers in one transaction. |
+| `blender_mesh_bevel` | write | Bevel selected edges or vertices on a detached mesh variant. |
+| `blender_apply_transform` | write | Apply selected location, rotation and scale components or move the origin to bounds center or a world point. |
+| `blender_get_animation` | read-only | Read timeline, revision, carriers, dependencies and keyed channels in pages. |
+| `blender_edit_animation` | write | Use return_to_rest alone before editing animated scenes. |
+| `blender_evaluate_animation` | read-only | Sample evaluated local and world transforms and mesh gaps at frames, then restore the original time. |
+| `blender_list_skills` | read-only | List local Blender skill packages, their availability and package hashes. |
+| `blender_get_skill` | read-only | Read one manifest-listed file from a local Blender skill. |
 
 Destructive tools use `destructiveHint: true`. Bounded writes use `readOnlyHint: false`, `destructiveHint: false`. Preview returns an MCP image content block plus metadata.
 
@@ -160,10 +194,23 @@ Generic shader writes are not provided by these tools.
 - Delete: 1-50 distinct, explicit names of 1–128 Unicode code points. Metacharacters are literal. The bridge validates the full list and resolves all targets before deleting any object.
 - Save copy: relative `.blend` path only, no overwrite, `compress=true`, `create_directories=false`.
 
+## Scene boundary
+
+Object tools work in the **active scene**. An object that exists only in another scene is reported as
+`OBJECT_NOT_FOUND` ("not in the active scene"), whatever the tool; switch the active scene first with
+`blender_manage_scenes`. Object names stay unique across the whole file, so names are never reused between scenes.
+
+An object that is linked into more than one scene is shared. Changing, renaming, hiding or deleting it would reach the other scenes
+too, so the bridge refuses with `OBJECT_SHARED_ACROSS_SCENES` and names the other scenes before anything is touched. The same applies
+to object data (mesh, light, camera) that objects of another scene also use, for example when assigning a material. Unlink the object
+in the other scene or work on a copy. A batch such as `blender_delete_objects` is checked as a whole: one outside or shared object
+rejects the entire call and nothing is removed. Reading the active scene is never affected. Data-block tools such as materials, images and
+`blender_purge_orphans` keep their documented file-wide semantics.
+
 ## Side Effects
 
 - Read-only tools do not persist scene changes. `blender_render_preview` restores temporary render settings and removes modeling scenes after rendering.
-- Write tools mutate the active Blender scene but do not write files unless the tool is `blender_save_copy` or `blender_manage_file` (`save`, `save_as`).
+- Write tools mutate the open Blender file but write no files, except: `blender_save_copy`, `blender_manage_file` (`save`, `save_as`), `blender_start_export` (under `exports/<name>/`) and `blender_material_library` (`save`, a new file under `materials/`). `blender_manage_images` and `blender_append` only read project files.
 - `blender_remove_modifier` and `blender_delete_objects` push undo checkpoints where Blender supports it.
 - No tool publishes outside the local Blender process or configured project root.
 

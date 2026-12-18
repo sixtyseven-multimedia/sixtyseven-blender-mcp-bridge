@@ -31,6 +31,9 @@ def main() -> None:
                 archive.write(path, Path("blender_chatgpt_bridge") / path.relative_to(ADDON_DIR))
         for name in ("shader-authoring-allowlist.json", "principled-mapping.json", "material-rules.json", "material-archetypes.json", "material-sources.json"):
             archive.write(ROOT / "contract" / name, Path("blender_chatgpt_bridge") / name)
+        # The licence and the provenance note travel with the add-on when it is distributed on its own (audit R06).
+        for name in ("LICENSE", "PROVENANCE.md"):
+            archive.write(ROOT / name, Path("blender_chatgpt_bridge") / name)
     print(OUT)
 
 

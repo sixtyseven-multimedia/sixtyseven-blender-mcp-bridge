@@ -3,7 +3,7 @@ from __future__ import annotations
 bl_info = {
     "name": "Blender MCP Bridge",
     "author": "blender-chatgpt-mcp contributors",
-    "version": (0, 1, 0),
+    "version": (1, 0, 0),
     "blender": (5, 1, 0),
     "location": "3D View > Sidebar > MCP Bridge",
     "description": "Authenticated localhost bridge for MCP tools",

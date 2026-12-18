@@ -46,7 +46,7 @@ Your assistant becomes a creative partner. Blender remains your creative environ
 | Visual Feedback     | Interactive preview sharing with compatible hosts.                    |
 | File Management     | Save copies of your Blender project within configured file boundaries.             |
 
-40 MCP tools by default, including interactive preview. Explicitly disabling interactive preview exposes 39 tools.
+80 MCP tools by default, including interactive preview. Explicitly disabling interactive preview exposes 79 tools.
 
 Explore the [complete tool reference](docs/TOOL_REFERENCE.md).
 
@@ -284,7 +284,7 @@ npm run build
 npm run package:addon
 ```
 
-Reinstall the updated add-on when required and restart the MCP client.
+Reinstall the updated add-on when required and restart the MCP client. To remove the bridge completely (add-on, token, connector entry and files it created), follow [Uninstall and clean-up](docs/UNINSTALL.md).
 
 Keep local credentials, generated builds, dependency directories, caches and private Blender projects out of version control.
 

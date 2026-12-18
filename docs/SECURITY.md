@@ -18,7 +18,8 @@ The model can produce untrusted arguments. The connector controls a local deskto
 - Access boundary: whoever may start the server with the token file, or use the tunnel or connector in front of it, can use all tools. The server does not separate chats or users.
 - Bridge token: high-entropy bearer token, constant-time comparison, never logged.
 - Secure MCP Tunnel: connects ChatGPT to the local STDIO server without making Blender public.
-- File sandbox: save-copy targets are relative `.blend` paths under the configured project root, with symlink and traversal checks.
+- File sandbox: save-copy, save-as, export and material-library targets are relative paths under the configured project root, with symlink and traversal checks. New files are reserved exclusively, so an existing or concurrently created file is never overwritten.
+- Scene boundary: object tools act only on the active scene and refuse objects that other scenes share (`OBJECT_SHARED_ACROSS_SCENES`); a rejected call changes nothing. See the scene boundary section of the tool reference.
 - Resource limits: request size, object count, material slots, preview dimensions, samples, timeouts, queue depth, and image payload size are bounded.
 - Destructive tools: deletion and modifier removal are separate tools, annotated destructive, validate exact names, and push undo checkpoints where supported.
 - Logging: structured audit lines include request ID, operation, duration, success/failure, and sanitized code only.
