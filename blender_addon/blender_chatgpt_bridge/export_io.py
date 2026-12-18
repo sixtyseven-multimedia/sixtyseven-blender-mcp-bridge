@@ -30,12 +30,19 @@ def read(path):
 
 
 WORK = ".work-"
+MARK = ".bridge-work"
+
+
+def mark_work(directory):
+    """Tag a scratch directory as created by the worker, so cleanup never guesses by name."""
+    (Path(directory) / MARK).write_bytes(b"")
 
 
 def clean_work(folder):
     """Remove the worker's scratch directories. Call only while no worker can be using them."""
     for path in folder.glob(WORK + "*"):
-        if path.is_dir() and not path.is_symlink() and not getattr(path, "is_junction", lambda: False)():
+        if (path.is_dir() and not path.is_symlink() and not getattr(path, "is_junction", lambda: False)()
+                and (path / MARK).is_file() and not (path / MARK).is_symlink()):
             shutil.rmtree(path, ignore_errors=True)
 
 

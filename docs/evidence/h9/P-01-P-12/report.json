@@ -2,7 +2,7 @@
   "1": [
     {
       "image": "P01-chamfered_box-cycles-studio_neutral.png",
-      "sha256": "dbb8ae717b110bbc5b14b079331673af242585854f36a030430bde19bedf131d",
+      "sha256": "772937e94ef9bde2918fa5bd94d1e92dbe742f4e907d88ec5af26eb5c522164c",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -21,7 +21,7 @@
     },
     {
       "image": "P01-chamfered_box-cycles-backlit_glass.png",
-      "sha256": "d443b4fbff9e11aba39fcf147606e40f363178d117a0668d01a0acf68b9611f8",
+      "sha256": "6c493b17473fbeb7abeefbd4a6ac50cbacd63f1dfebd3b049135ec540865d23a",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -40,7 +40,7 @@
     },
     {
       "image": "P01-chamfered_box-cycles-dark_room_emissive.png",
-      "sha256": "084ac44200e579ed09cd108d1deacdd93da1aed56ca75c9c6e9f87d66826cca3",
+      "sha256": "3baddd8d37536321353cd43bf00f1450a924c34146999c886f3425f41f00f6f9",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -59,7 +59,7 @@
     },
     {
       "image": "P01-sphere-cycles-studio_neutral.png",
-      "sha256": "b190e04df82a89b3048000a29a05f5de8e233ef2fdb8a34817bd31469a8b15ca",
+      "sha256": "c7785bcb6f99f26883afe3c427abcf9f3fcac97315c2761326e0449f01de5496",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -78,7 +78,7 @@
     },
     {
       "image": "P01-sphere-cycles-backlit_glass.png",
-      "sha256": "a7951220a79e10ffdfe7ead694b15d44c4b2f19974f23b4f0775ce1e52b21be8",
+      "sha256": "20ea954f0798db64d7fa6e98b23fe487975c78e2cadcd37b6b4d8104418319b7",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -97,7 +97,7 @@
     },
     {
       "image": "P01-sphere-cycles-dark_room_emissive.png",
-      "sha256": "8f680e03df07f2e4814ea54bbec7794be4fcc9557364fe5e175faff0cf0e8f6a",
+      "sha256": "c2d3da47f625c0cf5b19ff4dbf0b9112df7f7cbefe38a585549df2bfc3f9b578",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -118,7 +118,7 @@
   "2": [
     {
       "image": "P02-cylinder-cycles-studio_neutral.png",
-      "sha256": "eb23b8320e9066a7125268ba15507bd6900b7981f66ee4250c527c2183b832f0",
+      "sha256": "3d4b23b20b235957289a328283648b12fb61a8bb38bcb4313df71520b14bd1d5",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -137,7 +137,7 @@
     },
     {
       "image": "P02-cylinder-cycles-backlit_glass.png",
-      "sha256": "f51afcc9885fc4591ff8e23dc1cbd904156f92087fa3283b6c7927d2d9e653f4",
+      "sha256": "a46046d295af10a2b9790df043f926144634f7f123f558bde0b7f36054f7d64b",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -156,7 +156,7 @@
     },
     {
       "image": "P02-cylinder-cycles-dark_room_emissive.png",
-      "sha256": "47ba17e2971340e1b6af29c003c96e884e2c1694d865a8a25862a7c740a8f0d9",
+      "sha256": "56cc3b65b1294321fa29289cdb4da21ba4727496524127004fc55068a036ab83",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -175,7 +175,7 @@
     },
     {
       "image": "P02-torus-cycles-studio_neutral.png",
-      "sha256": "099bdb3daec51c3e8114f79dd31af32039643920fb0135311f6e90723478f060",
+      "sha256": "2cda5067e5628b52ec99b4f047c8841da5ce19d0d23493a341baebc5d32a24f7",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -194,7 +194,7 @@
     },
     {
       "image": "P02-torus-cycles-backlit_glass.png",
-      "sha256": "884499ef16f1161abc0cc7cfe1a2af5fafa28a70790c476aaff15396ef381623",
+      "sha256": "627db2e498f95d27e80a55dcc2a445d6cca8eaf2a68c0c7ded7f6d00be6c44b4",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -213,7 +213,7 @@
     },
     {
       "image": "P02-torus-cycles-dark_room_emissive.png",
-      "sha256": "6b6b68065b2e9651d8bcd301e1014f7b35612a69ee21186106b90a5ffa3ff3ee",
+      "sha256": "1b31708110618047078c8c62c34194e14be68a90040e57232488b177ad509a40",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -234,7 +234,7 @@
   "3": [
     {
       "image": "P03-sphere-cycles-studio_neutral.png",
-      "sha256": "aaf5493766dd6217c62a748cdd8c9eb2734b1713fcea27d7095f785ed42fcaa8",
+      "sha256": "5d35b6043fbb26cd5e32fc0690055b5a0c489b6f2b740bb4267ba7b3cfa43aab",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -264,7 +264,7 @@
     },
     {
       "image": "P03-sphere-cycles-backlit_glass.png",
-      "sha256": "0ccf94b799ffeb41011c558370f8c113caac93a7a8a86cc578806dc43ba2f722",
+      "sha256": "3f888c093bd888f7aa3be61102979d1d65919c2214bcb1647b2fe1344b773fc9",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -294,7 +294,7 @@
     },
     {
       "image": "P03-sphere-cycles-dark_room_emissive.png",
-      "sha256": "9967e48e335b8e8402319b928aeab88ca541930ad0c214cf585fb82414e1ddd4",
+      "sha256": "cc488bd1f3432afff8a2a7749b9d7c090183c9a5bb4b280a0633c4fa72a3f3d9",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -326,7 +326,7 @@
   "4": [
     {
       "image": "P04-sphere-cycles-studio_neutral.png",
-      "sha256": "e7e0be1378d0a3ad826b97bf45264065651d2dab592d63d6c418c283a34d9bd7",
+      "sha256": "02a981cf0ab7b90de53e62e7a95815d7cab11978a73e557afba9985c0ce334bc",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -334,10 +334,10 @@
           "material_name": "Calibration Warm Dome",
           "mean_rgb": [
             0.5970203876495361,
-            0.5467037558555603,
-            0.5087665915489197
+            0.5467033386230469,
+            0.5087664723396301
           ],
-          "mean_luminance": 0.5546672128784328,
+          "mean_luminance": 0.5546668983076001,
           "dark_clip_fraction": 0.0,
           "light_clip_fraction": 0.0
         }
@@ -345,18 +345,18 @@
     },
     {
       "image": "P04-sphere-cycles-backlit_glass.png",
-      "sha256": "4733b436eb3ea4903eb12022d7fc31d7c9babac6bc7758a115546eeaed1dd04d",
+      "sha256": "c9e35ac72e0ba436dd18cc2f4d440d3da7870ecea7d9a99bdd39e2719345ce76",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
         {
           "material_name": "Calibration Warm Dome",
           "mean_rgb": [
-            0.5942209959030151,
-            0.5410536527633667,
-            0.5015665292739868
+            0.5942210555076599,
+            0.5410544872283936,
+            0.5015666484832764
           ],
-          "mean_luminance": 0.5495249773496398,
+          "mean_luminance": 0.5495255962505197,
           "dark_clip_fraction": 0.0,
           "light_clip_fraction": 0.0
         }
@@ -364,18 +364,18 @@
     },
     {
       "image": "P04-sphere-cycles-dark_room_emissive.png",
-      "sha256": "f4560db69ab5d0762182100c4cc7f9505c17492d4230023babc016f04a6d5db7",
+      "sha256": "99dfac7a670cfb1d6605a166ebb391bcd6abacd6404f01e139e5beef09d74187",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
         {
           "material_name": "Calibration Warm Dome",
           "mean_rgb": [
-            0.35753920674324036,
-            0.28880220651626587,
-            0.23058345913887024
+            0.3575345277786255,
+            0.2888002395629883,
+            0.23058387637138367
           ],
-          "mean_luminance": 0.2991814975722658,
+          "mean_luminance": 0.29917911297254485,
           "dark_clip_fraction": 0.0,
           "light_clip_fraction": 0.0
         }
@@ -385,7 +385,7 @@
   "5": [
     {
       "image": "P05-sphere-cycles-studio_neutral.png",
-      "sha256": "75be955c81f6c514059e454f61e3ca9dc8ed4ba57654b721994b45f5f94db33e",
+      "sha256": "dc06944a1427bfd44c4dd76134095db8eb8117abf43d71006981e91b537cf759",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -415,7 +415,7 @@
     },
     {
       "image": "P05-sphere-cycles-backlit_glass.png",
-      "sha256": "758ec84c7434eb751d9b3d29f8c3179088a7e2d4c80df4f19ffa6bc444f32928",
+      "sha256": "46e10648fe1226b547a74411e648790b00314168ea2f65169f826ae911645fd6",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -445,7 +445,7 @@
     },
     {
       "image": "P05-sphere-cycles-dark_room_emissive.png",
-      "sha256": "fb1ceba19d240a1e6301e1b18aee642939803144c8037915e095748ae9d10a55",
+      "sha256": "c6d40b6b5875606ee0c6b695161732b8a5bd9cfb53c078f7c163624a1304fb06",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -475,7 +475,7 @@
     },
     {
       "image": "P05-sphere-eevee-studio_neutral.png",
-      "sha256": "fbb7b8d3b67759c7644589216291a25edd3275a0976e06e04f001860e05ddc14",
+      "sha256": "0ba10f931c277975823a0026bbc821ec7c4097c575a3ec6224d344eebdfa7284",
       "lighting": "studio_neutral",
       "engine": "eevee",
       "statistics": [
@@ -505,7 +505,7 @@
     },
     {
       "image": "P05-sphere-eevee-backlit_glass.png",
-      "sha256": "0ca7f4a42a2e3dd51a70f644d46c2372925faa0f0932220acb1d0d3be90c082f",
+      "sha256": "f0ab52cac08953a73bd717ebbcdfe0d42e8a06624166f07d1becae81a719541a",
       "lighting": "backlit_glass",
       "engine": "eevee",
       "statistics": [
@@ -535,7 +535,7 @@
     },
     {
       "image": "P05-sphere-eevee-dark_room_emissive.png",
-      "sha256": "d553637568008769196d944866123e99d297a50371b89089cf26c215e1308048",
+      "sha256": "fe935b919e59360490c3a11f45de5ddbd59d9e4db5156cf22fb8a7757f5af161",
       "lighting": "dark_room_emissive",
       "engine": "eevee",
       "statistics": [
@@ -567,7 +567,7 @@
   "6": [
     {
       "image": "P06-curved_panel-cycles-studio_neutral.png",
-      "sha256": "cbbdb3c891b702394c02ad72b3069c9fd1a4e70ac816c18e099cb7a70a140954",
+      "sha256": "0f2d3a1f5b8274256c63ce7392d949baea1d3ca753d2a8496099c0a7c0e679ab",
       "lighting": "studio_neutral",
       "engine": "cycles",
       "statistics": [
@@ -597,7 +597,7 @@
     },
     {
       "image": "P06-curved_panel-cycles-backlit_glass.png",
-      "sha256": "b4dc67cea98b28142177bbb66d668771603ad3f6f7a7a56663daf1208dc62f1e",
+      "sha256": "7383e96cffe26ec8aa9cb809903224c0c427a93cfc9633b8aa86abf53d60ce7a",
       "lighting": "backlit_glass",
       "engine": "cycles",
       "statistics": [
@@ -627,7 +627,7 @@
     },
     {
       "image": "P06-curved_panel-cycles-dark_room_emissive.png",
-      "sha256": "2d6c26b9c19ee73409a76c542934f3a3709dc4be93416621f31e1bd70993041b",
+      "sha256": "97c53a0de0d6bb92d771034cb7090b634dcbed222ec9f8a01de02d220979c727",
       "lighting": "dark_room_emissive",
       "engine": "cycles",
       "statistics": [
@@ -663,19 +663,19 @@
   "7": [
     {
       "image": "P07-studio.png",
-      "sha256": "b15132b0ebb3671a7a2c7fceae56df2561589df546445c06b01963cbb3b8c626",
+      "sha256": "ada3f64738aea815f3a68198ba6f0e7a4db527b8509fd30243c96bed290c92f7",
       "lighting": "studio",
       "engine": "cycles"
     },
     {
       "image": "P07-rake.png",
-      "sha256": "090dd2734ddb204992ef40127f5407749634c81aeb42ec86695a3e66f5dce38c",
+      "sha256": "73ce74b98c9c3d8ec30313923f2ea356d579efd66cf7400efa361bb665e1caf6",
       "lighting": "rake",
       "engine": "cycles"
     },
     {
       "image": "P07-low.png",
-      "sha256": "2b200f0efde7c10291456dbf243eefe8213ca20fd6dcbf45da69d69c7eaf54e6",
+      "sha256": "37e9b67d58a711eb64577aa85d71ba0d9b15aac44259e6c621c24571f6106a5c",
       "lighting": "low",
       "engine": "cycles"
     }
@@ -687,37 +687,37 @@
   "9": [
     {
       "image": "P09-studio.png",
-      "sha256": "069da3e7733873d6043b7c7bf0f8da1b8348ea75bb8eecb8979ff2d296138574",
+      "sha256": "569a6f8d62c9ccd21c4347ea793e81d0cf0e2c84ab3811c2c3c2f80e7e9d58b8",
       "lighting": "studio",
       "engine": "cycles"
     },
     {
       "image": "P09-rake.png",
-      "sha256": "388d0e7006c810fd01c295745b78d7501bc3c4e536c3711fe99d9677e016fdf3",
+      "sha256": "0011c55afc07081451d2c3ec912d3a8e7555790d7ebe882685027f36b1357208",
       "lighting": "rake",
       "engine": "cycles"
     },
     {
       "image": "P09-low.png",
-      "sha256": "9cdcad5882d90c2c8c188dedb725fc91129ffe10662380496f7becd6d0d8146b",
+      "sha256": "81a96187acc5ca856fee8baf21e12504ec5a8eadeeece28cfacede71c3fbd525",
       "lighting": "low",
       "engine": "cycles"
     },
     {
       "image": "P09-studio-close.png",
-      "sha256": "ab3644c1a9f7f93ecc260a87827b666b75ab78ebdb1d5e1f07040144ff8d14dc",
+      "sha256": "cd08e48a2b3b9c087e22604a37b2f1ebc7e0a8f959a7f1aff1a17701b9e4d61e",
       "lighting": "studio",
       "engine": "cycles"
     },
     {
       "image": "P09-rake-close.png",
-      "sha256": "b2871574a4632b97119e0f217ea0caac45771581d3fa28189b6db271de65365f",
+      "sha256": "4013c60191bfba3e4ab46bf82eb48cfeb7ad87dea6923e7f976f7673f9eb749d",
       "lighting": "rake",
       "engine": "cycles"
     },
     {
       "image": "P09-low-close.png",
-      "sha256": "86cd71b66d46adaf3c5eab7a18ebafb41bed4994fe3970357d0651c07bcb6dd1",
+      "sha256": "4b65f976181a88b1feca9aeb429c09ad468e8f471ec9f9fabfa19f0026c6a7cf",
       "lighting": "low",
       "engine": "cycles"
     }
@@ -749,19 +749,19 @@
   "11": [
     {
       "image": "P11-studio.png",
-      "sha256": "6c0207bd77d06d68e73783d20ff3934006d5b3f004bb0a2824721df91e7edb47",
+      "sha256": "c4462055702b3cdb5f9648302257a49b99880a1db667419183ffdeab378d43f1",
       "lighting": "studio",
       "engine": "cycles"
     },
     {
       "image": "P11-rake.png",
-      "sha256": "1f695eafbc5a61e9534298cc54539b7e5f1b97a6dd03de4e3dd15e9182076029",
+      "sha256": "a453a7487025ea034ca29f0e73d70d4ae8afbf374a2e057c845da52bf925933d",
       "lighting": "rake",
       "engine": "cycles"
     },
     {
       "image": "P11-low.png",
-      "sha256": "a24070dd76d8c0948ea8934a50f9341ee8fb01fa74bd2d933fa6625c49dda181",
+      "sha256": "02dec0c59bddc1b45e89894381a95c4f1f230718b9fe789e54ad8e9edccb42ec",
       "lighting": "low",
       "engine": "cycles"
     }

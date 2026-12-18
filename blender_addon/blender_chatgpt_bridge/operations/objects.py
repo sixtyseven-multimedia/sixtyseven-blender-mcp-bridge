@@ -53,6 +53,9 @@ def _collection(name: str | None) -> Any:
     if collection is None:
         collection = bpy.data.collections.new(name)
         bpy.context.scene.collection.children.link(collection)
+    else:
+        from ..scene_scope import ensure_collection_local
+        ensure_collection_local(collection, action="add objects to")
     return collection
 
 
@@ -301,6 +304,8 @@ def delete_objects(args: dict[str, Any], _context: Any) -> dict[str, list[str]]:
         # active scene, or one that is also linked into another scene, rejects it all.
         objects.append(_get_mutable_object(name, "delete"))
         protect(objects[-1])
+        from ..scene_scope import ensure_not_referenced_from_other_scenes
+        ensure_not_referenced_from_other_scenes(objects[-1])
     try:
         bpy.ops.ed.undo_push(message="Delete objects via MCP bridge")
     except Exception:

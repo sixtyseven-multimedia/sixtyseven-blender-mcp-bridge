@@ -204,7 +204,9 @@ An object that is linked into more than one scene is shared. Changing, renaming,
 too, so the bridge refuses with `OBJECT_SHARED_ACROSS_SCENES` and names the other scenes before anything is touched. The same applies
 to object data (mesh, light, camera) that objects of another scene also use, for example when assigning a material. Unlink the object
 in the other scene or work on a copy. A batch such as `blender_delete_objects` is checked as a whole: one outside or shared object
-rejects the entire call and nothing is removed. Reading the active scene is never affected. Data-block tools such as materials, images and
+rejects the entire call and nothing is removed. Indirect targets are covered as well: inherited visibility of children, handover refreshes of parts, controls of objects, light data and
+ray-visibility restores, collections that another scene also contains, and objects that modifiers, constraints or parents in another
+scene point to (such an object cannot be deleted). Reading the active scene is never affected. Data-block tools such as materials, images and
 `blender_purge_orphans` keep their documented file-wide semantics.
 
 ## Side Effects
@@ -266,7 +268,7 @@ allowlisted node properties.
 A slot list returns `slots_revision`; a mesh also returns `mesh_revision` and
 `tag_revision`. Bind the slot revision on writes and the mesh revision when
 a slot operation reindexes polygon assignments. Bind all three for
-`assign_faces`. Shared mesh writes require `allow_shared: true`. UV writes
+`assign_faces`. Writes to mesh data that several objects of the active scene share require `allow_shared: true`; the flag never extends to objects of other scenes, which are always refused. UV writes
 bind the mesh revision and require the tag revision when `face_tag` is used.
 The legacy assign tool retains its existing call shape.
 

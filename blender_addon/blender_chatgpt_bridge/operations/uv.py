@@ -158,6 +158,9 @@ def manage_uv(args, _context):
     users = [user for user in bpy.data.objects if user.data == mesh]
     if any(user.mode != "OBJECT" for user in users):
         fail("BLENDER_CONTEXT_ERROR", "Objects sharing the mesh must be in Object Mode.")
+    # allow_shared confirms sharing inside the active scene only; other scenes are never reached.
+    from ..scene_scope import ensure_data_unshared
+    ensure_data_unshared(obj, action="change the UV layers of")
     if len(users) > 1 and not args.get("allow_shared"):
         fail("VALIDATION_ERROR", "Confirm changes to shared mesh data.", shared_data_users=sorted(user.name for user in users))
     faces = face_selection(obj, args) if "face_tag" in args else list(range(len(mesh.polygons)))

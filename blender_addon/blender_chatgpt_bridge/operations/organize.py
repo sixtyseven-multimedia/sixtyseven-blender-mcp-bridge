@@ -29,7 +29,7 @@ def _object(bpy, ref):
     return obj
 
 
-def _collection(bpy, name):
+def _collection(bpy, name, local=True):
     root = bpy.context.scene.collection
     collection = root if name is None else next((child for child in root.children_recursive
                                                  if child.name == name), None)
@@ -37,6 +37,9 @@ def _collection(bpy, name):
         _error("OBJECT_NOT_FOUND", "Collection does not exist in the active scene.")
     if not _editable(collection):
         _error("GEOMETRY_REJECTED", "Collection must be local and editable.")
+    if local and collection != root:
+        from ..scene_scope import ensure_collection_local
+        ensure_collection_local(collection, action="reorganize")
     return collection
 
 
@@ -90,6 +93,10 @@ def _link(bpy, obj, target, move, journal):
         allowed = {bpy.context.scene.collection, *bpy.context.scene.collection.children_recursive}
         if any(source not in allowed or not _editable(source) for source in sources):
             _error("GEOMETRY_REJECTED", "Move would modify another scene or a linked collection.")
+        from ..scene_scope import ensure_collection_local
+        for source in sources:
+            if source != bpy.context.scene.collection:
+                ensure_collection_local(source, action="move objects out of")
     if target not in sources:
         target.objects.link(obj)
         journal.rollback_with(target.name, lambda: target.objects.unlink(obj))
@@ -203,7 +210,7 @@ def organize_objects(args, _context):
             parent.children.link(created)
             journal.note_change("created", created.name)
         elif op == "instance":
-            template = _collection(bpy, action["collection"])
+            template = _collection(bpy, action["collection"], local=False)
             mesh._name_available(action["name"])
             created = bpy.data.objects.new(action["name"], None)
             journal.rollback_with(created.name, lambda: _discard(bpy.data.objects, created))

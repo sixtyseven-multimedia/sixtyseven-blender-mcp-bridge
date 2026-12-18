@@ -192,6 +192,9 @@ def refresh(j,s):
                 continue
             if tracks(o) is None:
                 continue
+            # The handover rewrites the constraint's inverse matrix on this object.
+            from ..scene_scope import ensure_unshared
+            ensure_unshared(o, action="refresh the handover of")
             prior = None
             for op,c in zip(transfers(o),o.constraints):
                 budgets.check()

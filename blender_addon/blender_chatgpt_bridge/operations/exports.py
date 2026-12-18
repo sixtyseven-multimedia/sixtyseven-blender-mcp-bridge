@@ -228,7 +228,8 @@ def get(a,ctx):
 def cancel(a,ctx):
     folder = directory(ctx,a["name"])
     result = status(folder)
-    if result["state"] in ACTIVE:
+    was_active = result["state"] in ACTIVE
+    if was_active:
         if not (folder/"cancel").exists():
             (folder/"cancel").touch(exist_ok=False)
         proc = PROCESSES.get(folder)
@@ -239,8 +240,9 @@ def cancel(a,ctx):
             except subprocess.TimeoutExpired:
                 pass
         result = status(folder)
-    # A terminated worker cannot remove its own scratch files.
-    if not worker_locked(folder):
+    # A terminated worker cannot remove its own scratch files. A finished or failed export is
+    # left exactly as it is: cancelling it must not touch anything in its folder.
+    if was_active and not worker_locked(folder):
         clean_work(folder)
     return result
 

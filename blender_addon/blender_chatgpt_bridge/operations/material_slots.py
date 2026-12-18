@@ -183,6 +183,9 @@ def manage_material_slots(args, _context):
         users = data_users[obj.data]
         if any(not user.is_editable or user.mode != "OBJECT" for user in users) or not obj.data.is_editable:
             fail("VALIDATION_ERROR", "All affected slot data must be editable and in Object Mode.")
+        # allow_shared confirms sharing inside the active scene only; other scenes are never reached.
+        from ..scene_scope import ensure_data_unshared
+        ensure_data_unshared(obj, action="change the slots of")
         if len(users) > 1 and not args.get("allow_shared"):
             fail("VALIDATION_ERROR", "Confirm changes to shared material data.",
                  shared_data_users=sorted(user.name for user in users))

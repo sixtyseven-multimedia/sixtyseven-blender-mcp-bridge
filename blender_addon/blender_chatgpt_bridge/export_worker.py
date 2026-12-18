@@ -8,7 +8,7 @@ import tempfile
 import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from export_io import WORK, atomic, clean_work, frame_path, lock, read
+from export_io import WORK, atomic, clean_work, frame_path, lock, mark_work, read
 
 
 @contextmanager
@@ -191,6 +191,7 @@ def main(folder):
             # Holding the lock: leftovers of a killed or crashed worker are unused.
             clean_work(folder)
             with awake() as state, tempfile.TemporaryDirectory(dir=folder,prefix=WORK) as temp:
+                mark_work(temp)
                 update(started=True,keep_awake=state)
                 j = read(folder/"job.json")
                 bpy.ops.wm.open_mainfile(filepath=str(folder/"source.blend"),load_ui=False,use_scripts=False)

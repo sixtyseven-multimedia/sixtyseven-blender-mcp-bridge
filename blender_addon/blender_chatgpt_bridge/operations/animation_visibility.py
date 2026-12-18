@@ -97,6 +97,9 @@ def sync(j,s):
         ad = o.animation_data
         if not chain and not (ad and ad.action and "mcp_inherited" in ad.action):
             continue
+        # The child's visibility is rewritten: refuse when another scene shares it.
+        from ..scene_scope import ensure_unshared
+        ensure_unshared(o, action="update the inherited visibility of")
         key = tuple(chain)
         if key not in cache:
             cache[key] = combined([sources[p] for p in chain])

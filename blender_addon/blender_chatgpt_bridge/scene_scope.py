@@ -89,6 +89,57 @@ def ensure_data_unshared(obj: Any, *, action: str = "change") -> None:
         )
 
 
+def ensure_owner_unshared(owner: Any) -> None:
+    """Refuse a property write whose owner (an object, or data used by objects) is shared across scenes."""
+    bpy = _bpy()
+    if isinstance(owner, bpy.types.Object):
+        ensure_unshared(owner, action="change")
+        return
+    for obj in bpy.data.objects:
+        if getattr(obj, "data", None) is owner:
+            ensure_unshared(obj, action="change the data of")
+
+
+def ensure_not_referenced_from_other_scenes(obj: Any, *, action: str = "delete") -> None:
+    """Refuse to remove an object that objects of other scenes point to (modifiers, constraints, parent)."""
+    bpy = _bpy()
+    active = bpy.context.scene
+    for other in bpy.data.objects:
+        if other is obj:
+            continue
+        scenes = sorted(s.name for s in other.users_scene if s != active)
+        if not scenes:
+            continue
+        refs = other.parent is obj or any(getattr(c, "target", None) is obj or getattr(c, "object", None) is obj
+                                          for c in other.constraints)
+        if not refs:
+            for modifier in other.modifiers:
+                for prop in modifier.bl_rna.properties:
+                    if prop.type == "POINTER" and getattr(modifier, prop.identifier, None) is obj:
+                        refs = True
+        if refs:
+            raise BridgeError(
+                "OBJECT_SHARED_ACROSS_SCENES",
+                f"Cannot {action} '{obj.name}': object '{other.name}' in scene(s) {', '.join(scenes)} refers to it.",
+                status=409,
+                details={"object": obj.name, "referrer": other.name, "other_scenes": scenes},
+            )
+
+
+def ensure_collection_local(collection: Any, *, action: str = "change") -> None:
+    """Refuse to put objects into, or reorganize, a collection that another scene also contains."""
+    bpy = _bpy()
+    active = bpy.context.scene
+    others = sorted(s.name for s in bpy.data.scenes if s != active and collection in scene_collections(s))
+    if others:
+        raise BridgeError(
+            "OBJECT_SHARED_ACROSS_SCENES",
+            f"Cannot {action} collection '{collection.name}': it is also part of scene(s) {', '.join(others)}.",
+            status=409,
+            details={"collection": collection.name, "other_scenes": others},
+        )
+
+
 def scene_collections(scene: Any | None = None) -> list[Any]:
     scene = scene or _bpy().context.scene
     return [scene.collection, *scene.collection.children_recursive]
@@ -104,15 +155,29 @@ _NON_OBJECT_OPERATIONS = frozenset({
 })
 
 
-def _strings(value: Any, out: set[str]) -> None:
+_REF_WORDS = ("name", "object", "target", "source", "parent", "child", "camera", "light", "carrier", "to")
+_NOT_REFS = ("new_", "collection", "material", "scene", "image", "file", "path", "library", "world", "modifier",
+             "layer", "slot", "mode", "type", "kind", "action", "channel", "id")
+
+
+def _key_names_object(key: str) -> bool:
+    key = key.lower()
+    if key.startswith(_NOT_REFS[0]) or any(word in key for word in _NOT_REFS[1:]):
+        return False
+    return key in _REF_WORDS or any(key.endswith(word) or key.endswith(word + "s") for word in _REF_WORDS[:9])
+
+
+def _strings(value: Any, out: set[str], key: str = "") -> None:
+    """Collect values that sit under argument keys naming objects (not every string of the call)."""
     if isinstance(value, str):
-        out.add(value)
+        if key and _key_names_object(key):
+            out.add(value)
     elif isinstance(value, dict):
-        for item in value.values():
-            _strings(item, out)
+        for name, item in value.items():
+            _strings(item, out, str(name))
     elif isinstance(value, (list, tuple)):
         for item in value:
-            _strings(item, out)
+            _strings(item, out, key)
 
 
 def guard_shared_targets(operation: str, args: dict[str, Any]) -> None:

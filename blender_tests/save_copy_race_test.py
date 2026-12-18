@@ -93,18 +93,62 @@ try:
 finally:
     prefs.save_version = saved_versions
 
-# 5. Lock handling: a fresh foreign lock blocks, a stale one (crashed writer) does not,
-# a failing save releases its lock and leaves no target, two writers cannot both win.
-import os, time
-fresh = root / "locked.blend.bridge-lock"
-fresh.write_bytes(b"")
-expect("TARGET_ALREADY_EXISTS", relative_path="locked.blend")
-ok(fresh.exists() and not (root / "locked.blend").exists(), "fresh lock blocks and is left alone")
-old = time.time() - 3600
-os.utime(fresh, (old, old))
-dispatch("save_copy", {"relative_path": "locked.blend"}, ctx)
-ok((root / "locked.blend").is_file() and not fresh.exists(), "stale lock of a crashed writer is replaced")
+# 5. Lock handling with real processes: the lock is an operating-system lock held by the
+# writer, never taken over because of its age, and released when the owner dies.
+import os, subprocess, time
+from blender_chatgpt_bridge.file_reservation import reserved_target
+CHILD = (
+    "import sys, time\n"
+    "from pathlib import Path\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "from blender_chatgpt_bridge.file_reservation import reserved_target\n"
+    "from blender_chatgpt_bridge.protocol import BridgeError\n"
+    "t = Path(sys.argv[2])\n"
+    "mode = sys.argv[3]\n"
+    "try:\n"
+    "    with reserved_target(t):\n"
+    "        print('GOT', flush=True)\n"
+    "        if mode == 'hold':\n"
+    "            time.sleep(60)\n"
+    "        if mode == 'die':\n"
+    "            import os; os._exit(0)\n"
+    "except BridgeError as e:\n"
+    "    print('REFUSED', e.code, flush=True)\n"
+)
+addon = str(Path(__file__).resolve().parents[1] / "blender_addon")
+py = [sys.executable if "python" in Path(sys.executable).name.lower() else "python"]
 
+
+def child(name, mode):
+    return subprocess.Popen(py + ["-c", CHILD, addon, str(root / name), mode], stdout=subprocess.PIPE, text=True)
+
+
+# 5a. A living owner in another process: refused, even after its lock file looks ancient.
+holder = child("held.blend", "hold")
+ok(holder.stdout.readline().strip() == "GOT", "child process owns the reservation")
+lockfile = root / "held.blend.bridge-lock"
+old = time.time() - 7200
+os.utime(lockfile, (old, old))
+expect("TARGET_ALREADY_EXISTS", relative_path="held.blend")
+ok(lockfile.exists(), "a lock of a living owner is never taken over or removed, however old")
+other = child("held.blend", "once")
+ok(other.stdout.readline().strip() == "REFUSED TARGET_ALREADY_EXISTS", "third party is refused as well")
+other.wait()
+holder.kill(); holder.wait()
+# 5b. The owner died (killed): the operating system released the lock, the name is usable.
+dispatch("save_copy", {"relative_path": "held.blend"}, ctx)
+ok((root / "held.blend").is_file(), "name is usable after the owner process was killed")
+ok(not lockfile.exists(), "orphaned lock file is cleaned up by the next owner")
+# 5c. Owner exits without cleanup (hard exit): same.
+dead = child("dead.blend", "die"); dead.wait()
+dispatch("save_copy", {"relative_path": "dead.blend"}, ctx)
+ok((root / "dead.blend").is_file(), "name is usable after a hard exit of the owner")
+# 5d. A leftover sidecar with no owner does not block.
+foreign = root / "keep.blend.bridge-lock"
+foreign.write_bytes(b"not ours")
+dispatch("save_copy", {"relative_path": "keep.blend"}, ctx)
+ok((root / "keep.blend").is_file(), "a leftover sidecar does not block")
+# 5e. Our own lock is released on failure.
 class Boom(Exception):
     pass
 

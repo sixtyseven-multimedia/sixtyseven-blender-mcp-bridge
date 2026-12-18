@@ -1050,6 +1050,25 @@ def _settle(control: dict[str, Any], scene: Any) -> None:
     _write_value(control, value, {})
 
 
+def _ensure_control_scope(bpy: Any, control: dict[str, Any]) -> None:
+    """Controls on objects (and on data only objects use) obey the scene boundary.
+
+    World, material, node group, scene and collection controls are file-wide by design.
+    """
+    from ..scene_scope import ensure_unshared, scene_object
+
+    id_type, name = control["id_type"], control["id_name"]
+    if id_type == "OBJECT":
+        ensure_unshared(scene_object(name), action="change a control of")
+    elif id_type in ("LIGHT", "CAMERA"):
+        data = getattr(bpy.data, ID_TYPES[id_type]).get(name)
+        for obj in bpy.data.objects:
+            if getattr(obj, "data", None) is data:
+                ensure_unshared(obj, action="change a control of the data of")
+                if bpy.context.scene not in obj.users_scene:
+                    scene_object(obj.name)  # raises: not in the active scene
+
+
 def _write(args: dict[str, Any]) -> dict[str, Any]:
     bpy = _bpy()
     action = args["action"]
@@ -1059,6 +1078,11 @@ def _write(args: dict[str, Any]) -> dict[str, Any]:
     for index, item in enumerate(args["changes"]):
         try:
             control = _resolve(scan, item)
+        except BridgeError as exc:
+            failures.append(_reject(exc.code, exc.message, index))
+            continue
+        try:
+            _ensure_control_scope(bpy, control)
         except BridgeError as exc:
             failures.append(_reject(exc.code, exc.message, index))
             continue

@@ -23,6 +23,8 @@ def require(scene, name, kind=None):
 
 
 def assign(j, owner, prop, value):
+    from ..scene_scope import ensure_owner_unshared
+    ensure_owner_unshared(owner)
     old = getattr(owner, prop)
     if hasattr(old, "to_tuple"):
         old = old.copy()
