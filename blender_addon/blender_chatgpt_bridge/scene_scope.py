@@ -124,7 +124,10 @@ def guard_shared_targets(operation: str, args: dict[str, Any]) -> None:
     """
     if operation in _NON_OBJECT_OPERATIONS:
         return
-    bpy = _bpy()
+    try:
+        bpy = _bpy()
+    except ImportError:  # outside Blender (unit tests with stand-ins) there is no scene to guard
+        return
     shared = {obj.name: obj for obj in bpy.data.objects if len(obj.users_scene) > 1}
     if not shared:
         return

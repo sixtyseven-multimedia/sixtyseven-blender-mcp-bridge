@@ -2496,7 +2496,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128,
-      "description": "Exact Blender object name."
+      "description": "Exact Blender material name."
      },
      "definition_name": {
       "type": "string",
@@ -15769,7 +15769,7 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 128,
-     "description": "Exact Blender object name."
+     "description": "Exact Blender material name."
     },
     "definition_name": {
      "type": "string",

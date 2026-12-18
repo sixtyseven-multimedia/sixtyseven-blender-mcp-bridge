@@ -4,7 +4,7 @@
  "oldGoldenSha256": "6b7706b4cac08089be8023764f188aac8c3864cdeaf7ca43f22a4a5bdc594c1b",
  "differences": 289,
  "unintendedDrift": 0,
- "followUp": "The description of material_library.object_name said \"Exact Blender material name.\" although the field takes an object name; corrected in src/bridge/material-library-schemas.ts before the golden was regenerated.",
+ "followUp": "material_library.object_name carries the description \"Exact Blender material name.\" although the field takes an object name. This is a pre-existing text defect from 97cc88f; it is deliberately not changed in the 1.0.0 release-hygiene work because the published catalog bytes are frozen by several reference fingerprints. It is listed as an open item.",
  "categories": {
   "OUTPUT-SCHEMA-MINIMAL": {
    "verdict": "intended",

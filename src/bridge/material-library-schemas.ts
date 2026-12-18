@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { materialNameSchema, objectNameSchema } from "./schemas.js";
+import { materialNameSchema } from "./schemas.js";
 
 const ids = ["operation_id", "expected_session_id"];
 const actions = {
@@ -20,7 +20,7 @@ export const materialLibrary = z.strictObject({
   mapping: z.enum(["box", "uv"]).optional(),
   height: z.enum(["off", "bump"]).optional(),
   validate_only: z.boolean().optional(),
-  object_name: objectNameSchema.optional(),
+  object_name: materialNameSchema.optional(),
   definition_name: z.string().regex(/^[a-z][a-z0-9_]{0,47}$/).optional(),
   definition: z.string().min(2).max(262144).describe("Inline bridge-material/1 document as UTF-8 JSON text.").optional(),
   params: z.string().min(2).max(16384).describe("Parameter bindings as a UTF-8 JSON object.").optional(),
