@@ -5,7 +5,7 @@
   "description": "Read before calling any animation finished. Measured checks for stops, collisions, jumps and handovers, and how to report them.",
   "license": "MIT",
   "language": "en",
-  "provenance": "H11 animation guidance approved by André on 2026-12-13.",
+  "provenance": "H11 animation guidance approved by Sixtyseven Multimedia on 2026-12-13.",
   "bridge_reference": "1d2cef3b38fbd3b1c20963c0431967f5cb20b1f8",
   "requires": {
     "min_bridge_protocol": "1.5.0",

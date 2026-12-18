@@ -45,12 +45,12 @@ describe("skill packages", () => {
     expect(packageDigest(new Map([["SKILL.md", Buffer.from("x\n")], ["skill.manifest.json", Buffer.from("{}\n")]])))
       .toBe("f7625be44fdd41582b44f673a6dc2d934ce6d8c5ab79e6e35abebdb342a698a8");
     expect(planned().index.packages.map(({ package_sha256 }) => package_sha256)).toEqual([
-      "b7c94bb13dd22f6271a14950245aa74fc2c990d092a70f05e660e37307a38ae4",
-      "d7c4fcd1463dad74c33c4979f0575472849ae88e7a799871d58e4ffa284848e3",
-      "fa0cae075113cb9971a2746ef573b53a670d045a0f00e213a26ebbf6b79f96a0",
+      "c8090483481e08aa5699bb9f152ddd3f390647c5e1d4766d693ba6fc85026234",
+      "530396c3bfbc32830a492b1331b8f3f6c2c763b47a601f43b79526d28c84722b",
+      "7169fabc7f0c8ab350089b4ea3ced2d388b3a20b8bf36d6c1b85a8d5e55a784b",
       "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
       "bf45e60c49827aa6a49d30f0aad5f23c55b32bf568768b56fc77ae729f65e469",
-      "12cd47b562203d314dbca5caa8eda841b7bc72ceb0b2c5d5ece12b2c7e05aaaf",
+      "4e489f6e86a0e2125ecfc5c6d122dc593f77e8cadf218c8cb35469631d0c1fca",
       "710b1a490300278b2ae6a426b5c93df39867eee3f5a835e9943946cc2980b380",
       "1402d89056a6848a290094fd600effb7d20c23b815a7e1515ec72c016c6102d1",
       "68f59e2b8069d7a69e9110865370ff7a9233e1658072b326ddf4503f5f10b167",

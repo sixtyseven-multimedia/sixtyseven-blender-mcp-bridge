@@ -5,7 +5,7 @@
   "description": "Read when planning a sequence, animating lights or glow, or moving a camera. Phases, starting values, light and camera operations.",
   "license": "MIT",
   "language": "en",
-  "provenance": "H11 animation guidance approved by André on 2026-12-13; video export section approved on 2026-12-14.",
+  "provenance": "H11 animation guidance approved by Sixtyseven Multimedia on 2026-12-13; video export section approved on 2026-12-14.",
   "bridge_reference": "647e2bca622d070fe99777a85a8e168eb2ac351a",
   "requires": {
     "min_bridge_protocol": "1.5.0",
