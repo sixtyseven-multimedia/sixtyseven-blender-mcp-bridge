@@ -1,0 +1,290 @@
+{
+  "assembly": {
+    "object_name": "P13 Assembly",
+    "slots_revision": "6533e666c44efede4e567ea4592f2de52614f7cd8044a82662db16b473d61dbb",
+    "shared_data_users": [],
+    "slots": [
+      {
+        "index": 0,
+        "material_name": "P13 Lacquer",
+        "link": "DATA",
+        "face_count": 79
+      },
+      {
+        "index": 1,
+        "material_name": "P13 Chrome",
+        "link": "DATA",
+        "face_count": 20
+      },
+      {
+        "index": 2,
+        "material_name": "P13 Insert",
+        "link": "DATA",
+        "face_count": 5
+      }
+    ],
+    "mesh_revision": "ff8d06221212787cd7205f4004538fcbfd8093a6bbe837e6ecdd79c0008ef82d",
+    "tag_revision": "0ab81a295ebd53833b1ce4685e76e29285c72180a2c9901ea01dd7cb07bdd189"
+  },
+  "material_analysis": [
+    {
+      "target_kind": "material",
+      "target_name": "P13 Chrome",
+      "graph_revision": "g2:3bf04807a07b77177eb09d74d343917dab920a397070fd00cd48c0ed09f8f4e5",
+      "rules_version": "1.0.0",
+      "graph": {
+        "nodes": 2,
+        "links": 1,
+        "layers": [
+          [
+            "ShaderNodeBsdfPrincipled",
+            1
+          ],
+          [
+            "ShaderNodeOutputMaterial",
+            1
+          ]
+        ],
+        "estimated_texture_bytes": 0
+      },
+      "usage": {
+        "users": 2,
+        "objects": 2,
+        "slots": 2,
+        "faces": 20
+      },
+      "finding_count": 0,
+      "findings": []
+    },
+    {
+      "target_kind": "material",
+      "target_name": "P13 Emission",
+      "graph_revision": "g2:7b16900452dde475a602a67371176c19532bcd6412a538c4b586b7f4258bad4b",
+      "rules_version": "1.0.0",
+      "graph": {
+        "nodes": 2,
+        "links": 1,
+        "layers": [
+          [
+            "ShaderNodeBsdfPrincipled",
+            1
+          ],
+          [
+            "ShaderNodeOutputMaterial",
+            1
+          ]
+        ],
+        "estimated_texture_bytes": 0
+      },
+      "usage": {
+        "users": 1,
+        "objects": 1,
+        "slots": 1,
+        "faces": 6
+      },
+      "finding_count": 0,
+      "findings": []
+    },
+    {
+      "target_kind": "material",
+      "target_name": "P13 Glass",
+      "graph_revision": "g2:a0540cc7f0eebfc5845e0ae4824cc01f6cec5cf3fc9216acf8677144364b4d49",
+      "rules_version": "1.0.0",
+      "graph": {
+        "nodes": 3,
+        "links": 2,
+        "layers": [
+          [
+            "ShaderNodeBsdfPrincipled",
+            1
+          ],
+          [
+            "ShaderNodeOutputMaterial",
+            1
+          ],
+          [
+            "ShaderNodeVolumeAbsorption",
+            1
+          ]
+        ],
+        "estimated_texture_bytes": 0
+      },
+      "usage": {
+        "users": 1,
+        "objects": 1,
+        "slots": 1,
+        "faces": 6
+      },
+      "finding_count": 1,
+      "findings": [
+        {
+          "rule_id": "PBR_BASE_RANGE",
+          "severity": "info",
+          "message": "Default base color merits review for the chosen metallic setting.",
+          "suggestion": "Compare linear reflectance with a reference material.",
+          "node": "Principled BSDF",
+          "socket": "Base Color"
+        }
+      ]
+    },
+    {
+      "target_kind": "material",
+      "target_name": "P13 Insert",
+      "graph_revision": "g2:43c7bd913928bb05f5b9c6cbc7ecd055d79c4efc11dcb023a73086dc99737c67",
+      "rules_version": "1.0.0",
+      "graph": {
+        "nodes": 2,
+        "links": 1,
+        "layers": [
+          [
+            "ShaderNodeBsdfPrincipled",
+            1
+          ],
+          [
+            "ShaderNodeOutputMaterial",
+            1
+          ]
+        ],
+        "estimated_texture_bytes": 0
+      },
+      "usage": {
+        "users": 1,
+        "objects": 1,
+        "slots": 1,
+        "faces": 5
+      },
+      "finding_count": 0,
+      "findings": []
+    },
+    {
+      "target_kind": "material",
+      "target_name": "P13 Lacquer",
+      "graph_revision": "g2:73f549ec25706675aeb098a85cd4f4cdcd5f04794ec6056cf6c21722cd4c6186",
+      "rules_version": "1.0.0",
+      "graph": {
+        "nodes": 2,
+        "links": 1,
+        "layers": [
+          [
+            "ShaderNodeBsdfPrincipled",
+            1
+          ],
+          [
+            "ShaderNodeOutputMaterial",
+            1
+          ]
+        ],
+        "estimated_texture_bytes": 0
+      },
+      "usage": {
+        "users": 2,
+        "objects": 2,
+        "slots": 2,
+        "faces": 177
+      },
+      "finding_count": 1,
+      "findings": [
+        {
+          "rule_id": "PBR_METALLIC_MIX",
+          "severity": "info",
+          "message": "The Metallic default is between common homogeneous-material endpoints.",
+          "suggestion": "Compare pure conductor and dielectric settings; retain intermediate values if authored deliberately.",
+          "node": "Principled BSDF",
+          "socket": "Metallic"
+        }
+      ]
+    },
+    {
+      "target_kind": "material",
+      "target_name": "P13 Thin Glass",
+      "graph_revision": "g2:57c1731b69b2f9babea4c1c339cf057018dbd9049843e1967461856de3c6f935",
+      "rules_version": "1.0.0",
+      "graph": {
+        "nodes": 2,
+        "links": 1,
+        "layers": [
+          [
+            "ShaderNodeBsdfPrincipled",
+            1
+          ],
+          [
+            "ShaderNodeOutputMaterial",
+            1
+          ]
+        ],
+        "estimated_texture_bytes": 0
+      },
+      "usage": {
+        "users": 1,
+        "objects": 1,
+        "slots": 1,
+        "faces": 6
+      },
+      "finding_count": 2,
+      "findings": [
+        {
+          "rule_id": "CONTEXT_THIN_WALL",
+          "severity": "info",
+          "message": "Thin Wall is enabled with transmission.",
+          "suggestion": "Verify the setting against geometry thickness.",
+          "node": "Principled BSDF"
+        },
+        {
+          "rule_id": "PBR_BASE_RANGE",
+          "severity": "info",
+          "message": "Default base color merits review for the chosen metallic setting.",
+          "suggestion": "Compare linear reflectance with a reference material.",
+          "node": "Principled BSDF",
+          "socket": "Base Color"
+        }
+      ]
+    }
+  ],
+  "failed_patch_revision": "g2:73f549ec25706675aeb098a85cd4f4cdcd5f04794ec6056cf6c21722cd4c6186",
+  "images": [
+    {
+      "file": "scene-front.png",
+      "camera_position": [
+        0,
+        -11,
+        0.25
+      ],
+      "sha256": "bab613cdd33392b3f10b00289a5440c9af220df4051857ef30f31ecd8d0bfc30",
+      "width": 640,
+      "height": 380
+    },
+    {
+      "file": "scene-right.png",
+      "camera_position": [
+        6,
+        -10,
+        3.8
+      ],
+      "sha256": "912aca979cdd1a75c70e70183ae02c2c46f6155e6d6293e7413d1acd34f83e96",
+      "width": 640,
+      "height": 380
+    },
+    {
+      "file": "scene-left.png",
+      "camera_position": [
+        -6.5,
+        -9,
+        4.2
+      ],
+      "sha256": "0f859f7d15521d7d0e3e8ce58869391baa200aec164ac06a6cc26b0115ed6a9a",
+      "width": 640,
+      "height": 380
+    }
+  ],
+  "emission": {
+    "on": {
+      "emitter": 0.8955876129253824,
+      "neighbor": 0.319217633324489
+    },
+    "off": {
+      "emitter": 0.3242928862899541,
+      "neighbor": 0.26639077372811737
+    },
+    "neighbor_abs_delta": 0.05282685959637162
+  }
+}

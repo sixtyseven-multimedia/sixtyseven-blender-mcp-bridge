@@ -22,7 +22,7 @@ def _bpy() -> Any:
 def _camera(name: str | None) -> Any:
     bpy = _bpy()
     if name:
-        obj = bpy.data.objects.get(name)
+        obj = bpy.context.scene.objects.get(name)
         if obj is None or obj.type != "CAMERA":
             raise BridgeError("CAMERA_NOT_FOUND", f"Camera not found: {name}", status=409)
         return obj

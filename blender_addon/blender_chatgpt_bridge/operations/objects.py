@@ -13,10 +13,18 @@ def _bpy() -> Any:
 
 
 def _get_object(name: str) -> Any:
-    bpy = _bpy()
-    obj = bpy.data.objects.get(name)
-    if obj is None:
-        raise BridgeError("OBJECT_NOT_FOUND", f"Object not found: {name}", status=409)
+    """Resolve an existing object inside the active scene (audit R02)."""
+    from ..scene_scope import scene_object
+
+    return scene_object(name)
+
+
+def _get_mutable_object(name: str, action: str = "change") -> Any:
+    """Active-scene object that is not also linked into another scene."""
+    from ..scene_scope import ensure_unshared
+
+    obj = _get_object(name)
+    ensure_unshared(obj, action=action)
     return obj
 
 
@@ -130,14 +138,17 @@ def duplicate_object(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     for field in ("location", "rotation_euler", "scale"):
         if field in args:
             setattr(copy, field, args[field])
-    collections = list(source.users_collection) or [_bpy().context.scene.collection]
+    from ..scene_scope import scene_collections
+
+    in_scene = {id(item) for item in scene_collections()}
+    collections = [item for item in source.users_collection if id(item) in in_scene] or [_bpy().context.scene.collection]
     for collection in collections:
         collection.objects.link(copy)
     return object_summary(copy)
 
 
 def rename_object(args: dict[str, Any], _context: Any) -> dict[str, str]:
-    obj = _get_object(args["current_name"])
+    obj = _get_mutable_object(args["current_name"], "rename")
     _ensure_no_object(args["new_name"])
     from .animation import protect_rename
     protect_rename(obj)
@@ -147,7 +158,7 @@ def rename_object(args: dict[str, Any], _context: Any) -> dict[str, str]:
 
 
 def set_transform(args: dict[str, Any], _context: Any) -> dict[str, Any]:
-    obj = _get_object(args["name"])
+    obj = _get_mutable_object(args["name"], "transform")
     from .animation import guard
     guard(obj)
     for field in ("location", "rotation_euler", "scale"):
@@ -162,7 +173,7 @@ def set_transform(args: dict[str, Any], _context: Any) -> dict[str, Any]:
 
 
 def set_visibility(args: dict[str, Any], _context: Any) -> dict[str, Any]:
-    obj = _get_object(args["name"])
+    obj = _get_mutable_object(args["name"], "change visibility of")
     if "hide_viewport" in args:
         obj.hide_viewport = bool(args["hide_viewport"])
     if "hide_render" in args:
@@ -175,7 +186,7 @@ def bpy_object_is_linked(obj):
 
 
 def add_modifier(args: dict[str, Any], _context: Any) -> dict[str, Any]:
-    obj = _get_object(args["object_name"])
+    obj = _get_mutable_object(args["object_name"], "add a modifier to")
     modifier_type = args["modifier_type"]
     if modifier_type in {"array", "weld", "triangulate", "boolean"}:
         from ..extra_modifiers import add_extra_modifier
@@ -267,7 +278,7 @@ def _set_legacy_modifier(modifier, modifier_type, args, mirror_object):
 
 def remove_modifier(args: dict[str, Any], _context: Any) -> dict[str, str]:
     bpy = _bpy()
-    obj = _get_object(args["object_name"])
+    obj = _get_mutable_object(args["object_name"], "remove a modifier from")
     modifier = obj.modifiers.get(args["modifier_name"])
     if modifier is None:
         raise BridgeError("VALIDATION_ERROR", "Modifier not found.", status=409)
@@ -286,7 +297,9 @@ def delete_objects(args: dict[str, Any], _context: Any) -> dict[str, list[str]]:
     objects = []
     for name in names:
         from .animation import protect
-        objects.append(_get_object(name))
+        # Whole batch is validated before the first removal: an object outside the
+        # active scene, or one that is also linked into another scene, rejects it all.
+        objects.append(_get_mutable_object(name, "delete"))
         protect(objects[-1])
     try:
         bpy.ops.ed.undo_push(message="Delete objects via MCP bridge")

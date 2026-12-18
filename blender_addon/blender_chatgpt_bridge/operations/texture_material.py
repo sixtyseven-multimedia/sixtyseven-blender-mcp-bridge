@@ -91,9 +91,9 @@ def compile_set(bpy, args, context):
         link("Coordinates", "Object", "Scale", "Vector")
         vector, output = "Scale", "Vector"
     elif args.get("object_name"):
-        obj = bpy.data.objects.get(args["object_name"])
+        obj = bpy.context.scene.objects.get(args["object_name"])
         if obj is None:
-            fail("OBJECT_NOT_FOUND", "Expected an exact mesh name.")
+            fail("OBJECT_NOT_FOUND", "Expected an exact mesh name in the active scene.")
         warnings.extend(uv_warning(obj))
     else:
         warnings.append("UV_UNCHECKED")

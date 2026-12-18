@@ -14,10 +14,9 @@ def _bpy() -> Any:
 
 
 def _object(name: str) -> Any:
-    obj = _bpy().data.objects.get(name)
-    if obj is None:
-        raise BridgeError("OBJECT_NOT_FOUND", f"Object not found: {name}", status=409)
-    return obj
+    from ..scene_scope import scene_object
+
+    return scene_object(name)
 
 
 def _material(name: str) -> Any:
@@ -153,6 +152,10 @@ def create_or_update_material(args: dict[str, Any], _context: Any) -> dict[str, 
 
 def assign_material(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     obj = _object(args["object_name"])
+    from ..scene_scope import ensure_data_unshared, ensure_unshared
+
+    ensure_unshared(obj, action="assign a material to")
+    ensure_data_unshared(obj, action="assign a material to")
     if obj.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META"}:
         raise BridgeError("INVALID_OBJECT_TYPE", "Object does not support material slots.", status=409)
     material = _material(args["material_name"])

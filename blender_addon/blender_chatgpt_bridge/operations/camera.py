@@ -16,7 +16,12 @@ def _bpy() -> Any:
 
 def create_or_update_camera(args: dict[str, Any], _context: Any) -> dict[str, Any]:
     bpy = _bpy()
-    obj = bpy.data.objects.get(args["camera_name"])
+    from ..scene_scope import ensure_data_unshared, ensure_unshared, scene_object
+
+    obj = scene_object(args["camera_name"]) if bpy.data.objects.get(args["camera_name"]) is not None else None
+    if obj is not None and obj.type == "CAMERA":
+        ensure_unshared(obj, action="edit")
+        ensure_data_unshared(obj, action="edit")
     focus = args.get("dof_focus_object")
     target = bpy.context.scene.objects.get(focus) if focus else None
     if focus and (target is None or target == obj):

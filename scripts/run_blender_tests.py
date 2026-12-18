@@ -46,6 +46,7 @@ def main() -> int:
         "blender_tests/file_scene_test.py",
         "blender_tests/scene_controls_test.py",
         "blender_tests/append_test.py",
+        "blender_tests/scene_scope_test.py",
         "blender_tests/h12_poll.py",
         "blender_tests/h12_evaluated_bake.py",
         "blender_tests/h12_recovery.py",

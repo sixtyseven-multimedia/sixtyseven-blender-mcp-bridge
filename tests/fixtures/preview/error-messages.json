@@ -11,6 +11,7 @@
   "BRIDGE_STOPPING": "Blender bridge is stopping.",
   "OBJECT_NOT_FOUND": "The requested Blender object was not found.",
   "OBJECT_NAME_CONFLICT": "A Blender object name is already in use.",
+  "OBJECT_SHARED_ACROSS_SCENES": "The object is also linked into another scene.",
   "MATERIAL_NOT_FOUND": "The requested Blender material was not found.",
   "INVALID_OBJECT_TYPE": "The Blender object type is not supported.",
   "CAMERA_NOT_FOUND": "A render camera could not be found.",

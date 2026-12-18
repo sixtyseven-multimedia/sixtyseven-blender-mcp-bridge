@@ -20,11 +20,13 @@ def _ensure_no_object(name: str) -> None:
 
 
 def _light_object(name: str) -> Any:
-    obj = _bpy().data.objects.get(name)
-    if obj is None:
-        raise BridgeError("OBJECT_NOT_FOUND", f"Object not found: {name}", status=409)
+    from ..scene_scope import ensure_data_unshared, ensure_unshared, scene_object
+
+    obj = scene_object(name)
     if obj.type != "LIGHT":
         raise BridgeError("INVALID_OBJECT_TYPE", "Object is not a light.", status=409)
+    ensure_unshared(obj, action="edit")
+    ensure_data_unshared(obj, action="edit")
     return obj
 
 
