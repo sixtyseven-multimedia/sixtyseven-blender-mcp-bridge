@@ -217,6 +217,8 @@ class BridgeController:
 
 class BridgeRequestHandler(BaseHTTPRequestHandler):
     server: LocalHTTPServer
+    # Bounds the read phase of a request so a stalled local client cannot hold a worker (audit R10).
+    timeout = 30
 
     def log_message(self, _format: str, *_args: Any) -> None:
         return
@@ -296,7 +298,7 @@ class BridgeRequestHandler(BaseHTTPRequestHandler):
         except ValueError as exc:
             raise BridgeError("INVALID_REQUEST", "Content-Length is invalid.", status=400) from exc
         if content_length > MAX_REQUEST_BYTES:
-            raise BridgeError("REQUEST_TOO_LARGE", "Request body exceeds 1 MB.", status=413)
+            raise BridgeError("REQUEST_TOO_LARGE", f"Request body exceeds {MAX_REQUEST_BYTES // (1024 * 1024)} MiB.", status=413)
         raw = self.rfile.read(content_length)
         try:
             return json.loads(raw.decode("utf-8"))

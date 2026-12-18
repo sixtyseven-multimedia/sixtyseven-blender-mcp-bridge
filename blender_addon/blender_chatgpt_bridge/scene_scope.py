@@ -92,3 +92,44 @@ def ensure_data_unshared(obj: Any, *, action: str = "change") -> None:
 def scene_collections(scene: Any | None = None) -> list[Any]:
     scene = scene or _bpy().context.scene
     return [scene.collection, *scene.collection.children_recursive]
+
+
+# Operations whose string arguments are scene, file or library names rather than
+# references to existing objects of the active scene.
+_NON_OBJECT_OPERATIONS = frozenset({
+    "manage_scenes", "scene_controls", "manage_file", "save_copy", "start_export", "cancel_export",
+    "append", "purge_orphans", "manage_images", "material_library", "manage_materials",
+    "create_or_update_material", "edit_material_graph", "set_world", "configure_render",
+    "configure_compositor", "manage_atmosphere", "edit_animation",
+})
+
+
+def _strings(value: Any, out: set[str]) -> None:
+    if isinstance(value, str):
+        out.add(value)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _strings(item, out)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _strings(item, out)
+
+
+def guard_shared_targets(operation: str, args: dict[str, Any]) -> None:
+    """Safety net for every mutating, object-bound operation.
+
+    Individual tools resolve their targets in the active scene. This check makes
+    sure that none of them silently changes an object that another scene links
+    too, whatever the tool: it fires before the operation starts.
+    """
+    if operation in _NON_OBJECT_OPERATIONS:
+        return
+    bpy = _bpy()
+    shared = {obj.name: obj for obj in bpy.data.objects if len(obj.users_scene) > 1}
+    if not shared:
+        return
+    named: set[str] = set()
+    _strings(args, named)
+    for name in sorted(named & shared.keys()):
+        if bpy.context.scene in shared[name].users_scene:
+            ensure_unshared(shared[name], action=f"run {operation} on")

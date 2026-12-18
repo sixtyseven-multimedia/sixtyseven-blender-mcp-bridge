@@ -128,6 +128,12 @@ rejects("OBJECT_SHARED_ACROSS_SCENES", "assign_material", object_name="LinkedA",
 rejects("OBJECT_SHARED_ACROSS_SCENES", "update_light", name="SharedLight", energy=500.0)
 ok(snapshot() == before, "shared data untouched")
 
+# --- safety net: newer tools that resolve through scene.objects are covered as well -------------
+before = snapshot()
+rejects("OBJECT_SHARED_ACROSS_SCENES", "set_shading", name="Shared", new_name="Shared2", mode="smooth",
+        expected_revision="0" * 64)
+ok(snapshot() == before, "set_shading on a shared object: untouched")
+
 # --- batch is atomic ---------------------------------------------------------------------
 before = snapshot()
 rejects("OBJECT_NOT_FOUND", "delete_objects", names=["LinkedA", "OnlyOther"])

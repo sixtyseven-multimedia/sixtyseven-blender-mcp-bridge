@@ -117,6 +117,10 @@ def dispatch(operation: str, args: dict[str, Any], context: BridgeContext) -> An
     validated = validate_operation_args(operation, args)
     if entry[1] and operation not in ("edit_animation", "start_export", "cancel_export", "manage_file", "purge_orphans", "manage_scenes", "scene_controls", "append"):
         animation.require_rest()
+    if entry[1]:
+        from .scene_scope import guard_shared_targets
+
+        guard_shared_targets(operation, validated)
     try:
         return entry[0](validated, context)
     finally:

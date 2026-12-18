@@ -153,9 +153,13 @@ def _render(args: dict[str, Any], context: Any, scene: Any, camera: Any) -> dict
             if len(data) > budget:
                 raise BridgeError("BUDGET_EXCEEDED", "Preview exceeds the UI byte budget.", status=409)
         elif len(data) > MAX_PREVIEW_BYTES and args["format"] == "jpeg":
+            image = bpy.data.images.get("Render Result")
+            if image is None:
+                raise BridgeError("RENDER_FAILED", "Preview render result is unavailable.", status=500)
             for quality in (70, 55, 40, 30):
+                # Re-encode the finished render; never run the renderer again (audit R04).
                 scene.render.image_settings.quality = quality
-                bpy.ops.render.render(scene=scene.name, write_still=True)
+                image.save_render(filepath=str(target), scene=scene)
                 data = target.read_bytes()
                 if len(data) <= MAX_PREVIEW_BYTES:
                     break
