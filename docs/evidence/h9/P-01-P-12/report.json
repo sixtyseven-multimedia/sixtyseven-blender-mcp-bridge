@@ -1,0 +1,769 @@
+{
+  "1": [
+    {
+      "image": "P01-chamfered_box-cycles-studio_neutral.png",
+      "sha256": "465999869a4c3fa7d5ecfb83095207e982229ec177e61b31a236093e77b9618e",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Paint",
+          "mean_rgb": [
+            0.4761851131916046,
+            0.3860761821269989,
+            0.3893638253211975
+          ],
+          "mean_luminance": 0.4055115247343351,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P01-chamfered_box-cycles-backlit_glass.png",
+      "sha256": "7e9ee9a4eb03d563ad3fdee0c44ea4ab99f32fb1b1effe864b85421012f8d688",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Paint",
+          "mean_rgb": [
+            0.4508694112300873,
+            0.37924444675445557,
+            0.3819119930267334
+          ],
+          "mean_luminance": 0.3946924881241558,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P01-chamfered_box-cycles-dark_room_emissive.png",
+      "sha256": "fd14cbc18623a75fe2ac7554bd7aa7fb43931ec74744c809961d82f9869ea0c9",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Paint",
+          "mean_rgb": [
+            0.12632781267166138,
+            0.10759802162647247,
+            0.10799194127321243
+          ],
+          "mean_luminance": 0.11161672355952618,
+          "dark_clip_fraction": 0.0005787037037037037,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P01-sphere-cycles-studio_neutral.png",
+      "sha256": "4cb3d560dba600b9079141191dec0bb157171004192681e6234fa85d45259fbb",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Paint",
+          "mean_rgb": [
+            0.4796830415725708,
+            0.4003567397594452,
+            0.4028579592704773
+          ],
+          "mean_luminance": 0.41743048570197566,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P01-sphere-cycles-backlit_glass.png",
+      "sha256": "c80a1daccbfccfc95f7cd545269d33306bf5318ff36bdae6dba2c5624140c2ce",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Paint",
+          "mean_rgb": [
+            0.4691011905670166,
+            0.4026784896850586,
+            0.40474408864974976
+          ],
+          "mean_luminance": 0.4169806407302136,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P01-sphere-cycles-dark_room_emissive.png",
+      "sha256": "d9f5bfb454bdc1f7b19197b5ced952ac4482e3b4c691431da40dcc251d9af4f6",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Paint",
+          "mean_rgb": [
+            0.12711356580257416,
+            0.10928836464881897,
+            0.10964282602071762
+          ],
+          "mean_luminance": 0.11310868161416288,
+          "dark_clip_fraction": 0.002097800925925926,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  ],
+  "2": [
+    {
+      "image": "P02-cylinder-cycles-studio_neutral.png",
+      "sha256": "8c6a1481c22e070c1ae17b9f80f8b2ac1c9ca66370983c067d22311089372408",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Chrome",
+          "mean_rgb": [
+            0.45874500274658203,
+            0.4610132575035095,
+            0.46174636483192444
+          ],
+          "mean_luminance": 0.46058485546788147,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P02-cylinder-cycles-backlit_glass.png",
+      "sha256": "34e6cefcd6a7608963b5778fbe57d30d37c12e5a51acc556745a909346a15641",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Chrome",
+          "mean_rgb": [
+            0.45241352915763855,
+            0.4546588957309723,
+            0.45543408393859863
+          ],
+          "mean_luminance": 0.4542436856609626,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P02-cylinder-cycles-dark_room_emissive.png",
+      "sha256": "2ea310f133b87ffa09c39270f59619e747c6184153cfaa38ad241c9ea38e7bb7",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Chrome",
+          "mean_rgb": [
+            0.13434568047523499,
+            0.1353023201227188,
+            0.13557127118110657
+          ],
+          "mean_luminance": 0.1351165067170379,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P02-torus-cycles-studio_neutral.png",
+      "sha256": "5a77304a440271637efa493034d4a7587167473fd44040e645d04e3ca583e084",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Chrome",
+          "mean_rgb": [
+            0.45827770233154297,
+            0.46043357253074646,
+            0.46111929416656494
+          ],
+          "mean_luminance": 0.46003680234953664,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P02-torus-cycles-backlit_glass.png",
+      "sha256": "b9e06c5dd52efd2e1e47c95cfda6847653102e49fe057dade689ce5a18747576",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Chrome",
+          "mean_rgb": [
+            0.46368786692619324,
+            0.46579399704933167,
+            0.46646082401275635
+          ],
+          "mean_luminance": 0.4654065620858257,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P02-torus-cycles-dark_room_emissive.png",
+      "sha256": "cb8930212028429df63d89886a1c6814912414ca59293c791386727fa88b2d06",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Chrome",
+          "mean_rgb": [
+            0.13638217747211456,
+            0.13730280101299286,
+            0.13757450878620148
+          ],
+          "mean_luminance": 0.13713493367420718,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  ],
+  "3": [
+    {
+      "image": "P03-sphere-cycles-studio_neutral.png",
+      "sha256": "91699619e5d551a12722cb3b0aa325b73a7d9142d8354ec4990e7f9b1e06da05",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Gold",
+          "mean_rgb": [
+            0.4798933267593384,
+            0.4528256952762604,
+            0.41505196690559387
+          ],
+          "mean_luminance": 0.4558945787828454,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Gold comparator",
+          "mean_rgb": [
+            0.481954425573349,
+            0.4546671509742737,
+            0.4166008532047272
+          ],
+          "mean_luminance": 0.45776218728076307,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P03-sphere-cycles-backlit_glass.png",
+      "sha256": "dc93197bdead885d9ba0050d8f64f31fc12b0f781015aeca8765706654b0fb67",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Gold",
+          "mean_rgb": [
+            0.48710963129997253,
+            0.46039843559265137,
+            0.4229971170425415
+          ],
+          "mean_luminance": 0.46341733894894227,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Gold comparator",
+          "mean_rgb": [
+            0.4868658781051636,
+            0.4600755274295807,
+            0.4227372407913208
+          ],
+          "mean_luminance": 0.4631179333790066,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P03-sphere-cycles-dark_room_emissive.png",
+      "sha256": "cccf8f1ea4cc90295891c9c2bb1373a994a929a1563b6c3b3636685f5d2e9b07",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Gold",
+          "mean_rgb": [
+            0.143362358212471,
+            0.1322162002325058,
+            0.11671897768974304
+          ],
+          "mean_luminance": 0.13346251279143598,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Gold comparator",
+          "mean_rgb": [
+            0.14175651967525482,
+            0.13086707890033722,
+            0.11560678482055664
+          ],
+          "mean_luminance": 0.13207626615064766,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  ],
+  "4": [
+    {
+      "image": "P04-sphere-cycles-studio_neutral.png",
+      "sha256": "0423a88a1f40ffa357a5a7c85254371e54023d41bb6804ee1ff65a81061c4c6c",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Warm Dome",
+          "mean_rgb": [
+            0.597021222114563,
+            0.5467038750648499,
+            0.5087668895721436
+          ],
+          "mean_luminance": 0.554667515733353,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P04-sphere-cycles-backlit_glass.png",
+      "sha256": "6bfe42ff9ddc60bfdee8d7070df06282c099ac08b51e447b88b8c44ff544afdf",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Warm Dome",
+          "mean_rgb": [
+            0.5942210555076599,
+            0.5410544872283936,
+            0.5015666484832764
+          ],
+          "mean_luminance": 0.5495255962505197,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P04-sphere-cycles-dark_room_emissive.png",
+      "sha256": "643caf495e528452617ff419c0f7a7adb75dc370ce0bb5926f506b3ef4ab8823",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Warm Dome",
+          "mean_rgb": [
+            0.3575380742549896,
+            0.28880107402801514,
+            0.23058459162712097
+          ],
+          "mean_luminance": 0.2991805267115461,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  ],
+  "5": [
+    {
+      "image": "P05-sphere-cycles-studio_neutral.png",
+      "sha256": "076ee27a5ffdc2b0ecf108d5aa832616c26ecd216638a960e01414e4ac3c0e8b",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.5042996406555176,
+            0.5074483156204224,
+            0.5096749663352966
+          ],
+          "mean_luminance": 0.5069777717601021,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Volume Glass",
+          "mean_rgb": [
+            0.4919532835483551,
+            0.501554012298584,
+            0.5049927234649658
+          ],
+          "mean_luminance": 0.4997973662349064,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P05-sphere-cycles-backlit_glass.png",
+      "sha256": "0967c301c641de883788b77e198ddb3fdce3d8185f37e5ef86eec1ca59bf4d5a",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.5079996585845947,
+            0.5109596252441406,
+            0.5130212306976318
+          ],
+          "mean_luminance": 0.5105181591446843,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Volume Glass",
+          "mean_rgb": [
+            0.49774420261383057,
+            0.5070940852165222,
+            0.5105505585670471
+          ],
+          "mean_luminance": 0.5053916021058128,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P05-sphere-cycles-dark_room_emissive.png",
+      "sha256": "dd4ce4be654d2b0409b896badee56c66251ca17e72888b883eb169c9d9b35639",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.48180660605430603,
+            0.48497843742370605,
+            0.4871794879436493
+          ],
+          "mean_luminance": 0.48449946913879915,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Volume Glass",
+          "mean_rgb": [
+            0.4681081771850586,
+            0.47769737243652344,
+            0.4810425937175751
+          ],
+          "mean_luminance": 0.47593578318648017,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P05-sphere-eevee-studio_neutral.png",
+      "sha256": "e74036e6401843260d188809c92f4edef8390a1f8d8bc44e8c43b8003b8eac47",
+      "lighting": "studio_neutral",
+      "engine": "eevee",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.49522459506988525,
+            0.4966575801372528,
+            0.4973992705345154
+          ],
+          "mean_luminance": 0.4964357778874235,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Volume Glass",
+          "mean_rgb": [
+            0.4966200590133667,
+            0.4979911148548126,
+            0.4985952079296112
+          ],
+          "mean_luminance": 0.49778968558882447,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P05-sphere-eevee-backlit_glass.png",
+      "sha256": "4ef98e173545658c0cc9193c335860752521df004c827d3511e79ed62abbbf9c",
+      "lighting": "backlit_glass",
+      "engine": "eevee",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.5486961603164673,
+            0.5497308373451233,
+            0.5503506660461426
+          ],
+          "mean_luminance": 0.5495887350041394,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Volume Glass",
+          "mean_rgb": [
+            0.5324588418006897,
+            0.5335816144943237,
+            0.5341106653213501
+          ],
+          "mean_luminance": 0.5334280119970712,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P05-sphere-eevee-dark_room_emissive.png",
+      "sha256": "31280a2e448f31f35bf647f6b819a60eb37f1303b67c55254e920ed6f5faf08c",
+      "lighting": "dark_room_emissive",
+      "engine": "eevee",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.40104660391807556,
+            0.4017576575279236,
+            0.40231916308403015
+          ],
+          "mean_luminance": 0.4016860473837159,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Volume Glass",
+          "mean_rgb": [
+            0.3959197700023651,
+            0.39673641324043274,
+            0.3970773220062256
+          ],
+          "mean_luminance": 0.3966056612607713,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  ],
+  "6": [
+    {
+      "image": "P06-curved_panel-cycles-studio_neutral.png",
+      "sha256": "386cbaeac9ccaab96aa6d94d2628d446b6adeb2ecc001d70b1087f573cfc7645",
+      "lighting": "studio_neutral",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.5051038265228271,
+            0.5069424510002136,
+            0.5080936551094055
+          ],
+          "mean_luminance": 0.5066761333058959,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Frosted",
+          "mean_rgb": [
+            0.5273125767707825,
+            0.5284895896911621,
+            0.5290350914001465
+          ],
+          "mean_luminance": 0.5283113723255797,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P06-curved_panel-cycles-backlit_glass.png",
+      "sha256": "70302949cd6ae313c26ee67b4918224d905ebba4999d37ac14bbbec77cb2d631",
+      "lighting": "backlit_glass",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.49714013934135437,
+            0.4992302656173706,
+            0.5003830790519714
+          ],
+          "mean_luminance": 0.49891131139567935,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Frosted",
+          "mean_rgb": [
+            0.5199472904205322,
+            0.5212560296058655,
+            0.5218014121055603
+          ],
+          "mean_luminance": 0.5210533202555953,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "image": "P06-curved_panel-cycles-dark_room_emissive.png",
+      "sha256": "1b7b89ff78ac8910961e8accd4483b7cf780d77ad34e2d2b43c82d501de02ceb",
+      "lighting": "dark_room_emissive",
+      "engine": "cycles",
+      "statistics": [
+        {
+          "material_name": "Calibration Thin Glass",
+          "mean_rgb": [
+            0.4863167107105255,
+            0.48839542269706726,
+            0.4896160662174225
+          ],
+          "mean_luminance": 0.48808415603152927,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        },
+        {
+          "material_name": "Calibration Frosted",
+          "mean_rgb": [
+            0.5124989748001099,
+            0.5139851570129395,
+            0.5145550966262817
+          ],
+          "mean_luminance": 0.5137383882033336,
+          "dark_clip_fraction": 0.0,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  ],
+  "7-zone-counts": [
+    840,
+    600
+  ],
+  "7": [
+    {
+      "image": "P07-studio.png",
+      "sha256": "1bc922fc54725036a9e78a4c20e05ed02479276b57ca11f21c6acac0025a1a93",
+      "lighting": "studio",
+      "engine": "cycles"
+    },
+    {
+      "image": "P07-rake.png",
+      "sha256": "cd92dbeebf91b9744b6b501b11e603aa94c7c99841ed02089fb55359ef29d378",
+      "lighting": "rake",
+      "engine": "cycles"
+    },
+    {
+      "image": "P07-low.png",
+      "sha256": "2c74f44bf9150b510ada7c50fce02fede2aa2eb83c309bcf56dfa1d5f9cc51a6",
+      "lighting": "low",
+      "engine": "cycles"
+    }
+  ],
+  "9-zone-counts": [
+    2760,
+    1200
+  ],
+  "9": [
+    {
+      "image": "P09-studio.png",
+      "sha256": "54c42d74f49fa1fa82e3b976b5811bdbe2b1e109996495ceaf737ac3e490cec2",
+      "lighting": "studio",
+      "engine": "cycles"
+    },
+    {
+      "image": "P09-rake.png",
+      "sha256": "c650e5a78acc1380c5d132daa0ba9ddb3e59d44679dbc1e0e9d69218972ff67a",
+      "lighting": "rake",
+      "engine": "cycles"
+    },
+    {
+      "image": "P09-low.png",
+      "sha256": "27557e0d03f6e1cf774d30f07487df7966618fc91fc28663828e935a918ec54a",
+      "lighting": "low",
+      "engine": "cycles"
+    },
+    {
+      "image": "P09-studio-close.png",
+      "sha256": "110081caf57fcf72221ecbfa3ed923286be89017205f0fc03fbce6e0768b357d",
+      "lighting": "studio",
+      "engine": "cycles"
+    },
+    {
+      "image": "P09-rake-close.png",
+      "sha256": "b9cca1f1b09582b1120df0ec6b2062ad41359d005634669d4aba2ca6ff25637f",
+      "lighting": "rake",
+      "engine": "cycles"
+    },
+    {
+      "image": "P09-low-close.png",
+      "sha256": "59f5a99ea9b11d2a5524878df3db7bec02429b46f9415b4ed1c90dc654cd8f4b",
+      "lighting": "low",
+      "engine": "cycles"
+    }
+  ],
+  "11-uv": {
+    "object_name": "Calibration Wood Panel",
+    "mesh_revision": "0ecc27961de2cda30bff36619b1c013d612b990b54ff105832db46ed9e904712",
+    "tag_revision": "ee91e05815703c441738abad6b236ec2896b9b3af8a31c0869ba8d957d90ff2c",
+    "layers": [
+      {
+        "name": "Bridge UV",
+        "active": true,
+        "render_active": true
+      }
+    ],
+    "layer": "Bridge UV",
+    "island_count": 1,
+    "overlap_fraction": 0.0,
+    "stretch": {
+      "p50": 9.688026388293988,
+      "p95": 12.596440174893305,
+      "max": 12.596462377999785
+    },
+    "outside_unit_faces": 0,
+    "mirrored_faces": 384,
+    "degenerate_faces": 0,
+    "texel_density_px_per_m": 323.95510235373865
+  },
+  "11": [
+    {
+      "image": "P11-studio.png",
+      "sha256": "7c6856225a376b66c2baded3c17efd66ae9f30306f15168160c72b9ed117eb29",
+      "lighting": "studio",
+      "engine": "cycles"
+    },
+    {
+      "image": "P11-rake.png",
+      "sha256": "fce22d4e30d6ded6d63c474ef8264e9fc167e96b743b0eb92fd7aa74189883e4",
+      "lighting": "rake",
+      "engine": "cycles"
+    },
+    {
+      "image": "P11-low.png",
+      "sha256": "c5223f153578eaabfb1358d4c6102b056bd44c578f409bf36e989e89de83400b",
+      "lighting": "low",
+      "engine": "cycles"
+    }
+  ]
+}

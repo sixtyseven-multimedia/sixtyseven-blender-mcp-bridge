@@ -1,0 +1,62 @@
+[
+  {
+    "file": "P12-studio_neutral.png",
+    "sha256": "8a3189f54cf428bf255821f297ab2d78f601c970df25c967fa487c10f1e95f03",
+    "statistics": {
+      "basis": "decoded_preview_cells",
+      "materials": [
+        {
+          "material_name": "P12 Material",
+          "mean_rgb": [
+            0.34075793623924255,
+            0.3410290479660034,
+            0.3408765494823456
+          ],
+          "mean_luminance": 0.3409816919125309,
+          "dark_clip_fraction": 0.09313512731481481,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "file": "P12-backlit_glass.png",
+    "sha256": "f24bd16be055237aeaecb9988b7c4f459eb13683e303a820a58d969ba53e5984",
+    "statistics": {
+      "basis": "decoded_preview_cells",
+      "materials": [
+        {
+          "material_name": "P12 Material",
+          "mean_rgb": [
+            0.34314537048339844,
+            0.3435463011264801,
+            0.34335315227508545
+          ],
+          "mean_luminance": 0.34347555307834277,
+          "dark_clip_fraction": 0.0921947337962963,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "file": "P12-dark_room_emissive.png",
+    "sha256": "ed077d976ce3251fc326a70521d6878c5af17d31660377d562b541f7b833096b",
+    "statistics": {
+      "basis": "decoded_preview_cells",
+      "materials": [
+        {
+          "material_name": "P12 Material",
+          "mean_rgb": [
+            0.1010819599032402,
+            0.10119561851024628,
+            0.10111185163259506
+          ],
+          "mean_luminance": 0.10117592943306158,
+          "dark_clip_fraction": 0.3003472222222222,
+          "light_clip_fraction": 0.0
+        }
+      ]
+    }
+  }
+]

@@ -63,6 +63,9 @@
     "PROVENANCE.md",
     "THIRD_PARTY_NOTICES.txt",
     "docs/*.md",
+    "!docs/H10.md",
+    "!docs/H91-CANDIDATE.md",
+    "!docs/h10-hotfix-*.md",
     "!**/__pycache__/",
     "!**/*.pyc"
   ]
