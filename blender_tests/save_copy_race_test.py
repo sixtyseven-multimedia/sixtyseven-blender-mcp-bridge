@@ -69,5 +69,29 @@ first = (root / "ok.blend").read_bytes()
 expect("TARGET_ALREADY_EXISTS", relative_path="ok.blend")
 ok((root / "ok.blend").read_bytes() == first, "existing copy is never overwritten")
 
+# 4. A valid backup next to a missing target must survive: Blender rotates an existing target
+# into <name>.blend1, so the reservation must never create an empty file at the target.
+prefs = bpy.context.preferences.filepaths
+saved_versions = prefs.save_version
+prefs.save_version = 1
+try:
+    for label, make in (
+        ("save_copy", lambda name: dispatch("save_copy", {"relative_path": name}, ctx)),
+        ("manage_file save_as", lambda name: dispatch(
+            "manage_file", {"action": "save_as", "relative_path": name, "operation_id": "a" * 32,
+                            "expected_session_id": str(__import__("uuid").uuid4())}, ctx)),
+    ):
+        name = label.replace(" ", "_") + ".blend"
+        backup = root / (name + "1")
+        bpy.ops.wm.save_as_mainfile(filepath=str(root / "seed.blend"), copy=True)
+        (root / "seed.blend").rename(backup)
+        content = backup.read_bytes()
+        make(name)
+        ok((root / name).is_file() and (root / name).stat().st_size > 0, f"{label} writes the target next to the backup")
+        ok(backup.read_bytes() == content, f"{label} leaves a valid .blend1 backup untouched")
+        ok(not list(root.glob("*.bridge-lock")), f"{label} removes its reservation file")
+finally:
+    prefs.save_version = saved_versions
+
 print(f"save_copy_race_test: {len(checks)} checks passed")
 tmp.cleanup()

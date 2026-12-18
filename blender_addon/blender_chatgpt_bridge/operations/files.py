@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from ..path_sandbox import SafePathResolver
+from ..file_reservation import reserved_target
 from ..protocol import BridgeError
 
 
@@ -21,16 +21,8 @@ def save_copy(args: dict[str, Any], context: Any) -> dict[str, Any]:
         raise BridgeError("PROJECT_ROOT_NOT_CONFIGURED", "Project root is not configured.", status=409)
     resolver = SafePathResolver(context.project_root)
     target = resolver.resolve_new_file(args["relative_path"], create_directories=args.get("create_directories", False), suffix=".blend")
-    # Reserve the name exclusively, as save_as does, so a concurrent writer is never overwritten
-    # (audit R05). The check in resolve_new_file alone leaves a window before Blender writes.
-    try:
-        handle = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError as exc:
-        raise BridgeError("TARGET_ALREADY_EXISTS", "Target file already exists.", status=409) from exc
-    except OSError as exc:
-        raise BridgeError("FILE_UNREADABLE", "Target cannot be created.", status=409) from exc
-    os.close(handle)
-    try:
+    # Reserve the name exclusively (audit R05) without creating anything at the target itself.
+    with reserved_target(target):
         try:
             outcome = bpy.ops.wm.save_as_mainfile(filepath=str(target), compress=bool(args.get("compress", True)),
                                                   copy=True, check_existing=False)
@@ -42,17 +34,12 @@ def save_copy(args: dict[str, Any], context: Any) -> dict[str, Any]:
             finally:
                 if current:
                     bpy.data.filepath = current
+        except BridgeError:
+            raise
+        except Exception as exc:
+            raise BridgeError("BLENDER_CONTEXT_ERROR", "Unable to save a Blender file copy.", status=500, details={"type": type(exc).__name__}) from exc
         if "FINISHED" not in outcome or not target.is_file() or target.stat().st_size == 0:
             raise BridgeError("BLENDER_CONTEXT_ERROR", "Blender did not write the file copy.", status=500)
-    except BaseException as exc:
-        try:
-            if target.is_file() and target.stat().st_size == 0:
-                target.unlink()  # only the empty reservation we created, never foreign content
-        except OSError:
-            pass
-        if isinstance(exc, BridgeError) or not isinstance(exc, Exception):
-            raise
-        raise BridgeError("BLENDER_CONTEXT_ERROR", "Unable to save a Blender file copy.", status=500, details={"type": type(exc).__name__}) from exc
     stat = target.stat()
     root = Path(context.project_root).resolve()
     return {

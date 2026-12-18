@@ -78,9 +78,13 @@ def protect_rename(obj):
             raise BridgeError("REFERENCED_BY_ANIMATION", f"Remove handovers before renaming {obj.name}.")
 
 
-def find(s, name):
+def find(s, name, mutate=True):
     o = s.objects.get(name)
     require(o is not None, "Missing animation target.", "OBJECT_NOT_FOUND")
+    if mutate:
+        # An object linked into several scenes would change animation in the other scenes too.
+        from ..scene_scope import ensure_unshared
+        ensure_unshared(o, action="animate")
     return o
 
 
@@ -476,7 +480,7 @@ def evaluate_animation(args, context):
     import bpy
     s = bpy.context.scene
     check_revision(s, args)
-    objects = [find(s, n) for n in args["objects"]]
+    objects = [find(s, n, mutate=False) for n in args["objects"]]
     frames, previous, jumps = [], {}, {}
     with restore_time(s):
         for f in args["frames"]:

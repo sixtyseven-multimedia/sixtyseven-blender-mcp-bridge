@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ..file_reservation import reserved_target
 from ..path_sandbox import BlendPathResolver
 from ..protocol import BridgeError
 
@@ -492,24 +493,10 @@ def _save_as(args: dict[str, Any], context: Any) -> dict[str, Any]:
     resolver = _resolver(context)
     target = resolver.new_blend(args["relative_path"], args.get("create_directories", False))
     bpy = _bpy()
-    # Reserve the name exclusively so a concurrent writer cannot be overwritten.
-    try:
-        handle = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError as exc:
-        raise BridgeError("TARGET_ALREADY_EXISTS", "Target file already exists.", status=409) from exc
-    except OSError as exc:
-        raise BridgeError("FILE_UNREADABLE", "Target cannot be created.", status=409) from exc
-    os.close(handle)
-    try:
+    # Reserve the name exclusively so a concurrent writer cannot be overwritten (audit R05).
+    with reserved_target(target):
         _write(lambda: bpy.ops.wm.save_as_mainfile(filepath=str(target), check_existing=False,
                                                    compress=args["compress"], relative_remap=True))
-    except BaseException:
-        try:
-            if target.is_file() and target.stat().st_size == 0:
-                target.unlink()
-        except OSError:
-            pass
-        raise
     if not same_file(bpy.data.filepath, target):
         raise BridgeError("BLENDER_CONTEXT_ERROR", "Save As did not switch the active file.", status=500)
     capture_baseline()

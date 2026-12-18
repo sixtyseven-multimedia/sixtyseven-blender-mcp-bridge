@@ -157,6 +157,30 @@ ok(bpy.data.objects.get("Deeper") is None and bpy.data.objects.get("LinkedC") is
 ok(bpy.data.objects.get("OnlyOther") is not None and "OnlyOther" in [o.name for o in other.objects],
    "other scene object survived all calls")
 
+# edit_animation changes keyframes through a carrier: an Empty linked into two scenes must be
+# refused for every animation edit and must stay untouched (audit 846 finding).
+empty = bpy.data.objects.new("SharedEmpty", None)
+active.collection.objects.link(empty)
+other.collection.objects.link(empty)
+SESSION = str(__import__("uuid").uuid4())
+revision = call("get_animation")["animation_revision"]
+before = (tuple(empty.location), empty.animation_data is None)
+rejects("OBJECT_SHARED_ACROSS_SCENES", "edit_animation", operation_id="a" * 32, expected_session_id=SESSION, expected_animation_revision=revision, validate_only=False,
+        ops=[{"type": "set_channel", "target": "SharedEmpty", "channel": "location.x",
+              "keys": [{"frame": 1, "value": 2, "ease": "linear"}, {"frame": 20, "value": 7, "ease": "linear"}]}])
+rejects("OBJECT_SHARED_ACROSS_SCENES", "edit_animation", operation_id="a" * 32, expected_session_id=SESSION, expected_animation_revision=revision, validate_only=True,
+        ops=[{"type": "set_channel", "target": "SharedEmpty", "channel": "location.x",
+              "keys": [{"frame": 1, "value": 2, "ease": "linear"}, {"frame": 20, "value": 7, "ease": "linear"}]}])
+ok((tuple(empty.location), empty.animation_data is None) == before, "shared empty has no animation after rejected edits")
+ok(call("get_animation")["animation_revision"] == revision, "rejected animation edits leave the revision unchanged")
+local = bpy.data.objects.new("LocalEmpty", None)
+active.collection.objects.link(local)
+revision = call("get_animation")["animation_revision"]
+call("edit_animation", operation_id="a" * 32, expected_session_id=SESSION, expected_animation_revision=revision, validate_only=False,
+     ops=[{"type": "set_channel", "target": "LocalEmpty", "channel": "location.x",
+           "keys": [{"frame": 1, "value": 2, "ease": "linear"}, {"frame": 20, "value": 7, "ease": "linear"}]}])
+ok(local.animation_data is not None and local.animation_data.action is not None, "unshared empty can still be animated")
+
 # The "switch the active scene" case needs a window and is covered in the interactive
 # Blender check; headless there is no window to switch.
 

@@ -23,7 +23,7 @@
         "face_count": 5
       }
     ],
-    "mesh_revision": "54797a20a232b7f155f7cb3fc5306242a734126b605a282b205dbe9652393ce1",
+    "mesh_revision": "c69200c6cfd21411bb76cf564ac88e4a6511c57ecb6cdc05baa7df361b6524a3",
     "tag_revision": "0ab81a295ebd53833b1ce4685e76e29285c72180a2c9901ea01dd7cb07bdd189"
   },
   "material_analysis": [
@@ -249,7 +249,7 @@
         -11,
         0.25
       ],
-      "sha256": "0bda7245bef0b3ace77cd3b57f26e4c7d70586d50b710bd724665054553088c7",
+      "sha256": "d1bfdeeb0b61f384d7a1bef07ce6a109220b85ce345ebe6cfe2734fc6cd79d4f",
       "width": 640,
       "height": 380
     },
@@ -260,7 +260,7 @@
         -10,
         3.8
       ],
-      "sha256": "9e41f830229eeb6c01f3e462f8ca410e72085a9d42925b01c7eeb115853055ca",
+      "sha256": "242c3d4aa5890a7dc300e2d03fc751555c65eccafe19d4c9ac9391a41a107fcc",
       "width": 640,
       "height": 380
     },
@@ -271,7 +271,7 @@
         -9,
         4.2
       ],
-      "sha256": "defc9308549f95688e339efb5530c000a7fc448a029e422dbd8d660a76c3df75",
+      "sha256": "084fd3f97ab778578efffe7425c859f19e9de47bfb9b9fbc941a8b2e8ad672e4",
       "width": 640,
       "height": 380
     }
