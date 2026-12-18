@@ -1,52 +1,24 @@
 {
   "tool": "list_files",
   "vectors": [
-    {
-      "id": "list_files/positive/min",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {}
-    },
-    {
-      "id": "list_files/positive/max",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "subfolder": "renders/v2",
-        "sort": "modified",
-        "offset": 5000,
-        "limit": 200,
-        "include_backups": true
-      }
-    },
-    {
-      "id": "list_files/negative/limit",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "limit": 201
-      }
-    },
-    {
-      "id": "list_files/negative/sort",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "sort": "size"
-      }
-    },
-    {
-      "id": "list_files/negative/unknown",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "pattern": "*.blend"
-      }
-    }
+    {"id": "list_files/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"sort": "name", "offset": 0, "limit": 50, "include_backups": false}, "args": {}},
+    {"id": "list_files/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"sort": "modified", "offset": 5000, "limit": 200, "include_backups": true, "subfolder": "models/props"}, "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/type/subfolder", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_files/positive/max", "changed": ["subfolder"], "args": {"subfolder": 1, "sort": "modified", "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/type/sort", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_files/positive/max", "changed": ["sort"], "args": {"subfolder": "models/props", "sort": 1, "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_files/positive/max", "changed": ["offset"], "args": {"subfolder": "models/props", "sort": "modified", "offset": "x", "limit": 200, "include_backups": true}},
+    {"id": "list_files/type/limit", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_files/positive/max", "changed": ["limit"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": "x", "include_backups": true}},
+    {"id": "list_files/type/include_backups", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "list_files/positive/max", "changed": ["include_backups"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": 200, "include_backups": "x"}},
+    {"id": "list_files/null/subfolder", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_files/positive/max", "changed": ["subfolder"], "args": {"subfolder": null, "sort": "modified", "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/null/sort", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_files/positive/max", "changed": ["sort"], "args": {"subfolder": "models/props", "sort": null, "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_files/positive/max", "changed": ["offset"], "args": {"subfolder": "models/props", "sort": "modified", "offset": null, "limit": 200, "include_backups": true}},
+    {"id": "list_files/null/limit", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_files/positive/max", "changed": ["limit"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": null, "include_backups": true}},
+    {"id": "list_files/null/include_backups", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "list_files/positive/max", "changed": ["include_backups"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": 200, "include_backups": null}},
+    {"id": "list_files/enum/sort", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "list_files/positive/max", "changed": ["sort"], "args": {"subfolder": "models/props", "sort": "size", "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/bound-min/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "list_files/positive/max", "changed": ["limit"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": 0, "include_backups": true}},
+    {"id": "list_files/bound-max/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "list_files/positive/max", "changed": ["limit"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": 201, "include_backups": true}},
+    {"id": "list_files/bound-min/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "list_files/positive/max", "changed": ["offset"], "args": {"subfolder": "models/props", "sort": "modified", "offset": -1, "limit": 200, "include_backups": true}},
+    {"id": "list_files/bound-max/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "list_files/positive/max", "changed": ["offset"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5001, "limit": 200, "include_backups": true}},
+    {"id": "list_files/bound-min/subfolder", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "list_files/positive/max", "changed": ["subfolder"], "args": {"subfolder": "", "sort": "modified", "offset": 5000, "limit": 200, "include_backups": true}},
+    {"id": "list_files/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "list_files/positive/max", "changed": ["zz_unknown"], "args": {"subfolder": "models/props", "sort": "modified", "offset": 5000, "limit": 200, "include_backups": true, "zz_unknown": 1}}
   ]
 }

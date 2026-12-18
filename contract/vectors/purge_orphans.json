@@ -1,70 +1,24 @@
 {
   "tool": "purge_orphans",
   "vectors": [
-    {
-      "id": "purge_orphans/positive/preview",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "preview"
-      }
-    },
-    {
-      "id": "purge_orphans/positive/apply",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "apply",
-        "recursive": false,
-        "purge_token": "0000000000000000000000000000000000000000000000000000000000000000",
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "purge_orphans/negative/token",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "apply",
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "purge_orphans/negative/preview-token",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "preview",
-        "purge_token": "0000000000000000000000000000000000000000000000000000000000000000"
-      }
-    },
-    {
-      "id": "purge_orphans/negative/binding",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "apply",
-        "purge_token": "0000000000000000000000000000000000000000000000000000000000000000"
-      }
-    },
-    {
-      "id": "purge_orphans/negative/token-shape",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "apply",
-        "purge_token": "abc",
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    }
+    {"id": "purge_orphans/positive/preview", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "preview", "recursive": true}, "args": {"action": "preview", "recursive": true}},
+    {"id": "purge_orphans/positive/apply", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/required/action", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "purge_orphans/positive/preview", "changed": ["action"], "args": {"recursive": true}},
+    {"id": "purge_orphans/type/action", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "purge_orphans/positive/apply", "changed": ["action"], "args": {"action": 1, "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/type/operation_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "purge_orphans/positive/apply", "changed": ["operation_id"], "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": 1, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/type/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "purge_orphans/positive/apply", "changed": ["expected_session_id"], "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": 1}},
+    {"id": "purge_orphans/type/recursive", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "purge_orphans/positive/apply", "changed": ["recursive"], "args": {"action": "apply", "recursive": "x", "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/type/purge_token", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "purge_orphans/positive/apply", "changed": ["purge_token"], "args": {"action": "apply", "recursive": false, "purge_token": 1, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/null/operation_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "purge_orphans/positive/apply", "changed": ["operation_id"], "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": null, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/null/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "purge_orphans/positive/apply", "changed": ["expected_session_id"], "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": null}},
+    {"id": "purge_orphans/null/recursive", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "purge_orphans/positive/apply", "changed": ["recursive"], "args": {"action": "apply", "recursive": null, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/null/purge_token", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "purge_orphans/positive/apply", "changed": ["purge_token"], "args": {"action": "apply", "recursive": false, "purge_token": null, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/enum/action", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "purge_orphans/positive/preview", "changed": ["action"], "args": {"action": "wipe", "recursive": true}},
+    {"id": "purge_orphans/pattern/purge_token", "expect": "reject", "kind": "field", "rule": "F-PATTERN", "base": "purge_orphans/positive/apply", "changed": ["purge_token"], "args": {"action": "apply", "recursive": false, "purge_token": "abc", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "purge_orphans/positive/preview", "changed": ["zz_unknown"], "args": {"action": "preview", "recursive": true, "zz_unknown": 1}},
+    {"id": "purge_orphans/rule/binding-half", "expect": "reject", "kind": "rule", "rule": "R-PURGE-BINDING", "base": "purge_orphans/positive/apply", "changed": ["operation_id"], "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "purge_orphans/rule/apply-unbound", "expect": "reject", "kind": "rule", "rule": "R-PURGE-BINDING", "base": "purge_orphans/positive/apply", "changed": ["expected_session_id", "operation_id"], "args": {"action": "apply", "recursive": false, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}},
+    {"id": "purge_orphans/rule/preview-token", "expect": "reject", "kind": "rule", "rule": "R-PURGE-ACTION-FIELDS", "base": "purge_orphans/positive/preview", "changed": ["purge_token"], "args": {"action": "preview", "recursive": true, "purge_token": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}},
+    {"id": "purge_orphans/rule/apply-token", "expect": "reject", "kind": "rule", "rule": "R-PURGE-REQUIRED", "base": "purge_orphans/positive/apply", "changed": ["purge_token"], "args": {"action": "apply", "recursive": false, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}}
   ]
 }

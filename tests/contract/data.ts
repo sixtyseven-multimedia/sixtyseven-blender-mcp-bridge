@@ -18,6 +18,8 @@ export interface Variants {
 export interface Inventory {
   projectedTools: string[];
   noArgumentTools: string[];
+  /** Tools that are deliberately published without an output schema (image tools, d5aee46). */
+  outputSchemaExempt?: string[];
   tools: Record<string, Variants>;
   nested: Record<string, Record<string, Variants>>;
 }

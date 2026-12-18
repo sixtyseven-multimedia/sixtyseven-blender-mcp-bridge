@@ -52,6 +52,39 @@ const foreignField = (args: Args, tool: string, inventory: Inventory): boolean =
   return chosen !== undefined && Object.keys(args).some((k) => all.has(k) && !(k in chosen));
 };
 
+// Action tables of the file, scene, purge and scene-control tools: a trailing "!" marks a field the action requires.
+const FILE_FIELDS: Record<string, string[]> = {
+  new: ["discard_unsaved"], open: ["relative_path", "relative_path!", "discard_unsaved"],
+  save: ["overwrite_external_changes"], save_as: ["relative_path", "relative_path!", "create_directories", "compress"]
+};
+const SCENE_FIELDS: Record<string, string[]> = {
+  create: ["name", "name!", "mode", "activate"], switch: ["name", "name!"], delete: ["name", "name!", "confirm"]
+};
+const PURGE_FIELDS: Record<string, string[]> = { preview: ["recursive"], apply: ["recursive", "purge_token", "purge_token!"] };
+const CONTROLS_FIELDS: Record<string, string[]> = {
+  list: ["kind", "offset", "limit"], get: ["controls", "controls!"],
+  set: ["changes", "changes!"], reset: ["changes", "changes!"], keyframe: ["changes", "changes!"]
+};
+const CHANGE_ONLY = ["value", "vector", "frame", "interpolation", "remove"];
+const CONTROLS_CHANGE_FIELDS: Record<string, string[]> = { set: ["value", "vector"], reset: [], keyframe: CHANGE_ONLY };
+const COMMON_ACTION_FIELDS = ["action", "operation_id", "expected_session_id"];
+
+/** A field the chosen action does not use is present. */
+const actionForeignField = (args: Args, table: Record<string, string[]>): boolean => {
+  const allowed = table[(text(args.action) ?? "")];
+  if (allowed === undefined) return false;
+  return Object.keys(args).some((k) => args[k] !== undefined && !COMMON_ACTION_FIELDS.includes(k) && !allowed.includes(k));
+};
+/** A field the chosen action requires is absent. */
+const actionMissingRequired = (args: Args, table: Record<string, string[]>): boolean =>
+  (table[(text(args.action) ?? "")] ?? []).some((k) => k.endsWith("!") && args[k.slice(0, -1)] === undefined);
+/** A control is named by control_id or by the whole id_type/id_name/path triple, never both, never part of it. */
+const badAddress = (c: { [key: string]: Json }): boolean => {
+  const triple = [c.id_type, c.id_name, c.path];
+  return c.control_id !== undefined ? triple.some((v) => v !== undefined) : triple.some((v) => v === undefined);
+};
+const changesOf = (args: Args): { [key: string]: Json }[] => list(args.changes).filter(isObject);
+
 export const PREDICATES: Record<string, RulePredicate> = {
   "R-H9-MATERIAL-REPLAY": { tools: ["manage_materials"], violated: a => a.action === "rename" && a.expected_session_id === undefined },
   "R-H9-SLOTS-TAG": { tools: ["manage_material_slots"], violated: a => a.action === "assign_faces" && a.expected_tag_revision === undefined },
@@ -167,6 +200,108 @@ export const PREDICATES: Record<string, RulePredicate> = {
       const names = [a.name, a.operand_name, a.new_name];
       return names.every((n) => typeof n === "string") && new Set(names).size < 3;
     }
+  },
+  "R-APPEND-BINDING": {
+    tools: ["append"],
+    violated: (a) => (a.operation_id === undefined) !== (a.expected_session_id === undefined) ||
+      (a.dry_run !== true && a.operation_id === undefined)
+  },
+  "R-APPEND-DUP-ITEM": {
+    tools: ["append"],
+    violated: (a) => hasDuplicates(list(a.items).filter(isObject).map((item) => `${text(item.kind) ?? ""}:${text(item.name) ?? ""}`))
+  },
+  "R-APPEND-DUP-TYPE": { tools: ["append"], violated: (a) => hasDuplicates(list(a.exclude_types)) },
+  "R-INSPECT-DETAIL-EXCLUSIVE": {
+    tools: ["inspect_blend"],
+    violated: (a) => a.detail !== undefined && (a.kind !== undefined || a.offset !== undefined || a.limit !== undefined)
+  },
+  "R-FILE-BINDING": {
+    tools: ["manage_file"],
+    violated: (a) => (a.operation_id === undefined) !== (a.expected_session_id === undefined) || a.operation_id === undefined
+  },
+  "R-FILE-ACTION-FIELDS": {
+    tools: ["manage_file"],
+    violated: (a) => actionForeignField(a, FILE_FIELDS)
+  },
+  "R-FILE-REQUIRED": {
+    tools: ["manage_file"],
+    violated: (a) => actionMissingRequired(a, FILE_FIELDS)
+  },
+  "R-SCENES-BINDING": {
+    tools: ["manage_scenes"],
+    violated: (a) => (a.operation_id === undefined) !== (a.expected_session_id === undefined) || a.operation_id === undefined
+  },
+  "R-SCENES-ACTION-FIELDS": {
+    tools: ["manage_scenes"],
+    violated: (a) => actionForeignField(a, SCENE_FIELDS)
+  },
+  "R-SCENES-REQUIRED": {
+    tools: ["manage_scenes"],
+    violated: (a) => actionMissingRequired(a, SCENE_FIELDS)
+  },
+  "R-PURGE-BINDING": {
+    tools: ["purge_orphans"],
+    violated: (a) => (a.operation_id === undefined) !== (a.expected_session_id === undefined) || (a.action === "apply" && a.operation_id === undefined)
+  },
+  "R-PURGE-ACTION-FIELDS": {
+    tools: ["purge_orphans"],
+    violated: (a) => actionForeignField(a, PURGE_FIELDS)
+  },
+  "R-PURGE-REQUIRED": {
+    tools: ["purge_orphans"],
+    violated: (a) => actionMissingRequired(a, PURGE_FIELDS)
+  },
+  "R-CONTROLS-BINDING": {
+    tools: ["scene_controls"],
+    violated: (a) => (a.operation_id === undefined) !== (a.expected_session_id === undefined) ||
+      (!["list", "get"].includes((text(a.action) ?? "")) && a.operation_id === undefined)
+  },
+  "R-CONTROLS-ACTION-FIELDS": { tools: ["scene_controls"], violated: (a) => actionForeignField(a, CONTROLS_FIELDS) },
+  "R-CONTROLS-REQUIRED": { tools: ["scene_controls"], violated: (a) => actionMissingRequired(a, CONTROLS_FIELDS) },
+  "R-CONTROLS-ADDRESS": {
+    tools: ["scene_controls"],
+    violated: (a) => [...list(a.controls), ...list(a.changes)].filter(isObject).some(badAddress)
+  },
+  "R-CONTROLS-VALUE-XOR": {
+    tools: ["scene_controls"],
+    violated: (a) => changesOf(a).some((c) => c.value !== undefined && c.vector !== undefined)
+  },
+  "R-CONTROLS-SET-VALUE": {
+    tools: ["scene_controls"],
+    violated: (a) => a.action === "set" && changesOf(a).some((c) => c.value === undefined && c.vector === undefined)
+  },
+  "R-CONTROLS-KEYFRAME-FRAME": {
+    tools: ["scene_controls"],
+    violated: (a) => a.action === "keyframe" && changesOf(a).some((c) => c.frame === undefined)
+  },
+  "R-CONTROLS-REMOVE-EXCLUSIVE": {
+    tools: ["scene_controls"],
+    violated: (a) => changesOf(a).some((c) => c.remove === true && (c.value !== undefined || c.vector !== undefined || c.interpolation !== undefined))
+  },
+  "R-CONTROLS-CHANGE-FIELDS": {
+    tools: ["scene_controls"],
+    violated: (a) => changesOf(a).some((c) => Object.keys(c).some((k) => CHANGE_ONLY.includes(k) && c[k] !== undefined &&
+      !(CONTROLS_CHANGE_FIELDS[(text(a.action) ?? "")] ?? CHANGE_ONLY).includes(k)))
+  },
+  "R-PREVIEW-MODELING-OPTIONS": {
+    tools: ["render_preview"],
+    violated: (a) => {
+      const mode = text(a.view_mode) ?? "scene";
+      const plain = mode === "material" || mode === "scene" || mode === "lighting";
+      const custom = a.view === "custom" || list(a.views).includes("custom");
+      const angles = a.azimuth_deg !== undefined || a.elevation_deg !== undefined;
+      const bothAngles = a.azimuth_deg !== undefined && a.elevation_deg !== undefined;
+      return (custom ? !bothAngles : angles) ||
+        (a.views !== undefined && a.view !== undefined) ||
+        (a.frame_names !== undefined && (a.focus_names !== undefined || hasDuplicates(list(a.frame_names)))) ||
+        (a.matcap !== undefined && mode !== "matcap") ||
+        (plain && [a.cavity, a.frame_names, a.section, a.views].some((v) => v !== undefined));
+    }
+  },
+  "R-H9-LIBRARY-TEXTURE-APPLY": {
+    tools: ["material_library"],
+    violated: (a) => a.action === "from_texture_set" && a.validate_only === false &&
+      (a.operation_id === undefined || a.expected_session_id === undefined)
   }
 };
 

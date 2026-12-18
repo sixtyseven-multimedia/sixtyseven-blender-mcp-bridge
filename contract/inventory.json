@@ -6,6 +6,9 @@
   "noArgumentTools": [
     "get_status"
   ],
+  "outputSchemaExempt": [
+    "render_preview"
+  ],
   "tools": {
     "mesh_bevel": {
       "tag": null,
@@ -1407,7 +1410,15 @@
           "layout": "optional",
           "stats": "optional",
           "evaluate_modifiers": "optional",
-          "rois": "optional"
+          "rois": "optional",
+          "azimuth_deg": "optional",
+          "elevation_deg": "optional",
+          "matcap": "optional",
+          "cavity": "optional",
+          "frame_names": "optional",
+          "section": "optional",
+          "frames": "optional",
+          "views": "optional"
         }
       }
     },
@@ -1563,7 +1574,14 @@
           "operation_id": "optional",
           "expected_session_id": "optional",
           "offset": "optional",
-          "limit": "optional"
+          "limit": "optional",
+          "set_key": "optional",
+          "name": "optional",
+          "real_size_m": "optional",
+          "mapping": "optional",
+          "height": "optional",
+          "validate_only": "optional",
+          "object_name": "optional"
         }
       }
     },
@@ -1840,6 +1858,184 @@
           "clamp_max": "optional",
           "enable_for_render": "optional",
           "enable_for_preview": "optional"
+        }
+      }
+    },
+    "append": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "relative_path": "required",
+          "items": "required",
+          "target_collection": "optional",
+          "offset": "optional",
+          "reuse_materials": "optional",
+          "exclude_types": "optional",
+          "dry_run": "optional",
+          "operation_id": "optional",
+          "expected_session_id": "optional"
+        }
+      }
+    },
+    "inspect_blend": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "relative_path": "required",
+          "kind": "optional",
+          "offset": "optional",
+          "limit": "optional",
+          "detail": "optional"
+        }
+      }
+    },
+    "list_files": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "subfolder": "optional",
+          "sort": {"default": "name"},
+          "offset": {"default": 0},
+          "limit": {"default": 50},
+          "include_backups": {"default": false}
+        }
+      }
+    },
+    "manage_file": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "relative_path": "optional",
+          "discard_unsaved": "optional",
+          "overwrite_external_changes": "optional",
+          "create_directories": "optional",
+          "compress": "optional"
+        }
+      }
+    },
+    "manage_scenes": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "name": "optional",
+          "mode": "optional",
+          "activate": "optional",
+          "confirm": "optional"
+        }
+      }
+    },
+    "purge_orphans": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "recursive": "optional",
+          "purge_token": "optional"
+        }
+      }
+    },
+    "scene_controls": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "action": "required",
+          "operation_id": "optional",
+          "expected_session_id": "optional",
+          "kind": "optional",
+          "offset": "optional",
+          "limit": "optional",
+          "controls": "optional",
+          "changes": "optional"
+        }
+      }
+    },
+    "get_animation": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "targets": "optional",
+          "offset": "optional",
+          "limit": "optional"
+        }
+      }
+    },
+    "edit_animation": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "expected_animation_revision": "required",
+          "validate_only": "optional",
+          "ops": "required"
+        }
+      }
+    },
+    "evaluate_animation": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "expected_animation_revision": "required",
+          "frames": "required",
+          "objects": "required",
+          "continuity": "optional",
+          "pairs": "optional"
+        }
+      }
+    },
+    "start_export": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "operation_id": "required",
+          "expected_session_id": "required",
+          "name": "required",
+          "format": "required",
+          "frame_start": "optional",
+          "frame_end": "optional",
+          "width": "optional",
+          "height": "optional",
+          "fps": "optional",
+          "camera_name": "optional",
+          "engine": "optional",
+          "samples": "optional",
+          "transparent_background": "optional",
+          "quality": "optional",
+          "exclude_objects": "optional",
+          "bake_materials": "optional",
+          "animation": "optional",
+          "profile": "optional",
+          "texture_max_size": "optional",
+          "compress": "optional",
+          "cameras": "optional",
+          "lights": "optional",
+          "resume": "optional",
+          "validate_only": "optional"
+        }
+      }
+    },
+    "get_export": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "optional",
+          "preview_frame": "optional"
+        }
+      }
+    },
+    "cancel_export": {
+      "tag": null,
+      "variants": {
+        "_": {
+          "name": "required"
         }
       }
     }

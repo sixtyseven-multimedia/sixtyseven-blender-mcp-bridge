@@ -1,172 +1,39 @@
 {
   "tool": "append",
   "vectors": [
-    {
-      "id": "append/positive/objects",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "object",
-            "name": "Cord"
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "append/positive/scene-filter",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "scene_objects",
-            "name": "Scene"
-          }
-        ],
-        "exclude_types": [
-          "CAMERA",
-          "LIGHT"
-        ],
-        "reuse_materials": true,
-        "offset": [
-          1,
-          0,
-          0
-        ],
-        "target_collection": "Cloth",
-        "operation_id": "op-2",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "append/positive/dry-run",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "collection",
-            "name": "Props"
-          }
-        ],
-        "dry_run": true
-      }
-    },
-    {
-      "id": "append/negative/binding",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "object",
-            "name": "Cord"
-          }
-        ]
-      }
-    },
-    {
-      "id": "append/negative/empty-items",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "append/negative/item-kind",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "scene",
-            "name": "Scene"
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "append/negative/duplicate",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "object",
-            "name": "A"
-          },
-          {
-            "kind": "object",
-            "name": "A"
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "append/negative/type",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "object",
-            "name": "A"
-          }
-        ],
-        "exclude_types": [
-          "TEXT"
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "append/negative/offset",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "items": [
-          {
-            "kind": "object",
-            "name": "A"
-          }
-        ],
-        "offset": [
-          1,
-          2
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    }
+    {"id": "append/positive/objects", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/positive/scene-filter", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"relative_path": "lib/a.blend", "items": [{"kind": "scene_objects", "name": "Scene"}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"relative_path": "lib/a.blend", "items": [{"kind": "scene_objects", "name": "Scene"}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/positive/dry-run", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}], "dry_run": true}, "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}], "dry_run": true}},
+    {"id": "append/required/relative_path", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "append/positive/objects", "changed": ["relative_path"], "args": {"items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/required/items", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "append/positive/objects", "changed": ["items"], "args": {"relative_path": "lib/a.blend", "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/relative_path", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["relative_path"], "args": {"relative_path": 1, "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/items", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["items"], "args": {"relative_path": "lib/a.blend", "items": "x", "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/target_collection", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["target_collection"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": 1, "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": "x", "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/reuse_materials", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["reuse_materials"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": "x", "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/exclude_types", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["exclude_types"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": "x", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/dry_run", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["dry_run"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff", "dry_run": "x"}},
+    {"id": "append/type/operation_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["operation_id"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": 1, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/type/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "append/positive/objects", "changed": ["expected_session_id"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": 1}},
+    {"id": "append/null/target_collection", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["target_collection"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": null, "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": null, "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/null/reuse_materials", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["reuse_materials"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": null, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/null/exclude_types", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["exclude_types"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": null, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/null/dry_run", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["dry_run"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff", "dry_run": null}},
+    {"id": "append/null/operation_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["operation_id"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": null, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/null/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "append/positive/objects", "changed": ["expected_session_id"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": null}},
+    {"id": "append/bound-min/items", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "append/positive/objects", "changed": ["items"], "args": {"relative_path": "lib/a.blend", "items": [], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/bound-max/items", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "append/positive/objects", "changed": ["items"], "args": {"relative_path": "lib/a.blend", "items": {"$repeat": [{"kind": "object", "name": "A"}, 51]}, "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/bound-min/relative_path", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "append/positive/objects", "changed": ["relative_path"], "args": {"relative_path": "", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/bound-max/relative_path", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "append/positive/objects", "changed": ["relative_path"], "args": {"relative_path": {"$chars": ["a", 513]}, "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/bound-max/target_collection", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "append/positive/objects", "changed": ["target_collection"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": {"$chars": ["a", 64]}, "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/bound-length/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "append/positive/objects", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/enum-kind/items", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "append/positive/objects", "changed": ["items"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "bogus", "name": "A"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/enum-types/exclude_types", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "append/positive/objects", "changed": ["exclude_types"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["BOGUS"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "append/positive/objects", "changed": ["zz_unknown"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff", "zz_unknown": 1}},
+    {"id": "append/rule/binding-half", "expect": "reject", "kind": "rule", "rule": "R-APPEND-BINDING", "base": "append/positive/scene-filter", "changed": ["expected_session_id"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "scene_objects", "name": "Scene"}], "operation_id": "op-1"}},
+    {"id": "append/rule/binding-missing", "expect": "reject", "kind": "rule", "rule": "R-APPEND-BINDING", "base": "append/positive/dry-run", "changed": ["dry_run"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}]}},
+    {"id": "append/rule/duplicate-item", "expect": "reject", "kind": "rule", "rule": "R-APPEND-DUP-ITEM", "base": "append/positive/objects", "changed": ["items"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "object", "name": "A"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "LIGHT"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "append/rule/duplicate-type", "expect": "reject", "kind": "rule", "rule": "R-APPEND-DUP-TYPE", "base": "append/positive/objects", "changed": ["exclude_types"], "args": {"relative_path": "lib/a.blend", "items": [{"kind": "object", "name": "A"}, {"kind": "collection", "name": "C"}], "target_collection": "Imported", "offset": [0, 0, 1], "reuse_materials": true, "exclude_types": ["CAMERA", "CAMERA"], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}}
   ]
 }

@@ -1,0 +1,2359 @@
+{
+ "purpose": "Individual classification of every difference between the golden publication frozen on 2026-12-12 and the publication at the 1.0.0 release candidate (audit finding R14). The golden was regenerated only after each line was classified; no line is an unintended drift.",
+ "baselineCommit": "47fe7d558f281d45495e9af66adc90e4612f5ea2",
+ "oldGoldenSha256": "6b7706b4cac08089be8023764f188aac8c3864cdeaf7ca43f22a4a5bdc594c1b",
+ "differences": 289,
+ "unintendedDrift": 0,
+ "followUp": "The description of material_library.object_name said \"Exact Blender material name.\" although the field takes an object name; corrected in src/bridge/material-library-schemas.ts before the golden was regenerated.",
+ "categories": {
+  "OUTPUT-SCHEMA-MINIMAL": {
+   "verdict": "intended",
+   "commit": "71149ed",
+   "date": "2026-12-13",
+   "reason": "Every tool now publishes the generic output schema {type: object}; the full response contract stays enforced by the SDK and the Zod result checks. 56 tools x 4 keywords ($schema, additionalProperties, properties, required).",
+   "count": 224
+  },
+  "OUTPUT-SCHEMA-REMOVED": {
+   "verdict": "intended",
+   "commit": "d5aee46",
+   "date": "2026-12-16",
+   "reason": "render_preview returns an image and is deliberately published without an output schema; recorded as outputSchemaExempt in inventory.json and checked by C14.",
+   "count": 1
+  },
+  "NEW-TOOL": {
+   "verdict": "intended",
+   "commit": "see rows",
+   "date": "2026-12 (after the 12.12. freeze)",
+   "reason": "Thirteen tools added after the golden was frozen: animation (c75f417), export (8d765b2), files and scenes (b3635ae), scene controls (9085e7b), inspect_blend and append (bee1c3d). Each is in the inventory, the vectors and the gap register now.",
+   "count": 26
+  },
+  "NEW-FIELD-OR-VALUE": {
+   "verdict": "intended",
+   "commit": "97cc88f",
+   "date": "2026-12-12",
+   "reason": "H9.1 texture sets and modeling inspections: new optional fields of render_preview (azimuth_deg, elevation_deg, matcap, cavity, frame_names, section, frames, views, view value custom) and material_library (from_texture_set and its fields), new action scan of manage_images. Optional additions, no existing field changed.",
+   "count": 36
+  },
+  "DESCRIPTION-EXTENDED": {
+   "verdict": "intended",
+   "commit": "97cc88f",
+   "date": "2026-12-12",
+   "reason": "The descriptions of material_library and manage_images mention the new actions.",
+   "count": 2
+  }
+ },
+ "rows": [
+  {
+   "tool": "get_operation_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_operation_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_operation_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_operation_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_status",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_scene_summary",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_scene_summary",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_scene_summary",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_scene_summary",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_primitive",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_primitive",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_primitive",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_primitive",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "duplicate_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "duplicate_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "duplicate_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "duplicate_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "rename_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "rename_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "rename_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "rename_object",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_visibility",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_visibility",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_visibility",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_visibility",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "add_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "add_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "add_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "add_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "remove_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "remove_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "remove_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "remove_modifier",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "delete_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "delete_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "delete_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "delete_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_shading",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_shading",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_shading",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_shading",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "edit_curve",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "loft_profiles",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "loft_profiles",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "loft_profiles",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "loft_profiles",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "convert_to_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "convert_to_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "convert_to_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "convert_to_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_text",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_text",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_text",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_text",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "import_svg",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "import_svg",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "import_svg",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "import_svg",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_custom_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_custom_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_custom_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "sweep_custom_profile",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "evaluate_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "evaluate_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "evaluate_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "evaluate_mesh",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_geometry",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_geometry",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_geometry",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_geometry",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "boolean",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "boolean",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "boolean",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "boolean",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/description",
+   "category": "DESCRIPTION-EXTENDED",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/action/enum",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/height",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/mapping",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/name",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/object_name",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/real_size_m",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/set_key",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/validate_only",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "material_library",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "analyze_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_uv",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_uv",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_uv",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_uv",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "publication",
+   "pointer": "/description",
+   "category": "DESCRIPTION-EXTENDED",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/action/enum",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_material_slots",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_material_slots",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_material_slots",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_material_slots",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_materials",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_materials",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_materials",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_materials",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "assign_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "assign_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "assign_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "assign_material",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_lighting",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_lighting",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_lighting",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_lighting",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_atmosphere",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_atmosphere",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_atmosphere",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_atmosphere",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_compositor",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_compositor",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_compositor",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_compositor",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "update_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "update_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "update_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "update_light",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_camera",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_camera",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_camera",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_or_update_camera",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_world",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_world",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_world",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "set_world",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_render",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_render",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_render",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "configure_render",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/azimuth_deg",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/cavity",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/elevation_deg",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/frame_names",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/frames",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/matcap",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/section",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/view/enum",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/inputSchema/properties/views",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "publication",
+   "pointer": "/outputSchema",
+   "category": "OUTPUT-SCHEMA-REMOVED",
+   "verdict": "intended",
+   "commit": "d5aee46"
+  },
+  {
+   "tool": "save_copy",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "save_copy",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "save_copy",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "save_copy",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "select_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "select_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "select_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "select_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "tag_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "tag_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "tag_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "tag_elements",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_solid",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_solid",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_solid",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_solid",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "organize_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "organize_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "organize_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "organize_objects",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_sweep",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_sweep",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_sweep",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "create_sweep",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_deform",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_deform",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_deform",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_deform",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_construct",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_construct",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_construct",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_construct",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_cleanup",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_cleanup",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_cleanup",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_cleanup",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_modifiers",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_modifiers",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_modifiers",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "manage_modifiers",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_bevel",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_bevel",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_bevel",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "mesh_bevel",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "apply_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/$schema",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "apply_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/additionalProperties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "apply_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/properties",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "apply_transform",
+   "surface": "publication",
+   "pointer": "/outputSchema/required",
+   "category": "OUTPUT-SCHEMA-MINIMAL",
+   "verdict": "intended",
+   "commit": "71149ed"
+  },
+  {
+   "tool": "get_animation",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "c75f417"
+  },
+  {
+   "tool": "edit_animation",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "c75f417"
+  },
+  {
+   "tool": "evaluate_animation",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "c75f417"
+  },
+  {
+   "tool": "start_export",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "8d765b2"
+  },
+  {
+   "tool": "get_export",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "8d765b2"
+  },
+  {
+   "tool": "cancel_export",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "8d765b2"
+  },
+  {
+   "tool": "list_files",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "manage_file",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "manage_scenes",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "purge_orphans",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "scene_controls",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "9085e7b"
+  },
+  {
+   "tool": "inspect_blend",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "bee1c3d"
+  },
+  {
+   "tool": "append",
+   "surface": "publication",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "bee1c3d"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/azimuth_deg",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/cavity",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/elevation_deg",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/frame_names",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/frames",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/matcap",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/section",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/view/enum",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "render_preview",
+   "surface": "runtime",
+   "pointer": "/properties/views",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/action/enum",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/height",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/mapping",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/name",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/object_name",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/real_size_m",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/set_key",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "material_library",
+   "surface": "runtime",
+   "pointer": "/properties/validate_only",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "manage_images",
+   "surface": "runtime",
+   "pointer": "/properties/action/enum",
+   "category": "NEW-FIELD-OR-VALUE",
+   "verdict": "intended",
+   "commit": "97cc88f"
+  },
+  {
+   "tool": "get_animation",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "c75f417"
+  },
+  {
+   "tool": "edit_animation",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "c75f417"
+  },
+  {
+   "tool": "evaluate_animation",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "c75f417"
+  },
+  {
+   "tool": "start_export",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "8d765b2"
+  },
+  {
+   "tool": "get_export",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "8d765b2"
+  },
+  {
+   "tool": "cancel_export",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "8d765b2"
+  },
+  {
+   "tool": "list_files",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "manage_file",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "manage_scenes",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "purge_orphans",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "b3635ae"
+  },
+  {
+   "tool": "scene_controls",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "9085e7b"
+  },
+  {
+   "tool": "inspect_blend",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "bee1c3d"
+  },
+  {
+   "tool": "append",
+   "surface": "runtime",
+   "pointer": "/",
+   "category": "NEW-TOOL",
+   "verdict": "intended",
+   "commit": "bee1c3d"
+  }
+ ]
+}

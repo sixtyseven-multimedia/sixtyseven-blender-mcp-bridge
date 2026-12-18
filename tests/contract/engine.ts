@@ -262,7 +262,9 @@ export const evaluate = (facts: Facts): Violation[] => {
     // C9 no defaults anywhere in projected schemas
     if (projected) walkSchema(schema, (node, path) => { if ("default" in node) add("C9", tool, `default at '${path}'`); });
     // C14 output schema
-    if (entry.outputSchema?.type !== "object") add("C14", tool, "output schema missing or not an object");
+    if (inventory.outputSchemaExempt?.includes(tool)) {
+      if (entry.outputSchema !== undefined) add("C14", tool, "tool is exempt from the output schema but publishes one");
+    } else if (entry.outputSchema?.type !== "object") add("C14", tool, "output schema missing or not an object");
 
     const body = Object.fromEntries(Object.entries(schema).filter(([key]) => key !== "$schema"));
     const validate = ajv.getValidator(body);
@@ -282,7 +284,7 @@ export const evaluate = (facts: Facts): Violation[] => {
           add("C6", tool, `${vector.id}: requests=${seen.requestCount} operation=${seen.operation ?? "none"}`);
       } else {
         // C7 the two H8.1a tools deliver structured validation; other tools retain the SDK error.
-        const structured = tool === "measure" || tool === "analyze_geometry" || tool === "select_elements" || tool === "tag_elements" || tool === "create_solid" || tool === "organize_objects" || tool === "create_sweep" || tool === "mesh_deform" || tool === "apply_transform" || tool === "mesh_construct" || tool === "mesh_cleanup" || tool === "manage_modifiers" || tool === "mesh_bevel";
+        const structured = tool === "measure" || tool === "analyze_geometry" || tool === "select_elements" || tool === "tag_elements" || tool === "create_solid" || tool === "organize_objects" || tool === "create_sweep" || tool === "mesh_deform" || tool === "apply_transform" || tool === "mesh_construct" || tool === "mesh_cleanup" || tool === "manage_modifiers" || tool === "mesh_bevel" || tool === "edit_animation";
         const sdkPrefix = seen.text.startsWith("MCP error -32602");
         const validShape = structured ? geometryValidationError.safeParse(seen.structuredContent).success :
           !seen.hasStructuredContent && sdkPrefix;

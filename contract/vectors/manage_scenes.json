@@ -1,92 +1,33 @@
 {
   "tool": "manage_scenes",
   "vectors": [
-    {
-      "id": "manage_scenes/positive/create",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "create",
-        "name": "Shot 2",
-        "mode": "full_copy",
-        "activate": true,
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "manage_scenes/positive/delete",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "delete",
-        "name": "Shot 2",
-        "confirm": true,
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "manage_scenes/positive/switch",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "switch",
-        "name": "Scene",
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "manage_scenes/negative/name",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "switch",
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "manage_scenes/negative/foreign-field",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "create",
-        "name": "A",
-        "confirm": true,
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "manage_scenes/negative/binding",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "delete",
-        "name": "A",
-        "confirm": true
-      }
-    },
-    {
-      "id": "manage_scenes/negative/mode",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "create",
-        "name": "A",
-        "mode": "copy",
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    }
+    {"id": "manage_scenes/positive/create", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/positive/switch", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "switch", "name": "Scene", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "switch", "name": "Scene", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/positive/delete", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "delete", "name": "Shot02", "confirm": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "delete", "name": "Shot02", "confirm": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/required/action", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "manage_scenes/positive/create", "changed": ["action"], "args": {"name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/type/action", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/create", "changed": ["action"], "args": {"action": 1, "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/type/operation_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/create", "changed": ["operation_id"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": 1, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/type/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/create", "changed": ["expected_session_id"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": 1}},
+    {"id": "manage_scenes/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/create", "changed": ["name"], "args": {"action": "create", "name": 1, "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/type/mode", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/create", "changed": ["mode"], "args": {"action": "create", "name": "Shot02", "mode": 1, "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/type/activate", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/create", "changed": ["activate"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": "x", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/type/confirm", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "manage_scenes/positive/delete", "changed": ["confirm"], "args": {"action": "delete", "name": "Shot02", "confirm": "x", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/null/operation_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "manage_scenes/positive/create", "changed": ["operation_id"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": null, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/null/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "manage_scenes/positive/create", "changed": ["expected_session_id"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": null}},
+    {"id": "manage_scenes/null/name", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "manage_scenes/positive/create", "changed": ["name"], "args": {"action": "create", "name": null, "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/null/mode", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "manage_scenes/positive/create", "changed": ["mode"], "args": {"action": "create", "name": "Shot02", "mode": null, "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/null/activate", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "manage_scenes/positive/create", "changed": ["activate"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": null, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/null/confirm", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "manage_scenes/positive/delete", "changed": ["confirm"], "args": {"action": "delete", "name": "Shot02", "confirm": null, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/enum-action/action", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "manage_scenes/positive/create", "changed": ["action"], "args": {"action": "rename", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/enum-mode/mode", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "manage_scenes/positive/create", "changed": ["mode"], "args": {"action": "create", "name": "Shot02", "mode": "clone", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/bound-min/name", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "manage_scenes/positive/create", "changed": ["name"], "args": {"action": "create", "name": "", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/bound-max/name", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "manage_scenes/positive/create", "changed": ["name"], "args": {"action": "create", "name": {"$chars": ["a", 64]}, "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "manage_scenes/positive/create", "changed": ["zz_unknown"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff", "zz_unknown": 1}},
+    {"id": "manage_scenes/rule/binding-half", "expect": "reject", "kind": "rule", "rule": "R-SCENES-BINDING", "base": "manage_scenes/positive/switch", "changed": ["expected_session_id"], "args": {"action": "switch", "name": "Scene", "operation_id": "op-1"}},
+    {"id": "manage_scenes/rule/binding-missing", "expect": "reject", "kind": "rule", "rule": "R-SCENES-BINDING", "base": "manage_scenes/positive/switch", "changed": ["expected_session_id", "operation_id"], "args": {"action": "switch", "name": "Scene"}},
+    {"id": "manage_scenes/rule/switch-mode", "expect": "reject", "kind": "rule", "rule": "R-SCENES-ACTION-FIELDS", "base": "manage_scenes/positive/switch", "changed": ["mode"], "args": {"action": "switch", "name": "Scene", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff", "mode": "empty"}},
+    {"id": "manage_scenes/rule/create-confirm", "expect": "reject", "kind": "rule", "rule": "R-SCENES-ACTION-FIELDS", "base": "manage_scenes/positive/create", "changed": ["confirm"], "args": {"action": "create", "name": "Shot02", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff", "confirm": true}},
+    {"id": "manage_scenes/rule/create-name", "expect": "reject", "kind": "rule", "rule": "R-SCENES-REQUIRED", "base": "manage_scenes/positive/create", "changed": ["name"], "args": {"action": "create", "mode": "link_copy", "activate": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "manage_scenes/rule/delete-name", "expect": "reject", "kind": "rule", "rule": "R-SCENES-REQUIRED", "base": "manage_scenes/positive/delete", "changed": ["name"], "args": {"action": "delete", "confirm": true, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}}
   ]
 }

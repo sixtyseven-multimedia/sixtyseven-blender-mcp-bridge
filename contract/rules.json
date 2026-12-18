@@ -420,6 +420,30 @@
       "tool": "render_preview",
       "source": "src/bridge/schemas.ts",
       "text": "The material preview needs an explicit material list."
-    }
+    },
+    {"id":"R-APPEND-BINDING","publishable":false,"tool":"append","source":"src/tools/append.ts","text":"operation_id and expected_session_id are passed together; a real append (not a dry run) needs them."},
+    {"id":"R-APPEND-DUP-ITEM","publishable":false,"tool":"append","source":"src/tools/append.ts","text":"Each kind and name pair may appear once in items."},
+    {"id":"R-APPEND-DUP-TYPE","publishable":false,"tool":"append","source":"src/tools/append.ts","text":"Each object type may appear once in exclude_types."},
+    {"id":"R-INSPECT-DETAIL-EXCLUSIVE","publishable":false,"tool":"inspect_blend","source":"src/tools/append.ts","text":"detail cannot be combined with kind, offset or limit."},
+    {"id":"R-FILE-BINDING","publishable":false,"tool":"manage_file","source":"src/tools/documents.ts","text":"operation_id and expected_session_id are required together for every file action."},
+    {"id":"R-FILE-ACTION-FIELDS","publishable":false,"tool":"manage_file","source":"src/tools/documents.ts","text":"Each action accepts only its own fields."},
+    {"id":"R-FILE-REQUIRED","publishable":false,"tool":"manage_file","source":"src/tools/documents.ts","text":"open and save_as require relative_path."},
+    {"id":"R-SCENES-BINDING","publishable":false,"tool":"manage_scenes","source":"src/tools/documents.ts","text":"operation_id and expected_session_id are required together for every scene action."},
+    {"id":"R-SCENES-ACTION-FIELDS","publishable":false,"tool":"manage_scenes","source":"src/tools/documents.ts","text":"Each action accepts only its own fields."},
+    {"id":"R-SCENES-REQUIRED","publishable":false,"tool":"manage_scenes","source":"src/tools/documents.ts","text":"create, switch and delete require name."},
+    {"id":"R-PURGE-BINDING","publishable":false,"tool":"purge_orphans","source":"src/tools/documents.ts","text":"operation_id and expected_session_id are passed together; apply needs them, preview does not."},
+    {"id":"R-PURGE-ACTION-FIELDS","publishable":false,"tool":"purge_orphans","source":"src/tools/documents.ts","text":"Each action accepts only its own fields."},
+    {"id":"R-PURGE-REQUIRED","publishable":false,"tool":"purge_orphans","source":"src/tools/documents.ts","text":"apply requires the purge_token that preview returned."},
+    {"id":"R-CONTROLS-BINDING","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"operation_id and expected_session_id are passed together; set, reset and keyframe need them, list and get do not."},
+    {"id":"R-CONTROLS-ACTION-FIELDS","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"Each action accepts only its own fields."},
+    {"id":"R-CONTROLS-REQUIRED","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"get requires controls; set, reset and keyframe require changes."},
+    {"id":"R-CONTROLS-ADDRESS","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"A control is addressed by control_id or by id_type, id_name and path together, never both or a partial triple."},
+    {"id":"R-CONTROLS-VALUE-XOR","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"A change carries value or vector, not both."},
+    {"id":"R-CONTROLS-SET-VALUE","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"set needs a value or a vector in every change."},
+    {"id":"R-CONTROLS-KEYFRAME-FRAME","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"keyframe needs a frame in every change."},
+    {"id":"R-CONTROLS-REMOVE-EXCLUSIVE","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"remove takes no value, vector or interpolation."},
+    {"id":"R-CONTROLS-CHANGE-FIELDS","publishable":false,"tool":"scene_controls","source":"src/tools/scene-controls.ts","text":"A change may only carry the fields its action uses."},
+    {"id":"R-PREVIEW-MODELING-OPTIONS","publishable":false,"tool":"render_preview","source":"src/bridge/schemas.ts","text":"Modeling options need a modeling view mode: both angles exactly for a custom view, one view or views, matcap only in matcap mode, frame or focus names."},
+    {"id":"R-H9-LIBRARY-TEXTURE-APPLY","publishable":false,"tool":"material_library","source":"src/bridge/material-library-schemas.ts","text":"Applying a texture set (validate_only false) needs operation_id and expected_session_id."}
   ]
 }

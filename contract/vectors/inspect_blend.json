@@ -1,64 +1,30 @@
 {
   "tool": "inspect_blend",
   "vectors": [
-    {
-      "id": "inspect_blend/positive/list",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "kind": "collections",
-        "offset": 0,
-        "limit": 20
-      }
-    },
-    {
-      "id": "inspect_blend/positive/detail",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "detail": {
-          "kind": "scene",
-          "name": "Scene"
-        }
-      }
-    },
-    {
-      "id": "inspect_blend/negative/detail-with-limit",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "limit": 5,
-        "detail": {
-          "kind": "object",
-          "name": "Cube"
-        }
-      }
-    },
-    {
-      "id": "inspect_blend/negative/kind",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "kind": "meshes"
-      }
-    },
-    {
-      "id": "inspect_blend/negative/limit",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "relative_path": "assets/source.blend",
-        "limit": 201
-      }
-    }
+    {"id": "inspect_blend/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"relative_path": "lib/a.blend"}, "args": {"relative_path": "lib/a.blend"}},
+    {"id": "inspect_blend/positive/list", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50}, "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/positive/detail", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"relative_path": "lib/a.blend", "detail": {"kind": "object", "name": "Cube"}}, "args": {"relative_path": "lib/a.blend", "detail": {"kind": "object", "name": "Cube"}}},
+    {"id": "inspect_blend/required/relative_path", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "inspect_blend/positive/list", "changed": ["relative_path"], "args": {"kind": "objects", "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/type/relative_path", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "inspect_blend/positive/list", "changed": ["relative_path"], "args": {"relative_path": 1, "kind": "objects", "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/type/kind", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "inspect_blend/positive/list", "changed": ["kind"], "args": {"relative_path": "lib/a.blend", "kind": 1, "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "inspect_blend/positive/list", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": "x", "limit": 50}},
+    {"id": "inspect_blend/type/limit", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "inspect_blend/positive/list", "changed": ["limit"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": "x"}},
+    {"id": "inspect_blend/type/detail", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "inspect_blend/positive/list", "changed": ["detail"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50, "detail": "x"}},
+    {"id": "inspect_blend/null/kind", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "inspect_blend/positive/list", "changed": ["kind"], "args": {"relative_path": "lib/a.blend", "kind": null, "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "inspect_blend/positive/list", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": null, "limit": 50}},
+    {"id": "inspect_blend/null/limit", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "inspect_blend/positive/list", "changed": ["limit"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": null}},
+    {"id": "inspect_blend/null/detail", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "inspect_blend/positive/list", "changed": ["detail"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50, "detail": null}},
+    {"id": "inspect_blend/enum/kind", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "inspect_blend/positive/list", "changed": ["kind"], "args": {"relative_path": "lib/a.blend", "kind": "bogus", "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/bound-min/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "inspect_blend/positive/list", "changed": ["limit"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 0}},
+    {"id": "inspect_blend/bound-max/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "inspect_blend/positive/list", "changed": ["limit"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 201}},
+    {"id": "inspect_blend/bound-min/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "inspect_blend/positive/list", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": -1, "limit": 50}},
+    {"id": "inspect_blend/bound-max/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "inspect_blend/positive/list", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 100001, "limit": 50}},
+    {"id": "inspect_blend/bound-min/relative_path", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "inspect_blend/positive/list", "changed": ["relative_path"], "args": {"relative_path": "", "kind": "objects", "offset": 0, "limit": 50}},
+    {"id": "inspect_blend/bound-name/detail", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "inspect_blend/positive/list", "changed": ["detail"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50, "detail": {"kind": "object", "name": ""}}},
+    {"id": "inspect_blend/enum-detail/detail", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "inspect_blend/positive/list", "changed": ["detail"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50, "detail": {"kind": "bogus", "name": "Cube"}}},
+    {"id": "inspect_blend/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "inspect_blend/positive/list", "changed": ["zz_unknown"], "args": {"relative_path": "lib/a.blend", "kind": "objects", "offset": 0, "limit": 50, "zz_unknown": 1}},
+    {"id": "inspect_blend/rule/detail-with-kind", "expect": "reject", "kind": "rule", "rule": "R-INSPECT-DETAIL-EXCLUSIVE", "base": "inspect_blend/positive/detail", "changed": ["kind"], "args": {"relative_path": "lib/a.blend", "detail": {"kind": "object", "name": "Cube"}, "kind": "objects"}},
+    {"id": "inspect_blend/rule/detail-with-offset", "expect": "reject", "kind": "rule", "rule": "R-INSPECT-DETAIL-EXCLUSIVE", "base": "inspect_blend/positive/detail", "changed": ["offset"], "args": {"relative_path": "lib/a.blend", "detail": {"kind": "object", "name": "Cube"}, "offset": 0}},
+    {"id": "inspect_blend/rule/detail-with-limit", "expect": "reject", "kind": "rule", "rule": "R-INSPECT-DETAIL-EXCLUSIVE", "base": "inspect_blend/positive/detail", "changed": ["limit"], "args": {"relative_path": "lib/a.blend", "detail": {"kind": "object", "name": "Cube"}, "limit": 10}}
   ]
 }

@@ -1,24 +1,10 @@
 {
   "tool": "cancel_export",
   "vectors": [
-    {
-      "id": "cancel_export/positive/shape",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "name": "Example"
-      }
-    },
-    {
-      "id": "cancel_export/negative/shape",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "name": "Example",
-        "script": "forbidden"
-      }
-    }
+    {"id": "cancel_export/positive/shape", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"name": "Shot_01"}, "args": {"name": "Shot_01"}},
+    {"id": "cancel_export/required/name", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "cancel_export/positive/shape", "changed": ["name"], "args": {}},
+    {"id": "cancel_export/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "cancel_export/positive/shape", "changed": ["name"], "args": {"name": 1}},
+    {"id": "cancel_export/pattern/name", "expect": "reject", "kind": "field", "rule": "F-PATTERN", "base": "cancel_export/positive/shape", "changed": ["name"], "args": {"name": "bad name!"}},
+    {"id": "cancel_export/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "cancel_export/positive/shape", "changed": ["zz_unknown"], "args": {"name": "Shot_01", "zz_unknown": 1}}
   ]
 }

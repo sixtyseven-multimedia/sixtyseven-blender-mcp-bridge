@@ -1,38 +1,26 @@
 {
   "tool": "evaluate_animation",
   "vectors": [
-    {
-      "id": "evaluate_animation/positive/shape",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "objects": [
-          "Door"
-        ],
-        "frames": [
-          1,
-          36
-        ]
-      }
-    },
-    {
-      "id": "evaluate_animation/negative/shape",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "objects": [
-          "Door"
-        ],
-        "frames": [
-          1,
-          36
-        ],
-        "script": "forbidden"
-      }
-    }
+    {"id": "evaluate_animation/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1], "objects": ["Cube"]}, "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1], "objects": ["Cube"]}},
+    {"id": "evaluate_animation/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}, "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/required/expected_animation_revision", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "evaluate_animation/positive/max", "changed": ["expected_animation_revision"], "args": {"frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/required/frames", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "evaluate_animation/positive/max", "changed": ["frames"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/required/objects", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "evaluate_animation/positive/max", "changed": ["objects"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/type/expected_animation_revision", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "evaluate_animation/positive/max", "changed": ["expected_animation_revision"], "args": {"expected_animation_revision": 1, "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/type/frames", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "evaluate_animation/positive/max", "changed": ["frames"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": "x", "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/type/objects", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "evaluate_animation/positive/max", "changed": ["objects"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": "x", "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/type/continuity", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "evaluate_animation/positive/max", "changed": ["continuity"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": "x", "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/type/pairs", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "evaluate_animation/positive/max", "changed": ["pairs"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": "x"}},
+    {"id": "evaluate_animation/null/continuity", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "evaluate_animation/positive/max", "changed": ["continuity"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": null, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/null/pairs", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "evaluate_animation/positive/max", "changed": ["pairs"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": null}},
+    {"id": "evaluate_animation/pattern/expected_animation_revision", "expect": "reject", "kind": "field", "rule": "F-PATTERN", "base": "evaluate_animation/positive/max", "changed": ["expected_animation_revision"], "args": {"expected_animation_revision": "abc", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/bound-min/frames", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["frames"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/bound-max/frames", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["frames"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": {"$repeat": [1, 65]}, "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/bound-frame/frames", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["frames"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [3001], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/bound-min/objects", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["objects"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": [], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/bound-max/objects", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["objects"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": {"$names": 33}, "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}]}},
+    {"id": "evaluate_animation/bound-max/pairs", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["pairs"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": {"$repeat": [{"a": "A", "b": "B"}, 33]}}},
+    {"id": "evaluate_animation/bound-gap/pairs", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "evaluate_animation/positive/max", "changed": ["pairs"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "A", "b": "B", "min_gap_m": -1}]}},
+    {"id": "evaluate_animation/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "evaluate_animation/positive/max", "changed": ["zz_unknown"], "args": {"expected_animation_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "frames": [1, 24, 3000], "objects": ["Cube", "Cam"], "continuity": true, "pairs": [{"a": "Cube", "b": "Cam", "min_gap_m": 0.1}, {"a": "Cube", "b": "Cam"}], "zz_unknown": 1}}
   ]
 }

@@ -1,184 +1,54 @@
 {
   "tool": "scene_controls",
   "vectors": [
-    {
-      "id": "scene_controls/positive/list",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "list",
-        "kind": "custom_property",
-        "offset": 0,
-        "limit": 25
-      }
-    },
-    {
-      "id": "scene_controls/positive/get",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "get",
-        "controls": [
-          {
-            "id_type": "SCENE",
-            "id_name": "Scene",
-            "path": "[\"R67 Licht\"]"
-          }
-        ]
-      }
-    },
-    {
-      "id": "scene_controls/positive/set",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "set",
-        "changes": [
-          {
-            "id_type": "NODETREE",
-            "id_name": "R67 Aging Control",
-            "path": "nodes[\"Aging\"].outputs[0].default_value",
-            "expected_revision": "0123456789abcdef0123",
-            "value": 0.5
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "scene_controls/positive/keyframe",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "action": "keyframe",
-        "changes": [
-          {
-            "id_type": "SCENE",
-            "id_name": "Scene",
-            "path": "[\"R67 Licht\"]",
-            "expected_revision": "0123456789abcdef0123",
-            "value": 1,
-            "frame": 48,
-            "interpolation": "LINEAR"
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "scene_controls/negative/binding",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "reset",
-        "changes": [
-          {
-            "id_type": "SCENE",
-            "id_name": "Scene",
-            "path": "[\"R67 Licht\"]",
-            "expected_revision": "0123456789abcdef0123"
-          }
-        ]
-      }
-    },
-    {
-      "id": "scene_controls/negative/revision",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "set",
-        "changes": [
-          {
-            "id_type": "SCENE",
-            "id_name": "Scene",
-            "path": "[\"R67 Licht\"]",
-            "value": 0
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "scene_controls/negative/label-address",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "get",
-        "controls": [
-          {
-            "label": "R67 Licht"
-          }
-        ]
-      }
-    },
-    {
-      "id": "scene_controls/negative/both-addresses",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "get",
-        "controls": [
-          {
-            "control_id": "ctl1.WyJTQ0VORSIsIlNjZW5lIiwiW1wiTGljaHRcIl0iXQ",
-            "id_type": "SCENE",
-            "id_name": "Scene",
-            "path": "[\"Licht\"]"
-          }
-        ]
-      }
-    },
-    {
-      "id": "scene_controls/negative/list-changes",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "list",
-        "changes": []
-      }
-    },
-    {
-      "id": "scene_controls/negative/remove-with-value",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "keyframe",
-        "changes": [
-          {
-            "id_type": "SCENE",
-            "id_name": "Scene",
-            "path": "[\"R67 Licht\"]",
-            "expected_revision": "0123456789abcdef0123",
-            "frame": 48,
-            "remove": true,
-            "value": 1
-          }
-        ],
-        "operation_id": "op-1",
-        "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"
-      }
-    },
-    {
-      "id": "scene_controls/negative/batch-size",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "action": "get",
-        "controls": []
-      }
-    }
+    {"id": "scene_controls/positive/list", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "list", "kind": "custom_property", "offset": 0, "limit": 50}, "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": 50}},
+    {"id": "scene_controls/positive/get", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "get", "controls": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd"}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]"}]}, "args": {"action": "get", "controls": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd"}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]"}]}},
+    {"id": "scene_controls/positive/set", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/positive/reset", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "reset", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123"}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "reset", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123"}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/positive/keyframe", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "keyframe", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2], "frame": 10, "interpolation": "BEZIER"}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "frame": 12, "remove": true}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}, "args": {"action": "keyframe", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2], "frame": 10, "interpolation": "BEZIER"}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "frame": 12, "remove": true}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/required/action", "expect": "reject", "kind": "field", "rule": "F-REQUIRED", "base": "scene_controls/positive/list", "changed": ["action"], "args": {"kind": "custom_property", "offset": 0, "limit": 50}},
+    {"id": "scene_controls/type/action", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/list", "changed": ["action"], "args": {"action": 1, "kind": "custom_property", "offset": 0, "limit": 50}},
+    {"id": "scene_controls/type/operation_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/set", "changed": ["operation_id"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": 1, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/type/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/set", "changed": ["expected_session_id"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": "op-1", "expected_session_id": 1}},
+    {"id": "scene_controls/type/kind", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/list", "changed": ["kind"], "args": {"action": "list", "kind": 1, "offset": 0, "limit": 50}},
+    {"id": "scene_controls/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/list", "changed": ["offset"], "args": {"action": "list", "kind": "custom_property", "offset": "x", "limit": 50}},
+    {"id": "scene_controls/type/limit", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/list", "changed": ["limit"], "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": "x"}},
+    {"id": "scene_controls/type/controls", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get", "controls": "x"}},
+    {"id": "scene_controls/type/changes", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": "x", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/null/operation_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/set", "changed": ["operation_id"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": null, "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/null/expected_session_id", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/set", "changed": ["expected_session_id"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": "op-1", "expected_session_id": null}},
+    {"id": "scene_controls/null/kind", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/list", "changed": ["kind"], "args": {"action": "list", "kind": null, "offset": 0, "limit": 50}},
+    {"id": "scene_controls/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/list", "changed": ["offset"], "args": {"action": "list", "kind": "custom_property", "offset": null, "limit": 50}},
+    {"id": "scene_controls/null/limit", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/list", "changed": ["limit"], "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": null}},
+    {"id": "scene_controls/null/controls", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get", "controls": null}},
+    {"id": "scene_controls/null/changes", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": null, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/enum-action/action", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "scene_controls/positive/list", "changed": ["action"], "args": {"action": "delete", "kind": "custom_property", "offset": 0, "limit": 50}},
+    {"id": "scene_controls/enum-kind/kind", "expect": "reject", "kind": "field", "rule": "F-ENUM", "base": "scene_controls/positive/list", "changed": ["kind"], "args": {"action": "list", "kind": "bogus", "offset": 0, "limit": 50}},
+    {"id": "scene_controls/bound-min/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/list", "changed": ["limit"], "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": 0}},
+    {"id": "scene_controls/bound-max/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/list", "changed": ["limit"], "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": 101}},
+    {"id": "scene_controls/bound-min/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/list", "changed": ["offset"], "args": {"action": "list", "kind": "custom_property", "offset": -1, "limit": 50}},
+    {"id": "scene_controls/bound-max/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/list", "changed": ["offset"], "args": {"action": "list", "kind": "custom_property", "offset": 100001, "limit": 50}},
+    {"id": "scene_controls/bound-min/controls", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get", "controls": []}},
+    {"id": "scene_controls/bound-max/controls", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get", "controls": {"$repeat": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd"}, 33]}}},
+    {"id": "scene_controls/bound-min/changes", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": [], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/bound-max/changes", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": {"$repeat": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1}, 33]}, "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/pattern-revision/changes", "expect": "reject", "kind": "field", "rule": "F-PATTERN", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "xyz", "value": 1}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/bound-frame/changes", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "scene_controls/positive/keyframe", "changed": ["changes"], "args": {"action": "keyframe", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "frame": 1048575}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "scene_controls/positive/list", "changed": ["zz_unknown"], "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": 50, "zz_unknown": 1}},
+    {"id": "scene_controls/rule/binding-half", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-BINDING", "base": "scene_controls/positive/set", "changed": ["expected_session_id"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1.5}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]", "expected_revision": "0123456789abcdef0123", "vector": [0, 1, 2]}], "operation_id": "op-1"}},
+    {"id": "scene_controls/rule/binding-missing", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-BINDING", "base": "scene_controls/positive/reset", "changed": ["expected_session_id", "operation_id"], "args": {"action": "reset", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123"}]}},
+    {"id": "scene_controls/rule/get-kind", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-ACTION-FIELDS", "base": "scene_controls/positive/get", "changed": ["kind"], "args": {"action": "get", "controls": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd"}, {"id_type": "OBJECT", "id_name": "Cube", "path": "[\"k\"]"}], "kind": "custom_property"}},
+    {"id": "scene_controls/rule/list-changes", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-ACTION-FIELDS", "base": "scene_controls/positive/list", "changed": ["changes"], "args": {"action": "list", "kind": "custom_property", "offset": 0, "limit": 50, "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1}]}},
+    {"id": "scene_controls/rule/get-controls", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-REQUIRED", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get"}},
+    {"id": "scene_controls/rule/set-changes", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-REQUIRED", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/both", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-ADDRESS", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get", "controls": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "id_type": "OBJECT"}]}},
+    {"id": "scene_controls/rule/partial", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-ADDRESS", "base": "scene_controls/positive/get", "changed": ["controls"], "args": {"action": "get", "controls": [{"id_type": "OBJECT", "id_name": "Cube"}]}},
+    {"id": "scene_controls/rule/change-both", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-ADDRESS", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "id_name": "Cube", "expected_revision": "0123456789abcdef0123", "value": 1}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/value-and-vector", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-VALUE-XOR", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1, "vector": [0, 1]}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/set-empty", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-SET-VALUE", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123"}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/no-frame", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-KEYFRAME-FRAME", "base": "scene_controls/positive/keyframe", "changed": ["changes"], "args": {"action": "keyframe", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/remove-value", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-REMOVE-EXCLUSIVE", "base": "scene_controls/positive/keyframe", "changed": ["changes"], "args": {"action": "keyframe", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "frame": 5, "remove": true, "value": 1}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/reset-value", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-CHANGE-FIELDS", "base": "scene_controls/positive/reset", "changed": ["changes"], "args": {"action": "reset", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}},
+    {"id": "scene_controls/rule/set-frame", "expect": "reject", "kind": "rule", "rule": "R-CONTROLS-CHANGE-FIELDS", "base": "scene_controls/positive/set", "changed": ["changes"], "args": {"action": "set", "changes": [{"control_id": "ctl1.WyJPQkpFQ1QiLCJDdWJlIiwiW1wia1wiXSJd", "expected_revision": "0123456789abcdef0123", "value": 1, "frame": 3}], "operation_id": "op-1", "expected_session_id": "a1087f22-0339-4239-8c31-f90e86f34eff"}}
   ]
 }

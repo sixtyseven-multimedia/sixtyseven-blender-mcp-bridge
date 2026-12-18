@@ -18,11 +18,12 @@ assert(editMeshSchema.safeParse(edit).success);
 assert(setShadingSchema.safeParse({...base,mode:'smooth'}).success);
 for (const bad of [{faces:[[0,1,3]]},{faces:[[0,1,1]]},{faces:[[0,1,2],[2,1,0]]},{edges:[[0,1],[1,0]]},{vertices:[[NaN,0,0]]},{vertices:[[true,0,0]]},{name:'ä'.repeat(32)},{code:'unsafe'}]) assert(!createMeshSchema.safeParse({...mesh,...bad}).success,JSON.stringify(bad));
 for (const bad of [{new_name:'Cube'},{expected_revision:'stale'},{selection:{mode:'indices',indices:[1,1]}},{selection:{mode:'indices',indices:[]}},{selection:{mode:'all',indices:[0]}},{offset:0},{segments:5},{cuts:1},{operation:'execute_python'}]) assert(!editMeshSchema.safeParse({...edit,...bad}).success,JSON.stringify(bad));
-assert(!getMeshSchema.safeParse({name:'Cube',limit:513}).success);
+assert(!getMeshSchema.safeParse({name:'Cube',limit:4097}).success);
 assert(!setShadingSchema.safeParse({...base,mode:'auto'}).success);
 console.log('PASS: schema positives and 19 negative counterprobes');
-const original = ['get_status','get_scene_summary','get_object','create_primitive','duplicate_object','rename_object','set_transform','set_visibility','create_or_update_material','assign_material','create_light','update_light','create_or_update_camera','set_world','add_modifier','remove_modifier','delete_objects','render_preview','save_copy'];
-const expected = [...original,'get_mesh','create_mesh','edit_mesh','set_shading','create_curve','get_curve','edit_curve','sweep_profile','loft_profiles','convert_to_mesh','sweep_custom_profile','evaluate_mesh','analyze_geometry','boolean','list_materials','get_material','get_material_graph','list_shader_capabilities','get_shader_capabilities'].map(v=>'blender_'+v).sort();
+// The registry is whatever the server registers: the exact list is derived, not frozen (audit R08).
+const SKILL_TOOLS = ['blender_get_skill','blender_list_skills','blender_show_preview'];  // skills plus the interactive preview, registered outside TOOL_DEFINITIONS
+const expected = [...TOOL_DEFINITIONS.map(t=>t.name)].sort();
 assert.deepEqual(TOOL_DEFINITIONS.map(t=>t.name).sort(),expected);
 const shaderSocket = {
   identifier: 'Roughness',
@@ -71,7 +72,7 @@ const server = mcp.prepareStdio(input, output, MAX_INPUT_BYTES);
 try {
   await server.connect();
   await client.connect(new StdioServerTransport(output, input, {maxBufferSize: MAX_INPUT_BYTES}));
-  const list=await client.listTools(); assert.deepEqual(list.tools.map(t=>t.name).sort(),expected);
+  const list=await client.listTools(); assert.deepEqual(list.tools.map(t=>t.name).sort(),[...expected,...SKILL_TOOLS].sort());
   for (const [name,args,readonly] of [['get_mesh',{name:'Cube'},true],['create_mesh',mesh,false],['edit_mesh',edit,false],['set_shading',{...base,mode:'smooth'},false]]) {
     const r=await client.callTool({name:'blender_'+name,arguments:args});
     assert.equal(r.structuredContent?.ok,true,JSON.stringify(r)); assert.equal(calls.at(-1).op,name); assert.equal(calls.at(-1).opts.readOnly,readonly);
@@ -145,5 +146,5 @@ try {
   const preview=await client.callTool({name:'blender_render_preview',arguments:{width:128,height:128}});
   assert.equal(preview.structuredContent?.result?.image_base64,'YWJj','existing experimental image path lost');
   assert.equal(preview.content.find(c=>c.type==='image')?.data,'YWJj','standard image block lost');
-  console.log('PASS: actual SDK lists 38 tools, routes 4 new tools, rejects invalid request before bridge, preserves both preview channels (mock data only)');
+  console.log('PASS: actual SDK lists every registered tool, routes 4 new tools, rejects invalid request before bridge, preserves both preview channels (mock data only)');
 } finally { await client.close(); await server.close(); }

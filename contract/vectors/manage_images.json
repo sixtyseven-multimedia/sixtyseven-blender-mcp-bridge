@@ -469,6 +469,7 @@
           1
         ]
       }
-    }
+    },
+    {"id": "manage_images/positive/scan", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"action": "scan", "relative_path": "textures", "offset": 0, "limit": 10}, "args": {"action": "scan", "relative_path": "textures", "offset": 0, "limit": 10}}
   ]
 }

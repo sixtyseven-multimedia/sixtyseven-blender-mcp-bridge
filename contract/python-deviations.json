@@ -74,6 +74,11 @@
     {"vector": "create_or_update_camera/unhashable/camera_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "create_or_update_material/unhashable/blend_method", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
     {"vector": "create_primitive/unhashable/primitive_type", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
-    {"vector": "render_preview/unhashable/format", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"}
+    {"vector": "render_preview/unhashable/format", "deviation": "D-PY-UNHASHABLE-CRASH", "observed": "crash"},
+    {"vector": "append/null/offset", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
+    {"vector": "append/null/target_collection", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
+    {"vector": "inspect_blend/null/detail", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
+    {"vector": "list_files/null/subfolder", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"},
+    {"vector": "scene_controls/null/kind", "deviation": "D-PY-NULL-DEFAULT", "observed": "accept"}
   ]
 }

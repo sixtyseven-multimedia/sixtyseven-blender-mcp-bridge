@@ -29,9 +29,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p ui/preview/tsconfig.json",
     "test": "tsx scripts/check-c1-catalog.mjs --source && vitest run tests/unit && python3 -m unittest discover -s tests/python",
     "test:integration": "vitest run tests/integration",
+    "test:contract": "vitest run tests/contract",
+    "test:contract:mutation": "node node_modules/tsx/dist/cli.mjs tests/contract/mutate.ts",
+    "test:mcp-scripts": "node scripts/test_curve_mcp.mjs && node scripts/test_form_mcp.mjs && node scripts/test_mesh_contract.mjs",
     "test:blender": "python3 scripts/run_blender_tests.py",
     "package:addon": "python3 scripts/package_addon.py",
-    "check": "npm run lint && npm run typecheck && npm test && npm run test:integration",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:integration && npm run test:contract",
     "test:preview-ui": "node tests/browser/preview.mjs",
     "package:skill-server": "node scripts/package-skill-server.mjs"
   },

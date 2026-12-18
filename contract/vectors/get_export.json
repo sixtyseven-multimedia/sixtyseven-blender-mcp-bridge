@@ -1,24 +1,15 @@
 {
   "tool": "get_export",
   "vectors": [
-    {
-      "id": "get_export/positive/shape",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "name": "Example"
-      }
-    },
-    {
-      "id": "get_export/negative/shape",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "name": "Example",
-        "script": "forbidden"
-      }
-    }
+    {"id": "get_export/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {}, "args": {}},
+    {"id": "get_export/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"name": "Shot_01", "preview_frame": 12}, "args": {"name": "Shot_01", "preview_frame": 12}},
+    {"id": "get_export/type/name", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "get_export/positive/max", "changed": ["name"], "args": {"name": 1, "preview_frame": 12}},
+    {"id": "get_export/null/name", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "get_export/positive/max", "changed": ["name"], "args": {"name": null, "preview_frame": 12}},
+    {"id": "get_export/type/preview_frame", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "get_export/positive/max", "changed": ["preview_frame"], "args": {"name": "Shot_01", "preview_frame": "x"}},
+    {"id": "get_export/null/preview_frame", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "get_export/positive/max", "changed": ["preview_frame"], "args": {"name": "Shot_01", "preview_frame": null}},
+    {"id": "get_export/pattern/name", "expect": "reject", "kind": "field", "rule": "F-PATTERN", "base": "get_export/positive/max", "changed": ["name"], "args": {"name": "bad name!", "preview_frame": 12}},
+    {"id": "get_export/bound-min/preview_frame", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_export/positive/max", "changed": ["preview_frame"], "args": {"name": "Shot_01", "preview_frame": -1}},
+    {"id": "get_export/bound-max/preview_frame", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_export/positive/max", "changed": ["preview_frame"], "args": {"name": "Shot_01", "preview_frame": 1048575}},
+    {"id": "get_export/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "get_export/positive/max", "changed": ["zz_unknown"], "args": {"name": "Shot_01", "preview_frame": 12, "zz_unknown": 1}}
   ]
 }

@@ -36,3 +36,6 @@ tests/browser/.tmp/
 !**/preview-*.ts
 !**/preview-*.mjs
 !tests/browser/preview-host.js
+
+# throwaway copies of the contract mutation run
+.contract-mutants-*/

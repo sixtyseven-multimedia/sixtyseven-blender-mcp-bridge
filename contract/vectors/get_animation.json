@@ -1,24 +1,20 @@
 {
   "tool": "get_animation",
   "vectors": [
-    {
-      "id": "get_animation/positive/shape",
-      "kind": "positive",
-      "expect": "accept",
-      "variant": "_",
-      "args": {
-        "limit": 2
-      }
-    },
-    {
-      "id": "get_animation/negative/shape",
-      "kind": "negative",
-      "expect": "reject",
-      "variant": "_",
-      "args": {
-        "limit": 2,
-        "script": "forbidden"
-      }
-    }
+    {"id": "get_animation/positive/min", "expect": "accept", "kind": "positive", "variant": "_", "wire": {}, "args": {}},
+    {"id": "get_animation/positive/max", "expect": "accept", "kind": "positive", "variant": "_", "wire": {"targets": ["Cube", "Cam"], "offset": 0, "limit": 64}, "args": {"targets": ["Cube", "Cam"], "offset": 0, "limit": 64}},
+    {"id": "get_animation/type/targets", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "get_animation/positive/max", "changed": ["targets"], "args": {"targets": "x", "offset": 0, "limit": 64}},
+    {"id": "get_animation/null/targets", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "get_animation/positive/max", "changed": ["targets"], "args": {"targets": null, "offset": 0, "limit": 64}},
+    {"id": "get_animation/type/offset", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "get_animation/positive/max", "changed": ["offset"], "args": {"targets": ["Cube", "Cam"], "offset": "x", "limit": 64}},
+    {"id": "get_animation/null/offset", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "get_animation/positive/max", "changed": ["offset"], "args": {"targets": ["Cube", "Cam"], "offset": null, "limit": 64}},
+    {"id": "get_animation/type/limit", "expect": "reject", "kind": "field", "rule": "F-TYPE", "base": "get_animation/positive/max", "changed": ["limit"], "args": {"targets": ["Cube", "Cam"], "offset": 0, "limit": "x"}},
+    {"id": "get_animation/null/limit", "expect": "reject", "kind": "field", "rule": "F-NULL", "base": "get_animation/positive/max", "changed": ["limit"], "args": {"targets": ["Cube", "Cam"], "offset": 0, "limit": null}},
+    {"id": "get_animation/bound-min/targets", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_animation/positive/max", "changed": ["targets"], "args": {"targets": [], "offset": 0, "limit": 64}},
+    {"id": "get_animation/bound-max/targets", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_animation/positive/max", "changed": ["targets"], "args": {"targets": {"$names": 65}, "offset": 0, "limit": 64}},
+    {"id": "get_animation/bound-name/targets", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_animation/positive/max", "changed": ["targets"], "args": {"targets": [""], "offset": 0, "limit": 64}},
+    {"id": "get_animation/bound-min/offset", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_animation/positive/max", "changed": ["offset"], "args": {"targets": ["Cube", "Cam"], "offset": -1, "limit": 64}},
+    {"id": "get_animation/bound-min/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_animation/positive/max", "changed": ["limit"], "args": {"targets": ["Cube", "Cam"], "offset": 0, "limit": 0}},
+    {"id": "get_animation/bound-max/limit", "expect": "reject", "kind": "field", "rule": "F-BOUND", "base": "get_animation/positive/max", "changed": ["limit"], "args": {"targets": ["Cube", "Cam"], "offset": 0, "limit": 65}},
+    {"id": "get_animation/unknown/_", "expect": "reject", "kind": "field", "rule": "F-UNKNOWN", "base": "get_animation/positive/max", "changed": ["zz_unknown"], "args": {"targets": ["Cube", "Cam"], "offset": 0, "limit": 64, "zz_unknown": 1}}
   ]
 }

@@ -4,7 +4,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAX_INPUT_BYTES } from "../../src/stdio-server.js";
-import { loadVectors } from "./data.js";
+import { loadInventory, loadVectors } from "./data.js";
 import { openSession, startMockBridge, type MockBridge, type Session } from "./harness.js";
 
 const vectors = loadVectors();
@@ -26,7 +26,8 @@ describe("bridge isolation, in-memory MCP transport", () => {
   });
 
   it("positive control: a valid call per tool produces exactly one bridge request", async () => {
-    expect(oneValidPerTool).toHaveLength(64);
+    // One positive per inventoried tool: the count follows the reference data instead of a frozen literal.
+    expect(oneValidPerTool).toHaveLength(Object.keys(loadInventory().tools).length);
     for (const vector of oneValidPerTool) {
       const seen = await session.call(vector.tool, vector.args);
       expect([vector.id, seen.requestCount, seen.operation]).toEqual([vector.id, 1, vector.tool]);
