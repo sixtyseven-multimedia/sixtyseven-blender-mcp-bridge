@@ -35,10 +35,8 @@ def expect(code, **kw):
 
 
 def lock_released(lock):
-    """POSIX removes our sidecar while holding it; Windows leaves exactly our marker (audit #861)."""
-    if sys.platform == "win32":
-        return lock.is_file() and lock.read_bytes() == file_reservation._MARKER
-    return not lock.exists()
+    """Our sidecar is never removed: it stays with exactly our marker (audits #861, #865)."""
+    return lock.is_file() and lock.read_bytes() == file_reservation._MARKER
 
 
 # 1. A writer takes the name between the pre-check and the save.
@@ -249,11 +247,10 @@ for label, fake in (("ENOSPC", no_space), ("zero-byte write", zero)):
     lock = root / (name + ".bridge-lock")
     with_write(fake, lambda: expect("FILE_UNREADABLE", relative_path=name))
     ok(not (root / name).exists(), f"{label}: no target after a failed marker write")
-    ok(not lock.exists() or lock.read_bytes() == b"", f"{label}: no partial marker is left behind")
+    ok(lock.is_file() and lock.read_bytes() == b"", f"{label}: an empty sidecar is left, never removed")
     dispatch("save_copy", {"relative_path": name}, ctx)
     ok((root / name).is_file(), f"{label}: second attempt succeeds without a restart")
-    ok(not lock.exists() if sys.platform != "win32" else lock.read_bytes() == b"",
-       f"{label}: lock released after the second attempt")
+    ok(lock.read_bytes() == b"", f"{label}: the leftover is taken over without writing to it")
 with_write(three, lambda: dispatch("save_copy", {"relative_path": "partial.blend"}, ctx))
 ok((root / "partial.blend").is_file() and lock_released(root / "partial.blend.bridge-lock"),
    "partial marker writes are completed before the save")
@@ -348,6 +345,93 @@ for op in ("save_copy", "manage_file"):
             ok(file_reservation._try_lock(probe), f"{label}: our handle is released")
         finally:
             file_reservation._release(probe)
+
+# 10. The error path never reads, empties or removes the sidecar (audit #865 R05). A marker
+#     write fails part way (3 bytes, then ENOSPC) or completely written but the first read-back
+#     fails (EIO). A foreign writer appends right before our handle is released. Without it the
+#     leftover is ours and a retry takes it over unchanged; with it every byte survives and a
+#     retry is refused without touching the file.
+def three_then_enospc():
+    state = []
+
+    def fake(fd, data):
+        if not marker_part(data):
+            return real_write(fd, data)
+        if not state:
+            state.append(True)
+            return real_write(fd, bytes(data)[:3])
+        raise OSError(errno.ENOSPC, "No space left on device")
+    return fake
+
+
+def eio_on_first_read():
+    state = []
+
+    def fake(fd):
+        if not state:
+            state.append(True)
+            raise OSError(errno.EIO, "I/O error")
+        return real_read_all(fd)
+    return fake
+
+
+MARKER = file_reservation._MARKER
+for op in ("save_copy", "manage_file"):
+    for fault, leftover in (("enospc3", MARKER[:3]), ("eio_full", MARKER)):
+        for foreign in (False, True):
+            name = f"cleanup_{op}_{fault}_{'foreign' if foreign else 'own'}.blend"
+            lock = root / (name + ".bridge-lock")
+            released = []
+
+            def append_then_release(fd, lock=lock, released=released, foreign=foreign):
+                if foreign and not released:
+                    with open(lock, "ab") as handle:
+                        handle.write(b"FOREIGN")
+                released.append(True)
+                real_release(fd)
+
+            def args():
+                a = {"relative_path": name}
+                if op == "manage_file":
+                    a.update(action="save_as", operation_id=__import__("uuid").uuid4().hex,
+                             expected_session_id=str(__import__("uuid").uuid4()))
+                return a
+
+            def attempt():
+                try:
+                    dispatch(op, args(), ctx)
+                    return "OK"
+                except BridgeError as error:
+                    return error.code
+
+            file_reservation._release = append_then_release
+            if fault == "enospc3":
+                os.write = three_then_enospc()
+            else:
+                file_reservation._read_all = eio_on_first_read()
+            try:
+                result = attempt()
+            finally:
+                os.write = real_write
+                file_reservation._read_all = real_read_all
+                file_reservation._release = real_release
+            label = f"{op} {fault} {'foreign' if foreign else 'own'}"
+            expected = leftover + (b"FOREIGN" if foreign else b"")
+            ok(result == "FILE_UNREADABLE", f"{label}: refused (got {result})")
+            ok(not (root / name).exists(), f"{label}: no target")
+            ok(lock.read_bytes() == expected, f"{label}: all {len(expected)} bytes kept")
+            probe = os.open(lock, os.O_RDWR | file_reservation._BINARY)
+            try:
+                ok(file_reservation._try_lock(probe), f"{label}: our handle is released")
+            finally:
+                file_reservation._release(probe)
+            retry = attempt()
+            if foreign:
+                ok(retry == "TARGET_ALREADY_EXISTS", f"{label}: retry refused (got {retry})")
+                ok(not (root / name).exists(), f"{label}: retry writes no target")
+            else:
+                ok(retry == "OK" and (root / name).is_file(), f"{label}: retry succeeds (got {retry})")
+            ok(lock.read_bytes() == expected, f"{label}: retry leaves the sidecar unchanged")
 
 print(f"save_copy_race_test: {len(checks)} checks passed")
 tmp.cleanup()

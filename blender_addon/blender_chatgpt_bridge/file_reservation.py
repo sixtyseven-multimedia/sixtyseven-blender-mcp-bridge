@@ -11,7 +11,7 @@ from .protocol import BridgeError
 
 _LOCK_SUFFIX = ".bridge-lock"
 # Content of every lock file this add-on creates. A file at the lock path is only ever reused
-# or removed when its content proves that a Bridge writer created it (audit #852 R05).
+# when its content proves that a Bridge writer created it (audit #852 R05); none is ever removed.
 _MARKER = b"blender-chatgpt-bridge save lock v1\n"
 _BINARY = getattr(os, "O_BINARY", 0)  # Windows: no newline translation of the marker
 
@@ -89,39 +89,20 @@ def _write_marker(fd: int) -> None:
         raise OSError(errno.EIO, "save lock marker did not read back")
 
 
-def _abandon_fresh(fd: int, lock: Path) -> None:
-    """Undo a lock file we created ourselves but could not mark, and always release it.
+def _abandon_fresh(fd: int) -> None:
+    """Release a lock file we created ourselves but could not mark, and change nothing in it.
 
-    Only content that provably came from us (empty, or a prefix of our marker, i.e. a partial
-    or complete write of ours) is emptied: an empty leftover never blocks the name (see
-    _acquire), so a later attempt succeeds without a Blender restart even where the file cannot
-    be removed. On POSIX it is then removed while still locked, so nobody else can own this
-    inode. Anything else means a foreign writer touched the file outside the lock protocol; its
-    bytes are kept untouched and only our handle is released (audit #863 R05).
+    The file is never read, emptied or removed here: any content check before such a change
+    leaves a window in which a foreign writer outside the lock protocol could append bytes that
+    the change would then destroy (audit #865 R05). What stays behind is empty, a prefix of our
+    marker or the complete marker, possibly followed by foreign bytes. _acquire reuses the first
+    three on the next attempt without a Blender restart and refuses anything else untouched.
     """
-    try:
-        try:
-            content = _read_all(fd)
-        except OSError:
-            return  # cannot prove the content is ours: leave it as it is
-        if not _MARKER.startswith(content):
-            return  # foreign bytes: keep them
-        try:
-            os.ftruncate(fd, 0)
-        except OSError:
-            return
-        if sys.platform != "win32":
-            try:
-                if _same_file(fd, lock):
-                    lock.unlink()
-            except OSError:
-                pass
-    finally:
-        _release(fd)
+    _release(fd)
 
 
-def _acquire(lock: Path) -> tuple[int, bool]:
-    """Return (fd, removable). removable is True only for a lock file that is provably ours."""
+def _acquire(lock: Path) -> int:
+    """Return a locked handle on the sidecar. Its content is never changed once written."""
     for _ in range(8):
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_RDWR | _BINARY)
@@ -140,11 +121,11 @@ def _acquire(lock: Path) -> tuple[int, bool]:
             try:
                 _write_marker(fd)
             except BaseException as exc:
-                _abandon_fresh(fd, lock)
+                _abandon_fresh(fd)
                 if isinstance(exc, OSError):
                     raise BridgeError("FILE_UNREADABLE", "Target cannot be created.", status=409) from exc
                 raise
-            return fd, True
+            return fd
         # Something already sits at the lock path. Never create, truncate or write it.
         try:
             fd = os.open(lock, os.O_RDWR | _BINARY)
@@ -163,10 +144,11 @@ def _acquire(lock: Path) -> tuple[int, bool]:
         except OSError:
             _release(fd)
             raise _busy()
-        if content == _MARKER:
-            return fd, True  # left by a Bridge writer that died: take it over and clean it up
-        if content == b"":
-            return fd, False  # empty leftover (older Bridge builds): usable, but left in place
+        if _MARKER.startswith(content):
+            # Our complete marker (a finished or crashed Bridge writer), empty (older Bridge
+            # builds) or a marker write of ours that failed part way (audit #865 R05): take it
+            # over as it is, without writing to it.
+            return fd
         _release(fd)  # unknown content: not ours, keep it untouched and refuse
         raise BridgeError("TARGET_ALREADY_EXISTS", "Target is reserved by an unknown file.", status=409)
     raise _busy()
@@ -180,29 +162,20 @@ def reserved_target(target: Path) -> Iterator[None]:
     target itself: with the default save_version Blender rotates an existing target into
     <target>1, which would overwrite a valid backup. The lock is held for the whole write and
     is released by the system when the owner exits, so a crashed writer never blocks the name
-    and a living slow writer is never taken over. A sidecar is removed only when its content
-    proves a Bridge writer created it; a file with unknown content is never changed or removed,
-    and the save is refused instead (audit #852 R05).
+    and a living slow writer is never taken over.
 
-    Removal is bound to the file we hold (audit #861 R05): on POSIX the sidecar is unlinked while
-    still locked, only if it is the same inode and still carries exactly our marker. Windows can
-    only delete by name after the handle is closed, which a foreign file swapped in at that moment
-    would not survive, so there the marked sidecar is left in place; the next Bridge writer takes
-    it over like the lock of a writer that died.
+    The sidecar is never removed, emptied or rewritten once created, on any platform (audits
+    #861 and #865 R05): every content check before such a change leaves a window in which a
+    foreign writer outside the lock protocol could append or swap in bytes that the change would
+    destroy. A later Bridge writer takes over a sidecar that holds our marker, a prefix of it or
+    nothing; a sidecar with any other content is left untouched and the save is refused (audit
+    #852 R05).
     """
     lock = target.with_name(target.name + _LOCK_SUFFIX)
-    fd, removable = _acquire(lock)
+    fd = _acquire(lock)
     try:
         if os.path.lexists(target):
             raise _busy()
         yield
     finally:
-        try:
-            if removable and sys.platform != "win32":
-                try:
-                    if _same_file(fd, lock) and _read_all(fd) == _MARKER:
-                        lock.unlink()  # while still holding the lock, so nobody else owns this inode
-                except OSError:
-                    pass
-        finally:
-            _release(fd)
+        _release(fd)
