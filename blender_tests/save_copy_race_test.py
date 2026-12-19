@@ -11,6 +11,7 @@ from blender_chatgpt_bridge.dispatcher import BridgeContext, dispatch  # noqa: E
 from blender_chatgpt_bridge.operations import files  # noqa: E402
 from blender_chatgpt_bridge.path_sandbox import SafePathResolver  # noqa: E402
 from blender_chatgpt_bridge.protocol import BridgeError  # noqa: E402
+from blender_chatgpt_bridge import file_reservation  # noqa: E402
 
 tmp = tempfile.TemporaryDirectory()
 root = Path(tmp.name)
@@ -31,6 +32,13 @@ def expect(code, **kw):
         ok(error.code == code, f"{code} (got {error.code})")
         return
     raise AssertionError(f"accepted, expected {code}")
+
+
+def lock_released(lock):
+    """POSIX removes our sidecar while holding it; Windows leaves exactly our marker (audit #861)."""
+    if sys.platform == "win32":
+        return lock.is_file() and lock.read_bytes() == file_reservation._MARKER
+    return not lock.exists()
 
 
 # 1. A writer takes the name between the pre-check and the save.
@@ -89,7 +97,7 @@ try:
         make(name)
         ok((root / name).is_file() and (root / name).stat().st_size > 0, f"{label} writes the target next to the backup")
         ok(backup.read_bytes() == content, f"{label} leaves a valid .blend1 backup untouched")
-        ok(not list(root.glob("*.bridge-lock")), f"{label} removes its reservation file")
+        ok(lock_released(root / (name + ".bridge-lock")), f"{label} releases its reservation file")
 finally:
     prefs.save_version = saved_versions
 
@@ -138,7 +146,7 @@ holder.kill(); holder.wait()
 # 5b. The owner died (killed): the operating system released the lock, the name is usable.
 dispatch("save_copy", {"relative_path": "held.blend"}, ctx)
 ok((root / "held.blend").is_file(), "name is usable after the owner process was killed")
-ok(not lockfile.exists(), "orphaned lock file is cleaned up by the next owner")
+ok(lock_released(lockfile), "orphaned lock file is taken over by the next owner")
 # 5c. Owner exits without cleanup (hard exit): same.
 dead = child("dead.blend", "die"); dead.wait()
 dispatch("save_copy", {"relative_path": "dead.blend"}, ctx)
@@ -163,11 +171,10 @@ empty.write_bytes(b"")
 dispatch("save_copy", {"relative_path": "empty.blend"}, ctx)
 ok((root / "empty.blend").is_file() and empty.is_file(), "an empty leftover does not block and is not removed")
 # 5d''. A leftover that carries our marker (a crashed Bridge writer) is taken over and cleaned up.
-from blender_chatgpt_bridge import file_reservation  # noqa: E402
 marked = root / "marked.blend.bridge-lock"
 marked.write_bytes(file_reservation._MARKER)
 dispatch("save_copy", {"relative_path": "marked.blend"}, ctx)
-ok((root / "marked.blend").is_file() and not marked.exists(), "a dead Bridge writer's marked lock is cleaned up")
+ok((root / "marked.blend").is_file() and lock_released(marked), "a dead Bridge writer's marked lock is taken over")
 # 5e. Our own lock is released on failure.
 class Boom(Exception):
     pass
@@ -180,7 +187,7 @@ try:
     expect("BLENDER_CONTEXT_ERROR", relative_path="failing.blend")
 finally:
     files._bpy = lambda: real_bpy
-ok(not (root / "failing.blend").exists() and not (root / "failing.blend.bridge-lock").exists(),
+ok(not (root / "failing.blend").exists() and lock_released(root / "failing.blend.bridge-lock"),
    "failed save leaves neither target nor lock")
 dispatch("save_copy", {"relative_path": "failing.blend"}, ctx)
 ok((root / "failing.blend").is_file(), "name is usable again after a failed save")
@@ -202,7 +209,99 @@ try:
 finally:
     files._bpy = lambda: real_bpy
 ok(inner == ["TARGET_ALREADY_EXISTS"], f"concurrent writer during a save is refused ({inner})")
-ok((root / "twice.blend").is_file() and not (root / "twice.blend.bridge-lock").exists(), "one winner, no lock left")
+ok((root / "twice.blend").is_file() and lock_released(root / "twice.blend.bridge-lock"), "one winner, lock released")
+
+# 6. Marker write failures (audit #861 R05): the reservation is released on every error path,
+#    partial writes are completed, and a second attempt succeeds without restarting Blender.
+import errno
+real_write = os.write
+
+
+def marker_part(data):
+    chunk = bytes(data)
+    return bool(chunk) and file_reservation._MARKER.endswith(chunk)
+
+
+def with_write(fake, action):
+    os.write = fake
+    try:
+        return action()
+    finally:
+        os.write = real_write
+
+
+def no_space(fd, data):
+    if marker_part(data):
+        raise OSError(errno.ENOSPC, "No space left on device")
+    return real_write(fd, data)
+
+
+def zero(fd, data):
+    return 0 if marker_part(data) else real_write(fd, data)
+
+
+def three(fd, data):
+    return real_write(fd, bytes(data)[:3]) if marker_part(data) else real_write(fd, data)
+
+
+for label, fake in (("ENOSPC", no_space), ("zero-byte write", zero)):
+    name = "fail_" + label.split()[0].replace("-", "") + ".blend"
+    lock = root / (name + ".bridge-lock")
+    with_write(fake, lambda: expect("FILE_UNREADABLE", relative_path=name))
+    ok(not (root / name).exists(), f"{label}: no target after a failed marker write")
+    ok(not lock.exists() or lock.read_bytes() == b"", f"{label}: no partial marker is left behind")
+    dispatch("save_copy", {"relative_path": name}, ctx)
+    ok((root / name).is_file(), f"{label}: second attempt succeeds without a restart")
+    ok(not lock.exists() if sys.platform != "win32" else lock.read_bytes() == b"",
+       f"{label}: lock released after the second attempt")
+with_write(three, lambda: dispatch("save_copy", {"relative_path": "partial.blend"}, ctx))
+ok((root / "partial.blend").is_file() and lock_released(root / "partial.blend.bridge-lock"),
+   "partial marker writes are completed before the save")
+
+# 7. A foreign file swapped in at the lock path right after our release is never removed
+#    (audit #861 R05, Windows deleted it by name).
+real_release = file_reservation._release
+for label, name, make in (
+    ("save_copy", "swap_copy.blend", lambda name: dispatch("save_copy", {"relative_path": name}, ctx)),
+    ("manage_file save_as", "swap_as.blend", lambda name: dispatch(
+        "manage_file", {"action": "save_as", "relative_path": name, "operation_id": "c" * 32,
+                        "expected_session_id": str(__import__("uuid").uuid4())}, ctx)),
+):
+    lock = root / (name + ".bridge-lock")
+    swapped = []
+
+    def release_then_swap(fd, lock=lock, swapped=swapped):
+        real_release(fd)
+        if not swapped:
+            side = root / "swap.foreign"
+            side.write_bytes(b"FOREIGN-SWAP")
+            os.replace(side, lock)
+            swapped.append(True)
+
+    file_reservation._release = release_then_swap
+    try:
+        make(name)
+    finally:
+        file_reservation._release = real_release
+    ok(swapped and (root / name).is_file(), f"{label}: save succeeds")
+    ok(lock.is_file() and lock.read_bytes() == b"FOREIGN-SWAP", f"{label}: swapped-in foreign file survives")
+
+# 8. A foreign writer appends to our marker during the save: the sidecar is no longer provably
+#    ours and is left in place on every platform.
+def appending(**kw):
+    with open(root / "append.blend.bridge-lock", "ab") as handle:
+        handle.write(b"X")
+    return real_save(**kw)
+
+
+files._bpy = lambda: SimpleNamespace(data=real_bpy.data, ops=SimpleNamespace(wm=SimpleNamespace(save_as_mainfile=appending)))
+try:
+    dispatch("save_copy", {"relative_path": "append.blend"}, ctx)
+finally:
+    files._bpy = lambda: real_bpy
+ok((root / "append.blend").is_file(), "save with a foreign append succeeds")
+ok((root / "append.blend.bridge-lock").read_bytes() == file_reservation._MARKER + b"X",
+   "a sidecar with foreign bytes appended is not removed")
 
 print(f"save_copy_race_test: {len(checks)} checks passed")
 tmp.cleanup()

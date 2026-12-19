@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import os
 import sys
 from contextlib import contextmanager
@@ -75,6 +76,41 @@ def _read_all(fd: int) -> bytes:
             return b"".join(chunks)  # longer than any lock of ours: unknown content
 
 
+def _write_marker(fd: int) -> None:
+    """Write the complete marker into a lock file we just created, or raise OSError (audit #861)."""
+    os.lseek(fd, 0, os.SEEK_SET)
+    view = memoryview(_MARKER)
+    while view:
+        written = os.write(fd, view)
+        if written <= 0:
+            raise OSError(errno.EIO, "short write of the save lock marker")
+        view = view[written:]
+    if _read_all(fd) != _MARKER:
+        raise OSError(errno.EIO, "save lock marker did not read back")
+
+
+def _abandon_fresh(fd: int, lock: Path) -> None:
+    """Undo a lock file we created ourselves but could not mark, and always release it.
+
+    The file is emptied first: an empty leftover never blocks the name (see _acquire), so a
+    later attempt succeeds without a Blender restart even where the file cannot be removed.
+    On POSIX it is removed while still locked, so nobody else can own this inode.
+    """
+    try:
+        try:
+            os.ftruncate(fd, 0)
+        except OSError:
+            pass
+        if sys.platform != "win32":
+            try:
+                if _same_file(fd, lock):
+                    lock.unlink()
+            except OSError:
+                pass
+    finally:
+        _release(fd)
+
+
 def _acquire(lock: Path) -> tuple[int, bool]:
     """Return (fd, removable). removable is True only for a lock file that is provably ours."""
     for _ in range(8):
@@ -92,8 +128,13 @@ def _acquire(lock: Path) -> tuple[int, bool]:
             if not _same_file(fd, lock):
                 _release(fd)
                 continue
-            os.lseek(fd, 0, os.SEEK_SET)
-            os.write(fd, _MARKER)
+            try:
+                _write_marker(fd)
+            except BaseException as exc:
+                _abandon_fresh(fd, lock)
+                if isinstance(exc, OSError):
+                    raise BridgeError("FILE_UNREADABLE", "Target cannot be created.", status=409) from exc
+                raise
             return fd, True
         # Something already sits at the lock path. Never create, truncate or write it.
         try:
@@ -133,6 +174,12 @@ def reserved_target(target: Path) -> Iterator[None]:
     and a living slow writer is never taken over. A sidecar is removed only when its content
     proves a Bridge writer created it; a file with unknown content is never changed or removed,
     and the save is refused instead (audit #852 R05).
+
+    Removal is bound to the file we hold (audit #861 R05): on POSIX the sidecar is unlinked while
+    still locked, only if it is the same inode and still carries exactly our marker. Windows can
+    only delete by name after the handle is closed, which a foreign file swapped in at that moment
+    would not survive, so there the marked sidecar is left in place; the next Bridge writer takes
+    it over like the lock of a writer that died.
     """
     lock = target.with_name(target.name + _LOCK_SUFFIX)
     fd, removable = _acquire(lock)
@@ -141,15 +188,12 @@ def reserved_target(target: Path) -> Iterator[None]:
             raise _busy()
         yield
     finally:
-        if removable and sys.platform != "win32":
-            try:
-                if _same_file(fd, lock):
-                    lock.unlink()  # while still holding the lock, so nobody else owns this inode
-            except OSError:
-                pass
-        _release(fd)
-        if removable and sys.platform == "win32":
-            try:
-                lock.unlink()  # fails while another process already holds it open: then it is theirs
-            except OSError:
-                pass
+        try:
+            if removable and sys.platform != "win32":
+                try:
+                    if _same_file(fd, lock) and _read_all(fd) == _MARKER:
+                        lock.unlink()  # while still holding the lock, so nobody else owns this inode
+                except OSError:
+                    pass
+        finally:
+            _release(fd)
