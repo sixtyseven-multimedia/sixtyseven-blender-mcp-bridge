@@ -34,9 +34,9 @@ def expect(code, **kw):
     raise AssertionError(f"accepted, expected {code}")
 
 
-def lock_released(lock):
-    """Our sidecar is never removed: it stays with exactly our marker (audits #861, #865)."""
-    return lock.is_file() and lock.read_bytes() == file_reservation._MARKER
+def lock_released(lock, content=b""):
+    """Our sidecar is never written or removed: a new one stays empty (audits #861, #865, #867)."""
+    return lock.is_file() and lock.read_bytes() == content
 
 
 # 1. A writer takes the name between the pre-check and the save.
@@ -168,11 +168,12 @@ empty = root / "empty.blend.bridge-lock"
 empty.write_bytes(b"")
 dispatch("save_copy", {"relative_path": "empty.blend"}, ctx)
 ok((root / "empty.blend").is_file() and empty.is_file(), "an empty leftover does not block and is not removed")
-# 5d''. A leftover that carries our marker (a crashed Bridge writer) is taken over and cleaned up.
+# 5d''. A leftover that carries the marker of older builds is taken over without changing it.
 marked = root / "marked.blend.bridge-lock"
 marked.write_bytes(file_reservation._MARKER)
 dispatch("save_copy", {"relative_path": "marked.blend"}, ctx)
-ok((root / "marked.blend").is_file() and lock_released(marked), "a dead Bridge writer's marked lock is taken over")
+ok((root / "marked.blend").is_file() and lock_released(marked, file_reservation._MARKER),
+   "a dead Bridge writer's marked lock is taken over unchanged")
 # 5e. Our own lock is released on failure.
 class Boom(Exception):
     pass
@@ -209,61 +210,102 @@ finally:
 ok(inner == ["TARGET_ALREADY_EXISTS"], f"concurrent writer during a save is refused ({inner})")
 ok((root / "twice.blend").is_file() and lock_released(root / "twice.blend.bridge-lock"), "one winner, lock released")
 
-# 6. Marker write failures (audit #861 R05): the reservation is released on every error path,
-#    partial writes are completed, and a second attempt succeeds without restarting Blender.
-import errno
-real_write = os.write
+# 6. Nothing is ever written into, emptied or removed from a sidecar (audit #867 R05): every
+#    os call of a save is watched, for a fresh sidecar and for each kind of leftover we reuse.
+real_release = file_reservation._release
+real_read_all = file_reservation._read_all
+MARKER = file_reservation._MARKER
 
 
-def marker_part(data):
-    chunk = bytes(data)
-    return bool(chunk) and file_reservation._MARKER.endswith(chunk)
+def op_args(op, name):
+    args = {"relative_path": name}
+    if op == "manage_file":
+        args.update(action="save_as", operation_id=__import__("uuid").uuid4().hex,
+                    expected_session_id=str(__import__("uuid").uuid4()))
+    return args
 
 
-def with_write(fake, action):
-    os.write = fake
+def attempt(op, name):
     try:
-        return action()
+        dispatch(op, op_args(op, name), ctx)
+        return "OK"
+    except BridgeError as error:
+        return error.code
+
+
+def watched(action):
+    """Run action and return every os call that changed a sidecar."""
+    lock_fds, changes, saved = set(), [], {}
+    is_lock = lambda p: str(p).endswith(file_reservation._LOCK_SUFFIX)
+
+    def wrap(name, make):
+        saved[name] = getattr(os, name)
+        setattr(os, name, make(saved[name]))
+
+    def opener(real):
+        def fake(path, flags, *a, **k):
+            fd = real(path, flags, *a, **k)
+            if is_lock(path):
+                lock_fds.add(fd)
+            return fd
+        return fake
+
+    def by_fd(name):
+        def make(real):
+            def fake(fd, *a, **k):
+                if fd in lock_fds:
+                    changes.append(name)
+                return real(fd, *a, **k)
+            return fake
+        return make
+
+    def by_path(name):
+        def make(real):
+            def fake(*paths, **k):
+                if any(is_lock(p) for p in paths):
+                    changes.append(name)
+                return real(*paths, **k)
+            return fake
+        return make
+
+    wrap("open", opener)
+    for name in ("write", "ftruncate"):
+        wrap(name, by_fd(name))
+    for name in ("truncate", "remove", "unlink", "replace", "rename"):
+        wrap(name, by_path(name))
+    try:
+        result = action()
     finally:
-        os.write = real_write
+        for name, real in saved.items():
+            setattr(os, name, real)
+    return result, changes, lock_fds
 
 
-def no_space(fd, data):
-    if marker_part(data):
-        raise OSError(errno.ENOSPC, "No space left on device")
-    return real_write(fd, data)
+def released(lock):
+    probe = os.open(lock, os.O_RDWR | file_reservation._BINARY)
+    try:
+        return file_reservation._try_lock(probe)
+    finally:
+        file_reservation._release(probe)
 
 
-def zero(fd, data):
-    return 0 if marker_part(data) else real_write(fd, data)
-
-
-def three(fd, data):
-    return real_write(fd, bytes(data)[:3]) if marker_part(data) else real_write(fd, data)
-
-
-for label, fake in (("ENOSPC", no_space), ("zero-byte write", zero)):
-    name = "fail_" + label.split()[0].replace("-", "") + ".blend"
-    lock = root / (name + ".bridge-lock")
-    with_write(fake, lambda: expect("FILE_UNREADABLE", relative_path=name))
-    ok(not (root / name).exists(), f"{label}: no target after a failed marker write")
-    ok(lock.is_file() and lock.read_bytes() == b"", f"{label}: an empty sidecar is left, never removed")
-    dispatch("save_copy", {"relative_path": name}, ctx)
-    ok((root / name).is_file(), f"{label}: second attempt succeeds without a restart")
-    ok(lock.read_bytes() == b"", f"{label}: the leftover is taken over without writing to it")
-with_write(three, lambda: dispatch("save_copy", {"relative_path": "partial.blend"}, ctx))
-ok((root / "partial.blend").is_file() and lock_released(root / "partial.blend.bridge-lock"),
-   "partial marker writes are completed before the save")
+for op in ("save_copy", "manage_file"):
+    for label, leftover in (("fresh", None), ("empty", b""), ("prefix3", MARKER[:3]), ("marker", MARKER)):
+        name = f"nowrite_{op}_{label}.blend"
+        lock = root / (name + ".bridge-lock")
+        if leftover is not None:
+            lock.write_bytes(leftover)
+        result, changes, fds = watched(lambda: attempt(op, name))
+        tag = f"{op} {label}"
+        ok(result == "OK" and (root / name).is_file(), f"{tag}: save succeeds (got {result})")
+        ok(fds, f"{tag}: the sidecar was opened under watch")
+        ok(changes == [], f"{tag}: no write, truncate or removal of the sidecar ({changes})")
+        ok(lock.read_bytes() == (leftover or b""), f"{tag}: sidecar content unchanged")
+        ok(released(lock), f"{tag}: our handle is released")
 
 # 7. A foreign file swapped in at the lock path right after our release is never removed
 #    (audit #861 R05, Windows deleted it by name).
-real_release = file_reservation._release
-for label, name, make in (
-    ("save_copy", "swap_copy.blend", lambda name: dispatch("save_copy", {"relative_path": name}, ctx)),
-    ("manage_file save_as", "swap_as.blend", lambda name: dispatch(
-        "manage_file", {"action": "save_as", "relative_path": name, "operation_id": "c" * 32,
-                        "expected_session_id": str(__import__("uuid").uuid4())}, ctx)),
-):
+for label, name in (("save_copy", "swap_copy.blend"), ("manage_file", "swap_as.blend")):
     lock = root / (name + ".bridge-lock")
     swapped = []
 
@@ -277,17 +319,32 @@ for label, name, make in (
 
     file_reservation._release = release_then_swap
     try:
-        make(name)
+        result = attempt(label, name)
     finally:
         file_reservation._release = real_release
-    ok(swapped and (root / name).is_file(), f"{label}: save succeeds")
+    ok(swapped and result == "OK" and (root / name).is_file(), f"{label}: save succeeds")
     ok(lock.is_file() and lock.read_bytes() == b"FOREIGN-SWAP", f"{label}: swapped-in foreign file survives")
 
-# 8. A foreign writer appends to our marker during the save: the sidecar is no longer provably
-#    ours and is left in place on every platform.
+# 8. A foreign writer appends to the sidecar during the save: every byte stays. On Windows the
+#    operating-system lock covers byte 0, so a write into an empty held sidecar is refused by the
+#    system instead (the foreign writer sees the error); it is never silently overwritten.
+def foreign_append(lock, data):
+    """Append like a program outside the lock protocol; return what actually landed."""
+    try:
+        with open(lock, "ab") as handle:
+            handle.write(data)
+        return data
+    except PermissionError:
+        if sys.platform != "win32":
+            raise
+        return b""
+
+
+appended = []
+
+
 def appending(**kw):
-    with open(root / "append.blend.bridge-lock", "ab") as handle:
-        handle.write(b"X")
+    appended.append(foreign_append(root / "append.blend.bridge-lock", b"X"))
     return real_save(**kw)
 
 
@@ -297,141 +354,74 @@ try:
 finally:
     files._bpy = lambda: real_bpy
 ok((root / "append.blend").is_file(), "save with a foreign append succeeds")
-ok((root / "append.blend.bridge-lock").read_bytes() == file_reservation._MARKER + b"X",
-   "a sidecar with foreign bytes appended is not removed")
+ok((root / "append.blend.bridge-lock").read_bytes() == appended[0], "a sidecar with foreign bytes appended keeps them")
 
-# 9. A foreign writer appends to our fresh lock right before or right after the marker
-#    read-back (audit #863 R05). Before: the save is refused, the foreign bytes survive and our
-#    handle is released. After: the save succeeds and the sidecar is left in place.
-real_read_all = file_reservation._read_all
+# 9. A foreign writer outside the lock protocol appends at every step of the reservation
+#    (audits #863, #865, #867 R05): right after we create the sidecar, right after we lock it,
+#    right before we release it, and right after we read a reusable leftover. The save goes
+#    through (the existence check before it still guards the target) and every foreign byte
+#    survives, because the Bridge never writes into a sidecar.
+real_try_lock = file_reservation._try_lock
+real_same_file = file_reservation._same_file
+
+
+def hook_once(real, before, lock, done):
+    def fake(*a):
+        if before and not done:
+            done.append(foreign_append(lock, b"FOREIGN"))
+        out = real(*a)
+        if not before and not done:
+            done.append(foreign_append(lock, b"FOREIGN"))
+        return out
+    return fake
+
+
+STAGES = (
+    ("after_create", "_try_lock", real_try_lock, True, None),
+    ("after_lock", "_same_file", real_same_file, True, None),
+    ("before_release", "_release", real_release, True, None),
+    ("after_leftover_read", "_read_all", real_read_all, False, MARKER[:3]),
+    ("after_marker_read", "_read_all", real_read_all, False, MARKER),
+)
 for op in ("save_copy", "manage_file"):
-    for stage in ("before_readback", "after_readback"):
-        name = f"readback_{op}_{stage}.blend"
+    for stage, attr, real, before, leftover in STAGES:
+        name = f"foreign_{op}_{stage}.blend"
         lock = root / (name + ".bridge-lock")
-        calls = []
-
-        def hooked(fd, lock=lock, stage=stage, calls=calls):
-            first = not calls
-            calls.append(True)
-            if first and stage == "before_readback":
-                with open(lock, "ab") as handle:
-                    handle.write(b"FOREIGN")
-            data = real_read_all(fd)
-            if first and stage == "after_readback":
-                with open(lock, "ab") as handle:
-                    handle.write(b"FOREIGN")
-            return data
-
-        args = {"relative_path": name}
-        if op == "manage_file":
-            args.update(action="save_as", operation_id=__import__("uuid").uuid4().hex,
-                        expected_session_id=str(__import__("uuid").uuid4()))
-        file_reservation._read_all = hooked
+        if leftover is not None:
+            lock.write_bytes(leftover)
+        done = []
+        setattr(file_reservation, attr, hook_once(real, before, lock, done))
         try:
-            try:
-                dispatch(op, args, ctx)
-                result = "OK"
-            except BridgeError as error:
-                result = error.code
+            result = attempt(op, name)
         finally:
-            file_reservation._read_all = real_read_all
-        label = f"{op} {stage}"
-        expected = "FILE_UNREADABLE" if stage == "before_readback" else "OK"
-        ok(result == expected, f"{label}: {expected} (got {result})")
-        ok((root / name).is_file() == (stage == "after_readback"), f"{label}: target only on success")
-        ok(lock.read_bytes() == file_reservation._MARKER + b"FOREIGN", f"{label}: foreign bytes kept")
-        probe = os.open(lock, os.O_RDWR | file_reservation._BINARY)
-        try:
-            ok(file_reservation._try_lock(probe), f"{label}: our handle is released")
-        finally:
-            file_reservation._release(probe)
+            setattr(file_reservation, attr, real)
+        tag = f"{op} {stage}"
+        ok(len(done) == 1, f"{tag}: the foreign writer ran")
+        ok(done[0] == b"FOREIGN" or (sys.platform == "win32" and not leftover),
+           f"{tag}: a foreign write is only ever refused by the OS lock on an empty held sidecar")
+        expected = (leftover or b"") + done[0]
+        ok(result == "OK" and (root / name).is_file(), f"{tag}: save succeeds (got {result})")
+        ok(lock.read_bytes() == expected, f"{tag}: all {len(expected)} bytes kept")
+        ok(released(lock), f"{tag}: our handle is released")
+        ok(attempt(op, name) == "TARGET_ALREADY_EXISTS" and lock.read_bytes() == expected,
+           f"{tag}: a second save is refused and leaves the sidecar unchanged")
 
-# 10. The error path never reads, empties or removes the sidecar (audit #865 R05). A marker
-#     write fails part way (3 bytes, then ENOSPC) or completely written but the first read-back
-#     fails (EIO). A foreign writer appends right before our handle is released. Without it the
-#     leftover is ours and a retry takes it over unchanged; with it every byte survives and a
-#     retry is refused without touching the file.
-def three_then_enospc():
-    state = []
-
-    def fake(fd, data):
-        if not marker_part(data):
-            return real_write(fd, data)
-        if not state:
-            state.append(True)
-            return real_write(fd, bytes(data)[:3])
-        raise OSError(errno.ENOSPC, "No space left on device")
-    return fake
-
-
-def eio_on_first_read():
-    state = []
-
-    def fake(fd):
-        if not state:
-            state.append(True)
-            raise OSError(errno.EIO, "I/O error")
-        return real_read_all(fd)
-    return fake
-
-
-MARKER = file_reservation._MARKER
-for op in ("save_copy", "manage_file"):
-    for fault, leftover in (("enospc3", MARKER[:3]), ("eio_full", MARKER)):
-        for foreign in (False, True):
-            name = f"cleanup_{op}_{fault}_{'foreign' if foreign else 'own'}.blend"
-            lock = root / (name + ".bridge-lock")
-            released = []
-
-            def append_then_release(fd, lock=lock, released=released, foreign=foreign):
-                if foreign and not released:
-                    with open(lock, "ab") as handle:
-                        handle.write(b"FOREIGN")
-                released.append(True)
-                real_release(fd)
-
-            def args():
-                a = {"relative_path": name}
-                if op == "manage_file":
-                    a.update(action="save_as", operation_id=__import__("uuid").uuid4().hex,
-                             expected_session_id=str(__import__("uuid").uuid4()))
-                return a
-
-            def attempt():
-                try:
-                    dispatch(op, args(), ctx)
-                    return "OK"
-                except BridgeError as error:
-                    return error.code
-
-            file_reservation._release = append_then_release
-            if fault == "enospc3":
-                os.write = three_then_enospc()
-            else:
-                file_reservation._read_all = eio_on_first_read()
-            try:
-                result = attempt()
-            finally:
-                os.write = real_write
-                file_reservation._read_all = real_read_all
-                file_reservation._release = real_release
-            label = f"{op} {fault} {'foreign' if foreign else 'own'}"
-            expected = leftover + (b"FOREIGN" if foreign else b"")
-            ok(result == "FILE_UNREADABLE", f"{label}: refused (got {result})")
-            ok(not (root / name).exists(), f"{label}: no target")
-            ok(lock.read_bytes() == expected, f"{label}: all {len(expected)} bytes kept")
-            probe = os.open(lock, os.O_RDWR | file_reservation._BINARY)
-            try:
-                ok(file_reservation._try_lock(probe), f"{label}: our handle is released")
-            finally:
-                file_reservation._release(probe)
-            retry = attempt()
-            if foreign:
-                ok(retry == "TARGET_ALREADY_EXISTS", f"{label}: retry refused (got {retry})")
-                ok(not (root / name).exists(), f"{label}: retry writes no target")
-            else:
-                ok(retry == "OK" and (root / name).is_file(), f"{label}: retry succeeds (got {retry})")
-            ok(lock.read_bytes() == expected, f"{label}: retry leaves the sidecar unchanged")
+# 10. Leftovers of older Bridge builds (audit #866): every prefix of their marker, including
+#     empty and complete, is reused unchanged; the same with foreign bytes appended is refused
+#     unchanged and our handle is released.
+for n in range(len(MARKER) + 1):
+    for op in (("save_copy", "manage_file") if n in (0, 3, len(MARKER)) else ("save_copy",)):
+        name = f"old_{op}_{n}.blend"
+        lock = root / (name + ".bridge-lock")
+        lock.write_bytes(MARKER[:n])
+        ok(attempt(op, name) == "OK" and (root / name).is_file(), f"{op} prefix {n}: reused")
+        ok(lock.read_bytes() == MARKER[:n] and released(lock), f"{op} prefix {n}: unchanged and released")
+    name = f"oldforeign_{n}.blend"
+    lock = root / (name + ".bridge-lock")
+    lock.write_bytes(MARKER[:n] + b"FOREIGN")
+    ok(attempt("save_copy", name) == "TARGET_ALREADY_EXISTS" and not (root / name).exists(),
+       f"prefix {n} + foreign: refused")
+    ok(lock.read_bytes() == MARKER[:n] + b"FOREIGN" and released(lock), f"prefix {n} + foreign: unchanged and released")
 
 print(f"save_copy_race_test: {len(checks)} checks passed")
 tmp.cleanup()
