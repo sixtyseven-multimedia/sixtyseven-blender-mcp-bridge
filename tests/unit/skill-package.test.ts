@@ -50,7 +50,7 @@ describe("skill packages", () => {
       "7169fabc7f0c8ab350089b4ea3ced2d388b3a20b8bf36d6c1b85a8d5e55a784b",
       "a8416b4a9ba059d08ecf22f1dd24a3eeb7c12907ebb662b0b119c20bde569175",
       "bf45e60c49827aa6a49d30f0aad5f23c55b32bf568768b56fc77ae729f65e469",
-      "ac4e8b048bb30a4f9e9d1beaee967c91ac92fbf6e0f2375305242d407f4c1a9a",
+      "ad60504f9e32c3081c384f6d6f78f9c7b3d4959d67d019fa82142b8b14c4bb35",
       "710b1a490300278b2ae6a426b5c93df39867eee3f5a835e9943946cc2980b380",
       "1402d89056a6848a290094fd600effb7d20c23b815a7e1515ec72c016c6102d1",
       "68f59e2b8069d7a69e9110865370ff7a9233e1658072b326ddf4503f5f10b167",
@@ -145,7 +145,7 @@ describe("skill packages", () => {
     writeFileSync(join(root, "bridge-basics", "SKILL.md"), "changed");
     expect(registry.files.get("bridge-basics")?.get("SKILL.md")).toEqual(file);
     expect(load(root).listing.skills.find(({ name }) => name === "bridge-basics")).toMatchObject({ status: "unavailable", reason: "digest_mismatch" });
-    expect(load(root, ["bridge-basics@0.6.0-draft"]).listing.skills.find(({ name }) => name === "bridge-basics")).toMatchObject({ status: "blocked" });
+    expect(load(root, ["bridge-basics@0.6.1-draft"]).listing.skills.find(({ name }) => name === "bridge-basics")).toMatchObject({ status: "blocked" });
   });
 
   it.each(["missing", "invalid", "duplicate", "oversize"] as const)("reports a globally invalid %s index", (defect) => {
@@ -196,9 +196,9 @@ describe("skill packages", () => {
   it("recognizes all revocation match forms and allows unknown entries", () => {
     expect(parseSkillBlocklist("")).toEqual([]);
     const digest = planned().index.packages.find(({ name }) => name === "bridge-basics")!.package_sha256;
-    expect(parseSkillBlocklist(" unknown , bridge-basics@0.6.0-draft, sha256:" + digest)).toHaveLength(3);
+    expect(parseSkillBlocklist(" unknown , bridge-basics@0.6.1-draft, sha256:" + digest)).toHaveLength(3);
     const root = fixture();
-    for (const rule of ["bridge-basics", "bridge-basics@0.6.0-draft", "sha256:" + digest]) {
+    for (const rule of ["bridge-basics", "bridge-basics@0.6.1-draft", "sha256:" + digest]) {
       expect(load(root, [rule]).listing.skills.find(({ name }) => name === "bridge-basics")?.status).toBe("blocked");
     }
   });

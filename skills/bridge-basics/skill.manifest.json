@@ -1,11 +1,11 @@
 {
   "format": "bridge-skill-package/1",
   "name": "bridge-basics",
-  "version": "0.6.0-draft",
+  "version": "0.6.1-draft",
   "description": "Select and inspect Blender mesh elements before changing them, recover from stale revisions, open, save and switch Blender files and scenes safely, and find and operate a file's scene controls.",
   "license": "MIT",
   "language": "en",
-  "provenance": "Approved H8 draft bytes from review 496; file and scene section and scene controls section approved by Sixtyseven Multimedia on 2026-12-16; previews section approved by Sixtyseven Multimedia on 2026-12-16; previews section extended (content_items, all three image tools) after the R03 host acceptance on 2026-12-19; approved by Sixtyseven Multimedia on 2026-12-19.",
+  "provenance": "Approved H8 draft bytes from review 496; file and scene section and scene controls section approved by Sixtyseven Multimedia on 2026-12-16; previews section approved by Sixtyseven Multimedia on 2026-12-16; previews section extended (content_items, all three image tools) after the R03 host acceptance on 2026-12-19; approved by Sixtyseven Multimedia on 2026-12-19; previews section made host-compatible (content_items ?? content) after the R03 N-L3 host run on 2026-12-19; requested by Sixtyseven Multimedia on 2026-12-19.",
   "bridge_reference": "22683b8efd1a80c2c8e48d1cc2882c90125ea47c",
   "requires": {
     "min_bridge_protocol": "1.1.0",
@@ -32,8 +32,8 @@
   "files": [
     {
       "path": "SKILL.md",
-      "bytes": 5442,
-      "sha256": "5f2ec8f2347c16fed34c01b629e7567121543121fa7a326b6ed10bc4ed61ac7f"
+      "bytes": 5534,
+      "sha256": "4b10605e157245661ebe3ee17f9e6d1316dc50eb9454edbae00e291d1332d07a"
     }
   ]
 }

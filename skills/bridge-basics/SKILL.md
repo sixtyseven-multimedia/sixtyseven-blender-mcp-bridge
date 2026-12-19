@@ -2,7 +2,7 @@
 name: bridge-basics
 description: Select and inspect Blender mesh elements before changing them, recover from stale revisions, open, save and switch Blender files and scenes safely, and find and operate a file's scene controls.
 metadata:
-  version: "0.6.0-draft"
+  version: "0.6.1-draft"
 ---
 
 # Select before editing
@@ -49,4 +49,4 @@ Writes need a fresh `operation_id` plus `expected_session_id`; after a timeout r
 
 # Previews
 
-In a code tool, take images from `r.content_items`, not from `r.content` or `structuredContent`, and pass each item of type `image` to yourself as an image: `for (const c of r.content_items ?? []) if (c.type === 'image') image(c)`. Printed as text, or read from another field, you see only metadata. This applies to `blender_render_preview`, `blender_show_preview` with `share_with_model: true` and `blender_get_export` with `preview_frame`. Use `blender_show_preview` with `share_with_model: true` when you judge your own change, so you and the user see the same render.
+In a code tool, take images from `r.content_items`, or from `r.content` when the host returns that field instead, never from `structuredContent`, and pass each item of type `image` to yourself as an image: `const blocks = r.content_items ?? r.content ?? []; for (const c of blocks) if (c.type === "image") image(c);`. Printed as text, or read from `structuredContent`, you see only metadata. This applies to `blender_render_preview`, `blender_show_preview` with `share_with_model: true` and `blender_get_export` with `preview_frame`. Use `blender_show_preview` with `share_with_model: true` when you judge your own change, so you and the user see the same render.
