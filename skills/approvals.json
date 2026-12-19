@@ -2,10 +2,10 @@
   "approvals": [
     {
       "name": "bridge-basics",
-      "version": "0.5.0-draft",
-      "package_sha256": "4e489f6e86a0e2125ecfc5c6d122dc593f77e8cadf218c8cb35469631d0c1fca",
+      "version": "0.6.0-draft",
+      "package_sha256": "ac4e8b048bb30a4f9e9d1beaee967c91ac92fbf6e0f2375305242d407f4c1a9a",
       "approved_by": "Sixtyseven Multimedia",
-      "approved_on": "2026-12-16"
+      "approved_on": "2026-12-19"
     },
     {
       "name": "hard-surface-modeling",

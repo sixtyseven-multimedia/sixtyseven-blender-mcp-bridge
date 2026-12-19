@@ -1,7 +1,7 @@
 # Blender Bridge skill packages
 
 The local server loads bridge-skill-package/1 from dist/skills using bridge-skill-index/1.
-The files are English MIT content. The index lists 19 draft packages (`bridge-basics` 0.5.0-draft; the others 0.1.0-draft to 0.3.0-draft). Drafts are not Owner-approved releases.
+The files are English MIT content. The index lists 19 draft packages (`bridge-basics` 0.6.0-draft; the others 0.1.0-draft to 0.3.0-draft). Drafts are not Owner-approved releases.
 
 Each package contains SKILL.md, skill.manifest.json and optional references/*.md.
 The manifest orders its keys as format, name, version, description, license, language, provenance, bridge_reference, requires and files.
