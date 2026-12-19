@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Blender-5.1%2B-E87D0D?logo=blender&logoColor=white" alt="Blender">
   <img src="https://img.shields.io/badge/MCP-STDIO-367CB5" alt="MCP STDIO">
-  <img src="https://img.shields.io/badge/Tools-40-E87D0D" alt="MCP Tools">
+  <img src="https://img.shields.io/badge/Tools-80-E87D0D" alt="MCP Tools">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
 </p>
 
