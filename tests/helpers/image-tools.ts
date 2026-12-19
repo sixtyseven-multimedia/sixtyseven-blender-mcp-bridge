@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const historical = JSON.parse(readFileSync(new URL("../fixtures/preview/image-tool-output-schemas.json", import.meta.url), "utf8")) as Record<string, unknown>;
 
 /** Mirrors MODEL_IMAGE_TOOLS in src/tools/register-tools.ts. */
-export const IMAGE_TOOLS: readonly string[] = ["blender_render_preview", "blender_show_preview"];
+export const IMAGE_TOOLS: readonly string[] = ["blender_render_preview", "blender_show_preview", "blender_get_export"];
 
 /**
  * Image tools publish no outputSchema, so ChatGPT's code mode keeps their image content items.

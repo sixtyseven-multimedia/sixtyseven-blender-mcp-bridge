@@ -71,10 +71,11 @@ export const effectiveTools = (config: AppConfig) => [
 /**
  * Tools whose result carries an image for the model. They publish no output schema:
  * ChatGPT's code mode returns only structuredContent for tools that declare one and
- * drops the image content items (blind A/B test, 16 December 2026). The handlers still
- * return the same structuredContent.
+ * drops the image content items (blind A/B test, 16 December 2026). blender_get_export
+ * returns a JPEG of a finished frame with preview_frame and lost it the same way in the
+ * R03 host acceptance (19 December 2026). The handlers still return the same structuredContent.
  */
-export const MODEL_IMAGE_TOOLS: ReadonlySet<string> = new Set(["blender_render_preview", "blender_show_preview"]);
+export const MODEL_IMAGE_TOOLS: ReadonlySet<string> = new Set(["blender_render_preview", "blender_show_preview", "blender_get_export"]);
 
 export const registerTools = (server: ToolRegistrar, client: BlenderBridgeClient, config: AppConfig,
   registry: SkillRegistry = emptyRegistry(), logger?: Logger): void => {

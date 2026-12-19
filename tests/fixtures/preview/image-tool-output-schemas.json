@@ -210,5 +210,8 @@
       "ok"
     ],
     "additionalProperties": false
+  },
+  "blender_get_export": {
+    "type": "object"
   }
 }
