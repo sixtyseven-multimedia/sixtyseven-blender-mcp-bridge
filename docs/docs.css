@@ -1,0 +1,73 @@
+/* Documentation layout: sidebar navigation and readable article column. */
+.docs-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 3rem; padding-block: 3rem; align-items: start; }
+.docs-sidebar { position: sticky; top: 7rem; max-height: calc(100vh - 8rem); overflow: auto; padding-right: 1rem; }
+.docs-sidebar nav { display: block; }
+.doc-group { margin-bottom: 1.6rem; }
+.doc-group h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: .65rem; }
+.doc-group a { display: block; padding: .35rem .65rem; border-left: 2px solid var(--line); }
+.doc-group a:hover, .doc-group a[aria-current] { border-color: var(--accent); color: var(--accent); }
+.docs-main { max-width: 78ch; min-width: 0; }
+.doc-section { padding-block: 1.8rem; border-bottom: 1px solid var(--line); }
+.doc-section h2 { font-size: 1.65rem; }
+.draft-notice { border-left: 3px solid var(--accent); padding: 1rem; background: var(--surface); }
+#doc-search { display: block; width: 100%; padding: .65rem; margin-block: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; }
+#doc-search:focus-visible { outline: 2px solid var(--accent); }
+#search-status { font-size: .95rem; }
+@media(max-width:800px) { .docs-layout { grid-template-columns: 1fr; gap: 1rem; } .docs-sidebar { position: static; max-height: none; } .docs-sidebar nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; } }
+
+/* Preserve native hidden semantics when filtering navigation links. */
+[hidden] { display: none !important; }
+
+/* Technical reference: keep long schemas and tables within the article. */
+.docs-main { max-width: none; }
+.doc-section h2 { overflow-wrap: anywhere; }
+.doc-section h3, .doc-section h4 { margin: 1.5rem 0 .65rem; }
+.doc-section li { margin-block: .35rem; }
+.doc-section a { overflow-wrap: anywhere; }
+.doc-section code { font-family: ui-monospace, Consolas, monospace; font-size: .88em; overflow-wrap: anywhere; }
+.doc-section pre { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+.doc-section pre code { overflow-wrap: normal; }
+.table-scroll { overflow-x: auto; margin-block: 1rem; }
+.doc-section table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.doc-section th, .doc-section td { border-bottom: 1px solid var(--line); padding: .65rem .6rem; text-align: left; vertical-align: top; }
+.doc-section th { background: var(--surface); }
+.schema { margin-block: .75rem 1.25rem; }
+.schema summary { cursor: pointer; color: var(--accent); }
+.doc-group a { overflow-wrap: anywhere; }
+
+/* Release documentation layout — independent of generated HTML. */
+.docs-layout.container, body:has(.docs-layout) .navigation.container { width: min(96%, 1920px); }
+.docs-layout { grid-template-columns: minmax(230px, 270px) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); padding-block: 1.8rem; }
+.docs-sidebar { top: 6rem; max-height: calc(100dvh - 7rem); scrollbar-width: thin; }
+#search-controls { position: sticky; top: 0; background: var(--background); z-index: 1; padding-bottom: .6rem; }
+.doc-section { scroll-margin-top: 1rem; }
+.doc-section > p, .doc-section > ul, .doc-section > ol { max-width: 105ch; }
+.table-scroll { border: 1px solid var(--line); border-radius: 8px; overflow: auto; }
+.doc-section table { table-layout: auto; min-width: 650px; font-size: .9rem; line-height: 1.5; }
+.doc-section th, .doc-section td { padding: .8rem .85rem; overflow-wrap: normal; word-break: normal; }
+.doc-section th { white-space: nowrap; }
+.doc-section tbody tr:nth-child(even) { background: rgba(255,255,255,.025); }
+.doc-section tbody tr:last-child td { border-bottom: 0; }
+.doc-section table code { overflow-wrap: normal; word-break: normal; }
+/* Six-column parameter tables: CSS-only fallback, even without JavaScript. */
+.doc-section table:has(thead th:nth-child(6):last-child) { min-width: 1000px; table-layout: fixed; }
+.doc-section table:has(thead th:nth-child(6):last-child) th:nth-child(1) { width: 21%; }
+.doc-section table:has(thead th:nth-child(6):last-child) th:nth-child(2) { width: 25%; }
+.doc-section table:has(thead th:nth-child(6):last-child) th:nth-child(3) { width: 7%; }
+.doc-section table:has(thead th:nth-child(6):last-child) th:nth-child(4) { width: 9%; }
+.doc-section table:has(thead th:nth-child(6):last-child) th:nth-child(5) { width: 14%; }
+.doc-section table:has(thead th:nth-child(6):last-child) th:nth-child(6) { width: 24%; }
+.doc-section table:has(thead th:nth-child(6):last-child) td:first-child code { color: #ffad68; }
+.doc-section table:has(thead th:nth-child(6):last-child) td code { overflow-wrap: break-word; }
+.doc-section table:has(thead th:nth-child(6):last-child) td:nth-child(3) { white-space: nowrap; }
+.param-type-details summary { color: var(--accent); cursor: pointer; font-size: .84rem; }
+.param-type-details code { display: block; margin-top: .5rem; white-space: pre-wrap; }
+.doc-group-toggle { width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; display: flex; justify-content: space-between; gap: .5rem; }
+.doc-group-toggle:focus-visible, .copy-code:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.doc-group-toggle::after { content: '▾'; }
+.doc-group-toggle[aria-expanded="false"]::after { content: '▸'; }
+.code-wrap { position: relative; }
+.code-wrap pre { padding-top: 2.7rem; }
+.copy-code { position: absolute; top: .45rem; right: .55rem; background: var(--background); border: 1px solid var(--line); color: var(--text); border-radius: 5px; padding: .3rem .65rem; cursor: pointer; font: inherit; font-size: .8rem; }
+.schema { border: 1px solid var(--line); border-radius: 6px; padding: .65rem .85rem; }
+@media (max-width: 800px) { .docs-layout { grid-template-columns: minmax(0,1fr); gap: 1rem; } .docs-sidebar { position: static; max-height: none; padding-right: 0; } #search-controls { position: static; } .docs-sidebar nav { display: block; } .doc-group { margin-bottom: .85rem; } .doc-section { scroll-margin-top: 4rem; } }
