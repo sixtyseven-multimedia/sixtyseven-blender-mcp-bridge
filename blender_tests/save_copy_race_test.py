@@ -303,5 +303,51 @@ ok((root / "append.blend").is_file(), "save with a foreign append succeeds")
 ok((root / "append.blend.bridge-lock").read_bytes() == file_reservation._MARKER + b"X",
    "a sidecar with foreign bytes appended is not removed")
 
+# 9. A foreign writer appends to our fresh lock right before or right after the marker
+#    read-back (audit #863 R05). Before: the save is refused, the foreign bytes survive and our
+#    handle is released. After: the save succeeds and the sidecar is left in place.
+real_read_all = file_reservation._read_all
+for op in ("save_copy", "manage_file"):
+    for stage in ("before_readback", "after_readback"):
+        name = f"readback_{op}_{stage}.blend"
+        lock = root / (name + ".bridge-lock")
+        calls = []
+
+        def hooked(fd, lock=lock, stage=stage, calls=calls):
+            first = not calls
+            calls.append(True)
+            if first and stage == "before_readback":
+                with open(lock, "ab") as handle:
+                    handle.write(b"FOREIGN")
+            data = real_read_all(fd)
+            if first and stage == "after_readback":
+                with open(lock, "ab") as handle:
+                    handle.write(b"FOREIGN")
+            return data
+
+        args = {"relative_path": name}
+        if op == "manage_file":
+            args.update(action="save_as", operation_id=__import__("uuid").uuid4().hex,
+                        expected_session_id=str(__import__("uuid").uuid4()))
+        file_reservation._read_all = hooked
+        try:
+            try:
+                dispatch(op, args, ctx)
+                result = "OK"
+            except BridgeError as error:
+                result = error.code
+        finally:
+            file_reservation._read_all = real_read_all
+        label = f"{op} {stage}"
+        expected = "FILE_UNREADABLE" if stage == "before_readback" else "OK"
+        ok(result == expected, f"{label}: {expected} (got {result})")
+        ok((root / name).is_file() == (stage == "after_readback"), f"{label}: target only on success")
+        ok(lock.read_bytes() == file_reservation._MARKER + b"FOREIGN", f"{label}: foreign bytes kept")
+        probe = os.open(lock, os.O_RDWR | file_reservation._BINARY)
+        try:
+            ok(file_reservation._try_lock(probe), f"{label}: our handle is released")
+        finally:
+            file_reservation._release(probe)
+
 print(f"save_copy_race_test: {len(checks)} checks passed")
 tmp.cleanup()

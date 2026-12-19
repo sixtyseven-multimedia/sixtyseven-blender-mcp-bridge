@@ -92,15 +92,24 @@ def _write_marker(fd: int) -> None:
 def _abandon_fresh(fd: int, lock: Path) -> None:
     """Undo a lock file we created ourselves but could not mark, and always release it.
 
-    The file is emptied first: an empty leftover never blocks the name (see _acquire), so a
-    later attempt succeeds without a Blender restart even where the file cannot be removed.
-    On POSIX it is removed while still locked, so nobody else can own this inode.
+    Only content that provably came from us (empty, or a prefix of our marker, i.e. a partial
+    or complete write of ours) is emptied: an empty leftover never blocks the name (see
+    _acquire), so a later attempt succeeds without a Blender restart even where the file cannot
+    be removed. On POSIX it is then removed while still locked, so nobody else can own this
+    inode. Anything else means a foreign writer touched the file outside the lock protocol; its
+    bytes are kept untouched and only our handle is released (audit #863 R05).
     """
     try:
         try:
+            content = _read_all(fd)
+        except OSError:
+            return  # cannot prove the content is ours: leave it as it is
+        if not _MARKER.startswith(content):
+            return  # foreign bytes: keep them
+        try:
             os.ftruncate(fd, 0)
         except OSError:
-            pass
+            return
         if sys.platform != "win32":
             try:
                 if _same_file(fd, lock):
